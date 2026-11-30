@@ -34,6 +34,17 @@ def test_content_rules_block():
         assert not run(**kw)[0], kw
 
 
+def test_per_story_caption_with_disclosure_and_hashtags_allows():
+    cap = 'About 71 percent. How about that?\ncap\n#khabarminute #facts #earth'
+    assert run(caption=cap)[0]
+
+
+def test_caption_without_disclosure_or_too_long_blocks():
+    assert not run(caption='About 71 percent\n#khabarminute')[0]
+    assert not run(caption='cap ' + 'x' * 2000)[0]
+    assert not run(caption='cap ' + ' '.join('#t%d' % i for i in range(31)))[0]
+
+
 def test_daily_cap_counts_nepal_day_and_blocks_duplicates():
     same = [{'at': '2026-11-30T05:00:00+05:45', 'source_run': str(i)} for i in range(3)]
     assert not run(ledger={'posts': same})[0]

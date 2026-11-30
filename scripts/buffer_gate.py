@@ -7,7 +7,9 @@ with automatic upload. Every safety stays. A reel is uploaded only if ALL hold:
   - the join run that made the reel concluded success. Its steps include the render check and the
     quality gates, and the top run behind it passed the evidence, fact and drift gates, so a reel
     that failed any gate never reaches here
-  - the caption is the agreed one, the TikTok AI label is 'off', the only channel is TikTok
+  - the caption carries the agreed AI disclosure line verbatim (per-story text and hashtags around
+    it are fine: pk 2026-12-01 "Captions should be different, hashtag add"), the TikTok AI label
+    is 'off', the only channel is TikTok
   - the video is 1080x1920 yuv420p, 3-180 s, under the size cap
   - fewer than max_posts_per_day posts today (Asia/Kathmandu) in assets/posted_ledger.json, and this
     source run was not posted before
@@ -49,8 +51,13 @@ def decide(mode, cfg, ledger, now, source_run, source_conclusion, caption, ai_la
         why.append("the join run did not conclude 'success' (a gate or render check failed, or it is unfinished)")
     if not str(source_run).isdigit():
         why.append('source_run is not a run id')
-    if caption != cfg.get('caption'):
-        why.append('caption is not the agreed one')
+    disc = (cfg.get('caption') or '').strip()
+    if not disc or disc not in caption:
+        why.append('caption is missing the agreed AI disclosure line')
+    if len(caption) > 2000:
+        why.append('caption is over 2000 characters')
+    if caption.count('#') > 30:
+        why.append('caption has over 30 hashtags')
     if ai_label != 'off' or cfg.get('ai_label') != 'off':
         why.append("TikTok AI label setting is not 'off'")
     if [c.strip().lower() for c in channels.split(',') if c.strip()] != ['tiktok'] or cfg.get('channels') != ['tiktok']:
@@ -87,12 +94,16 @@ def main():
             video = probe(path)
         except Exception as exc:   # fail closed: an unreadable video is never uploaded
             print('probe failed: %r' % (exc,))
+    cap_file = a.get('CAPTION_FILE', '')
+    caption = a.get('CAPTION', cfg.get('caption'))
+    if cap_file and os.path.exists(cap_file) and os.path.getsize(cap_file) > 0:
+        caption = open(cap_file).read().strip()   # per-story caption built by scripts/make_caption.py
     allowed, why = decide(a.get('MODE', 'preview'), cfg, ledger, datetime.datetime.now(datetime.timezone.utc),
-                          a.get('SOURCE_RUN', ''), a.get('SOURCE_CONCLUSION', ''), a.get('CAPTION', cfg.get('caption')),
+                          a.get('SOURCE_RUN', ''), a.get('SOURCE_CONCLUSION', ''), caption,
                           a.get('AI_LABEL', cfg.get('ai_label')), a.get('CHANNELS', 'tiktok'), video, bool(a.get('HAVE_KEY')))
     lines = ['## Buffer upload %s' % ('ALLOWED' if allowed else 'NOT POSTED'),
              'source run: %s (conclusion: %s)' % (a.get('SOURCE_RUN', ''), a.get('SOURCE_CONCLUSION', '')),
-             'video: %s' % json.dumps(video), 'caption: %s' % a.get('CAPTION', cfg.get('caption')),
+             'video: %s' % json.dumps(video), 'caption: %s' % caption,
              'TikTok AI label: %s' % a.get('AI_LABEL', cfg.get('ai_label')), 'posts today: %d of %s' % (len(posts_today(ledger, datetime.datetime.now(datetime.timezone.utc))), cfg.get('max_posts_per_day'))]
     lines += ['unmet: ' + w for w in why]
     text = '\n'.join(lines)

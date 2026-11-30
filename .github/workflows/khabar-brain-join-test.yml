@@ -83,6 +83,7 @@ jobs:
         if: always()
         run: |
           python3 -c "import json,os;json.dump({'top_run':'${{ inputs.source_run }}','mode':'${{ inputs.push }}','reel':os.path.exists('draft_reel.mp4')},open('join-meta.json','w'))"
+          cp parts/caption_post.txt caption_post.txt 2>/dev/null || echo 'no caption_post.txt in the top artifact (old run); the gate falls back to the fixed disclosure caption'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -91,6 +92,7 @@ jobs:
             draft_reel.mp4
             join-render-checks.json
             join-meta.json
+            caption_post.txt
             kaggle_out/
           retention-days: 7   # the joined reel stays available for the gated Buffer step
       - name: Start the Buffer gate when auto is on and a reel exists (the gate decides whether anything is posted)

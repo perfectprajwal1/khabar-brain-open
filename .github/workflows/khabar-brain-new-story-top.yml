@@ -106,6 +106,8 @@ jobs:
           python scripts/render_checks.py new-story/new-story-top-voiced.mp4 --json new-story/render-checks.json --expect-size 1080x960
           ffmpeg -v error -i new-story/new-story-top-voiced.mp4 -f null -
           ffmpeg -y -ss 2 -i new-story/new-story-top-voiced.mp4 -frames:v 1 new-story/check.png
+      - name: Build the per-story posting caption (hook + AI disclosure + hashtags)
+        run: python scripts/make_caption.py new-story
       - uses: actions/upload-artifact@v4
         if: always()
         with:

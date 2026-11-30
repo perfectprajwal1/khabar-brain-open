@@ -48,6 +48,7 @@ jobs:
           SOURCE_RUN: ${{ inputs.source_run }}
           SOURCE_CONCLUSION: ${{ steps.src.outputs.conclusion }}
           VIDEO: reel/draft_reel.mp4
+          CAPTION_FILE: reel/caption_post.txt
           HAVE_KEY: ${{ secrets.BUFFER_API_KEY != '' && 'yes' || '' }}
         run: python scripts/buffer_gate.py
       - name: Host the finished reel publicly (only after the gate allowed it; only draft_reel.mp4)
@@ -63,4 +64,5 @@ jobs:
           VIDEO: reel/draft_reel.mp4
           VIDEO_URL: ${{ steps.host.outputs.url }}
           SOURCE_RUN: ${{ inputs.source_run }}
+          CAPTION_FILE: reel/caption_post.txt
         run: python scripts/buffer_post.py

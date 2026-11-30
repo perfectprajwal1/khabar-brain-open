@@ -6,7 +6,8 @@ parent agent), with the safeguards in assets/auto_post.json. This script adds it
   - the TikTok channel is found by service name and must be exactly one, connected, unlocked
   - the ledger entry 'attempting' is committed to main BEFORE the post call, so a crash after the call can never cause
     a second post or exceed the daily cap (an attempt counts toward the cap)
-  - TikTok AI label off (isAiGenerated false, aiAssisted false), caption exactly the agreed one
+  - TikTok AI label off (isAiGenerated false, aiAssisted false), caption carries the agreed AI
+    disclosure line verbatim (per-story text and hashtags around it, pk 2026-12-01)
 Env: BUFFER_API_KEY, VIDEO, VIDEO_URL, SOURCE_RUN, DRY_CHANNEL (test only: a bogus channel id, nothing can be posted).
 """
 import datetime
@@ -90,7 +91,11 @@ def main():
     key, video, url, run = a['BUFFER_API_KEY'], a['VIDEO'], a['VIDEO_URL'], a['SOURCE_RUN']
     cfg = json.load(open('assets/auto_post.json'))
     dry = bool(a.get('DRY_CHANNEL'))
-    caption = cfg['caption']
+    cap_file = a.get('CAPTION_FILE', '')
+    if cap_file and os.path.exists(cap_file) and os.path.getsize(cap_file) > 0:
+        caption = open(cap_file).read().strip()   # per-story caption from scripts/make_caption.py (gate already verified the disclosure line is in it)
+    else:
+        caption = cfg['caption']
     why = check_url(url, video)
     if why:
         print('buffer_post: NOT POSTED: ' + why)
