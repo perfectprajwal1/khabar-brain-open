@@ -1,7 +1,12 @@
-# Validator
+# Validator placeholder
 
-`validate_draft.py` is a deterministic gate. It fails closed: any error rejects the draft.
+The validator is intentionally not implemented. It must not be treated as a pass or a quality check.
 
-Checks: 2 to 5 claims, each with quotes from 2 different publishers, every quote found verbatim in the fetched page text; no news/politics/sports keywords; 4 to 7 script lines, 30 to 75 words, Devanagari only; every body line cites known claim ids; emotions and popup icons come from the allowed lists; hook score at least 7 and not flagged misleading; hook at most 14 words.
+Planned checks include:
+- Every factual claim maps to its research ledger entries and meets the agreed evidence bar.
+- Missing, stale, conflicting, or unverifiable evidence blocks the draft.
+- The draft stays within the selected useful-digital-skills lane and does not make unsupported trend claims.
+- The hook is supported and not misleading.
+- Each icon or external visual has a recorded source and applicable license.
 
-Known gap: it proves a quote exists, not that the quote supports the claim, and it cannot judge truth. A human reviews every draft.
+Until those checks are implemented and tested, `validate_draft.py` raises `NotImplementedError` rather than approving any content.

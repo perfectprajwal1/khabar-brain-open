@@ -1,0 +1,21 @@
+name: Live official-feed topic discovery only
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read official offered feeds, no model or render
+        run: python scripts/live_topic_discovery.py --out live-discovery
+      - name: Wire leads into blocked evidence intake, never directly to voice
+        run: python scripts/discovery_handoff.py live-discovery/discovery.json live-discovery/evidence-intake.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-discovery-review
+          path: live-discovery/
+          retention-days: 1

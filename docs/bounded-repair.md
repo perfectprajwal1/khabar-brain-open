@@ -1,0 +1,11 @@
+# Bounded recovery, before voice only
+
+Evidence extraction, writer and humanizer each get one initial generation plus up to three output-repair generations. Exact gate reasons feed back to that same role. A run-wide maximum of12 such generations limits combined recovery, not12 per topic. Current provider pacing and one authorised Groq fallback remain unchanged. Provider calls used internally for JSON repair/fallback and hook/director reviews are separate existing limits; the12 is not a total API-call promise.
+
+After a stage exhausts output repairs, move to the next ranked topic, at most three candidates including source-gate failures. Separate attempt folders preserve rejected evidence and reasons. No model repair can edit code, sources, rules or licences. No model text is executed as code.
+
+Schema TypeError/KeyError/ValueError/AttributeError during output normalization/validation can trigger regeneration, not arbitrary code patching. Provider limits, network failures, unknown outcomes, source/download errors and arbitrary runtime crashes still stop. Gemini timeout fallback is only the existing user-authorised one, never a fresh replay. Once voice starts, no automatic voice regeneration or next-topic switch. Postvoice timing/render/audio failures stop with their original evidence.
+
+This recovery cannot ensure sufficient facts or a30second video; gates remain strict. Same-number/different-unit/action and partial support remain blockers on every repair attempt. Output repair is not an independent truth review.
+
+Updated evidence budgeting: scan at most6 source candidates to allow3 model-eligible topics. A source-only rejection does not use a model-topic slot. Evidence gets1 repair after its initial extraction, leaving room for other topics and script stages under the same12-generation ceiling. Quotes are resolved from immutable fetched-sentence IDs, never accepted as model-supplied text/URLs. Controlled article/inflection and one reviewed release-action active/passive pattern replace exact identical wording; the whole ordered proposition is still required in both sources, including negation and exact quantity conversions. This is not general automatic semantic entailment.

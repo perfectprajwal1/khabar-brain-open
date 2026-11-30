@@ -1,6 +1,6 @@
 # Gemini TTS (how the brain speaks)
 
-Default path, same as the earlier working project (do not diverge): model `gemini-2.5-flash-preview-tts`, voice `Sadachbia`, `generateContent` with `responseModalities: AUDIO`, one key (GEMINI_API_KEY secret), ONE request per reel.
+Default path, same as the earlier KM renderer (do not diverge): model `gemini-2.5-flash-preview-tts`, voice `Sadachbia`, `generateContent` with `responseModalities: AUDIO`, one key (GEMINI_API_KEY secret), ONE request per reel.
 
 Prompt shape (scripts/gemini.py `speech_km`): an instruction to read every paragraph verbatim, then for each line `[DELIVERY ONLY, DO NOT SPEAK: <tone sentence>]` followed by the line. One second of silence between paragraphs. km's 12 tone sentences are used word for word; other emotions from `assets/voice/styles.json` use the same wrapper with their style text.
 

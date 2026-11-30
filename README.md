@@ -1,13 +1,38 @@
-# Khabar Brain (open review copy)
+# Khabar Brain
 
-Code that makes short Nepali (Devanagari) explainer reels about useful digital skills. One manual GitHub Actions trigger runs: topic from a curated source pack of official pages, claims quoted from those pages, Nepali script, humanizer, hook score, popup icons, validator, Gemini voice with an emotion per line, a Playwright screen capture with auto-zoom for the top half, a lip-sync face for the bottom half (Kaggle free GPU, one job at a time), and a join with a red-word caption on the seam. It makes a DRAFT for a human to review. It never posts and has no schedule. Free tiers only, no cards.
+The open automation brain behind **Khabar Minute**: short, fact-checked vertical explainer videos, produced and published automatically.
 
-This is a clean review copy with a single commit. Not included: the face photo, voice samples, any API keys, and the video renderer and brand art from another private project. The workflows therefore will not run as-is: they expect `assets/face/photo.jpg` (not published) and secrets `GEMINI_API_KEY`, `GROQ_API_KEY`, `KAGGLE_API_TOKEN`. Set `KAGGLE_KERNEL_SLUG` for your own Kaggle notebook.
+Given a topic, the pipeline researches the facts, writes a spoken script with a strict evidence checker, generates the voiceover, designs motion cards in a fixed house style, renders the video, and posts it. Every run is auditable: it records which model served each step, which lines were dropped by the checker, and which sources support each claim.
 
-Map
-- `scripts/brain.py` the brain steps. `scripts/llm.py` provider layer (Gemini writer, Groq reviewer, failover rules). `scripts/gemini.py` Gemini client and TTS. `validator/validate_draft.py` the evidence and format gate.
-- `skills/` the rule text for each brain role. `assets/` source pack, emotion list, pronunciations, popup icons.
-- `scripts/compose_split.py` the join and captions. `scripts/capture_demo.py` screen capture. `scripts/kaggle_lipsync.py` and `kaggle/` the GPU step.
-- `.github/workflows/` the draft-reel workflow (main), a collect workflow, a demo-panel test.
+## How a run works
 
-Licensed under the MIT License (see LICENSE). The caption font (Noto Sans Devanagari Bold, SIL OFL) is not included: put it at `assets/fonts/NotoSansDevanagari-Bold.ttf`.
+1. **Research and facts** - gathers source material and builds a fact pack. Unsupported claims never ship: a strict checker tests every spoken line against the researched facts and drops untagged lines rather than inventing support.
+2. **Writing** - a chain of free-tier models in a fixed order: Gemini first, then NVIDIA Nemotron, then Groq. The chain only moves forward on a clear refusal or timeout, one attempt per step, and logs the provider in `llm_log.json`.
+3. **Voice** - Gemini TTS with a two-key failover.
+4. **Cards and motion** - one card per story from reviewed types (counter, gauge, table, checklist, envelope, comparison bars), in the fixed KM brand: yellow `#FFDC00` icons, near-black badges, red KM theme, white text with red highlights (`assets/reel_style.json`).
+5. **Render and post** - Remotion render, then an upload gate with safeguards: PG only, caption marks AI voiceover and fictional dialogue, at most 3 posts per day.
+
+## Layout
+
+- `scripts/` - the pipeline stages (research, write, check, voice, render, post).
+- `engine/` - in-house motion/timeline and validation modules.
+- `src/`, `dev/` - Remotion renderer and compositions.
+- `skills/` - the working rules the pipeline follows (motion, hooks, evidence, typography).
+- `assets/` - brand palette, fact packs, catalogue data. Music and stock footage are fetched fresh at run time, not stored here.
+- `docs/` - plain-language notes on how it runs and learns.
+- `licenses/` - font and icon license texts and notes.
+
+## Provenance
+
+- The Remotion renderer base (`src/`, brand assets, Mukta fonts) comes from the author's earlier private Khabar Minute renderer. Mukta fonts are OFL 1.1 (text included). License information for the copied logo and paper background was not found in the original source tree.
+- `engine/` and the `dev/thunder-top/` panel are in-house rewrites created for this public release, replacing a third-party motion kit that carried no license grant. That kit is not included.
+- Icons: Phosphor (MIT) and useAnimations (see `licenses/icon-sources.md`).
+- Music is fetched at run time from free catalogues (Pixabay pinned track, incompetech fallback) with hash checks; no music files are committed.
+
+## Rules the pipeline does not break
+
+- Fact, evidence and drift gates fail closed. Fixing a run never relaxes the rules.
+- No secrets in the repo. Keys live in the runner's secret store.
+- A new card type joins the library only after human review of its pull request.
+
+See `docs/how-it-runs-and-learns.md` for the plain-language tour and `docs/source-map.md` for the copy scope.

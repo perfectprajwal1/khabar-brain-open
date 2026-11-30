@@ -1,0 +1,36 @@
+{
+ "facts": [
+  {
+   "id": "venus",
+   "approved": false,
+   "errors": [
+    "UNVERIFIED asc-csa.gc.ca: page not fetched with real text (<urlopen error [Errno 104] Connection reset by peer>)",
+    "claim c1: UNVERIFIED asc-csa.gc.ca: page not fetched with real text (<urlopen error [Errno 104] Connection reset by peer>)",
+    "claim c2: UNVERIFIED asc-csa.gc.ca: page not fetched with real text (<urlopen error [Errno 104] Connection reset by peer>)",
+    "claim c3: UNVERIFIED asc-csa.gc.ca: page not fetched with real text (<urlopen error [Errno 104] Connection reset by peer>)",
+    "claim c4: UNVERIFIED blogs.esa.int: page not fetched with real text (missing)"
+   ],
+   "warnings": [
+    "numbers differ between sources; script must not state: only planet, any temperature in degrees, which direction is clockwise, any number of days for Venus other than 243, 225 and 117, Do not describe 117 days as sunrise-to-sunset. This is a full solar day."
+   ],
+   "checked_at": "2026-11-23T14:45Z",
+   "pages": {
+    "https://science.nasa.gov/venus/venus-facts/": {
+     "status": "ok",
+     "chars": 17010,
+     "sha256": "b2ca44d8bcb88aad"
+    },
+    "https://www.asc-csa.gc.ca/eng/astronomy/solar-system/venus.asp": {
+     "status": "<urlopen error [Errno 104] Connection reset by peer>",
+     "chars": 0,
+     "sha256": "e3b0c44298fc1c14"
+    },
+    "https://www.nhm.ac.uk/discover/planet-venus.html": {
+     "status": "ok",
+     "chars": 8955,
+     "sha256": "4bb0d2bb042afca3"
+    }
+   }
+  }
+ ]
+}

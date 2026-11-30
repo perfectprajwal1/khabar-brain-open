@@ -1,0 +1,112 @@
+name: Khabar Brain smoke render
+'on':
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-render:
+    name: Render fictional sample
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Report runner CPU count and tools
+        run: |
+          echo "Runner CPU count from nproc: $(nproc)"
+          node - <<'NODE'
+          const os = require('node:os');
+          const cores = typeof os.availableParallelism === 'function' ? os.availableParallelism() : os.cpus().length;
+          console.log(`Node available parallelism: ${cores}`);
+          console.log(`Node CPU list length: ${os.cpus().length}`);
+          NODE
+          python -c 'import os; print(f"Python CPU count: {os.cpu_count()}")'
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -version | head -n 1
+
+      - name: Install render dependencies
+        run: |
+          python -m pip install --disable-pip-version-check pillow numpy scipy playwright
+          python -m playwright install --with-deps chromium
+          npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Prepare fictional sample and local tone
+        run: |
+          mkdir -p public/voice_in
+          cat > public/story.json <<'JSON'
+          {
+            "id": "SAMPLE-KB-001",
+            "sample": true,
+            "voice": "local-test-tone",
+            "rate": "0%",
+            "pitch": "0Hz",
+            "cards": [
+              {
+                "type": "hook",
+                "kicker": "DEMO",
+                "headline": "यो केवल नमुना हो",
+                "sub": "स्थानीय रेन्डर जाँच",
+                "vo": "यो केवल नमुना रेन्डर हो।",
+                "strip": {"kind": "none"}
+              }
+            ]
+          }
+          JSON
+          python - <<'PY'
+          import math
+          import struct
+          import wave
+          from pathlib import Path
+
+          path = Path('public/voice_in/c01.wav')
+          path.parent.mkdir(parents=True, exist_ok=True)
+          sample_rate = 48000
+          frame_count = sample_rate
+          amplitude = 6000
+          with wave.open(str(path), 'wb') as wav:
+              wav.setnchannels(1)
+              wav.setsampwidth(2)
+              wav.setframerate(sample_rate)
+              wav.writeframes(b''.join(
+                  struct.pack('<h', round(amplitude * math.sin(2 * math.pi * 440 * i / sample_rate)))
+                  for i in range(frame_count)
+              ))
+          print('Generated local 440 Hz test tone; no voice service used.')
+          PY
+
+      - name: Render sample reel
+        env:
+          KM_REQUIRE_VOICES: '1'
+        run: node scripts/render.mjs public/story.json --scale=0.5
+
+      - name: Validate rendered MP4
+        run: |
+          test -s out/SAMPLE-KB-001.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height -of compact=p=0:nk=1 out/SAMPLE-KB-001.mp4
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_name,sample_rate,channels -of compact=p=0:nk=1 out/SAMPLE-KB-001.mp4
+          ffprobe -v error -show_entries format=duration -of compact=p=0:nk=1 out/SAMPLE-KB-001.mp4
+          ffmpeg -v error -xerror -i out/SAMPLE-KB-001.mp4 -f null -
+
+      - name: Upload sample MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: khabar-brain-smoke-reel
+          path: out/SAMPLE-KB-001.mp4
+          if-no-files-found: error
+          retention-days: 3

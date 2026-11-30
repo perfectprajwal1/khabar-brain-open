@@ -1,0 +1,14 @@
+[
+  {
+    "id": "error",
+    "reason": "Lottie expression not supported (wiggle expression in position property)",
+    "source_url": "https://useanimations.com/icons/error.json",
+    "sha256": "cad7a014071fe8197f37fac78c16d416779569df0ac82e04ce1a663aef266303"
+  },
+  {
+    "id": "twitter",
+    "reason": "Lottie expression not supported",
+    "source_url": "https://useanimations.com/icons/twitter.json",
+    "sha256": "6160fb2b9681d18b7c3ff06297e9bdca824a7408e397a82117ab3e8f7a3906f0"
+  }
+]

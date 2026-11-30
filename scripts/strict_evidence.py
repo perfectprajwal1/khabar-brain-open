@@ -1,0 +1,70 @@
+"""Conservative automatic evidence acceptance, not general semantic entailment."""
+import re
+from decimal import Decimal
+
+def tokens(text):
+ return re.findall(r"[a-z]+(?:'[a-z]+)?|\d+(?:\.\d+)?",text.lower().replace('\u2019',"'"))
+
+UNIT_ALIASES={
+ 's':'second','sec':'second','secs':'second','seconds':'second',
+ 'min':'minute','mins':'minute','minutes':'minute','hrs':'hour','hours':'hour',
+ 'days':'day','weeks':'week','months':'month','years':'year',
+ 'milligrams':'mg','grams':'g','kilograms':'kg','milliliters':'ml','millilitres':'ml',
+ 'liters':'litre','litres':'litre','meters':'metre','metres':'metre','miles':'mile',
+ 'percent':'percent','percentage':'percent','celsius':'celsius','fahrenheit':'fahrenheit'}
+
+def quantities(text):
+ ts=tokens(text.replace('%',' percent'));out=[]
+ for i,t in enumerate(ts[:-1]):
+  if re.fullmatch(r'\d+(?:\.\d+)?',t):
+   unit=UNIT_ALIASES.get(ts[i+1],ts[i+1])
+   if unit in set(UNIT_ALIASES.values())|{'hour','minute','second','day','week','month','year','metre','mile','mg','g','kg','ml','litre'}:out.append((t,unit))
+ return set(out)
+
+def canonical_tokens(text):
+ ts=tokens(text.replace('%',' percent'));out=[];i=0
+ conversions={'second':('time_s',1),'minute':('time_s',60),'hour':('time_s',3600),'mg':('mass_mg',1),'g':('mass_mg',1000),'kg':('mass_mg',1000000),'ml':('volume_ml',1),'litre':('volume_ml',1000)}
+ while i<len(ts):
+  if i+1<len(ts) and re.fullmatch(r'\d+(?:\.\d+)?',ts[i]):
+   unit=UNIT_ALIASES.get(ts[i+1],ts[i+1]);conversion=conversions.get(unit)
+   if conversion:
+    kind,factor=conversion;number=Decimal(ts[i])*factor
+    out.extend([format(number.normalize(),'f'),kind]);i+=2;continue
+  out.append(ts[i]);i+=1
+ return out
+
+# Reviewed lexical forms only. Preserve order, causality, negation and scope.
+FORMS={'onions':'onion','eyes':'eye','enzymes':'enzyme','releases':'release','released':'release','releasing':'release','cutting':'cut','tearing':'tear','tears':'tear','causes':'cause','caused':'cause','causing':'cause','triggers':'trigger','triggered':'trigger','forms':'form','formed':'form','contains':'contain','fibers':'fiber','produces':'produce','produced':'produce','chopping':'chop','chopped':'chop'}
+FUNCTION={'a','an','the'}
+
+def proposition_tokens(text):
+ # Rewrite only an explicit equivalent active/passive release construction.
+ text=re.sub(r'(?i)an? enzyme called ([a-z-]+) is released (?:when|by) cutting (?:an? )?onions?',r'cut onion release enzyme called \1',text)
+ return [FORMS.get(t,t) for t in canonical_tokens(text) if t not in FUNCTION]
+
+def full_quote_support(claim,quotes,min_quotes=2):
+ """Controlled paraphrase acceptance, not general semantic entailment.
+ Require the entire ordered proposition in each source after reviewed lexical
+ normalization. Never use token-set overlap or the writer's own yes/no verdict.
+ """
+ errors=[];wanted=proposition_tokens(claim);cq=quantities(claim)
+ if not wanted:return ['Empty claim']
+ for i,quote in enumerate(quotes):
+  got=proposition_tokens(quote)
+  neg=lambda ts:any(t in {'not','no','never','without',"doesn't","cannot","can't"} for t in ts)
+  if neg(wanted)!=neg(got):errors.append(f'source{i+1}: negation mismatch')
+  canonical_quantities=lambda ts:{tuple(ts[j:j+2]) for j in range(len(ts)-1) if ts[j+1] in {'time_s','mass_mg','volume_ml'}}
+  convertible=canonical_quantities(wanted)<=canonical_quantities(got)
+  if cq-quantities(quote) and not convertible:errors.append(f'source{i+1}: number-unit pair missing or mismatched')
+  if not any(got[j:j+len(wanted)]==wanted for j in range(len(got)-len(wanted)+1)):
+   errors.append(f'source{i+1}: full ordered action/proposition unsupported; requires review')
+ if len(quotes)<min_quotes:errors.append(f'{min_quotes} full-proposition supporting quotes required')
+ return errors
+
+def normalize_script(value):
+ if isinstance(value,list):value={'lines':value}
+ if not isinstance(value,dict) or not isinstance(value.get('lines'),list):raise ValueError('Writer must return a lines object or bare line list')
+ for i,line in enumerate(value['lines'],1):
+  if not isinstance(line,dict) or line.get('n')!=i or not isinstance(line.get('text'),str) or not line['text'].strip() or not isinstance(line.get('claims'),list) or not all(isinstance(c,str) for c in line['claims']) or not isinstance(line.get('emotion'),str) or not isinstance(line.get('role'),str):
+   raise ValueError(f'Invalid writer line schema at{i}')
+ return value

@@ -1,0 +1,15 @@
+{
+  "id": "km-red-yellow",
+  "reference": "venus_final_lottie_one_cutaway",
+  "icon": "#FFDC00",
+  "accent": "#FF3043",
+  "badge": "#080501",
+  "badge_border": "#735200",
+  "background": "#0B0606",
+  "red": "#D7141E",
+  "hot": "#F0303A",
+  "deep": "#9E0C14",
+  "text": "#F3EDE3",
+  "icon_motion": "native-lottie",
+  "note": "Default for every new reel. Preserve source footage, faces, logos and meaningful diagram colours."
+}

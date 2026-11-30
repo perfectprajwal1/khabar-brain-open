@@ -1,0 +1,31 @@
+{
+  "id": "pixabay-255499",
+  "path": "/tmp/ice-reel/clips/255499.mp4",
+  "source": "Pixabay",
+  "source_url": "https://pixabay.com/videos/id-255499/",
+  "license_url": "https://pixabay.com/service/license-summary/",
+  "credit": "Pixabay / adege",
+  "tags": [
+    "watercourse",
+    "ice formations",
+    "frost",
+    "water",
+    "cold",
+    "winter",
+    "ice crystals",
+    "nature",
+    "on the water"
+  ],
+  "license_checked_at": "2026-11-23",
+  "downloaded_at": "2026-11-23T19:12:47Z",
+  "sha256": "447be0d15797db3158be32c22baa942433b9bf889e1919a4076b2e0d34ff8799",
+  "cost": 0,
+  "commercial_ok": false,
+  "rights_reviewed": false,
+  "frames_reviewed": false,
+  "illustrative": true,
+  "download_url": "https://cdn.pixabay.com/video/2025/01/30/255499_medium.mp4",
+  "query": "ice water",
+  "width": 2560,
+  "height": 1440
+}

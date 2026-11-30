@@ -3,7 +3,7 @@
 Draft prompt for a later research step. No research requests are made by this file.
 
 For each factual claim proposed for a script:
-- Find at least two independent, reliable sources. Prefer primary sources for official facts.
+- Plain facts need one approved strong source (official, university, Wikipedia or reputable science publication). Numbers and number-word claims still need two independent organisations/owner groups agreeing on quantity, unit and scope. Keep exact fetched supporting quotes.
 - Record publisher, title, publication date, URL, and the exact claim each source supports.
 - Keep sourced facts separate from interpretation, local relevance, and recommendations.
 - Check that sources are current enough for the claim and agree on the important details.

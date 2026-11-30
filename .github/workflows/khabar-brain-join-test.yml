@@ -1,0 +1,103 @@
+name: Khabar Brain new-story join test
+'on':
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: 'Run id of a green new-story-top run. Its voice.mp3 and top panel are reused: no brain, no model calls, no Gemini.'
+        type: string
+        required: true
+      push:
+        description: 'Set to "push" to start ONE Kaggle GPU session. Anything else only validates inputs.'
+        type: string
+        required: true
+        default: 'no'
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: kaggle-lipsync
+  cancel-in-progress: false
+
+jobs:
+  join-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+          run-id: ${{ inputs.source_run }}
+          github-token: ${{ github.token }}
+          name: new-story-cpu-preview
+      - name: Install ffmpeg (runner image no longer ships it)
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Verify reused inputs (no brain, no model calls)
+        run: |
+          test -s parts/voice.mp3
+          test -s parts/top-with-stock.mp4
+          test -s assets/face/photo.jpg
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 parts/top-with-stock.mp4
+          ffmpeg -nostats -i parts/voice.mp3 -af volumedetect -f null - 2>&1 | grep mean_volume
+      - name: Push ONE Kaggle lipsync session (guarded, never retries a push)
+        id: kpush
+        if: inputs.push == 'push'
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          python -m pip install --disable-pip-version-check kaggle==2.2.5 six
+          python scripts/kaggle_lipsync.py assets/face/photo.jpg parts/voice.mp3 kaggle_out --max-wait-min 15
+      - name: Collect the existing Kaggle session (never pushes)
+        id: kcollect
+        if: inputs.push == 'collect'
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          python -m pip install --disable-pip-version-check kaggle==2.2.5 six
+          python scripts/kaggle_lipsync.py assets/face/photo.jpg parts/voice.mp3 kaggle_out --collect --force
+      - name: Kaggle session still pending (not an error, nothing lost)
+        if: (inputs.push == 'push' || inputs.push == 'collect') && !(steps.kpush.outputs.done == 'true' || steps.kcollect.outputs.done == 'true')
+        run: |
+          echo "::notice::Kaggle lipsync is not finished yet. The session is NOT cancelled. Run this workflow again with push=collect and source_run=${{ inputs.source_run }} (never push a second job)."
+          echo "Kaggle pending. Re-run with push=collect, source_run=${{ inputs.source_run }}. No second GPU job." >> "$GITHUB_STEP_SUMMARY"
+      - name: Join into 1080x1920
+        if: (inputs.push == 'push' || inputs.push == 'collect') && (steps.kpush.outputs.done == 'true' || steps.kcollect.outputs.done == 'true')
+        run: |
+          python -m pip install --disable-pip-version-check pillow==12.3.0 faster-whisper==1.2.1 numpy==2.2.6 onnxruntime==1.23.2 av==17.1.0 tokenizers==0.23.3 ctranslate2==4.9.1
+          sudo apt-get update && sudo apt-get install -y fonts-noto-color-emoji libraqm0
+          python scripts/align_words.py parts/voice.mp3 parts/words.json parts/words_aligned.json || cp parts/words.json parts/words_aligned.json
+          python scripts/retime_icons.py parts/words.json parts/words_aligned.json parts/icons.json
+          python scripts/compose_split.py parts/top-with-stock.mp4 kaggle_out/lipsync.mp4 parts/voice.mp3 "-" draft_reel.mp4 --words parts/words_aligned.json
+      - name: Gate the joined reel
+        if: (inputs.push == 'push' || inputs.push == 'collect') && hashFiles('draft_reel.mp4') != ''
+        run: python scripts/render_checks.py draft_reel.mp4 --json join-render-checks.json --expect-size 1080x1920
+      - name: Quality gates (duration, lip-sync offset, captions, hook pop, per-line speech, frames)
+        if: (inputs.push == 'push' || inputs.push == 'collect') && hashFiles('draft_reel.mp4') != ''
+        run: python validator/quality_gates.py draft_reel.mp4 parts/voice.mp3 kaggle_out/lipsync.mp4 parts/words_aligned.json parts/timeline.json
+      - name: Record what this join run did (the 20-minute collector reads this)
+        if: always()
+        run: |
+          python3 -c "import json,os;json.dump({'top_run':'${{ inputs.source_run }}','mode':'${{ inputs.push }}','reel':os.path.exists('draft_reel.mp4')},open('join-meta.json','w'))"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: join-test
+          path: |
+            draft_reel.mp4
+            join-render-checks.json
+            join-meta.json
+            kaggle_out/
+          retention-days: 7   # the joined reel stays available for the gated Buffer step
+      - name: Start the Buffer gate when auto is on and a reel exists (the gate decides whether anything is posted)
+        if: success() && github.ref == 'refs/heads/main' && (inputs.push == 'push' || inputs.push == 'collect')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -c "import json,sys;sys.exit(0 if json.load(open('assets/auto_post.json')).get('enabled') is True else 1)" || { echo "auto is off, gate not started"; exit 0; }
+          [ -s draft_reel.mp4 ] || { echo "no reel yet (Kaggle pending), the collector handles it"; exit 0; }
+          gh workflow run khabar-brain-buffer-upload.yml --repo ${{ github.repository }} --ref main -f source_run="${{ github.run_id }}" -f mode=auto

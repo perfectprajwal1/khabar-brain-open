@@ -1,0 +1,68 @@
+name: Khabar Brain rebuild top from saved draft
+'on':
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: 'Run id whose new-story-cpu-preview artifact (script, words, research, voice) is reused. No brain, no model calls: only timeline rebuild + render.'
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  rebuild-top:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45  # render alone takes ~25 min; 25 cancelled the 2026-11-29 rebuild mid-render
+    env:
+      KB_PRIVATE_PREVIEW: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: new-story
+          run-id: ${{ inputs.source_run }}
+          github-token: ${{ github.token }}
+          name: new-story-cpu-preview
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install CPU render requirements
+        run: |
+          npm ci
+          npx remotion browser ensure
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Rebuild timeline with current code (no model calls)
+        run: |
+          rm -f new-story/timeline.json
+          python scripts/new_story_top_prepare.py
+      - name: Fetch real free Pixabay clips for every scene at run time
+        env:
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+        run: python scripts/runtime_scene_stock.py new-story/timeline.json
+      - name: Prepare attributed free background music
+        run: python scripts/free_music.py new-story
+      - name: CPU top-only render and voice mux
+        run: |
+          npx remotion render dev/thunder-top/index.tsx ThunderTop new-story/top.mp4 --props=new-story/timeline.json --concurrency=1 --x264-preset=ultrafast
+          cp new-story/top.mp4 new-story/top-with-stock.mp4   # join-test consumes this canonical name; stock is already rendered inline from the timeline
+          ffmpeg -y -i new-story/top.mp4 -i new-story/voice-with-music.wav -map 0:v -map 1:a -c:v copy -af apad,loudnorm=I=-18:TP=-1.5:LRA=11,alimiter=limit=0.70:level=false -c:a aac -shortest new-story/rebuild-top-voiced.mp4
+          python scripts/render_checks.py new-story/rebuild-top-voiced.mp4 --json new-story/rebuild-render-checks.json --expect-size 1080x960
+          ffmpeg -y -ss 20 -i new-story/rebuild-top-voiced.mp4 -frames:v 1 new-story/rebuild-check-20.png
+          ffmpeg -y -ss 2 -i new-story/rebuild-top-voiced.mp4 -frames:v 1 new-story/rebuild-check-2.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: new-story-cpu-preview   # canonical name: join-test downloads this from the source run
+          path: |
+            new-story/top-with-stock.mp4
+            new-story/voice.mp3
+            new-story/words.json
+            new-story/words_aligned.json
+            new-story/rebuild-top-voiced.mp4
+            new-story/rebuild-render-checks.json
+            new-story/rebuild-check-2.png
+            new-story/rebuild-check-20.png
+            new-story/timeline.json
+          retention-days: 1

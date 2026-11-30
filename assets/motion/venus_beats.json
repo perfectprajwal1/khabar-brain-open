@@ -1,0 +1,9 @@
+[
+ {"line":1,"trigger":"Venus","preset":"iconPop","asset":"venus","claims":["c1"]},
+ {"line":2,"trigger":"243","preset":"cardSlide","asset":"spin","claims":["c1"]},
+ {"line":3,"trigger":"225","preset":"cardSlide","asset":"orbit","claims":["c1"]},
+ {"line":4,"trigger":"backward","preset":"stampSlam","asset":"reverse","claims":["c3"]},
+ {"line":4,"trigger":"117","preset":"cardSlide","asset":"solar","claims":["c4"]},
+ {"line":5,"trigger":"clocks","preset":"iconPop","asset":"clocks","claims":["c1","c4"]},
+ {"line":6,"trigger":"Which","preset":"stampSlam","asset":"question","claims":[]}
+]

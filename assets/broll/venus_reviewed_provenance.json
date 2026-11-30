@@ -1,0 +1,57 @@
+[
+  {
+    "id": "pixabay-223486",
+    "path": "/tmp/pixabay-venus-final/223486.mp4",
+    "source": "Pixabay",
+    "source_url": "https://pixabay.com/videos/id-223486/",
+    "license_url": "https://pixabay.com/service/license-summary/",
+    "credit": "Pixabay / olenchic",
+    "tags": [
+      "venus",
+      "planet",
+      "space",
+      "universe",
+      "astronomy",
+      "heaven"
+    ],
+    "license_checked_at": "2026-11-23",
+    "downloaded_at": "2026-11-23T18:04:38Z",
+    "sha256": "284ca6e72593402dce52164a9146269f0113e92218c07bdfd4d488aae9848432",
+    "cost": 0,
+    "commercial_ok": true,
+    "rights_reviewed": true,
+    "frames_reviewed": true,
+    "illustrative": true,
+    "used_start": 5.6,
+    "used_end": 6.8,
+    "review": "Illustrative Venus and sun, not a scale-accurate orbit diagram"
+  },
+  {
+    "id": "pixabay-144423",
+    "path": "/tmp/pixabay-venus-final/144423.mp4",
+    "source": "Pixabay",
+    "source_url": "https://pixabay.com/videos/id-144423/",
+    "license_url": "https://pixabay.com/service/license-summary/",
+    "credit": "Pixabay / olenchic",
+    "tags": [
+      "planet",
+      "space",
+      "venus",
+      "solar system",
+      "universe",
+      "astronomy",
+      "stars"
+    ],
+    "license_checked_at": "2026-11-23",
+    "downloaded_at": "2026-11-23T18:04:39Z",
+    "sha256": "a8e144d7848decdd80bdc1a540222f050bb4799bde6eae7e3187ee79459399b1",
+    "cost": 0,
+    "commercial_ok": true,
+    "rights_reviewed": true,
+    "frames_reviewed": true,
+    "illustrative": true,
+    "used_start": 20.6,
+    "used_end": 21.8,
+    "review": "Illustrative Venus globe for planet/heat sentence, NOT verified retrograde rotation. Original 16.4 slot rejected."
+  }
+]

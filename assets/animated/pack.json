@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "network_enabled": false,
+  "assets": [
+    {
+      "id": "local-clock",
+      "path": "assets/animated/useanimations/clock.json",
+      "source_url": "https://github.com/useAnimations/react-useanimations/blob/f7af6f53f6f1a97486ad95756b281a34e9f7c670/icons/clock.json",
+      "creator": "useAnimations contributors",
+      "license": "MIT",
+      "license_path": "assets/animated/useanimations/LICENSE",
+      "sha256": "b0517da59418526349ecdcf27f4b5b3b62c643e5a053e5b61c1ab3523db54819",
+      "phrases": [
+        "clock",
+        "elapsed time",
+        "time gap"
+      ],
+      "meaning": "clock symbol, not a measured countdown",
+      "obtained": "Previously individually downloaded official repository file; no new fetch in this pass"
+    },
+    {
+      "id": "local-sun",
+      "path": "assets/animated/useanimations/sun.json",
+      "source_url": "https://github.com/useAnimations/react-useanimations/blob/f7af6f53f6f1a97486ad95756b281a34e9f7c670/icons/sun.json",
+      "creator": "useAnimations contributors",
+      "license": "MIT",
+      "license_path": "assets/animated/useanimations/LICENSE",
+      "sha256": "5ad464eb5790118f4c2998eab4d33b871cac095947a5ea40c18b5dbe2ddebda1",
+      "phrases": [
+        "sun",
+        "sunlight"
+      ],
+      "meaning": "sun symbol, not an orbit diagram",
+      "obtained": "Previously individually downloaded official repository file; no new fetch in this pass"
+    },
+    {
+      "id": "local-thermometer",
+      "path": "assets/animated/useanimations/thermometer.json",
+      "source_url": "https://github.com/useAnimations/react-useanimations/blob/f7af6f53f6f1a97486ad95756b281a34e9f7c670/icons/thermometer.json",
+      "creator": "useAnimations contributors",
+      "license": "MIT",
+      "license_path": "assets/animated/useanimations/LICENSE",
+      "sha256": "0f739ed2e59423a856f19c72a263b73e0e50393b05099014a95681a9b5a8ccfe",
+      "phrases": [
+        "thermometer",
+        "temperature"
+      ],
+      "meaning": "temperature symbol, not measured temperature",
+      "obtained": "Previously individually downloaded official repository file; no new fetch in this pass"
+    },
+    {
+      "id": "local-droplet",
+      "path": "assets/animated/useanimations/droplet.json",
+      "source_url": "https://github.com/useAnimations/react-useanimations/blob/f7af6f53f6f1a97486ad95756b281a34e9f7c670/icons/droplet.json",
+      "creator": "useAnimations contributors",
+      "license": "MIT",
+      "license_path": "assets/animated/useanimations/LICENSE",
+      "sha256": "cd155dae6f75d873f974a30f0e7080a36564a61e78f7160bf00b7c6a73f49b13",
+      "phrases": [
+        "droplet",
+        "water drop"
+      ],
+      "meaning": "water-drop symbol, not blood or chemical evidence",
+      "obtained": "Previously individually downloaded official repository file; no new fetch in this pass"
+    },
+    {
+      "id": "local-rotateCcw",
+      "path": "assets/animated/useanimations/rotateCcw.json",
+      "source_url": "https://github.com/useAnimations/react-useanimations/blob/f7af6f53f6f1a97486ad95756b281a34e9f7c670/icons/rotateCcw.json",
+      "creator": "useAnimations contributors",
+      "license": "MIT",
+      "license_path": "assets/animated/useanimations/LICENSE",
+      "sha256": "b0204abd9a2ced781c3bbe2d657ced2cab447be6eac73645e457364d9244260b",
+      "phrases": [
+        "counterclockwise"
+      ],
+      "meaning": "counterclockwise arrow, not entity rotation evidence",
+      "obtained": "Previously individually downloaded official repository file; no new fetch in this pass"
+    },
+    {
+      "id": "local-alertTriangle",
+      "path": "assets/animated/useanimations/alertTriangle.json",
+      "source_url": "https://github.com/useAnimations/react-useanimations/blob/f7af6f53f6f1a97486ad95756b281a34e9f7c670/icons/alertTriangle.json",
+      "creator": "useAnimations contributors",
+      "license": "MIT",
+      "license_path": "assets/animated/useanimations/LICENSE",
+      "sha256": "69add5450e7f62ce65bb12859addd1d84c7da27eef472d79e09d99ed8581cfa9",
+      "phrases": [
+        "warning icon"
+      ],
+      "meaning": "warning symbol, not an inferred hazard",
+      "obtained": "Previously individually downloaded official repository file; no new fetch in this pass"
+    },
+    {
+      "id": "local-checkCircle",
+      "path": "assets/animated/useanimations/checkCircle.json",
+      "source_url": "https://github.com/useAnimations/react-useanimations/blob/f7af6f53f6f1a97486ad95756b281a34e9f7c670/icons/checkCircle.json",
+      "creator": "useAnimations contributors",
+      "license": "MIT",
+      "license_path": "assets/animated/useanimations/LICENSE",
+      "sha256": "be3f0a05435e8c5a586ce2dd346c2a046fcacdfd5eaa89ebf3e0aa201545ca8c",
+      "phrases": [
+        "check mark"
+      ],
+      "meaning": "completion symbol, never factual verification",
+      "obtained": "Previously individually downloaded official repository file; no new fetch in this pass"
+    },
+    {
+      "id": "local-solar-system",
+      "path": "assets/animated/lottiefiles/solar-system.json",
+      "source_url": "https://lottiefiles.com/free-animation/solar-system-DLgxWW6a3f",
+      "creator": "Fazanash UI UX",
+      "license": "Lottie Simple License FL9.13.21",
+      "license_path": "assets/animated/lottiefiles/LICENSE.txt",
+      "sha256": "10da5c35aec7700e4e9a82552b52eba2dbb0c1dde79ff16d7a431e4a62cb6709",
+      "phrases": [
+        "solar system"
+      ],
+      "meaning": "illustrative solar-system orbit, not scale/rotation evidence",
+      "obtained": "Previously individually downloaded public dotLottie, extracted JSON; archive hash in provenance.json"
+    }
+  ],
+  "limits": "Literal illustrative concept matching only; no anatomy/process entailment. No match means no icon."
+}

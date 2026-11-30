@@ -1,0 +1,128 @@
+[
+  {
+    "repository": "https://github.com/novincode/creator-skills",
+    "commit": "c98c3332d8f4bd616a94607d363506ae428079da",
+    "upstream_path": "skills/hook-craft/SKILL.md",
+    "local_path": "skills/vendor/creator-skills/upstream-skills__hook-craft__SKILL.md",
+    "sha256": "7236ed6dfb7cc80a7ecdad5f0c8d43cebaa26ae7bca84729270b5c33c41c6b09",
+    "license": "MIT",
+    "use": "reference-only; not auto-executed or injected whole"
+  },
+  {
+    "repository": "https://github.com/novincode/creator-skills",
+    "commit": "c98c3332d8f4bd616a94607d363506ae428079da",
+    "upstream_path": "skills/human-writing/SKILL.md",
+    "local_path": "skills/vendor/creator-skills/upstream-skills__human-writing__SKILL.md",
+    "sha256": "edc89669223fc69d7e6204bbce36328cf4e5888a0fd3db2c310138131827a008",
+    "license": "MIT",
+    "use": "reference-only; not auto-executed or injected whole"
+  },
+  {
+    "repository": "https://github.com/novincode/creator-skills",
+    "commit": "c98c3332d8f4bd616a94607d363506ae428079da",
+    "upstream_path": "skills/motion-design/SKILL.md",
+    "local_path": "skills/vendor/creator-skills/upstream-skills__motion-design__SKILL.md",
+    "sha256": "b2ceeb43fc02d8741187edb05af3025ed7e84d2476e2a0d5e8047f5de4113307",
+    "license": "MIT",
+    "use": "reference-only; not auto-executed or injected whole"
+  },
+  {
+    "repository": "https://github.com/novincode/creator-skills",
+    "commit": "c98c3332d8f4bd616a94607d363506ae428079da",
+    "upstream_path": "skills/storyboarding/SKILL.md",
+    "local_path": "skills/vendor/creator-skills/upstream-skills__storyboarding__SKILL.md",
+    "sha256": "75887e31a8824b9b0eda35ab01b37d18b8c516aa32643d4bba19e3bae6c01a0d",
+    "license": "MIT",
+    "use": "reference-only; not auto-executed or injected whole"
+  },
+  {
+    "repository": "https://github.com/haidrrrry/claude-remotion-skill",
+    "commit": "1dcbe5e3fc6cf970bd10d3cc05f0a8a5d19d0383",
+    "upstream_path": "remotion-motion-graphics/SKILL.md",
+    "local_path": "skills/vendor/remotion-motion-graphics/upstream-remotion-motion-graphics__SKILL.md",
+    "sha256": "7bc57dcc03c9812feb94b32785bb2fb26ab9740f523f7def580a1b372b3b6336",
+    "license": "MIT",
+    "use": "reference-only; not auto-executed or injected whole"
+  },
+  {
+    "repository": "https://github.com/milock/humanizer",
+    "commit": "ec66c203c0400481819fda9cb17a6f1c7977c975",
+    "upstream_path": "SKILL.md",
+    "local_path": "skills/vendor/humanizer/upstream-SKILL.md",
+    "sha256": "7460163f3f1f5558fb736f7bb3a9a7dfa6599637dcb83effe28bbc325efa901c",
+    "license": "MIT",
+    "use": "reference-only; not auto-executed or injected whole"
+  },
+  {
+    "repository": "https://github.com/ThomasPraun/spoken-script",
+    "commit": "050761f53951d36956819bc30ec6b3c09d63bea8",
+    "upstream_path": "SKILL.md",
+    "local_path": "skills/vendor/spoken-script/SKILL.md",
+    "sha256": "7fc6576a64ba210745fb7fe9bb2b89f55c338a0e2b3a7d5c6d0ed3b124abebc4",
+    "license": "MIT",
+    "use": "reviewed reference only, never loaded as authority"
+  },
+  {
+    "repository": "https://github.com/ThomasPraun/spoken-script",
+    "commit": "050761f53951d36956819bc30ec6b3c09d63bea8",
+    "upstream_path": "references/orality.md",
+    "local_path": "skills/vendor/spoken-script/references__orality.md",
+    "sha256": "ff0630254800fb9bb0ec7e756c647e360b56e1c5cc0eefde96a78f618e61244f",
+    "license": "MIT",
+    "use": "reviewed reference only, never loaded as authority"
+  },
+  {
+    "repository": "https://github.com/ThomasPraun/spoken-script",
+    "commit": "050761f53951d36956819bc30ec6b3c09d63bea8",
+    "upstream_path": "references/languages/en.md",
+    "local_path": "skills/vendor/spoken-script/references__languages__en.md",
+    "sha256": "d741fa102428d65c9662cd1356cf6c3ea6caae69ba91a9f8d5765f740ddd669b",
+    "license": "MIT",
+    "use": "reviewed reference only, never loaded as authority"
+  },
+  {
+    "repository": "https://github.com/runesleo/talk-human",
+    "commit": "f39d1a0f1cc858aaa1cfaa9af5419cf02a769618",
+    "upstream_path": "skills/talk-human/SKILL.md",
+    "local_path": "skills/vendor/talk-human/skills__talk-human__SKILL.md",
+    "sha256": "95ac10dd45fcb5518ca4f2a7740b684dd5615349e761d7e27b6cb5c1ca535294",
+    "license": "MIT",
+    "use": "reviewed reference only, never loaded as authority"
+  },
+  {
+    "repository": "https://github.com/LottieFiles/motion-design-skill/blob/main/skills/motion-design/SKILL.md",
+    "local_path": "skills/vendor/motion-selection-research/motion-design-reference.txt",
+    "sha256": "7cc75d24d7a1bf05a8e1aebf31bfe1b0e7eb63c398f1a171ee54486f3066265d",
+    "license": "MIT texts retained in snapshot",
+    "retrieved": "2026-11-24",
+    "commit": "unverified; live fetched snapshot, not a pinned upstream install",
+    "use": "untrusted reference only; never prompt-injected whole or executed"
+  },
+  {
+    "repository": "https://github.com/emilkowalski/skills/blob/main/skills/animate/SKILL.md",
+    "local_path": "skills/vendor/motion-selection-research/licences-and-animate-reference.txt",
+    "sha256": "92d0722359a6acbc5a483c5e91e254a8a9ec96835c15c42d877d289199f84e35",
+    "license": "MIT texts retained in snapshot",
+    "retrieved": "2026-11-24",
+    "commit": "unverified; live fetched snapshot, not a pinned upstream install",
+    "use": "untrusted reference only; never prompt-injected whole or executed"
+  },
+  {
+    "repository": "https://github.com/iart-ai/kinetic-typography-skills",
+    "commit": "2b79c81230c6647a344844f9ed53b6fa07f3f1f9",
+    "license": "MIT",
+    "use": "reference-only; not auto-executed or injected whole",
+    "upstream_path": "skills/kinetic-typography/SKILL.md",
+    "local_path": "skills/vendor/kinetic-typography/upstream-kinetic-typography__SKILL.md",
+    "sha256": "0e45dfdf8393137b61fcccf5c681c05dcde053076c5dd61f7b6ca0765290f77e"
+  },
+  {
+    "repository": "https://github.com/iart-ai/kinetic-typography-skills",
+    "commit": "2b79c81230c6647a344844f9ed53b6fa07f3f1f9",
+    "license": "MIT",
+    "use": "reference-only; not auto-executed or injected whole",
+    "upstream_path": "skills/kinetic-typography/references/reveal-recipes.md",
+    "local_path": "skills/vendor/kinetic-typography/upstream-kinetic-typography__reveal-recipes.md",
+    "sha256": "7681788d8b11be94a195b732d0cc4be25ee745b88c421211a0848b268c9eb493"
+  }
+]

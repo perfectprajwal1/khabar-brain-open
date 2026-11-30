@@ -19,10 +19,10 @@ The starting note describes an opportunity ranking, not a verified chart of Nepa
 4. **Hook scorer:** check the first line for clear meaning, curiosity, Nepal relevance, and a specific payoff. Treat the score as an editorial aid, not a view forecast.
 5. **Icon and motion director:** map lines to a small, consistent set of licensed visual cues.
 6. **Validator:** eventually fail drafts with unsupported claims, missing citations, a misleading hook, or an unrecorded icon license. The current validator is a placeholder and validates nothing.
-7. **Join:** `scripts/compose_split.py` joins the screen demo, the face clip and the caption into a 1080x1920 draft.
+7. **Renderer:** use the copied KM reel renderer as a starting point once a new input format and render flow are reviewed.
 
 The five draft prompts live in `skills/`. They are text only and are not connected to Gemini.
 
-## Not done
+## Not part of this scaffold
 
-No posting, no scheduling, no paid services. Drafts are always reviewed by a human.
+No Gemini requests, trend-data requests, face/lip-sync processing, social posting, Buffer connection, GitHub Actions workflows, or automated runs were added or run. Those parts need separate implementation and review. The copied renderer has not been installed, run, or tested here.

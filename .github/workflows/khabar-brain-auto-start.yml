@@ -1,0 +1,75 @@
+name: Khabar Brain auto start (starts the next reel, never two at once)
+'on':
+  schedule:
+    - cron: '37 */2 * * *'
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: auto-start
+  cancel-in-progress: false
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Start the next reel only if every guard holds
+        run: |
+          python3 -c "import json,sys;sys.exit(0 if json.load(open('assets/auto_post.json')).get('enabled') is True else 1)" || { echo "auto is off, not starting"; exit 0; }
+          busy=0
+          for wf in khabar-brain-new-story-top.yml khabar-brain-join-test.yml khabar-brain-buffer-upload.yml khabar-brain-auto-chain.yml; do
+            n=$(gh run list --repo "$REPO" --workflow $wf --status in_progress --status queued --json databaseId -q 'length' || echo 99)
+            busy=$((busy + n))
+          done
+          [ "$busy" = "0" ] || { echo "a chain run is active ($busy), not starting" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+          mkdir -p metas
+          for id in $(gh run list --repo "$REPO" --workflow khabar-brain-join-test.yml --branch main --limit 6 --json databaseId,createdAt,status -q '[.[] | select(.status=="completed" and ((.createdAt|fromdateiso8601) > (now - 14400)))] | .[].databaseId'); do
+            mkdir -p metas/$id
+            gh run download "$id" --repo "$REPO" -n join-test -D metas/$id || true
+          done
+          python3 scripts/pending_kaggle.py metas > pending.txt || true
+          [ -z "$(head -1 pending.txt)" ] || { echo "a Kaggle session is still pending (the collector handles it), not starting" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+          posts=$(python3 - <<'PY'
+          import json, datetime
+          now = datetime.datetime.now(datetime.timezone.utc)
+          n = 0
+          for p in json.load(open('assets/posted_ledger.json')).get('posts', []):
+              if p.get('status') == 'refused':
+                  continue
+              try:
+                  if (now - datetime.datetime.fromisoformat(p['at'])).total_seconds() < 86400:
+                      n += 1
+              except Exception:
+                  n += 1
+          print(n)
+          PY
+          )
+          cap=$(python3 -c "import json;print(json.load(open('assets/auto_post.json')).get('max_posts_per_day',3))")
+          [ "$posts" -lt "$cap" ] || { echo "daily cap reached ($posts of $cap in 24 h), not starting" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+          since=$(python3 -c "
+          import json, datetime
+          now = datetime.datetime.now(datetime.timezone.utc)
+          t = now - datetime.timedelta(hours=24)
+          for p in json.load(open('assets/posted_ledger.json')).get('posts', []):
+              if p.get('status') == 'refused':
+                  continue
+              try:
+                  a = datetime.datetime.fromisoformat(p['at'])
+                  if a > t:
+                      t = a
+              except Exception:
+                  pass
+          print(int(t.timestamp()))
+          ")
+          att=$(gh run list --repo "$REPO" --workflow khabar-brain-new-story-top.yml --branch main --limit 30 --json createdAt,conclusion -q "[.[] | select(.conclusion != \"cancelled\" and (.createdAt | fromdateiso8601) > $since)] | length")
+          acap=$(python3 -c "import json;print(json.load(open('assets/auto_post.json')).get('max_story_attempts_per_day',4))")
+          [ "$att" -lt "$acap" ] || { echo "retry cap reached ($att top runs since the last post, cap $acap), not starting" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+          gh workflow run khabar-brain-new-story-top.yml --repo "$REPO" --ref main
+          echo "Started a new automatic reel (posts in 24 h: $posts of $cap, top runs since the last post: $att)." | tee -a "$GITHUB_STEP_SUMMARY"

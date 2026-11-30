@@ -1,0 +1,225 @@
+"""Deterministic fact-reel composer (pk 2026-11-29 "Build it", Nemotron-reviewed design).
+
+The pipeline builds the script from the ledger claims itself. No model writes any
+spoken word: code picks the strongest claim for the hook, one claim per body line,
+and a fixed uncited closer. Zero drift and exact digits by construction; the same
+validators (digit_drift, content_drift, unsupported_guarantees) still verify output.
+
+General by design: works for any fact whose ledger claims carry verbatim quotes
+(USGS, NASA, any official page). A new story = a new fact entry, no new code.
+"""
+import re, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'validator'))
+from viral_rules import SIGNOFF, REHOOK
+
+SUPERLATIVES = ('largest', 'biggest', 'first', 'oldest', 'deadliest', 'deepest', 'most',
+                'smallest', 'fastest', 'strongest', 'highest', 'longest')
+CLOSERS = ('How about that?', 'Did you see that coming?', 'Wild, right?')
+# Bare intensifiers an uncited question may carry without asserting a fact.
+SAFE_TOPIC_QUESTIONS = {'ever': 'Ever heard that before?', 'never': 'Never seen anything like it?',
+                        'really': 'Really. Did you see that coming?'}
+
+
+MONTHS = ('january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september',
+          'october', 'november', 'december', 'jan', 'feb', 'mar', 'apr', 'jun', 'jul', 'aug', 'sep', 'sept', 'oct', 'nov', 'dec')
+QUALIFIERS = ('as much as', 'at least', 'up to', 'more than', 'less than', 'about', 'nearly', 'almost',
+              'over', 'under', 'roughly', 'around', 'approximately')
+_STOP_AFTER = {'a', 'an', 'the', 'at', 'in', 'on', 'of', 'for', 'by', 'during', 'since', 'from', 'with', 'and', 'or', 'to',
+               'is', 'are', 'was', 'were', 'has', 'have', 'had', 'that', 'which', 'when', 'than', 'while', 'as', 'its', 'their'}
+_NUM_RE = re.compile(r'\d[\d,]*(?:\.\d+)?%?')
+
+
+def _headline_nums(text):
+    """Numbers that can lead a hook: not part of a date and not a bare year. Returns [(span, start, end)]."""
+    out = []
+    for m in _NUM_RE.finditer(text):
+        span = m.group(0).rstrip(',')
+        before = re.findall(r"[A-Za-z]+", text[:m.start()])[-1:]
+        after = re.findall(r"[A-Za-z]+", text[m.end():])[:1]
+        digits = span.replace(',', '')
+        if before and before[0].lower() in MONTHS:
+            continue                                    # "June 15"
+        if after and after[0].lower() in MONTHS:
+            continue                                    # "15 June"
+        if re.fullmatch(r'(1[0-9]|20)\d\d', digits) and ',' not in span:
+            continue                                    # a bare year
+        if re.match(r',\s*(1[0-9]|20)\d\d\b', text[m.end():]) and before and before[0].lower() in MONTHS:
+            continue
+        out.append((span, m.start(), m.end() - (1 if m.group(0).endswith(',') else 0)))
+    return out
+
+
+def _num_span(text):
+    h = _headline_nums(text)
+    return h[0][0] if h else None
+
+
+def _score(claim):
+    t = claim['text'].lower()
+    return (3 if _num_span(t) else 0) + (2 if any(w in t for w in SUPERLATIVES) else 0)
+
+
+def _number_hook(text):
+    """Number-first hook from quote words only: [qualifier] NUMBER [following noun phrase], e.g.
+    "About 1,350 potentially active volcanoes". Keeps the qualifier right before the number so the hook
+    never strengthens the source. Returns None when no clean phrase exists (caller falls back)."""
+    h = _headline_nums(text)
+    if not h:
+        return None
+    span, s, e = h[0]
+    pre = text[:s].lower().rstrip()
+    qual = next((q for q in QUALIFIERS if pre.endswith(q) and (len(pre) == len(q) or not pre[-len(q) - 1].isalpha())), '')
+    follow = []
+    for w in text[e:].split():
+        bare = w.strip('.,;:()"\'').lower()
+        if not bare or bare in _STOP_AFTER or len(follow) >= 4:
+            break
+        follow.append(w.strip('.,;:()"\''))
+        if w[-1] in ',;.':
+            break
+    if not follow:
+        # no phrase after the number (unit sits before it, as in 'magnitude 9.5'): caller builds the subject hook
+        return None
+    phrase = ' '.join(follow)
+    head = ((qual + ' ') if qual else '') + span + ' ' + phrase
+    return head[0].upper() + head[1:]
+
+
+def _short(text, maxw=11):
+    """Lead clause of the quote sentence; every word stays verbatim from the quote."""
+    # Viral rule 1.3: a hook never explains. Cut the lead clause before "because"; the body line keeps the full quote.
+    text = re.split(r'\s+because\b', text, maxsplit=1)[0]
+    words = text.split()
+    if len(words) <= maxw:
+        return text.rstrip('.')
+    for i, w in enumerate(words[:maxw + 4]):
+        if w.endswith((',', ';')) and i >= 4:
+            return ' '.join(words[:i + 1]).rstrip(',;')
+    return ' '.join(words[:maxw])
+
+
+def compose(research, max_body=5):
+    claims = research['claims']
+    hook = max(claims, key=_score)  # first max wins ties: ledger order leads
+    num = _num_span(hook['text'])
+    body = [c for c in claims if c['id'] != hook['id']][:max_body]
+    short = _short(hook['text'])
+
+    import content_drift
+    candidates = []
+    nh = _number_hook(hook['text']) if num else None
+    if nh:
+        # NUMBER-FIRST hook: "About 1,350 potentially active volcanoes. How about that?"
+        # qualifier + number + the quote's own following words; nothing added but the glue.
+        candidates += [('%s. How about that?' % nh, False), ('%s. How about that?' % nh, True)]
+    elif num:
+        # number sits after its subject ("The largest recorded quake was a magnitude 9.5"): unit word + number, then
+        # the subject words before it, all verbatim. A subject that is only glue ("There are") falls back to the lead clause.
+        words = hook['text'].split()
+        idx = next(i for i, w in enumerate(words) if num in w)
+        subject = ' '.join(words[:idx])
+        while subject and subject.split()[-1].strip('.,()').lower() in _STOP_AFTER | {'about'}:
+            subject = ' '.join(subject.split()[:-1])
+        unit = ''
+        if idx >= 1:
+            prev = words[idx - 1].strip('.,()"\'')
+            if prev.isalpha() and len(prev) >= 4 and prev.lower() not in _STOP_AFTER | {q.split()[-1] for q in QUALIFIERS}:
+                unit = prev.capitalize() + ' '
+                if subject.split() and subject.split()[-1].strip('.,()"\'').lower() == prev.lower():
+                    subject = ' '.join(subject.split()[:-1])
+                    while subject and subject.split()[-1].strip('.,()').lower() in _STOP_AFTER:
+                        subject = ' '.join(subject.split()[:-1])
+        if len(subject.split()) < 2 or subject.split()[0].lower() in ('there', 'it', 'they', 'this', 'these'):
+            subject = short
+        legacy = '%s%s. %s. How about that?' % (unit, num, subject)
+        candidates += [(legacy, False), (legacy, True)]
+    candidates += [('How about this? %s.' % short, False), ('How about this? %s.' % short, True)]   # QUESTION hook from stopwords + quote words only
+    ARC = ('thoughtful', 'surprised', 'curious', 'excited', 'warm')   # delivery arc: flat all-neutral body read like a document
+
+    def build(text, with_hook_claim=False):
+        ls = [{'n': 1, 'text': text, 'claims': [hook['id']], 'emotion': 'surprised' if num else 'curious', 'role': 'hook'}]
+        for i, c in enumerate([hook] + body if with_hook_claim else body):
+            ls.append({'n': 0, 'text': c['text'].rstrip('.') + '.',
+                       'claims': [c['id']], 'emotion': ARC[i % len(ARC)], 'role': 'body'})
+            if i == 1 and len(body) >= 3:
+                # Mid-reel re-hook (sheet 4.3): fixed, uncited, carries no fact by construction.
+                ls.append({'n': 0, 'text': REHOOK, 'claims': [], 'emotion': 'curious', 'role': 'rehook'})
+        return ls
+    # First hook candidate that keeps every topic word alive (a hook built from the claim that carries the
+    # topic words would otherwise take them out of the script).
+    lines = None
+    for cand, also in candidates:
+        ls = build(cand, also)
+        if not [w for w in content_drift.check_topic(research.get('topic', ''), ls) if w not in SAFE_TOPIC_QUESTIONS]:
+            lines = ls
+            break
+    if lines is None:
+        lines = build(*candidates[-1])
+
+    # Topic coverage: the drift topic check requires every topic word somewhere in the
+    # script. Words already covered by cited quote lines are fine. A word no quote
+    # supports must be a bare intensifier (ever/never/really), which an uncited QUESTION
+    # may carry; anything factual (numbers, nouns) means the pack topic outruns its
+    # evidence: fail loudly instead of smuggling it into an exempt line.
+    import content_drift
+    missing = content_drift.check_topic(research.get('topic', ''), lines)
+    if missing:
+        questions = [SAFE_TOPIC_QUESTIONS[w] for w in missing if w in SAFE_TOPIC_QUESTIONS]
+        unsupported = [w for w in missing if w not in SAFE_TOPIC_QUESTIONS]
+        if unsupported:
+            raise SystemExit('Composer: topic words unsupported by any quote, fix the fact pack topic or its sources: ' + ', '.join(unsupported))
+        lines.append({'n': 0, 'text': ' '.join(questions), 'claims': [],
+                      'emotion': 'curious', 'role': 'takeaway'})
+    # Fixed sign-off, word for word, always last, uncited (sheet 4.7 + pk's standing
+    # CTA rule 2026-11-27). It asserts nothing, so a topic claim can never enter the
+    # script uncited (regression guard, main 2026-11-29).
+    lines.append({'n': 0, 'text': SIGNOFF, 'claims': [], 'emotion': 'curious', 'role': 'takeaway'})
+    for i, l in enumerate(lines, 1):
+        l['n'] = i
+    return {'lines': lines, 'pronunciations': {}}
+
+
+def _selftest():
+    """Regression (main 2026-11-29): unsupported topic content must never enter a script."""
+    import copy
+    base = {'topic': 'The largest quake ever recorded',
+            'claims': [
+                {'id': 'c1', 'text': 'The largest recorded quake was a magnitude 9.5 in Chile.',
+                 'sources': [{'quote': 'The largest recorded quake was a magnitude 9.5 in Chile.'}]},
+                {'id': 'c2', 'text': 'About 500 quakes happen each year.',
+                 'sources': [{'quote': 'About 500 quakes happen each year.'}]}]}
+    s = compose(copy.deepcopy(base))
+    import content_drift
+    assert not content_drift.check_lines(s['lines'], base['claims']), 'drift in supported fixture'
+    assert not content_drift.check_topic(base['topic'], s['lines']), 'topic uncovered in supported fixture'
+    for bad in ('The largest 9.9 quake ever recorded', 'The largest volcano quake ever recorded'):
+        b = copy.deepcopy(base); b['topic'] = bad
+        try:
+            compose(b)
+        except SystemExit:
+            pass
+        else:
+            raise AssertionError('unsupported topic passed: ' + bad)
+    # numbers in the script must come from quotes only
+    for l in s['lines']:
+        if l['claims']:
+            pool = ' '.join(c['text'] + ' ' + c['sources'][0]['quote'] for c in base['claims'] if c['id'] in l['claims'])
+            import re
+            for n in re.findall(r'\d+(?:\.\d+)?', l['text']):
+                assert n in pool, 'unsourced number in line %s' % l['n']
+    # hook picker (pk 2026-11-29): headline number over date/year, never a glue-only fragment, any story type
+    def Q(i, x): return {'id': i, 'text': x, 'sources': [{'quote': x}]}
+    s2 = compose({'topic': 'The bridge carries traffic', 'claims': [
+        Q('c1', 'The bridge opened to traffic on June 3, 2009, after six years of work.'),
+        Q('c2', 'It carries up to 80,000 vehicles every day.'), Q('c3', 'The main span is the longest in the region.')]})
+    assert s2['lines'][0]['text'].startswith('Up to 80,000'), s2['lines'][0]['text']
+    s3 = compose({'topic': 'The museum reopened', 'claims': [
+        Q('c1', 'The museum reopened after a long renovation.'), Q('c2', 'Visitors can now see the restored east wing.')]})
+    assert s3['lines'][0]['text'].startswith('How about this?'), s3['lines'][0]['text']
+    assert _num_span('It was June 15, 1991, in 1978.') is None
+    print('fact_composer selftest OK')
+
+
+if __name__ == '__main__':
+    _selftest()

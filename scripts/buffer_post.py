@@ -1,0 +1,142 @@
+"""Posts ONE finished reel to Buffer (TikTok only). Runs only after scripts/buffer_gate.py said allowed.
+
+Authority: pk's WhatsApp 2026-11-30 3:15 AM "Everything should be auto" and his 3:25 AM "You already have my key" (relayed by the
+parent agent), with the safeguards in assets/auto_post.json. This script adds its own fail-closed checks:
+  - the hosted URL must serve the exact local file over https (video content type, same byte size)
+  - the TikTok channel is found by service name and must be exactly one, connected, unlocked
+  - the ledger entry 'attempting' is committed to main BEFORE the post call, so a crash after the call can never cause
+    a second post or exceed the daily cap (an attempt counts toward the cap)
+  - TikTok AI label off (isAiGenerated false, aiAssisted false), caption exactly the agreed one
+Env: BUFFER_API_KEY, VIDEO, VIDEO_URL, SOURCE_RUN, DRY_CHANNEL (test only: a bogus channel id, nothing can be posted).
+"""
+import datetime
+import json
+import os
+import subprocess
+import sys
+import urllib.request
+
+API = 'https://api.buffer.com'
+TZ = datetime.timezone(datetime.timedelta(hours=5, minutes=45))
+MUTATION = ('mutation CreatePost($input: CreatePostInput!) { createPost(input: $input) { '
+            '... on PostActionSuccess { post { id status } } ... on MutationError { message } } }')
+
+
+def gql(key, query, variables=None):
+    body = {'query': query}
+    if variables is not None:
+        body['variables'] = variables
+    req = urllib.request.Request(API, data=json.dumps(body).encode(), headers={
+        'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key, 'User-Agent': 'khabar-brain'})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read())
+
+
+def pick_tiktok(channels):
+    """Exactly one connected, unlocked TikTok channel, else None."""
+    ok = [c for c in channels if c.get('service') == 'tiktok' and not c.get('isDisconnected') and not c.get('isLocked')]
+    return ok[0]['id'] if len(ok) == 1 else None
+
+
+def build_input(channel_id, caption, video_url):
+    return {'text': caption, 'channelId': channel_id, 'schedulingType': 'automatic', 'mode': 'shareNow',
+            'aiAssisted': False, 'assets': [{'video': {'url': video_url}}],
+            'metadata': {'tiktok': {'isAiGenerated': False}}}
+
+
+def check_url(url, local_path):
+    """The public URL must serve the exact file. Returns '' if fine, else the reason."""
+    if not url.startswith('https://'):
+        return 'video url is not https'
+    try:
+        req = urllib.request.Request(url, headers={'User-Agent': 'khabar-brain'})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            ctype = r.headers.get('Content-Type', '')
+            size = 0
+            while True:
+                chunk = r.read(1 << 20)
+                if not chunk:
+                    break
+                size += len(chunk)
+    except Exception as exc:
+        return 'video url not publicly fetchable: %r' % (exc,)
+    if not ctype.lower().startswith('video/'):
+        return 'video url content type is %r, not video/*' % ctype
+    if size != os.path.getsize(local_path):
+        return 'hosted file size %d differs from the local reel %d' % (size, os.path.getsize(local_path))
+    return ''
+
+
+def git(*a):
+    return subprocess.run(['git'] + list(a), capture_output=True, text=True)
+
+
+def commit_ledger(msg):
+    """Commit and push the ledger to main; retries on a push race. Returns True when pushed."""
+    git('config', 'user.name', 'khabar-brain-bot')
+    git('config', 'user.email', 'noreply@example.com')
+    git('add', '--', 'assets/posted_ledger.json')
+    if git('commit', '-m', msg).returncode != 0:
+        return False
+    for _ in range(4):
+        git('pull', '--rebase', 'origin', 'main')
+        if git('push', 'origin', 'HEAD:main').returncode == 0:
+            return True
+    return False
+
+
+def main():
+    a = os.environ
+    key, video, url, run = a['BUFFER_API_KEY'], a['VIDEO'], a['VIDEO_URL'], a['SOURCE_RUN']
+    cfg = json.load(open('assets/auto_post.json'))
+    dry = bool(a.get('DRY_CHANNEL'))
+    caption = cfg['caption']
+    why = check_url(url, video)
+    if why:
+        print('buffer_post: NOT POSTED: ' + why)
+        return 1
+    if dry:
+        channel = a['DRY_CHANNEL']
+    else:
+        orgs = gql(key, 'query{account{organizations{id}}}')['data']['account']['organizations']
+        channels = []
+        for o in orgs:
+            channels += gql(key, 'query($o: OrganizationId!){channels(input:{organizationId:$o}){id service isDisconnected isLocked}}',
+                            {'o': o['id']})['data']['channels']
+        channel = pick_tiktok(channels)
+        if not channel:
+            print('buffer_post: NOT POSTED: need exactly one connected unlocked TikTok channel')
+            return 1
+        ledger = json.load(open('assets/posted_ledger.json'))
+        ledger.setdefault('posts', []).append({'source_run': str(run), 'at': datetime.datetime.now(datetime.timezone.utc).astimezone(TZ).isoformat(),
+                                               'status': 'attempting', 'video_url': url})
+        json.dump(ledger, open('assets/posted_ledger.json', 'w'), indent=2)
+        if not commit_ledger('Ledger: attempting Buffer post for run %s' % run):
+            print('buffer_post: NOT POSTED: could not record the attempt first (fail closed)')
+            return 1
+    res = gql(key, MUTATION, {'input': build_input(channel, caption, url)})
+    data = ((res.get('data') or {}).get('createPost')) or {}
+    print('buffer_post result: ' + json.dumps({k: v for k, v in res.items() if k != 'extensions'})[:600])
+    if dry:
+        return 0 if (data.get('message') or res.get('errors')) else 3   # a bogus channel must be refused
+    if data.get('post'):
+        ledger = json.load(open('assets/posted_ledger.json'))
+        for p in ledger['posts']:
+            if str(p.get('source_run')) == str(run):
+                p.update(status='posted', post_id=data['post'].get('id'))
+        json.dump(ledger, open('assets/posted_ledger.json', 'w'), indent=2)
+        if not commit_ledger('Ledger: posted run %s to Buffer' % run):
+            print('::warning::posted, but the final ledger commit failed; the attempting entry still blocks a repeat')
+        return 0
+    print('buffer_post: Buffer refused the post: %s' % (data.get('message') or res.get('errors')))
+    ledger = json.load(open('assets/posted_ledger.json'))
+    for p in ledger['posts']:
+        if str(p.get('source_run')) == str(run) and p.get('status') == 'attempting':
+            p['status'] = 'refused'
+    json.dump(ledger, open('assets/posted_ledger.json', 'w'), indent=2)
+    commit_ledger('Ledger: Buffer refused run %s' % run)
+    return 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

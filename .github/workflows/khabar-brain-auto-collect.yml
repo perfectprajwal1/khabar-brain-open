@@ -1,0 +1,53 @@
+name: Khabar Brain Kaggle collector (cheap poll, never a second GPU job)
+'on':
+  schedule:
+    - cron: '7,27,47 * * * *'
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: auto-collect
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Safety net, a finished join with a reel but no Buffer gate run yet gets its gate run (the chain trigger can miss it)
+        run: |
+          python3 -c "import json,sys;sys.exit(0 if json.load(open('assets/auto_post.json')).get('enabled') is True else 1)" || exit 0
+          busy=$(gh run list --repo "$REPO" --workflow khabar-brain-buffer-upload.yml --status in_progress --status queued --json databaseId -q 'length' || echo 1)
+          [ "$busy" = "0" ] || { echo "a Buffer run is active"; exit 0; }
+          row=$(gh run list --repo "$REPO" --workflow khabar-brain-join-test.yml --branch main --limit 1 --json databaseId,status,conclusion,updatedAt -q '.[0]|select(.status=="completed" and .conclusion=="success" and ((.updatedAt|fromdateiso8601) > (now - 14400)))|"\(.databaseId) \(.updatedAt)"')
+          [ -n "$row" ] || { echo "no fresh finished join"; exit 0; }
+          jid=${row% *}; jat=${row#* }
+          later=$(gh run list --repo "$REPO" --workflow khabar-brain-buffer-upload.yml --limit 5 --json createdAt -q "[.[] | select((.createdAt|fromdateiso8601) > ($(date -d "$jat" +%s) - 60))] | length")
+          [ "$later" = "0" ] || { echo "a Buffer run already came after join $jid"; exit 0; }
+          mkdir -p chk && gh run download "$jid" --repo "$REPO" -n join-test -D chk || true
+          [ -s chk/draft_reel.mp4 ] || { echo "join $jid has no reel yet"; exit 0; }
+          python3 -c "import json,sys;sys.exit(1 if any(str(p.get('source_run'))=='$jid' for p in json.load(open('assets/posted_ledger.json')).get('posts',[])) else 0)" || { echo "already in the ledger"; exit 0; }
+          gh workflow run khabar-brain-buffer-upload.yml --repo "$REPO" --ref main -f source_run="$jid" -f mode=auto
+          echo "Gate run started for join $jid" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Find a join run whose Kaggle session is still pending and collect it
+        run: |
+          python3 -c "import json,sys;sys.exit(0 if json.load(open('assets/auto_post.json')).get('enabled') is True else 1)" || { echo "auto is off, nothing to collect"; exit 0; }
+          busy=$(gh run list --repo "$REPO" --workflow khabar-brain-join-test.yml --status in_progress --status queued --json databaseId -q 'length' || echo 0)
+          [ "$busy" = "0" ] || { echo "a join run is active, skipping"; exit 0; }
+          mkdir -p metas
+          for id in $(gh run list --repo "$REPO" --workflow khabar-brain-join-test.yml --branch main --limit 6 --json databaseId,createdAt,status -q '[.[] | select(.status=="completed" and ((.createdAt|fromdateiso8601) > (now - 14400)))] | .[].databaseId'); do
+            mkdir -p metas/$id
+            gh run download "$id" --repo "$REPO" -n join-test -D metas/$id || true
+          done
+          python3 scripts/pending_kaggle.py metas > pending.txt || true
+          cat pending.txt
+          top=$(head -1 pending.txt)
+          [ -n "$top" ] || { echo "nothing pending"; exit 0; }
+          gh workflow run khabar-brain-join-test.yml --repo "$REPO" --ref main -f source_run="$top" -f push=collect
+          echo "Collecting the pending Kaggle session of top run $top (no new GPU job)." | tee -a "$GITHUB_STEP_SUMMARY"

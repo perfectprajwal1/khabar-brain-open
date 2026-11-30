@@ -1,0 +1,63 @@
+name: Khabar Brain script-only test (no voice, no render, no GPU)
+on:
+  workflow_dispatch:
+    inputs:
+      fact:
+        description: fact id from assets/facts/fact_pack.json
+        default: uranus
+      mode:
+        description: 'script = script only (no voice). sample = A/B voice sample (presenter vs talking fix).'
+        default: script
+permissions:
+  contents: read
+concurrency:
+  group: script-only-test
+  cancel-in-progress: false
+jobs:
+  script:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      KB_PRIVATE_PREVIEW: '1'
+      GEMINI_TEXT_MODEL: gemini-3.1-flash-lite-preview
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Make the A/B voice sample (mode=sample)
+        if: ${{ inputs.mode == 'sample' }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          KB_TEXT_GROQ_FALLBACK: '1'
+          BRAIN_WRITER: gemini
+          BRAIN_REVIEWER: gemini
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          python scripts/tts_sample.py --fact "${{ inputs.fact }}" --out samples
+          for f in samples/voice-*.wav; do ffmpeg -y -v error -i "$f" -codec:a libmp3lame -q:a 4 "${f%.wav}.mp3"; done
+      - name: Upload the sample
+        if: ${{ inputs.mode == 'sample' && always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: tts-sample
+          path: samples
+      - name: Write the script only
+        if: ${{ inputs.mode != 'sample' }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          KB_TEXT_GROQ_FALLBACK: '1'
+          BRAIN_WRITER: gemini
+          BRAIN_REVIEWER: gemini
+        run: python scripts/brain.py script-test --fact "${{ inputs.fact }}" --lang en --min-seconds 30 --no-voice
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.mode != 'sample' && always() }}
+        with:
+          name: script-test
+          path: script-test

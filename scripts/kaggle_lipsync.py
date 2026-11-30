@@ -14,7 +14,7 @@ Exit codes: 0 done or still pending (see output done=true/false), 1 failed, 3 ca
 import base64, json, os, shutil, signal, subprocess, sys, tempfile, time
 from pathlib import Path
 
-SLUG = os.environ.get('KAGGLE_KERNEL_SLUG', 'YOUR_KAGGLE_USER/khabar-brain-lipsync')
+SLUG = 'prajwalkarkipk/khabar-brain-lipsync'
 HERE = Path(__file__).resolve().parent.parent
 
 
@@ -26,6 +26,29 @@ def kg(*args, check=True):
         sys.exit(1)
     return out
 
+
+def kernel_code(tpl, photo, audio):
+    """Inline photo+audio base64 into the template. Kaggle caps kernel source
+    at ~1MB (SaveKernel answers 400 above it), so a long voice is re-encoded
+    to mono mp3 at lower bitrates until it fits. This copy only drives the
+    lip-sync model; the final reel keeps the original artifact voice."""
+    photo64 = base64.b64encode(Path(photo).read_bytes()).decode()
+    limit = 950_000
+    fixed = len(tpl) - len('@@PHOTO@@') - len('@@AUDIO@@') + len(photo64)
+    raw = Path(audio).read_bytes()
+    b64 = base64.b64encode(raw).decode()
+    if fixed + len(b64) <= limit:
+        return tpl.replace('@@PHOTO@@', photo64).replace('@@AUDIO@@', b64)
+    for kbps in (64, 48, 32, 24):
+        tmp = Path(tempfile.mkdtemp()) / 'voice-small.mp3'
+        subprocess.run(['ffmpeg', '-y', '-i', str(audio), '-ac', '1', '-ar', '16000',
+                        '-b:a', f'{kbps}k', str(tmp)], check=True, capture_output=True)
+        b64 = base64.b64encode(tmp.read_bytes()).decode()
+        if fixed + len(b64) <= limit:
+            print(f'voice re-encoded for the kernel only: {len(raw)} -> {len(tmp.read_bytes())} bytes at {kbps}k mono (final reel keeps the original voice)', flush=True)
+            return tpl.replace('@@PHOTO@@', photo64).replace('@@AUDIO@@', b64)
+    print('Voice too large for a Kaggle kernel even at 24k mono; refusing to push.')
+    sys.exit(1)
 
 def gh_out(done):
     f = os.environ.get('GITHUB_OUTPUT')
@@ -74,7 +97,7 @@ def main():
     if '--collect' in sys.argv:
         st = status()
         print('collect: kernel status', st, flush=True)
-        if st == 'COMPLETE':
+        if st == 'COMPLETE' or '--force' in sys.argv:   # --force: try the output download even if the status call lags (read-only)
             finish(outdir)
             return
         if st in ('QUEUED', 'RUNNING'):
@@ -94,8 +117,7 @@ def main():
         print('Could not read kernel status, stopping.')
         sys.exit(1)
     tpl = (HERE / 'kaggle' / 'lipsync_template.py').read_text()
-    code = tpl.replace('@@PHOTO@@', base64.b64encode(Path(photo).read_bytes()).decode()) \
-              .replace('@@AUDIO@@', base64.b64encode(Path(audio).read_bytes()).decode())
+    code = kernel_code(tpl, photo, audio)
     d = Path(tempfile.mkdtemp())
     (d / 'khabar-brain-lipsync.py').write_text(code)
     (d / 'kernel-metadata.json').write_text(json.dumps({

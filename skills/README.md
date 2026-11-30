@@ -15,4 +15,8 @@ Each file is the rule text the brain feeds to its model for one role. The brain 
 | Caption director | caption-director | scripts/compose_split.py |
 | trend-scout | trend-scout | not used while topics come from the source pack |
 
-Quality bar: the rules here come from the project plan and an earlier working voice setup (tone wording, caption style). No outside prompt text was copied.
+Quality bar reuse: the earlier KM renderer was read read-only at commit 1e1efa5. That commit has no written prompt or rule files (its producer and prompt scripts are not in it), so the rules here come from the copied km helpers (tts.py loudness chain, tone wording, caption style) and the project plan, not from km prompt text.
+
+## Reviewed motion/writing references
+
+`reel-direction` is now loaded into English writing, English humanizing and icon-director prompts. It adapts reviewed MIT references, stored with licences and commit/hash provenance under `skills/vendor/`. Upstream snapshots are not automatically executed or loaded wholesale. `visual_events.json` is a deterministic 1.8-second editorial plan produced with word timings; renderers must implement it, not claim a plan alone changed a video. Pinned scripts remain unchanged and bypass writing/humanizing as before. No extra model request is added.

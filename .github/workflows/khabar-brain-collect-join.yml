@@ -1,0 +1,58 @@
+name: Khabar Brain collect and join
+'on':
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: 'Run id of the draft-reel run whose Kaggle session is still queued or done. Its saved draft (voice) and top half are reused. No brain, no model calls, no new GPU job.'
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  collect-join:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: kaggle-lipsync
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+          run-id: ${{ inputs.source_run }}
+          github-token: ${{ github.token }}
+          pattern: '{draft,demo-top}'
+      - run: python -m pip install --disable-pip-version-check kaggle==2.2.5 six
+      - name: Collect the existing Kaggle session (never pushes, never cancels)
+        id: ls
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: python scripts/kaggle_lipsync.py assets/face/photo.jpg parts/draft/voice.mp3 kaggle_out --collect --force
+      - name: Install join tools
+        if: steps.ls.outputs.done == 'true'
+        run: |
+          python3.11 --version >/dev/null 2>&1 || true
+          python -m pip install --disable-pip-version-check pillow==12.3.0 faster-whisper==1.2.1 numpy==2.2.6 onnxruntime==1.23.2 av==17.1.0 tokenizers==0.23.3 ctranslate2==4.9.1
+          sudo apt-get update && sudo apt-get install -y fonts-noto-color-emoji libraqm0
+          if ! command -v ffmpeg >/dev/null 2>&1; then sudo apt-get install -y ffmpeg; fi
+      - name: Join
+        if: steps.ls.outputs.done == 'true'
+        run: |
+          D=parts/draft
+          python scripts/align_words.py $D/voice.mp3 $D/words.json $D/words_aligned.json || cp $D/words.json $D/words_aligned.json
+          python scripts/compose_split.py parts/demo-top/demo_top.mp4 kaggle_out/lipsync.mp4 $D/voice.mp3 "-" draft_reel.mp4 --words $D/words_aligned.json --icons $D/icons.json
+          python validator/validate_reel.py draft_reel.mp4 --voice $D/voice.mp3 --out reel_validation.json
+          ffmpeg -v error -xerror -i draft_reel.mp4 -f null -
+      - uses: actions/upload-artifact@v4
+        if: steps.ls.outputs.done == 'true'
+        with:
+          name: draft-reel
+          path: |
+            draft_reel.mp4
+            reel_validation.json
+          retention-days: 7

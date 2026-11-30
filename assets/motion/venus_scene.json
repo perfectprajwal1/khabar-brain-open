@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "title": "Venus: spin vs orbit",
+  "theme": "red-gradient",
+  "claims": [
+    "c1",
+    "c2",
+    "c3",
+    "c4"
+  ],
+  "beats": [
+    {
+      "line": 1,
+      "trigger": "Venus",
+      "preset": "iconPop",
+      "asset": "planet",
+      "claims": [
+        "c1"
+      ],
+      "label": "A year before one spin."
+    },
+    {
+      "line": 2,
+      "trigger": "243",
+      "preset": "stampSlam",
+      "asset": "clock",
+      "claims": [
+        "c1"
+      ],
+      "label": "Spin once: 243 Earth days"
+    },
+    {
+      "line": 3,
+      "trigger": "225",
+      "preset": "iconPop",
+      "asset": "sun",
+      "claims": [
+        "c1"
+      ],
+      "label": "Orbit: 225 Earth days"
+    },
+    {
+      "line": 4,
+      "trigger": "backward,",
+      "preset": "cardSlide",
+      "asset": "arrows-counter-clockwise",
+      "claims": [
+        "c3",
+        "c4"
+      ],
+      "label": "Spins backwards. Solar day: 117 Earth days"
+    },
+    {
+      "line": 5,
+      "trigger": "clocks.",
+      "preset": "iconPop",
+      "asset": "clock",
+      "claims": [
+        "c1",
+        "c4"
+      ],
+      "label": "Spin day and solar day differ."
+    },
+    {
+      "line": 6,
+      "trigger": "Which",
+      "preset": "cardSlide",
+      "asset": "seal-check",
+      "claims": [],
+      "label": "Which clock is your day?"
+    }
+  ],
+  "source": {
+    "publisher": "NASA / science.nasa.gov",
+    "quote": "243 Earth days long ... which takes only 225 Earth days",
+    "url": "https://science.nasa.gov/venus/venus-facts/",
+    "start": 17
+  },
+  "face_mode": "static-preview",
+  "closing": "Which clock would you call a day?"
+}

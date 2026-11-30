@@ -1,0 +1,32 @@
+name: card-grow
+# Autogrow (pk 2026-11-26 "Autogrow"): a recorded card request becomes a REVIEWED PR.
+# Nothing unreviewed goes into a reel: this workflow never pushes to main and never merges.
+on:
+  workflow_dispatch:
+    inputs:
+      request_json:
+        description: 'Contents of a card-request.json artifact from a run'
+        required: true
+permissions:
+  contents: write      # branches only; branch protection on main still applies
+  pull-requests: write
+jobs:
+  grow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Write the card request
+        run: mkdir -p draft && printf '%s' '${{ inputs.request_json }}' > draft/card-request.json
+      - name: Grow the template and open a review PR
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          KB_TEXT_GROQ_FALLBACK: '1'
+          BRAIN_WRITER: gemini
+          BRAIN_REVIEWER: gemini
+        run: python scripts/card_grow.py draft/card-request.json

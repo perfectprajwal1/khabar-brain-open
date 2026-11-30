@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "title": "Octopus: three hearts",
+  "theme": "red-gradient",
+  "claims": [
+    "c1",
+    "c2",
+    "c3"
+  ],
+  "beats": [
+    {
+      "line": 1,
+      "trigger": "octopus",
+      "preset": "iconPop",
+      "asset": "heart",
+      "claims": [
+        "c1"
+      ],
+      "label": "Three hearts"
+    },
+    {
+      "line": 2,
+      "trigger": "Two",
+      "preset": "cardSlide",
+      "asset": "drop",
+      "claims": [
+        "c2"
+      ],
+      "label": "Two hearts: blood to the gills"
+    },
+    {
+      "line": 3,
+      "trigger": "third",
+      "preset": "iconPop",
+      "asset": "heart",
+      "claims": [
+        "c2"
+      ],
+      "label": "Third heart: blood to the body"
+    },
+    {
+      "line": 4,
+      "trigger": "copper-based,",
+      "preset": "strikeThrough",
+      "asset": "drop",
+      "claims": [
+        "c3"
+      ],
+      "label": "Copper-based blood, not iron",
+      "rejection": "IRON-BASED BLOOD"
+    },
+    {
+      "line": 5,
+      "trigger": "different",
+      "preset": "iconPop",
+      "asset": "info",
+      "claims": [
+        "c3"
+      ],
+      "label": "Different from human blood"
+    },
+    {
+      "line": 6,
+      "trigger": "Follow",
+      "preset": "cardSlide",
+      "asset": "seal-check",
+      "claims": [],
+      "label": "Source check"
+    }
+  ],
+  "source": {
+    "publisher": "NWF / nwf.org",
+    "quote": "Octopuses have three functioning hearts",
+    "url": "https://www.nwf.org/Educational-Resources/Wildlife-Guide/Invertebrates/Octopuses"
+  },
+  "face_mode": "static-preview",
+  "closing": "Three hearts. Different jobs."
+}

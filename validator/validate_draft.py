@@ -12,6 +12,18 @@ ALLOWED_LATIN = ['Bitwarden', 'Google', 'Gmail', 'Ctrl', 'Wi-Fi', 'WiFi', 'PDF',
 UA = {'User-Agent': 'Mozilla/5.0 (khabar-brain validator)'}
 
 
+def unsupported_line_numbers(errors):
+    """pk 2026-11-26 auto-fix: the line numbers to drop when EVERY error is 'line cites no claim ids'.
+    Returns an empty set unless all errors are that family (any other error means no auto-fix)."""
+    bad = set()
+    for e in errors:
+        m = re.search(r'line (\d+) has no claim ids', e)
+        if not m:
+            return set()
+        bad.add(int(m.group(1)))
+    return bad
+
+
 def dom(u):
     h = (urlparse(u).hostname or '').lower()
     return h[4:] if h.startswith('www.') else h
@@ -22,26 +34,22 @@ def reg(d):
     return '.'.join(p[-3:]) if len(p) >= 3 and p[-2] in ('co', 'com', 'org', 'gov', 'ac') else '.'.join(p[-2:])
 
 
-def reachable(u):
-    try:
-        with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=15) as r:
-            return r.status < 400, str(r.status)
-    except urllib.error.HTTPError as e:
-        return e.code in (401, 403, 405, 429), str(e.code)   # bot-blocked pages exist; 404/410 do not
-    except Exception as e:
-        return False, type(e).__name__
-
-
-def validate(research, lines, hook, plan, styles, icons, pages=None):
+def validate(research, lines, hook, plan, styles, icons, pages=None, lang='ne', long_form=False):
     E, W = [], []
     claims = research.get('claims', [])
     ids = {c.get('id') for c in claims}
+    first = lines[0] if lines else {}
+    if first.get('claims'):
+        claim_txt = ' '.join(c.get('text', '') for c in claims if c.get('id') in first['claims'])
+        if re.search(r'\d', claim_txt) and not re.search(r'\d', first.get('text', '')):
+            E.append('Hook cites a numbered claim but says no number: the number is the hook')
     pages = pages or []
     ptext = {x['url']: re.sub(r'\s+', ' ', x['text']).lower() for x in pages}
     if not pages:
         E.append('no fetched source pages: sources are unverified')
-    if not (2 <= len(claims) <= 5):
-        E.append(f'expected 2 to 5 claims, got {len(claims)}')
+    max_claims=8 if long_form else 5
+    if not (2 <= len(claims) <= max_claims):
+        E.append(f'expected2 to{max_claims} claims, got {len(claims)}')
     blob = (research.get('topic', '') + ' ' + ' '.join(c.get('text', '') for c in claims) + ' ' + ' '.join(l['text'] for l in lines)).lower()
     for b in BAD:
         if b in blob:
@@ -49,8 +57,14 @@ def validate(research, lines, hook, plan, styles, icons, pages=None):
     for c in claims:
         srcs = c.get('sources', [])
         pubs = {reg(dom(s.get('url', ''))) for s in srcs}
-        if len(pubs) < 2:
-            E.append(f"claim {c.get('id')}: needs quotes from 2 different publishers, has {len(pubs)}")
+        from fact_rules import required_sources,strong_source,check_fact,single_nasa
+        needed=required_sources(c.get('text',''))
+        if len(pubs)<needed and not single_nasa(srcs):E.append(f"claim {c.get('id')}: needs {needed} different publishers")
+        fe,_=check_fact({'topic':research.get('topic',''),'claim':c.get('text',''),'sources':[{'org':s.get('publisher',''),'url':s.get('url',''),'quotes':[s.get('quote','')]} for s in srcs]}, {x['url']:{'status':'ok','text':x['text']} for x in pages})
+        from preview_policy import split
+        from fact_rules import numbers
+        fe,fw=split(fe,numeric=bool(numbers(c.get('text',''))),context='evidence')
+        E.extend(f"claim {c.get('id')}: {e}" for e in fe);W.extend(fw)
         for s in srcs:
             u, q = s.get('url', ''), re.sub(r'\s+', ' ', s.get('quote', '')).strip().lower()
             if u not in ptext:
@@ -61,16 +75,21 @@ def validate(research, lines, hook, plan, styles, icons, pages=None):
                 E.append(f"claim {c.get('id')}: quote from {dom(u)} does not appear in the fetched page text")
     used = set()
     n = len(lines)
-    if not (4 <= n <= 7):
-        E.append(f'script has {n} lines, expected 4 to 7')
+    min_lines,max_lines=(8,10) if long_form else (4,7)
+    if not (min_lines <= n <= max_lines):
+        E.append(f'script has {n} lines, expected {min_lines} to {max_lines}')
     words = sum(len(l['text'].split()) for l in lines)
-    if not (30 <= words <= 75):
-        E.append(f'script has {words} words, expected about 45 to 55 (30 to 75 allowed)')
+    low,high=(75,95) if long_form else (35,70) if lang=='en' else (30,75)
+    if not low <= words <= high:
+        E.append(f'script has {words} words, expected {low} to {high}')
     for l in lines:
         stripped = l['text']
         for term in ALLOWED_LATIN:       # exact product/UI names may stay in Latin; everything else must be Devanagari
             stripped = re.sub(r'(?<![A-Za-z])' + re.escape(term) + r'(?![A-Za-z])', ' ', stripped)
-        if re.search(r'[A-Za-z]{3,}', stripped):
+        if lang == 'en':
+            if re.search(r'[\u0900-\u097F]', l['text']):
+                E.append(f"line {l['n']} contains Devanagari but the reel language is English")
+        elif re.search(r'[A-Za-z]{3,}', stripped):
             E.append(f"line {l['n']} contains Latin letters outside the allowed product/UI names (captions/voice need Devanagari)")
         if l['emotion'] not in styles:
             E.append(f"line {l['n']}: unknown emotion {l['emotion']}")
@@ -78,6 +97,8 @@ def validate(research, lines, hook, plan, styles, icons, pages=None):
             used.add(cid)
             if cid not in ids:
                 E.append(f"line {l['n']} cites unknown claim {cid}")
+        if lang == 'en' and not l['claims'] and l['n'] not in (1, n):
+            E.append(f"line {l['n']} has no claim ids but is not the hook or the closing line (unsupported extra statement)")
         if l.get('role') == 'body' and not l['claims']:
             E.append(f"body line {l['n']} has no claim ids (unsupported factual line)")
     for c in ids - used:
@@ -88,10 +109,12 @@ def validate(research, lines, hook, plan, styles, icons, pages=None):
         E.append('hook marked misleading: ' + str(hook.get('misleading_reason', '')))
     if hook.get('total', 0) < 7:
         E.append(f"hook score {hook.get('total')}/10 is below 7")
-    if len(lines[0]['text'].split()) > 14:
-        E.append('hook is longer than 14 words')
+    if len(lines[0]['text'].split()) > (12 if lang == 'en' else 14):
+        E.append('hook is longer than %d words' % (12 if lang == 'en' else 14))
     for x in plan.get('popups', []):
         if x.get('icon') not in icons['icons']:
             E.append(f"popup icon not in licensed list: {x.get('icon')}")
     W.append('Topic comes from a curated list, not a measured trend. The validator checks the evidence trail and format, not truth. A human reviews the draft.')
+    from preview_policy import split
+    E,extra=split(E);W.extend(extra)
     return {'ok': not E, 'errors': E, 'warnings': W}

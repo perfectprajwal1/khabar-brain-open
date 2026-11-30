@@ -1,0 +1,50 @@
+{
+  "source": "Pixabay Music, hand-reviewed via browser on 2026-11-25 (Pixabay has no music API)",
+  "license": "Pixabay Content License",
+  "license_url": "https://pixabay.com/service/license-summary/",
+  "review_rule": "Every track page was checked for a Content ID Registered badge; only tracks WITHOUT it are listed. AI-flagged tracks were avoided.",
+  "tracks": [
+    {
+      "mood": "curious",
+      "title": "Who Ate The Cookies",
+      "contributor": "Creators",
+      "pixabay_id": "223665",
+      "page_url": "https://pixabay.com/music/cartoons-who-ate-the-cookies-funny-playful-comedy-kids-music-223665/",
+      "cdn_url": "https://cdn.pixabay.com/audio/2024/07/11/audio_04a3ba6ab2.mp3",
+      "file": "music/curious-who-ate-the-cookies-223665.mp3",
+      "sha256": "4f50a590cd415c588982d993b67d9f85affc2f9aba73fec68967fc717048f8b7",
+      "duration_seconds": 105,
+      "content_id_registered": false,
+      "reviewed": "2026-11-25 browser review: no Content ID badge, 'Free for use under the Pixabay Content License' on track page",
+      "credit": "Who Ate The Cookies by Creators via Pixabay. Source: https://pixabay.com/music/cartoons-who-ate-the-cookies-funny-playful-comedy-kids-music-223665/ . License: Pixabay Content License https://pixabay.com/service/license-summary/ . Edited: excerpt/loop, gain, fades and narration ducking."
+    },
+    {
+      "mood": "bright",
+      "title": "Happy Funny Adventure (Happy Place)",
+      "contributor": "BombinSound",
+      "pixabay_id": "631762",
+      "page_url": "https://pixabay.com/music/upbeat-happy-funny-adventure-happy-place-631762/",
+      "cdn_url": "https://cdn.pixabay.com/audio/2026/11/04/audio_daedaf4f9a.mp3",
+      "file": "music/bright-happy-funny-adventure-631762.mp3",
+      "sha256": "df5cb91f99efc19a4d86083c7a26017cb06b437494f2d3b275fcb579c106729d",
+      "duration_seconds": 74,
+      "content_id_registered": false,
+      "reviewed": "2026-11-25 browser review: no Content ID badge, 'Free for use under the Pixabay Content License' on track page",
+      "credit": "Happy Funny Adventure (Happy Place) by BombinSound via Pixabay. Source: https://pixabay.com/music/upbeat-happy-funny-adventure-happy-place-631762/ . License: Pixabay Content License https://pixabay.com/service/license-summary/ . Edited: excerpt/loop, gain, fades and narration ducking."
+    },
+    {
+      "mood": "technology",
+      "title": "Digital Technology",
+      "contributor": "AtlasAudio",
+      "pixabay_id": "617560",
+      "page_url": "https://pixabay.com/music/corporate-digital-technology-617560/",
+      "cdn_url": "https://cdn.pixabay.com/audio/2026/10/08/audio_8c0003cff3.mp3",
+      "file": "music/technology-digital-technology-617560.mp3",
+      "sha256": "28789ae78ba96c1685cc301c8134711eb6fbf08fb9e06eab2a97505b12913432",
+      "duration_seconds": 156,
+      "content_id_registered": false,
+      "reviewed": "2026-11-25 browser review: no Content ID badge, 'Free for use under the Pixabay Content License' on track page",
+      "credit": "Digital Technology by AtlasAudio via Pixabay. Source: https://pixabay.com/music/corporate-digital-technology-617560/ . License: Pixabay Content License https://pixabay.com/service/license-summary/ . Edited: excerpt/loop, gain, fades and narration ducking."
+    }
+  ]
+}

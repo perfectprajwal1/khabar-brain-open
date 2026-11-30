@@ -1,0 +1,38 @@
+name: MIT Lottie fresh-fetch smoke test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: One immutable animation plus its MIT licence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import os,json,base64,urllib.request,urllib.error,pathlib,hashlib
+          out=pathlib.Path('lottie-review');out.mkdir()
+          headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'User-Agent':'KhabarBrain/1.0','Accept':'application/vnd.github+json'}
+          def get(path):
+            try:
+              with urllib.request.urlopen(urllib.request.Request('https://api.github.com/repos/useAnimations/react-useanimations/'+path,headers=headers),timeout=30) as r:return json.load(r)
+            except urllib.error.HTTPError as e:raise SystemExit('HTTP '+str(e.code)+'; stopped without retry') from None
+          commit=get('commits/main')['sha']
+          rows=[]
+          for name in ['LICENSE','icons/clock.json']:
+            data=get('contents/'+name+'?ref='+commit);raw=base64.b64decode(data['content'])
+            if len(raw)>1000000:raise SystemExit('Asset too large')
+            target=out/pathlib.Path(name).name;target.write_bytes(raw)
+            rows.append(dict(path=name,sha256=hashlib.sha256(raw).hexdigest(),commit=commit,source=data['html_url']))
+          animation=json.loads((out/'clock.json').read_text())
+          if not all(k in animation for k in ['layers','fr','ip','op']):raise SystemExit('Not native Lottie')
+          if 'MIT License' not in (out/'LICENSE').read_text():raise SystemExit('Unexpected licence')
+          (out/'provenance.json').write_text(json.dumps(rows,indent=2));print('Fetched one clock animation and MIT licence at immutable commit; no asset code executed')
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mit-lottie-clock-review
+          path: lottie-review/
+          retention-days: 1

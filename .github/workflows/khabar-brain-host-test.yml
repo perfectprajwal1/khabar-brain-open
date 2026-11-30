@@ -1,0 +1,31 @@
+name: Khabar Brain host test (blank 1 s clip, no reel, nothing posted)
+'on':
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make a blank test clip named like a finished reel
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          mkdir t
+          ffmpeg -y -f lavfi -i color=c=black:s=1080x1920:d=1 -pix_fmt yuv420p -movflags +faststart t/draft_reel.mp4
+      - name: Host it and check what the public URL serves
+        id: host
+        env:
+          OPEN_DEPLOY_KEY: ${{ secrets.OPEN_DEPLOY_KEY }}
+        run: bash scripts/host_reel.sh t/draft_reel.mp4 "${{ github.run_id }}"
+      - name: Verify with the same check Buffer post uses
+        env:
+          U: ${{ steps.host.outputs.url }}
+        run: |
+          python3 -c "
+          import os,sys
+          sys.path.insert(0,'scripts')
+          import buffer_post as b
+          r=b.check_url(os.environ['U'],'t/draft_reel.mp4'); print('check_url:',repr(r)); sys.exit(1 if r else 0)"
+          echo "hosted: $U" >> "$GITHUB_STEP_SUMMARY"

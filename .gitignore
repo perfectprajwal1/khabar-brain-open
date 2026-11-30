@@ -22,3 +22,5 @@ public/sfx/*.wav
 *.mp4
 *.mkv
 __pycache__/
+
+public/reviewed-stock/

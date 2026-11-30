@@ -1,0 +1,109 @@
+"""Gate for the automatic Buffer upload. Pure checks, no network.
+
+pk (WhatsApp 2026-11-30 3:15 AM, "Everything should be auto") replaced the per-reel "Post this"
+with automatic upload. Every safety stays. A reel is uploaded only if ALL hold:
+  - mode is 'auto' ('preview' only prints what would happen)
+  - the off switch assets/auto_post.json has enabled=true ("stop auto" sets it to false)
+  - the join run that made the reel concluded success. Its steps include the render check and the
+    quality gates, and the top run behind it passed the evidence, fact and drift gates, so a reel
+    that failed any gate never reaches here
+  - the caption is the agreed one, the TikTok AI label is 'off', the only channel is TikTok
+  - the video is 1080x1920 yuv420p, 3-180 s, under the size cap
+  - fewer than max_posts_per_day posts today (Asia/Kathmandu) in assets/posted_ledger.json, and this
+    source run was not posted before
+  - the BUFFER_API_KEY secret exists
+The gate only decides. scripts/buffer_post.py posts after hosting (scripts/host_reel.sh). Ledger entries Buffer refused do not count toward the cap; attempting and posted entries do.
+"""
+import datetime
+import json
+import os
+import subprocess
+
+MAX_BYTES = 250 * 1024 * 1024
+TZ = datetime.timezone(datetime.timedelta(hours=5, minutes=45))
+
+
+def probe(path):
+    out = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries',
+                          'stream=width,height,pix_fmt:format=duration,size', '-of', 'json', path],
+                         capture_output=True, text=True, check=True).stdout
+    j = json.loads(out)
+    s, f = j['streams'][0], j['format']
+    return {'width': int(s['width']), 'height': int(s['height']), 'pix_fmt': s.get('pix_fmt', ''),
+            'duration': float(f['duration']), 'bytes': int(f['size'])}
+
+
+def posts_today(ledger, now):
+    day = now.astimezone(TZ).date().isoformat()
+    return [p for p in ledger.get('posts', []) if str(p.get('at', ''))[:10] == day and p.get('status') != 'refused']
+
+
+def decide(mode, cfg, ledger, now, source_run, source_conclusion, caption, ai_label, channels, video, have_key):
+    """Returns (allowed, reasons). reasons lists every unmet condition."""
+    why = []
+    if mode != 'auto':
+        why.append("mode is '%s', not 'auto' (preview only)" % mode)
+    if cfg.get('enabled') is not True:
+        why.append("auto upload is switched off (assets/auto_post.json enabled is not true)")
+    if source_conclusion != 'success':
+        why.append("the join run did not conclude 'success' (a gate or render check failed, or it is unfinished)")
+    if not str(source_run).isdigit():
+        why.append('source_run is not a run id')
+    if caption != cfg.get('caption'):
+        why.append('caption is not the agreed one')
+    if ai_label != 'off' or cfg.get('ai_label') != 'off':
+        why.append("TikTok AI label setting is not 'off'")
+    if [c.strip().lower() for c in channels.split(',') if c.strip()] != ['tiktok'] or cfg.get('channels') != ['tiktok']:
+        why.append('channels must be exactly: tiktok')
+    if video:
+        if (video['width'], video['height']) != (1080, 1920):
+            why.append('video is not 1080x1920')
+        if video['pix_fmt'] not in ('yuv420p', 'yuvj420p'):
+            why.append('video pixel format is not yuv420p')
+        if not (3 <= video['duration'] <= 180):
+            why.append('video length outside 3-180 s')
+        if video['bytes'] > MAX_BYTES:
+            why.append('video is too large')
+    else:
+        why.append('no video found')
+    cap = int(cfg.get('max_posts_per_day', 3))
+    if len(posts_today(ledger, now)) >= cap:
+        why.append('daily cap of %d posts reached' % cap)
+    if any(str(p.get('source_run')) == str(source_run) for p in ledger.get('posts', [])):
+        why.append('this reel was already posted')
+    if not have_key:
+        why.append('BUFFER_API_KEY secret is not set on this repo')
+    return (not why), why
+
+
+def main():
+    a = os.environ
+    cfg = json.load(open('assets/auto_post.json'))
+    ledger = json.load(open('assets/posted_ledger.json'))
+    path = a.get('VIDEO', 'reel/draft_reel.mp4')
+    video = None
+    if os.path.exists(path):
+        try:
+            video = probe(path)
+        except Exception as exc:   # fail closed: an unreadable video is never uploaded
+            print('probe failed: %r' % (exc,))
+    allowed, why = decide(a.get('MODE', 'preview'), cfg, ledger, datetime.datetime.now(datetime.timezone.utc),
+                          a.get('SOURCE_RUN', ''), a.get('SOURCE_CONCLUSION', ''), a.get('CAPTION', cfg.get('caption')),
+                          a.get('AI_LABEL', cfg.get('ai_label')), a.get('CHANNELS', 'tiktok'), video, bool(a.get('HAVE_KEY')))
+    lines = ['## Buffer upload %s' % ('ALLOWED' if allowed else 'NOT POSTED'),
+             'source run: %s (conclusion: %s)' % (a.get('SOURCE_RUN', ''), a.get('SOURCE_CONCLUSION', '')),
+             'video: %s' % json.dumps(video), 'caption: %s' % a.get('CAPTION', cfg.get('caption')),
+             'TikTok AI label: %s' % a.get('AI_LABEL', cfg.get('ai_label')), 'posts today: %d of %s' % (len(posts_today(ledger, datetime.datetime.now(datetime.timezone.utc))), cfg.get('max_posts_per_day'))]
+    lines += ['unmet: ' + w for w in why]
+    text = '\n'.join(lines)
+    print(text)
+    f = a.get('GITHUB_STEP_SUMMARY')
+    if f:
+        open(f, 'a').write(text + '\n')
+    o = a.get('GITHUB_OUTPUT')
+    if o:
+        open(o, 'a').write('allowed=%s\n' % ('true' if allowed else 'false'))
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,9 @@
+{
+ "source":"user supplied 28.067s reel",
+ "gap_definition":"No new major card/scene, excluding captions, talking face and progress line. Approximate manual frame review, not scene-cut ground truth.",
+ "long_holds":[{"start":4,"end":11,"note":"Same main cards; numeric/voice emphasis continues"},{"start":13,"end":23,"note":"Same backward stamp scene, static icon swaps around 17 and 21"},{"start":24,"end":28,"note":"Source page/end scene, small page movement"}],
+ "new_emphasis_cadence_seconds":1.8,
+ "future_broll_slots":[{"start":5.6,"end":6.8,"query":"Venus orbit animation","status":"empty, exact contextual match required, label illustrative"},{"start":16.4,"end":17.6,"query":"Venus retrograde rotation animation","status":"empty, reject generic Earth spin or wrong rotation"}],
+ "pixabay_status":"HTTP 403 on approved attempt and one retry, no clip downloaded",
+ "audio":"original stream copied; no silence removed"
+}

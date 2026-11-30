@@ -1,0 +1,66 @@
+name: Khabar Brain Buffer upload (automatic, gated)
+'on':
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: 'Run id of the finished join-test run that holds the reel.'
+        type: string
+        required: true
+      mode:
+        description: 'auto uploads only if every gate passes. preview only shows what would happen.'
+        type: string
+        required: true
+        default: 'preview'
+permissions:
+  contents: write   # only the posted ledger (assets/posted_ledger.json) is committed
+  actions: read
+concurrency:
+  group: buffer-upload
+  cancel-in-progress: false
+jobs:
+  buffer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install ffmpeg (runner image has no ffprobe)
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Read the join run's conclusion
+        id: src
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "conclusion=$(gh run view ${{ inputs.source_run }} --repo ${{ github.repository }} --json conclusion -q .conclusion)" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          path: reel
+          run-id: ${{ inputs.source_run }}
+          github-token: ${{ github.token }}
+          name: join-test
+      - name: Gate (checks only, no network)
+        id: gate
+        env:
+          MODE: ${{ inputs.mode }}
+          SOURCE_RUN: ${{ inputs.source_run }}
+          SOURCE_CONCLUSION: ${{ steps.src.outputs.conclusion }}
+          VIDEO: reel/draft_reel.mp4
+          HAVE_KEY: ${{ secrets.BUFFER_API_KEY != '' && 'yes' || '' }}
+        run: python scripts/buffer_gate.py
+      - name: Host the finished reel publicly (only after the gate allowed it; only draft_reel.mp4)
+        id: host
+        if: steps.gate.outputs.allowed == 'true'
+        env:
+          OPEN_DEPLOY_KEY: ${{ secrets.OPEN_DEPLOY_KEY }}
+        run: bash scripts/host_reel.sh reel/draft_reel.mp4 "${{ inputs.source_run }}"
+      - name: Post to Buffer (runs only when every gate condition holds and the reel is hosted)
+        if: steps.gate.outputs.allowed == 'true' && steps.host.outputs.url != ''
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          VIDEO: reel/draft_reel.mp4
+          VIDEO_URL: ${{ steps.host.outputs.url }}
+          SOURCE_RUN: ${{ inputs.source_run }}
+        run: python scripts/buffer_post.py

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""khabar-brain: topic + 2-source research -> Nepali script -> humanizer -> hook score -> icon/demo/voice plan
+"""khabar-brain: topic + 2-source research -> script (English default, --lang ne for Nepali) -> humanizer -> hook score -> icon/demo/voice plan
 -> validator -> Gemini voice. Free tier only. Any Gemini limit or error stops the whole run. No posting.
 
 Usage: brain.py OUTDIR [--topic "text"] [--voice NAME] [--no-voice]
@@ -31,6 +31,9 @@ def _die(t, v, tb):
 sys.excepthook = _die
 out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 arg = lambda n, d=None: sys.argv[sys.argv.index(n) + 1] if n in sys.argv else d
+LANG = arg('--lang', 'en')   # en (default, pk: no Nepali) or ne
+assert LANG in ('en', 'ne')
+MIN_SECONDS = float(arg('--min-seconds', '0'))
 topic_in, voice_name, no_voice = arg('--topic'), arg('--voice', gemini.TTS_VOICE), '--no-voice' in sys.argv
 STYLES = json.loads((HERE / 'assets/voice/styles.json').read_text())
 STYLES.pop('_note', None)
@@ -53,45 +56,199 @@ def summary(t):
 
 
 llm.preflight(need_tts=not no_voice)
-# 1. topic from the source pack + claims quoted from fetched pages (one request, no search grounding)
+# 1. topic: either one approved evergreen FACT (--fact ID, no research request, claims come verified from assets/facts) or the older source pack
 import datetime, sourcepack
-PACK = json.loads((HERE / 'assets/source_pack.json').read_text())['topics']
-if topic_in:
-    pick = [t for t in PACK if topic_in.lower() in (t['id'] + ' ' + t['topic']).lower()]
-    if not pick:
-        raise Stop('Topic %r is not in assets/source_pack.json. Ids: %s' % (topic_in, ', '.join(t['id'] for t in PACK)))
-    entry = pick[0]
+FACT_ID = arg('--fact')
+if FACT_ID:
+    sys.path.insert(0, str(HERE / 'validator'))
+    import fact_rules, re as _re
+    F = next((x for x in json.loads((HERE / 'assets/facts/fact_pack.json').read_text())['facts'] if x['id'] == FACT_ID), None)
+    if not F or not F.get('claims'):
+        raise Stop('Fact %r not in assets/facts/fact_pack.json or has no claims list.' % FACT_ID)
+    # Deterministic pre-flight (GLM 2026-11-29): empty or tiny source facts stop the reel
+    # before any fetch or model call. No quote, no reel.
+    if not F.get('sources'):
+        raise Stop('Fact %r has no source pages listed; no fetch, no model request made.' % FACT_ID)
+    _NL0 = (F.get('official_ledger') or F.get('nasa_ledger'))
+    if LANG == 'en' and _NL0 is not None:
+        _quotes = _NL0.get('quotes') or []
+        if len(_quotes) < 2 or any(not isinstance(q, str) or len(q.strip()) < 20 for q in _quotes):
+            raise Stop('UNVERIFIED fact %s: source facts empty or tiny (%d quotes); no model request made.' % (FACT_ID, len(_quotes)))
+    pages, pg = [], {}
+    for s in F['sources']:
+        try:
+            raw = sourcepack.get(s['url'])
+        except Exception as exc:
+            raise Stop('UNVERIFIED fact %s: source fetch failed for %s (%s); no model request made.' % (FACT_ID, s['url'], type(exc).__name__))
+        t = sourcepack.T(); t.feed(raw)
+        txt = _re.sub(r'\s+', ' ', ' '.join(sourcepack.norm(x) for x in ''.join(t.o).split('\n') if len(sourcepack.norm(x)) > 25))
+        pg[s['url']] = {'status': 'ok', 'text': txt}; pages.append({'publisher': s['org'], 'url': s['url'], 'text': txt})
+    for c in F['claims']:      # every claim must pass the strict fact rules against the live pages, before any model request
+        E, W = fact_rules.check_fact({'topic': F['topic'], 'claim': c['text'], 'sources': c['sources']}, pg)
+        if E:
+            raise Stop('Fact claim %s failed the live source check, no model request made: %s' % (c['id'], '; '.join(E)))
+    research = {'topic': F['topic'], 'why_useful': 'evergreen science fact', 'do_not_state': F.get('do_not_state', []),
+                'claims': [{'id': c['id'], 'text': c['text'], 'sources': [{'publisher': s['org'], 'url': s['url'], 'quote': s['quotes'][0]} for s in c['sources']]} for c in F['claims']],
+                '_llm': {'note': 'no research request, claims verified by fact_rules against live pages'}}
+    entry = {'id': 'fact:' + FACT_ID, 'topic': F['topic'], 'demo_query': ''}
+
+    research['signal'] = {'platform': 'fact pack (curated, 2 independent sources per claim)', 'region': 'global', 'metric': 'none', 'scope': 'none'}
+    research['demo_query'] = ''
+    research['nepali_terms'] = F.get('nepali_terms', {})
+    save('pack.json', {'topic': F['topic'], 'pages': pages}); save('research.json', research)
+    print('fact research ok (no model request):', F['topic'], flush=True)
 else:
-    entry = PACK[datetime.date.today().toordinal() % len(PACK)]
-pages = sourcepack.fetch_topic(entry)
-save('pack.json', {'topic': entry['topic'], 'pages': pages})
-p = f"""You are the research ledger for short Nepali explainer reels on useful digital skills for Nepali students and early-career workers.
-{sk('source-ledger')}
-Topic: {entry['topic']}
-You may ONLY use facts that appear in the page texts below. Do not use outside knowledge, do not invent URLs, dates or numbers.
-Write exactly 3 small, concrete claims for the reel. Each claim needs a supporting quote from EACH of the 2 pages (different publishers). A quote must be copied VERBATIM from that page's text (20 to 220 characters, no edits, no ellipsis).
-Pages:
-{json.dumps([{'publisher': x['publisher'], 'url': x['url'], 'text': x['text']} for x in pages], ensure_ascii=False)}
-Reply ONLY JSON: {{"topic":"{entry['topic']}","why_useful":"...","claims":[{{"id":"c1","text":"claim in English","sources":[{{"publisher":"...","url":"exact page url given above","quote":"verbatim quote"}}]}}],"local_fit_inference":"separate inference for Nepali students, not a fact"}}"""
-research, m = llm.run('research', p, temperature=0.3, shape='{"topic":"","claims":[{"id":"c1","text":"","sources":[{"publisher":"","url":"","quote":""}]}]}')
-research['_llm'] = m
-research['demo_query'] = entry['demo_query']
-research['signal'] = {'platform': 'source pack (curated official pages)', 'region': 'global', 'metric': 'none, topic chosen from a curated list, not a trend', 'scope': 'none'}
-save('research.json', research)
-print('research ok:', research.get('topic'), flush=True)
+    PACK = json.loads((HERE / 'assets/source_pack.json').read_text())['topics']
+    if topic_in:
+        pick = [t for t in PACK if topic_in.lower() in (t['id'] + ' ' + t['topic']).lower()]
+        if not pick:
+            raise Stop('Topic %r is not in assets/source_pack.json. Ids: %s' % (topic_in, ', '.join(t['id'] for t in PACK)))
+        entry = pick[0]
+    else:
+        entry = PACK[datetime.date.today().toordinal() % len(PACK)]
+    pages = sourcepack.fetch_topic(entry)
+    save('pack.json', {'topic': entry['topic'], 'pages': pages})
+    p = f"""You are the research ledger for short Nepali explainer reels on useful digital skills for Nepali students and early-career workers.
+    {sk('source-ledger')}
+    Topic: {entry['topic']}
+    You may ONLY use facts that appear in the page texts below. Do not use outside knowledge, do not invent URLs, dates or numbers.
+    Write exactly 3 small, concrete claims for the reel. Each claim needs a supporting quote from EACH of the 2 pages (different publishers). A quote must be copied VERBATIM from that page's text (20 to 220 characters, no edits, no ellipsis).
+    Pages:
+    {json.dumps([{'publisher': x['publisher'], 'url': x['url'], 'text': x['text']} for x in pages], ensure_ascii=False)}
+    Reply ONLY JSON: {{"topic":"{entry['topic']}","why_useful":"...","claims":[{{"id":"c1","text":"claim in English","sources":[{{"publisher":"...","url":"exact page url given above","quote":"verbatim quote"}}]}}],"local_fit_inference":"separate inference for Nepali students, not a fact"}}"""
+    research, m = llm.run('research', p, temperature=0.3, shape='{"topic":"","claims":[{"id":"c1","text":"","sources":[{"publisher":"","url":"","quote":""}]}]}')
+    research['_llm'] = m
+    research['demo_query'] = entry['demo_query']
+    research['signal'] = {'platform': 'source pack (curated official pages)', 'region': 'global', 'metric': 'none, topic chosen from a curated list, not a trend', 'scope': 'none'}
+    save('research.json', research)
+    print('research ok:', research.get('topic'), flush=True)
+
+
+def _viral_writer_errors(lines):
+    # Sheet rules for model-written text: every word is the writer's, so the full style scan applies.
+    # The fixed sign-off is a composed-reel rule; the legacy writer path keeps its topic-question closing.
+    import viral_rules
+    errs = viral_rules.hook_errors(lines[0]['text'] if lines else '') + viral_rules.uncited_errors(lines)
+    for l in lines:
+        hits = viral_rules.style_hits(l.get('text', ''))
+        if hits:
+            errs.append('line %s: written/AI phrasing: %s' % (l.get('n'), ', '.join(hits)))
+    return errs
+
+def _viral_composed_errors(lines):
+    # Composed reels: body lines are verbatim quotes, so only hook/uncited/sign-off checks apply.
+    import viral_rules
+    return viral_rules.script_errors(lines)
+
+def _drift_errs(lines,claims):
+    if FACT_ID and F and F.get('category')=='space':return []  # pk 2026-11-27 (relayed by main): drift is a warning, not a block, for the space niche only
+    import content_drift
+    return ['line %s drift: words not in the cited quotes: %s'%(n,', '.join(ws)) for n,ws in content_drift.check_lines(lines,claims)]
+
+# New-story step1: expand source evidence BEFORE any prose request.
+if MIN_SECONDS and LANG=='en':
+    from two_step_script import ledger_prompt,validate_ledger
+    from bounded_repair import generate
+    from fetched_quote_bank import quote_bank,resolve,compact_bank
+    bank=quote_bank(pages)
+    save('fetched-quote-bank.json',bank)
+    bank=compact_bank(bank,research['topic'])
+    save('prompt-quote-bank.json',bank)
+    from verbatim_support import common_spans,filter_by_quotes
+    anchors=filter_by_quotes(common_spans(pages),[v['quote'] for v in bank.values()])
+    save('verbatim-support-spans.json',anchors)
+    if not anchors:print('WARNING: no verbatim cross-source spans in the quote bank; evidence stage has no word-for-word anchors',flush=True)
+    _NL=(F.get('official_ledger') or F.get('nasa_ledger')) if FACT_ID and F else None
+    _pub=_NL.get('publisher','NASA') if _NL else 'NASA'
+    _gen=(lambda *a,**k:({'topic':F['topic'],'claims':[{'id':'c%d'%(i+1),'text':q,'sources':[{'publisher':_pub,'url':_NL['url'],'quote':q}]} for i,q in enumerate(_NL['quotes'])],'do_not_state':[]},{'provider':'fact-pack','role':'evidence','note':_pub+'-only ledger from the fact pack, no model request'})) if _NL else generate
+    expanded,meta=_gen('evidence',ledger_prompt(research['topic'],pages,research.get('do_not_state',[]),bank,anchors),
+        lambda prompt:llm.run('research',prompt,temperature=0.2),
+        lambda value:validate_ledger(value,pages)+(['Insufficient distinct evidence'] if value.get('insufficient_evidence') else []),normalize=lambda value:resolve(value,bank),log_path=out/'repair-log.json',max_repairs=2)
+    errors=validate_ledger(expanded,pages)
+    if expanded.get('insufficient_evidence'):errors.append('Model reports insufficient distinct evidence')
+    save('expanded-ledger.json',{'ledger':expanded,'errors':errors,'_llm':meta,'semantic_status':'unreviewed'})
+    if errors:raise SystemExit('Expanded source ledger rejected before script: '+'; '.join(errors))
+    research['claims']=expanded['claims'];research['_llm']=meta
+    research['preview_warnings']=expanded.get('preview_warnings',[])
+    save('research.json',research)
 
 # 2. spoken Nepali script
-p = f"""{sk('nepali-editor')}
+p = f"""{sk('nepali-editor') if LANG == 'ne' else sk('english-script-writer')}
 {sk('script-writer')}
 {sk('topic-picker')}
 Research ledger (facts you may use, nothing else):
-{json.dumps({'topic': research['topic'], 'claims': [{'id': c['id'], 'text': c['text']} for c in research['claims']]}, ensure_ascii=False)}
-Write a 20 to 25 second reel script: 5 or 6 short lines, about 45 to 55 Nepali words in total, written in Devanagari ONLY (write English terms like ChatGPT or Gmail in Devanagari, e.g. च्याटजीपीटी). Line 1 is the hook. The last line is a short useful takeaway, no 'follow/like/subscribe' begging.
+{json.dumps({'topic': research['topic'], 'claims': [{'id': c['id'], 'text': c['text']} for c in research['claims']], 'do_not_state': research.get('do_not_state', [])}, ensure_ascii=False)}
+{('FACT REEL: open line 1 with the surprising fact itself (say the number), use only the claims needed for this one idea, and approved Nepali terms ' + json.dumps(research.get('nepali_terms', {}), ensure_ascii=False) + ' (use exactly these words for these terms; never guess a Nepali word for a science term). Never state anything in do_not_state. ') if FACT_ID else ''}Write a 20 to 25 second reel script: 5 or 6 short lines, about 45 to 55 Nepali words in total (count them, 45 minimum), written in Devanagari ONLY (write English terms like ChatGPT or Gmail in Devanagari, e.g. च्याटजीपीटी). Line 1 is the hook. The last line is a short useful takeaway, no 'follow/like/subscribe' begging.
 Every factual line must list the claim ids it uses; non-factual lines (hook question, takeaway) use [].
 {sk('voice-director')}
 For each line YOU choose the emotion that fits its meaning, from this list of names with their delivery: {json.dumps(STYLES, ensure_ascii=False)}. Design an arc and vary the emotions, never flat.
 Reply ONLY JSON: {{"lines":[{{"n":1,"text":"...","claims":["c1"],"emotion":"curious","role":"hook|body|takeaway"}}],"pronunciations":{{"Latin term":"देवनागरी"}},"flags":["lines whose meaning was hard to keep"]}}"""
-script, m = llm.run('script', p, shape='{"lines":[{"n":1,"text":"","claims":[],"emotion":"","role":""}],"pronunciations":{}}')
+if LANG == 'en':
+    from icon_index import pick as pick_icons
+    icon_candidates = pick_icons(research['topic'], limit=6)
+    p = f"""{sk('english-script-writer')}
+{sk('spoken-style')}
+{sk('reel-direction')}
+{sk('talking-script')}
+{sk('animation-selection')}
+{sk('hook-rules')}
+{sk('reel-quality')}
+{sk('script-rules')}
+{sk('card-recipes')}
+{sk('card-design')}
+{sk('icon-picks')}
+Local Phosphor-fill icon suggestions for this topic: {json.dumps(icon_candidates)}. Use these or a verified local name, never invent a name.
+Research ledger (facts you may use, nothing else):
+{json.dumps({'topic': research['topic'], 'claims': [{'id': c['id'], 'text': c['text'], **({'quotes': [q for x in c.get('sources', []) for q in (x.get('quotes') or ([x['quote']] if x.get('quote') else []))][:4]} if FACT_ID else {})} for c in research['claims']], 'do_not_state': research.get('do_not_state', [])}, ensure_ascii=False)}
+{'FACT REEL: use only the claims needed for this one idea, state nothing in do_not_state. STAY INSIDE THE EVIDENCE: every content word of a factual line (any word of 4+ letters) must appear in the text or quotes of a claim that line cites. NUMBERS: keep every number as digits exactly as the quotes write them (9.5, 1960, 500,000, 21-year). Never spell out a number, never write a year as a century or decade, never replace a count with words like a fraction. Keep qualifiers like recorded, detectable and estimated exactly as written. Do not add mechanisms, causes, examples, adjectives, comparisons or any fact from your own knowledge, even true ones. If you run short of lines, rephrase the SAME claim with its own words or ask a short question; never pad with new facts. TALK, DO NOT CAPTION: write it the way a person tells a friend out loud, not as text on a slide. Speak to the viewer (you, imagine, picture this), use contractions (its, thats, heres, written the way you say them), vary sentence length, join ideas with spoken connectors (so, and, which means, the thing is), and let one short reaction line follow a fact. That spoken glue carries no fact of its own: facts, numbers and cause-and-effect stay exactly inside the quotes. ' if FACT_ID else ''}Write a reel script in plain spoken ENGLISH: follow the active length brief appended below (default6 lines,50-60 words when no length brief is given). Line1 is a separate short hook of2-7 words and at most48 characters; body lines may be7-12 words. Prefer a short honest topic question over forcing a long fact into the opening. The last line is a sensible question about the viewer's experience with this topic, not a generic follow/share request or invented scientific connection.
+Every factual line, including a factual hook or closing, must list its supporting claim ids. Only a genuinely non-factual question may use [].
+Voice direction: choose one emotion per line from the list below. Style strings are short English directions. The line text is read verbatim.
+For each line YOU choose the emotion that fits its meaning, from this list of names with their delivery: {json.dumps(STYLES, ensure_ascii=False)}. Design an arc and vary the emotions, never flat.
+Also design the top card for this reel as the "card" object (schema in the card recipes above): only icons from the allowed list, every number, row and the stamp cite claim ids and use only words and numbers from those claims.
+Reply ONLY JSON: {{"lines":[{{"n":1,"text":"...","claims":["c1"],"emotion":"curious","role":"hook|body|takeaway"}}],"card":{{"template":"beats","title":"...[[word]]...","tag_icon":"heart","kicker":"Science fact","number":3,"number_label":"","number_sub":"","number_claims":["c1"],"rows":[{{"icon":"heart","left":"","right":"","badge":"","badge_icon":"lightning","claims":["c1"]}}],"stamp":"","stamp_claims":["c1"]}},"pronunciations":{{}},"flags":["lines whose meaning was hard to keep"]}}"""
+PINNED = F.get('pinned_script') if FACT_ID else None
+COMPOSED = bool(FACT_ID and F and (F.get('official_ledger') or F.get('nasa_ledger')) and LANG == 'en' and not PINNED)
+if PINNED:      # reviewed script of this approved fact (words, claim ids, emotions, card): no writer request, the validator still checks everything
+    script, m = json.loads(json.dumps(PINNED)), {'provider': 'pinned', 'model': 'fact pack', 'role': 'script', 'note': 'reviewed lines from assets/facts/fact_pack.json, no model request'}
+elif COMPOSED:  # deterministic composer (pk 2026-11-29 "Build it"): script built from ledger quotes, no model words; validators still check everything
+    import fact_composer
+    script, m = fact_composer.compose(research), {'provider': 'composer', 'model': 'none', 'role': 'script', 'note': 'deterministic from ledger quotes, no model request'}
+else:
+    if LANG == 'en':
+        from spoken_contract import CONTRACT, LONG_CONTRACT
+        p += '\n'+CONTRACT
+        if MIN_SECONDS: p += '\n'+LONG_CONTRACT
+    if MIN_SECONDS and LANG=='en':
+        from compact_story_prompts import writer as compact_writer
+        p=compact_writer(research,list(STYLES))
+        import viral_rules
+        p+='\n'+viral_rules.VIRAL_BRIEF
+    if MIN_SECONDS and LANG=='en':
+        import os
+        from trend_hooks import prompt_hint
+        report_path=os.environ.get('KB_TREND_REPORT')
+        if report_path:
+            p+='\nOptional trend-inspired structure, never a fact source: '+prompt_hint(json.loads(Path(report_path).read_text()))
+    if MIN_SECONDS and LANG=='en':
+        from bounded_repair import generate
+        from strict_evidence import normalize_script
+        from spoken_contract import check
+        from two_step_script import unsupported_guarantees,digit_drift
+        script,m=generate('writer',p,lambda prompt:llm.run('script',prompt),
+            lambda value:check(value['lines'],long_form=True)+unsupported_guarantees(value['lines'],research['claims'])+digit_drift(value['lines'],research['claims'])+_drift_errs(value['lines'],research['claims'])+_viral_writer_errors(value['lines']),
+            normalize=normalize_script,log_path=out/'repair-log.json',max_repairs=6)
+    else:
+        script, m = llm.run('script', p, shape='{"lines":[{"n":1,"text":"","claims":[],"emotion":"","role":""}],"pronunciations":{}}')
+from strict_evidence import normalize_script
+script=normalize_script(script)
+if MIN_SECONDS and LANG=='en':
+    from spoken_contract import check
+    from two_step_script import unsupported_guarantees,digit_drift
+    errors=check(script['lines'],long_form=True)+unsupported_guarantees(script['lines'],research['claims'])+digit_drift(script['lines'],research['claims'])+_drift_errs(script['lines'],research['claims'])
+    if COMPOSED: errors+=_viral_composed_errors(script['lines'])
+    elif not PINNED: errors+=_viral_writer_errors(script['lines'])
+    save('writer-check.json',{'ok':not errors,'errors':errors})
+    if errors:raise SystemExit('Writer rejected before humanizer/voice: '+'; '.join(errors))
 script['_llm'] = m
 save('script.json', script)
 
@@ -101,10 +258,84 @@ You are a humanizer for spoken Nepali. Rewrite the lines below so they sound lik
 Keep: the same number of lines, every claim id list, every fact and number exactly, the emotion field, Devanagari only. Do not add facts or slang you are not sure about. Short breath-length sentences. Use natural fillers sparingly (हेर्नुस्, ल, ए).
 Input: {json.dumps(script['lines'], ensure_ascii=False)}
 Reply ONLY JSON: {{"lines":[{{"n":1,"text":"...","claims":[...],"emotion":"...","role":"..."}}]}}"""
-human, m = llm.run('humanizer', p, temperature=0.8, shape='{"lines":[{"n":1,"text":"","claims":[],"emotion":"","role":""}]}')
+if LANG == 'en':
+    p = f"""{sk('english-humanizer')}
+{sk('spoken-style')}
+{sk('reel-direction')}
+{sk('talking-script')}
+{sk('animation-selection')}
+You are a humanizer for spoken English. Rewrite the lines below so they sound like a friendly person telling a friend, not like a textbook. Keep: the same number of lines, every claim id list, every fact and number exactly, the emotion field. Numbers stay digits exactly as the input lines have them; never spell out a number and never turn a year into a century or decade. Keep qualifiers like recorded and detectable. Do not add facts, jokes or slang you are not sure about. Short breath-length sentences, contractions are fine, plain Latin letters only. It must sound like a person talking to a friend, not like a slide caption: speak to the viewer (you, imagine), use spoken connectors (so, and, which means, the thing is), and avoid stiff noun-phrase lines. Spoken glue carries no new fact.
+Input: {json.dumps(script['lines'], ensure_ascii=False)}
+Reply ONLY JSON: {{"lines":[{{"n":1,"text":"...","claims":[...],"emotion":"...","role":"..."}}]}}"""
+if PINNED:
+    human, m = {'lines': json.loads(json.dumps(script['lines']))}, {'provider': 'pinned', 'note': 'humanizer skipped, wording is deterministic'}
+elif COMPOSED:
+    # Talking pass (pk 2026-11-29 "AI reading, not talking"): spoken reword of the
+    # composed verbatim lines, bounded, with per-line verbatim fallback. Never skips:
+    # the talking rule must reach code-built scripts too.
+    import talking_pass
+    human, m, _talk_report = talking_pass.talk(script, research['claims'], llm.run, topic=research['topic'], log_path=out / 'repair-log.json')
+    save('talking-pass.json', {'report': _talk_report, '_llm': m})
+else:
+    if LANG == 'en':
+        from spoken_contract import CONTRACT, LONG_CONTRACT
+        p += '\n'+CONTRACT
+        if MIN_SECONDS: p += '\n'+LONG_CONTRACT
+    if MIN_SECONDS and LANG=='en':
+        from compact_story_prompts import humanizer as compact_humanizer
+        p=compact_humanizer(script['lines'],research)
+        def human_errors(value):
+            errors=check(value['lines'],long_form=True)+unsupported_guarantees(value['lines'],research['claims'])+digit_drift(value['lines'],research['claims'])+_drift_errs(value['lines'],research['claims'])
+            from strict_evidence import full_quote_support   # fact-safety: every cited line must stay fully supported by at least one cited quote
+            _byid={c['id']:c for c in research['claims']}
+            for l in value['lines']:
+                for cid in l.get('claims',[]):
+                    c=_byid.get(cid)
+                    if c: errors+=['line %s quote support: %s'%(l['n'],e) for e in full_quote_support(l['text'],[s.get('quote','') for s in c.get('sources',[])],min_quotes=1)]
+            if len(value['lines'])!=len(script['lines']):return errors+['Humanizer changed line count']
+            for original,new in zip(script['lines'],value['lines']):
+                if original['claims']!=new['claims']:errors.append('Humanizer changed claim IDs')
+                if re.findall(r'\d+(?:\.\d+)?',original['text'])!=re.findall(r'\d+(?:\.\d+)?',new['text']):errors.append('Humanizer changed numbers')
+            return errors
+        human,m=generate('humanizer',p,lambda prompt:llm.run('humanizer',prompt,temperature=0.5),human_errors,max_repairs=5,
+            normalize=normalize_script,log_path=out/'repair-log.json')
+    else:
+        from bounded_repair import generate
+        def human_errors_default(value):
+            errors=[]
+            if len(value['lines'])!=len(script['lines']):return ['Humanizer changed line count']
+            for original,new in zip(script['lines'],value['lines']):
+                if original['claims']!=new['claims']:errors.append('Humanizer changed claim IDs')
+                if re.findall(r'\d+(?:\.\d+)?',original['text'])!=re.findall(r'\d+(?:\.\d+)?',new['text']):errors.append('Humanizer changed numbers')
+            return errors
+        human,m=generate('humanizer',p,lambda prompt:llm.run('humanizer',prompt,temperature=0.8),human_errors_default,max_repairs=2,
+            normalize=normalize_script,log_path=out/'repair-log.json')
+human=normalize_script(human)
 lines = human['lines']
-for a, b in zip(script['lines'], lines):          # humanizer must not change claims or emotion
-    b['claims'], b['emotion'], b['role'] = a['claims'], a['emotion'], a.get('role', '')
+if len(lines)!=len(script['lines']):raise SystemExit('Humanizer changed line count; no voice')
+for a, b in zip(script['lines'], lines):          # do not launder altered metadata
+    if a.get('n')!=b.get('n') or a.get('claims')!=b.get('claims'):
+        raise SystemExit('Humanizer changed line identity or claim IDs; no voice')
+    if re.findall(r'\d+(?:\.\d+)?',a['text']) != re.findall(r'\d+(?:\.\d+)?',b['text']):
+        raise SystemExit('Humanizer changed numeric wording; no voice')
+    b['emotion'], b['role'] = a['emotion'], a.get('role', '')
+EMO_FIX = {'friendly': 'conversational', 'warm': 'warm', 'playful': 'cheerful', 'amazed': 'surprised', 'wonder': 'curious', 'upbeat': 'excited', 'calm': 'neutral', 'enthusiastic': 'excited', 'casual': 'conversational'}
+emo_warn = []
+for l in lines:
+    if l['emotion'] not in STYLES:
+        new = EMO_FIX.get(l['emotion'], 'conversational')
+        new = new if new in STYLES else 'conversational'
+        emo_warn.append(f"line {l['n']}: emotion {l['emotion']!r} is not in the allowed list, replaced by {new!r}")
+        l['emotion'] = new
+if LANG == 'en':
+    from spoken_contract import check
+    contract_errors=check(lines, long_form=bool(MIN_SECONDS))
+    from two_step_script import unsupported_guarantees
+    contract_errors+=unsupported_guarantees(lines,research['claims'])
+    if COMPOSED: contract_errors+=_viral_composed_errors(lines)
+    elif not PINNED: contract_errors+=_viral_writer_errors(lines)
+    save('spoken-contract.json',{'ok':not contract_errors,'errors':contract_errors,'limits':'format/specific-pattern guard, not semantic approval'})
+    if contract_errors:raise SystemExit('Spoken contract rejected before voice: '+'; '.join(contract_errors))
 save('script_humanized.json', {'_llm': m, 'lines': lines, 'pronunciations': script.get('pronunciations', {})})
 
 # 4. hook score
@@ -113,31 +344,122 @@ Score ONLY the first line of this reel as the hook. Score each criterion 0, 1 or
 Hook: {lines[0]['text']}
 Whole script (to check the hook does not promise more than it delivers): {' | '.join(l['text'] for l in lines)}
 Reply ONLY JSON: {{"scores":{{"clarity":0,"curiosity":0,"nepal_relevance":0,"payoff":0,"speakable":0}},"reasons":{{"clarity":"..."}},"misleading":false,"misleading_reason":""}}"""
+if LANG == 'en':
+    p = f"""{sk('hook-scorer')}
+Score the opening and review ALL script lines for unsupported claims, altered qualifiers/numbers, repetition and a closing question that makes no sense. Set misleading=true for any unsupported implication or nonsensical closing, with a reason. Compare facts against this ledger: {json.dumps(research['claims'], ensure_ascii=False)}.
+Score each opening criterion0,1 or2: clarity, curiosity, nepal_relevance (here: universal appeal, would a general viewer care), payoff, speakable. Use the key name nepal_relevance exactly.
+Hook: {lines[0]['text']}
+Whole script (to check the hook does not promise more than it delivers): {' | '.join(l['text'] for l in lines)}
+Reply ONLY JSON: {{"scores":{{"clarity":0,"curiosity":0,"nepal_relevance":0,"payoff":0,"speakable":0}},"reasons":{{"clarity":"..."}},"misleading":false,"misleading_reason":""}}"""
+if MIN_SECONDS:
+    p+='\nAlso return claim_checks: one object for EVERY line with n, supported:boolean, reason. Compare each entire spoken proposition with its cited quotes. Unsupported stronger scope, causal leaps or guarantees must be false, even when a claim ID exists. Uncited hook/closing must be a genuine nonfactual question. Do not approve garlic-without-crying from a chemical-difference claim. Judging style is not evidence verification.'
+if MIN_SECONDS and LANG=='en':
+    from compact_story_prompts import review as compact_review
+    p=compact_review(lines,research)
 hook, m = llm.run('hook', p, temperature=0.2, shape='{"scores":{},"reasons":{},"misleading":false}')
 hook['_llm'] = m
 hook['total'] = sum(hook['scores'].values())
 save('hook.json', hook)
+if MIN_SECONDS:
+    checks=hook.get('claim_checks',[])
+    if len(checks)!=len(lines) or {c.get('n') for c in checks}!={l['n'] for l in lines} or any(c.get('supported') is not True for c in checks):
+        from preview_policy import enabled
+        from fact_rules import numbers
+        numeric_lines={l['n'] for l in lines if numbers(l['text'])}
+        approved={c.get('n') for c in checks if c.get('supported') is True}
+        if not enabled() or numeric_lines-approved:raise SystemExit('Line-by-line semantic review incomplete or rejected for numerical lines; no voice')
+        save('semantic-preview-warning.json',{'warning':'Model semantic review incomplete or rejected. Private review required, not approved for posting.','checks':checks})
 
 # 5. director: popup icons from the licensed list, and the demo plan
 p = f"""{sk('icon-motion')}
+{sk('reel-direction')}
+{sk('talking-script')}
+{sk('animation-selection')}
 Allowed popup icon names (only these, they map to Noto Color Emoji, Apache-2.0 / OFL): {', '.join(ICONS['icons'])}.
 Pick at most one popup icon per line, only where it helps (leave null otherwise). Do not use more than 4 popups in total.
 Script lines: {json.dumps([{'n': l['n'], 'text': l['text']} for l in lines], ensure_ascii=False)}
 Reply ONLY JSON: {{"popups":[{{"n":1,"icon":"search"}}]}}"""
+if MIN_SECONDS and LANG=='en':
+    from compact_story_prompts import director as compact_director
+    p=compact_director(lines,ICONS['icons'])
 plan, m = llm.run('director', p, temperature=0.3, shape='{"popups":[{"n":1,"icon":""}]}')
 plan['_llm'] = m
 _rec = json.loads((HERE / 'assets/demo/recipes.json').read_text())
-plan['demo'] = {'recipe': entry['id'] if entry['id'] in _rec else '_fallback', 'tool': _rec.get(entry['id'], _rec['_fallback'])['tool'],
+plan['demo'] = {'recipe': entry['id'] if (entry['id'] in _rec or entry['id'].startswith('fact:')) else '_fallback', 'tool': _rec.get(entry['id'], _rec['_fallback'])['tool'],
                 'expected': _rec.get(entry['id'], _rec['_fallback'])['expected']}
 plan['voice'] = voice_name
 plan['popups'] = [x for x in plan.get('popups', []) if x.get('icon') in ICONS['icons']][:4]
 save('plan.json', plan)
 llm.save_log(out / 'llm_log.json')
 
+# 5b. card spec (English path): the model fills a small spec, card_spec.py rejects anything not grounded in the claims
+card_errs, card_warn = [], []
+if LANG == 'en':   # card designer runs on the autonomous (MIN_SECONDS) path too, pk 2026-11-26
+    sys.path.insert(0, str(HERE / 'validator'))
+    import card_spec
+    spec = script.get('card')
+    card_errs, card_warn = card_spec.validate_spec(spec, [{'id': c['id'], 'text': c['text']} for c in research['claims']])
+    grow = card_spec.unknown_template_error(card_errs)      # autogrow: the designer asked for a card type the library lacks
+    if grow and isinstance(spec, dict):
+        save('card-request.json', {'requested_template': grow, 'wanted': spec, 'topic': research.get('topic', ''),
+                                   'claims': [{'id': c['id'], 'text': c['text']} for c in research['claims']]})
+        spec2 = dict(spec, template='beats')                # this reel still ships: fall back to beats, loudly
+        e2, _ = card_spec.validate_spec(spec2, [{'id': c['id'], 'text': c['text']} for c in research['claims']])
+        if not e2:
+            card_warn.append('card template %r is not in the library; a grow request was recorded and this reel used beats' % grow)
+            spec, card_errs = spec2, []
+    if card_errs and FACT_ID and F.get('visual'):      # fall back to the hand-made card of the approved fact, loudly
+        card_warn.append('model card spec rejected (%s); used the pack visual instead' % '; '.join(card_errs))
+        card_errs = []
+        vis = dict(F['visual'])
+        save('card.json', {'source': 'pack', 'rejected_spec': spec, 'warnings': card_warn})
+    elif not card_errs:
+        vis = card_spec.build_visual(spec)
+        save('card.json', {'source': 'model', 'spec': spec, 'warnings': card_warn})
+    else:
+        vis = None
+        save('card.json', {'source': 'none', 'rejected_spec': spec, 'errors': card_errs})
+    if vis:
+        save('card_visual.json', vis)
+
 # 6. validator (deterministic, fails closed)
 sys.path.insert(0, str(HERE / 'validator'))
 from validate_draft import validate
-v = validate(research, lines, hook, plan, STYLES, ICONS, pages)
+v = validate(research, lines, hook, plan, STYLES, ICONS, pages, lang=LANG, long_form=bool(MIN_SECONDS))
+v['errors'] = v['errors'] + ['card spec: ' + e for e in card_errs]; v['warnings'] = v['warnings'] + card_warn + emo_warn; v['ok'] = not v['errors']
+if not v['ok']:
+    # pk 2026-11-26: deterministic auto-fix. When EVERY error is 'line cites no claim ids', drop those
+    # lines (support is never invented), renumber, remap popups, re-validate, and record it loudly.
+    from validate_draft import unsupported_line_numbers
+    bad = unsupported_line_numbers(v['errors'])
+    keep = [l for l in lines if l['n'] not in bad] if bad else []
+    if bad and len(keep) >= 3:
+        remap = {l['n']: i for i, l in enumerate(keep, 1)}
+        dropped = [{'n': l['n'], 'text': l['text']} for l in lines if l['n'] in bad]
+        for l in keep:
+            l['n'] = remap[l['n']]
+        plan['popups'] = [{'n': remap[x['n']], 'icon': x['icon']} for x in plan.get('popups', []) if x.get('n') in remap]
+        v2 = validate(research, keep, hook, plan, STYLES, ICONS, pages, lang=LANG, long_form=bool(MIN_SECONDS))
+        v2['errors'] += ['card spec: ' + e for e in card_errs]; v2['warnings'] += card_warn + emo_warn
+        v2['ok'] = not v2['errors']
+        v2['autofix'] = {'dropped_unsupported_lines': dropped}
+        v2['warnings'].append('AUTO-FIX (pk 2026-11-26): dropped %d line(s) that cited no claim ids instead of rejecting the draft; support was never invented. Dropped text is in autofix.' % len(dropped))
+        if v2['ok']:
+            v = v2
+            lines[:] = keep
+            script['lines'] = [l for l in script['lines'] if l['n'] not in bad]
+            for i, l in enumerate(script['lines'], 1):
+                l['n'] = i
+            save('script.json', script)
+            save('script_humanized.json', {'lines': lines, 'pronunciations': script.get('pronunciations', {})})
+            save('plan.json', plan)
+            summary('## AUTO-FIX: dropped %d unsupported line(s) (no claim ids). The draft then passed. Dropped text is in validation.json autofix.' % len(dropped))
+from preview_policy import enabled as preview_enabled
+if preview_enabled():
+    v['private_preview']=True
+    v['warnings']+=research.get('preview_warnings',[])
+    v['warnings'].append('Private review preview only. Editorial word/line/hook constraints and nonnumeric semantic checks are advisory; inspect source and spoken text. Do not post without user approval.')
+    save('preview-review-notes.json',{'warnings':v['warnings'],'words':sum(len(l['text'].split()) for l in lines),'lines':len(lines),'posting_approved':False})
 save('validation.json', v)
 if not v['ok']:
     summary('## Draft REJECTED by the validator. Nothing was sent to the GPU.\n' + '\n'.join('- ' + e for e in v['errors']))
@@ -150,7 +472,7 @@ summary(f"## Draft passed the validator\nTopic: **{research['topic']}**, hook sc
 # 7. Gemini voice with per-line emotion
 if no_voice:
     sys.exit(0)
-pron = {**PRON, **script.get('pronunciations', {})}
+pron = {**PRON, **script.get('pronunciations', {})} if LANG == 'ne' else {}
 def fix(t):
     for k, val in sorted(pron.items(), key=lambda kv: -len(kv[0])):
         t = re.sub(r'(?<![A-Za-z])' + re.escape(k) + r'(?![A-Za-z])', val, t)
@@ -159,16 +481,112 @@ for l in lines:
     l['spoken'] = fix(l['text'])
 turns = [{'text': l['spoken'], 'emotion': l['emotion'], 'style': STYLES[l['emotion']]} for l in lines]
 import os, wave
-if os.environ.get('GEMINI_TTS_MODEL') == 'interactions':   # optional newer Gemini 3.x TTS, off by default
-    wav, rate = gemini.speech_styled([{'text': t['text'], 'style': t['style']} for t in turns], voice=voice_name)
-else:                                                       # default: same approach as the earlier project
-    pcm, rate = gemini.speech_km(turns)
+def _tts_km():                                              # default: same approach as the earlier project
+    pcm, rate = gemini.speech_km(turns, lang=LANG)
     with wave.open(str(out / 'voice.wav'), 'wb') as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes(pcm)
-    wav = (out / 'voice.wav').read_bytes()
-(out / 'voice.wav').write_bytes(wav)
-subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', str(out / 'voice.wav'), '-ar', '44100', '-b:a', '128k', str(out / 'voice.mp3')], check=True)
-dur = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(out / 'voice.mp3')]).decode())
+    return (out / 'voice.wav').read_bytes(), rate
+def _tts_interactions():                                    # newer Gemini 3.x TTS via the Interactions API
+    return gemini.speech_styled([{'text': t['text'], 'style': t['style']} for t in turns], voice=voice_name)
+_TTS_ROUTES = {'km': _tts_km, 'interactions': _tts_interactions}
+_primary = 'interactions' if os.environ.get('GEMINI_TTS_MODEL') == 'interactions' else 'km'
+_order = [_primary] + [r for r in ('km', 'interactions') if r != _primary]
+# pk 2026-11-29 ('Fall back and everything'): if one Gemini voice route returns no audio, try the other free route once instead of failing the run.
+wav, _last_tts = None, None
+for _route in _order:
+    try:
+        wav, rate = _TTS_ROUTES[_route]()
+        if _route != _primary:
+            print(f'TTS FALLBACK: {_primary} gave no audio; voice made by {_route} instead.', flush=True)
+        save('tts-route.json', {'used': _route, 'primary': _primary, 'fell_back': _route != _primary})
+        break
+    except Exception as exc:
+        print(f'TTS route {_route} failed: {repr(exc)[:250]}', flush=True)
+        _last_tts = exc
+if wav is None:
+    raise _last_tts
+nwords = sum(len(l['text'].split()) for l in lines)
+
+def _finish_voice():
+    (out / 'voice.wav').write_bytes(wav)
+    # long TTS pauses (1.4-1.8 s measured on the Venus v1) are cut down to short breaths BEFORE the lip-sync job, so audio and face stay in sync
+    _pre = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(out / 'voice.wav')]).decode())
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', str(out / 'voice.wav'), '-af', 'silenceremove=stop_periods=-1:stop_duration=0.30:stop_threshold=-45dB:stop_silence=0.12', str(out / 'voice_trim.wav')], check=True)
+    (out / 'voice_trim.wav').replace(out / 'voice.wav')
+    _post = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(out / 'voice.wav')]).decode())
+    save('voice_trim.json', {'before_s': round(_pre, 2), 'after_s': round(_post, 2), 'note': 'silences over 0.3 s below -45 dB shortened to about 0.12 s plus the natural fade'})
+    print(f'voice trimmed: {_pre:.1f}s -> {_post:.1f}s', flush=True)
+    save('lang.json', {'lang': LANG})
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', str(out / 'voice.wav'), '-ar', '44100', '-b:a', '128k', str(out / 'voice.mp3')], check=True)
+    return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(out / 'voice.mp3')]).decode())
+
+dur = _finish_voice()
+# pk 2026-11-29 (fallbacks automatic, never silent loops): cut-off audio gets ONE retry on the other
+# free TTS route, then the run stops. Truncation = answered request, so without this it slipped past the route fallback.
+if dur < nwords * 0.28:
+    _used = json.loads((out / 'tts-route.json').read_text())['used'] if (out / 'tts-route.json').exists() else _primary
+    _alt = next((r for r in ('km', 'interactions') if r != _used), None)
+    if _alt:
+        print(f'VOICE TRUNCATED on {_used} ({dur:.1f}s for {nwords} words); one fallback try on {_alt}.', flush=True)
+        try:
+            wav, rate = _TTS_ROUTES[_alt]()
+            save('tts-route.json', {'used': _alt, 'primary': _primary, 'fell_back': True, 'reason': 'truncated audio'})
+            dur = _finish_voice()
+        except Exception as exc:
+            print(f'TTS fallback route {_alt} failed: {repr(exc)[:250]}', flush=True)
+if dur < nwords * 0.28:    # Gemini TTS answered with cut-off audio (venus run: 3 s for 52 words); stop before any GPU job
+    print(f'VOICE TRUNCATED: {dur:.1f}s of audio for {nwords} words. Stopping before video and GPU. The TTS request was answered, not replayed.', file=sys.stderr)
+    sys.exit(7)
+
+# Content completeness gate (2026-11-29 earthquake reel: the km route returned audio for
+# only 4 of 7 turns; 39 s passed every duration check while cards outpaced the voice).
+# Transcribe the finished voice and require most content words of EVERY line to be heard;
+# one retry on the other free route, then stop before video and GPU. Skips cleanly when
+# faster-whisper is not installed (local runs without the checker keep the old behavior).
+def _voice_missing_lines():
+    try:
+        from faster_whisper import WhisperModel
+    except Exception:
+        print('voice content check skipped: faster-whisper not installed', flush=True)
+        return None
+    from collections import Counter
+    try:
+        seg, _ = WhisperModel('small', device='cpu', compute_type='int8').transcribe(str(out / 'voice.mp3'), language='en', word_timestamps=True, beam_size=5)
+    except Exception as exc:
+        print('voice content check unavailable: %s' % repr(exc)[:200], flush=True)
+        return None
+    have = Counter(p for s0 in seg for w in s0.words if w.word.strip() for p in re.findall(r"[a-z']+", w.word.lower()) if len(p) > 3)
+    missing = []
+    for l in lines:
+        toks = [p for t in l['text'].split() for p in re.findall(r"[a-z']+", t.lower()) if len(p) > 3]
+        if toks and sum(1 for t in toks if have.get(t, 0) > 0) < 0.6 * len(toks):
+            missing.append(l['n'])
+    save('voice-coverage.json', {'script_lines': len(lines), 'missing_lines': missing, 'ok': not missing})
+    return missing
+
+_missing = _voice_missing_lines()
+if _missing:
+    _used = json.loads((out / 'tts-route.json').read_text())['used'] if (out / 'tts-route.json').exists() else _primary
+    _alt = next((r for r in ('km', 'interactions') if r != _used), None)
+    if _alt:
+        print(f'VOICE INCOMPLETE on {_used} (lines {_missing} not spoken); one fallback try on {_alt}.', flush=True)
+        try:
+            wav, rate = _TTS_ROUTES[_alt]()
+            save('tts-route.json', {'used': _alt, 'primary': _primary, 'fell_back': True, 'reason': 'lines missing from audio'})
+            _finish_voice()
+            _missing = _voice_missing_lines()
+        except Exception as exc:
+            print(f'TTS fallback route {_alt} failed: {repr(exc)[:250]}', flush=True)
+if _missing:
+    print(f'VOICE INCOMPLETE: lines {_missing} are not spoken in the audio after both routes. Stopping before video and GPU.', file=sys.stderr)
+    sys.exit(7)
+
+if MIN_SECONDS:
+    save('duration-check.json', {'minimum_s': MIN_SECONDS, 'measured_voice_s': dur, 'ok': dur >= MIN_SECONDS, 'padding': False})
+    if dur < MIN_SECONDS:
+        from preview_policy import enabled
+        if not enabled():raise SystemExit('Voice is shorter than required minimum; no padding, retry or render')
+        save('duration-preview-warning.json',{'warning':'Voice shorter than30s target; no padding or automatic retry','actual_seconds':dur})
 
 # estimated word timings: speech span from silencedetect, line boundaries snapped to the longest pauses
 sd = subprocess.run(['ffmpeg', '-v', 'info', '-i', str(out / 'voice.wav'), '-af', 'silencedetect=n=-38dB:d=0.18', '-f', 'null', '-'], capture_output=True, text=True).stderr
@@ -193,6 +611,8 @@ for i, l in enumerate(lines):
     for w in ws:
         d = (b - a) * (len(w) + 1) / tot; words.append({'w': w, 'start': round(t, 3), 'end': round(t + d, 3), 'line': l['n']}); t += d
 save('words.json', words)
+from visual_events import plan_events
+save('visual_events.json', plan_events(words, dur))
 pop = []
 for x in plan['popups']:
     ln = [w for w in words if w['line'] == x['n']]
@@ -201,3 +621,33 @@ for x in plan['popups']:
 save('icons.json', pop)
 save('demo.json', plan['demo'])
 summary(f"Voice ready: {dur:.1f}s, voice {voice_name}, line boundaries {'snapped to pauses' if cuts else 'estimated by letter count'}. Gemini requests used: {gemini.COUNT[0]}.")
+
+# Optional stock discovery stage, disabled by default. Never inferred from topic.
+# Key path must be provided after vault approval; do not embed a key in the repo.
+if os.environ.get('KB_PIXABAY_ENABLE') == '1':
+    from pixabay_clips import prepare
+    spec_path=os.environ.get('KB_BROLL_SPEC')
+    key_path=os.environ.get('PIXABAY_KEY_FILE')
+    if not spec_path or not key_path:
+        raise ValueError('Explicit b-roll spec and approved Pixabay key file required')
+    prepare(json.loads(Path(spec_path).read_text()), Path(key_path).read_text().strip(), out / 'broll')
+
+# A deterministic, reviewable motion draft, not an automatically approved render.
+from motion_scene import suggest as suggest_motion
+
+first_claim=research.get('claims',[{}])[0]
+first_source=first_claim.get('sources',[{}])[0]
+motion_source={'publisher':first_source.get('publisher',first_source.get('org','Source')),
+               'quote':first_source.get('quote',''), 'url':first_source.get('url','')}
+if not motion_source['quote'] and first_source.get('quotes'):motion_source['quote']=first_source['quotes'][0]
+try:
+    motion_script=json.loads((out/'script.json').read_text())
+    motion_words=json.loads((out/'words.json').read_text())
+    save('motion_scene_draft.json',suggest_motion(motion_script,motion_words,research['topic'],[c['id'] for c in research['claims']],motion_source))
+except (KeyError,ValueError,FileNotFoundError) as e:
+    summary('Motion scene draft unavailable: '+type(e).__name__)
+
+# Stock is fail-closed until clauses, protected entities and candidate reviews exist.
+save('broll_review_required.json', {'status':'no footage approved','policy':'scripts/broll_policy.py',
+ 'required':['reviewed clause classes','word timestamps with named entities','candidate frame/entity/action review'],
+ 'note':'Use review_broll.py before composing. Keyword search results are discovery only.'})

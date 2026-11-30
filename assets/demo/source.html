@@ -1,0 +1,24 @@
+<!doctype html><meta charset=utf-8>
+<!-- End beat: one clean source sentence, key part highlighted, source name. No page screenshot (pages block headless Chrome and carry cookie banners). Same look as cards.html. -->
+<body style="margin:0;width:1080px;height:960px;overflow:hidden;background:#0b0606;font-family:Mukta,'DejaVu Sans',Arial,sans-serif;color:#F3EDE3">
+<style>
+@font-face{font-family:Mukta;font-weight:800;src:url(../../public/fonts/Mukta-ExtraBold.ttf)}
+@font-face{font-family:Mukta;font-weight:600;src:url(../../public/fonts/Mukta-SemiBold.ttf)}
+:root{--hot:#F0303A;--dim:rgba(243,237,227,.62)}
+body{background:radial-gradient(130% 70% at 50% 108%,#4a0d12 0,#240709 45%,#0b0606 85%)}
+#logo{position:absolute;left:60px;top:34px;width:112px}
+.tag{position:absolute;left:60px;top:150px;font-weight:600;font-size:34px;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;opacity:0;animation:fade .2s .05s forwards}
+.q{position:absolute;left:60px;right:60px;top:230px;font-weight:800;font-size:58px;line-height:1.22;opacity:0;animation:fade .3s .2s forwards}
+.q mark{background:linear-gradient(180deg,transparent 8%,rgba(215,20,30,.85) 8%);color:#F3EDE3;padding:0 6px;border-radius:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.src{position:absolute;left:60px;right:60px;bottom:90px;font-weight:600;font-size:40px;color:var(--dim);opacity:0;animation:fade .3s .9s forwards}
+.src b{color:#F3EDE3}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+</style><img id=logo src="../../public/logo.png"><div class=tag>Source</div><div class=q id=q></div><div class=src id=s></div>
+<script>
+const P=JSON.parse(decodeURIComponent(location.hash.slice(1)||'%7B%7D'));
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+let t=esc(P.quote||'');
+for(const hl of (P.highlight||[])){const e=esc(hl);if(t.includes(e)){t=t.replace(e,'<mark>'+e+'</mark>')}}
+document.getElementById('q').innerHTML='\u201C'+t+'\u201D';
+document.getElementById('s').innerHTML='<b>'+esc(P.org||'')+'</b> \u00B7 '+esc(P.host||'');
+</script>

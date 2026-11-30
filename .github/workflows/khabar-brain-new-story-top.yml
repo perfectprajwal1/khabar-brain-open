@@ -1,0 +1,137 @@
+name: New story autonomous CPU top preview
+on:
+  workflow_dispatch:
+    inputs:
+      fact:
+        description: 'Optional: fact id from assets/facts/fact_pack.json to force (e.g. earthquake). Empty = autonomous pick.'
+        type: string
+        required: false
+        default: ''
+permissions:
+  contents: write  # write is only for the used-facts ledger commit at the end (mark_used_fact.py)
+  actions: write   # only to start the next stage (join) itself, because workflow_run does not fire for runs the system started
+concurrency:
+  group: new-story-cpu-preview
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45  # whisper install + coverage + align add minutes on top of the ~25 min render
+    env:
+      KB_PRIVATE_PREVIEW: '1'
+      GEMINI_TEXT_MODEL: gemini-3.1-flash-lite-preview
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5   # 3.12 matches the join workflow: the pinned whisper deps have no wheels on the runner's default 3.13+
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install CPU render requirements
+        run: |
+          npm ci
+          npx remotion browser ensure
+          if ! command -v ffmpeg; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+      - name: Choose new topic, fetch sources, write, validate and voice
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          YOUTUBE_TRENDS_API_KEY: ${{ secrets.YOUTUBE_TRENDS_API_KEY }}
+          KB_TEXT_GROQ_FALLBACK: '1'
+          KB_REQUEST_STATE_DIR: new-story/model-requests
+          BRAIN_WRITER: gemini
+          BRAIN_REVIEWER: gemini
+          KB_ONLY_FACT: ${{ inputs.fact }}
+        run: |
+          python -m pip install --disable-pip-version-check faster-whisper==1.2.1 numpy==2.2.6 onnxruntime==1.23.2 av==17.1.0 tokenizers==0.23.3 ctranslate2==4.9.1
+          python scripts/autonomous_top.py
+      - name: Align words to the real voice (scene cuts must follow the audio, not the char-count estimate)
+        run: |
+          python scripts/align_words.py new-story/voice.mp3 new-story/words.json new-story/words_aligned.json || cp new-story/words.json new-story/words_aligned.json
+          python scripts/retime_icons.py new-story/words.json new-story/words_aligned.json new-story/icons.json
+      - name: Prepare exact script timeline
+        run: python scripts/new_story_top_prepare.py
+      - name: Record the designed card (when the brain designed one)
+        run: |
+          python -m pip install --disable-pip-version-check playwright==1.65.2
+          python -m playwright install --with-deps chromium
+          python scripts/record_card.py new-story
+          if [ -f new-story/card.mp4 ]; then cp new-story/card.mp4 public/card.mp4; fi
+      - name: Select from full reviewed useAnimations pack with rotation
+        run: python scripts/local_lottie_pack.py new-story/timeline.json
+      - name: Search and fetch pinned subject visuals
+        run: |
+          python -m pip install Pillow==11.3.0
+          python scripts/story_visual_assets.py new-story/timeline.json
+      - name: Discover bounded free stock candidates for frame review
+        env:
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: python scripts/stock_motion.py new-story
+      - name: Prepare attributed free background music
+        run: python scripts/free_music.py new-story
+      - name: Optional Agnes illustrative candidate for review
+        continue-on-error: true
+        if: vars.AGNES_ENABLED == '1'
+        env:
+          AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
+        run: python scripts/agnes_visuals.py new-story
+      - name: Fill every scene from existing assets or exact spoken text
+        run: python scripts/offline_visual_fallback.py new-story/timeline.json
+      - name: Apply existing sampled-frame-reviewed literal stock
+        run: python scripts/reviewed_stock_assets.py new-story/timeline.json
+      - name: Fetch real free Pixabay clips for every scene at run time
+        env:
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+        run: python scripts/runtime_scene_stock.py new-story/timeline.json
+      - name: Layer existing animated concept stickers
+        run: python scripts/accent_stickers.py new-story/timeline.json
+      - name: Audit measured scene coverage and design warnings
+        run: python scripts/scene_design_audit.py new-story/timeline.json
+      - name: Refuse unrelated default visuals
+        run: python scripts/visual_coverage_gate.py
+      - name: CPU top-only render and voice mux
+        run: |
+          npx remotion render dev/thunder-top/index.tsx ThunderTop new-story/top.mp4 --props=new-story/timeline.json --concurrency=1 --x264-preset=ultrafast
+          python scripts/stock_motion.py new-story apply
+          ffmpeg -y -i new-story/top-with-stock.mp4 -i new-story/voice-with-music.wav -map 0:v -map 1:a -c:v copy -af apad,loudnorm=I=-18:TP=-1.5:LRA=11,alimiter=limit=0.70:level=false -c:a aac -shortest new-story/new-story-top-voiced.mp4
+          python scripts/encoded_audio_qc.py new-story/new-story-top-voiced.mp4
+          python scripts/render_checks.py new-story/new-story-top-voiced.mp4 --json new-story/render-checks.json --expect-size 1080x960
+          ffmpeg -v error -i new-story/new-story-top-voiced.mp4 -f null -
+          ffmpeg -y -ss 2 -i new-story/new-story-top-voiced.mp4 -frames:v 1 new-story/check.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: new-story-cpu-preview
+          path: new-story/
+          retention-days: 1
+      - name: Mark the produced fact as used so autonomous picks never repeat it
+        if: success() && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        run: |
+          python scripts/mark_used_fact.py
+          if git diff --quiet -- assets/facts/used_history.json; then
+            echo 'used_history unchanged'
+          else
+            git config user.name 'khabar-brain-bot'
+            git config user.email 'khabar-brain-bot@users.noreply.github.com'
+            git add assets/facts/used_history.json
+            git commit -m 'Mark used fact after successful new-story run (auto)'
+            git push || { git pull --rebase origin main && git push; } || echo 'used_history push failed, not blocking the run'
+          fi
+      - name: Start the join (the one Kaggle GPU job) when auto is on
+        if: success() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -c "import json,sys;sys.exit(0 if json.load(open('assets/auto_post.json')).get('enabled') is True else 1)" || { echo "auto is off, join not started"; exit 0; }
+          busy=$(gh run list --repo ${{ github.repository }} --workflow khabar-brain-join-test.yml --status in_progress --status queued --json databaseId -q 'length')
+          [ "$busy" = "0" ] || { echo "a join run is already active, not starting a second GPU job"; exit 0; }
+          gh workflow run khabar-brain-join-test.yml --repo ${{ github.repository }} --ref main -f source_run="${{ github.run_id }}" -f push=push

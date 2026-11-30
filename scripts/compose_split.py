@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+from reel_style import STYLE, tint_icon
 """Join a top-half content clip and a bottom-half lip-sync face clip into a 1080x1920 reel.
 
 Usage: compose_split.py TOP.mp4 FACE.mp4 VOICE.mp3 CAPTION_TEXT OUT.mp4 [--words words.json] [--icons icons.json]
@@ -15,13 +16,18 @@ from PIL import Image, ImageDraw, ImageFont, features
 
 W, H = 1080, 1920
 HERE = Path(__file__).resolve().parent.parent
-skipv = {sys.argv[i + 1] for i, a in enumerate(sys.argv) if a in ('--words', '--icons') and i + 1 < len(sys.argv)}
+skipv = {sys.argv[i + 1] for i, a in enumerate(sys.argv) if a in ('--words', '--icons', '--broll') and i + 1 < len(sys.argv)}
 args = [a for a in sys.argv[1:] if not a.startswith('--') and a not in skipv]
 top, face, voice, caption, out = args[:5]
 words_file = sys.argv[sys.argv.index('--words') + 1] if '--words' in sys.argv else None
 icons_file = sys.argv[sys.argv.index('--icons') + 1] if '--icons' in sys.argv else None
 if not features.check('raqm'):
     print('WARNING: Pillow has no raqm, Devanagari shaping may be wrong', flush=True)
+    _dev = any('\u0900' <= ch <= '\u097f' for ch in caption)
+    if not _dev and words_file:
+        _dev = any('\u0900' <= ch <= '\u097f' for ch in Path(words_file).read_text(encoding='utf-8'))
+    if _dev:
+        raise SystemExit('Devanagari captions need Pillow raqm shaping; refusing to render wrong text.')
 
 dur = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', voice]).decode().strip())
 if words_file:
@@ -35,7 +41,8 @@ else:
         items.append({'w': w, 'start': t, 'end': t + d})
         t += d
 
-font = ImageFont.truetype(str(HERE / 'assets/fonts/NotoSansDevanagari-Bold.ttf'), 92)
+import os
+font = ImageFont.truetype(str(HERE / ('public/fonts/Mukta-ExtraBold.ttf' if os.environ.get('KB_LANG', 'en') == 'en' else 'assets/fonts/NotoSansDevanagari-Bold.ttf')), 92)
 probe = ImageDraw.Draw(Image.new('RGBA', (10, 10)))
 MAXW = W - 90
 SP = probe.textlength(' ', font=font)
@@ -83,7 +90,7 @@ if icons_file:
         tp = Path(__file__).resolve().parent.parent / 'assets/icons/tabler' / (str(ic.get('name', '')) + '.png')
         if tp.exists():      # Tabler Icons (MIT), outline, one brand colour (yellow) so every popup matches
             a = Image.open(tp).convert('RGBA').split()[3].resize((176, 176), Image.LANCZOS)
-            im = Image.new('RGBA', (200, 188), (0, 0, 0, 0)); col = Image.new('RGBA', (176, 176), (250, 204, 21, 255)); col.putalpha(a)
+            im = Image.new('RGBA', (200, 188), (0, 0, 0, 0)); col = Image.new('RGBA', (176, 176), STYLE['icon']); col.putalpha(a)
             im.alpha_composite(col, (12, 6))
         else:
             if efont is None:
@@ -91,6 +98,7 @@ if icons_file:
             im = Image.new('RGBA', (136, 128), (0, 0, 0, 0))
             ImageDraw.Draw(im).text((0, 0), ic['emoji'], font=efont, embedded_color=True)
             im = im.resize((200, 188), Image.LANCZOS)
+        im = tint_icon(im)
         bg = Image.new('RGBA', (240, 228), (0, 0, 0, 0))
         ImageDraw.Draw(bg).rounded_rectangle((0, 0, 239, 227), 48, fill=(0, 0, 0, 150))
         bg.alpha_composite(im, (20, 20))
@@ -99,9 +107,37 @@ inputs = ['-stream_loop', '-1', '-i', top, '-i', face, '-i', voice]
 for p, _, _ in frames + popups:
     inputs += ['-loop', '1', '-i', p]
 fc = ('[0:v]scale=1080:960:force_original_aspect_ratio=increase,crop=1080:960,fps=30,setsar=1[t];'
-      '[1:v]scale=1080:1080:force_original_aspect_ratio=increase,crop=1080:960:0:40,fps=30,setsar=1[f];'
+      '[1:v]scale=1080:1080:force_original_aspect_ratio=increase,crop=1080:960:0:40,fps=30,setsar=1,tpad=stop_mode=clone:stop_duration=5[f];'
       '[t][f]vstack=inputs=2[s0];')
 prev = 's0'
+# Optional licensed cutaways replace the face panel between talking beats.
+# Main audio remains input 2, clip audio is never mixed. Captions stay visible.
+if '--broll' in sys.argv:
+    from broll import validate_timeline
+    payload=json.load(open(sys.argv[sys.argv.index('--broll')+1]))
+    if not isinstance(payload,dict) or not all(k in payload for k in ('clauses','words','candidates')):
+        raise ValueError('B-roll now requires a full policy request, not an unchecked timeline')
+    from broll_policy import plan as policy_plan
+    policy_report=policy_plan(payload['clauses'],payload['words'],payload['candidates'],dur,payload.get('topic','general'))
+    Path(out+'.broll_review.json').write_text(json.dumps(policy_report,indent=2))
+    entries=validate_timeline(policy_report['clips'],dur)
+    for j,e in enumerate(entries):
+        idx=3+len(frames)+len(popups)+j
+        inputs += ['-ss',str(e['offset']),'-i',e['path']]
+        a,b=e['start'],e['end']
+        clip_dur=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',e['path']]).decode().strip())
+        if clip_dur + 0.05 < e['offset']+b-a: raise ValueError('B-roll source shorter than cutaway')
+        height=1920 if e.get('layout','full')=='full' else 960
+        ypos=0 if height==1920 else 960
+        fc += f'[{idx}:v]scale=1080:{height}:force_original_aspect_ratio=increase,crop=1080:{height},fps=30,setsar=1,drawbox=color=0x500b25@0.08:t=fill,setpts=PTS-STARTPTS+{a}/TB[br{j}];'
+        nxt=f'brout{j}'
+        fc += f"[{prev}][br{j}]overlay=0:{ypos}:enable='between(t,{a},{b})':eof_action=pass[{nxt}];"
+        prev=nxt
+        label='Pixabay' if e.get('source')=='Pixabay' else 'Stock footage'
+        if e.get('illustrative'): label+=' | Illustrative footage'
+        nxt=f'brlabel{j}'
+        fc += f"[{prev}]drawtext=text='{label}':fontsize=32:fontcolor=white:box=1:boxcolor=black@0.7:x=30:y=1800:enable='between(t,{a},{b})'[{nxt}];"
+        prev=nxt
 for i, (p, a, b) in enumerate(frames):
     nxt = f's{i+1}'
     fc += f'[{prev}][{3+i}:v]overlay=0:{H//2-90}:enable=\'between(t,{a:.3f},{b:.3f})\':format=auto[{nxt}];'
@@ -111,7 +147,22 @@ for j, (pp, a, b) in enumerate(popups):
     fc += f"[{prev}][{3+len(frames)+j}:v]overlay={W-270}:40:enable='between(t,{a:.3f},{b:.3f})':format=auto[{nxt}];"
     prev = nxt
 fc += f'[{prev}]format=yuv420p[v]'
-cmd = ['ffmpeg', '-y', '-v', 'error', *inputs, '-filter_complex', fc, '-map', '[v]', '-map', '2:a',
+def _loudnorm_filter(path, i=-18.0, tp=-1.5, lra=11.0):
+    # Two-pass loudnorm on the voice so the joined reel lands on the -18 LUFS render target
+    # (the strict render check stays as is). Falls back to one-pass if measuring fails.
+    import json as _j, re as _re
+    base = f'loudnorm=I={i}:TP={tp}:LRA={lra}'
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(path), '-af', base + ':print_format=json', '-f', 'null', '-'],
+                       capture_output=True, text=True)
+    m = _re.search(r'\{[^{}]*"input_i"[^{}]*\}', r.stderr, _re.S)
+    try:
+        d = _j.loads(m.group(0))
+        return (base + f":measured_I={d['input_i']}:measured_TP={d['input_tp']}:measured_LRA={d['input_lra']}"
+                f":measured_thresh={d['input_thresh']}:offset={d['target_offset']}:linear=true")
+    except Exception:
+        return base
+_af = _loudnorm_filter(args[2])
+cmd = ['ffmpeg', '-y', '-v', 'error', *inputs, '-filter_complex', fc, '-map', '[v]', '-map', '2:a', '-af', _af,
        '-t', f'{dur:.3f}', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-c:a', 'aac',
        '-ar', '48000', '-ac', '2', '-movflags', '+faststart', out]
 subprocess.run(cmd, check=True)

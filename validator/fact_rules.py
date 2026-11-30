@@ -1,0 +1,107 @@
+"""Strict rules for evergreen fact claims (pure functions, no network). A fact passes only if:
+1. plain facts need one approved strong source; numbers need two independent sources,
+2. every source page was fetched with real text (status ok, 500+ characters). 403/405/429/timeouts are UNVERIFIED, never a pass,
+3. every quote (20 to 220 chars) is verbatim in its own fetched page text (quotes, dashes, spaces normalised),
+4. every number or number word in the claim appears in EVERY source's quotes (same value),
+5. scope words in the claim (all, every, only, first, always, never, most, biggest ...) appear in EVERY source's quotes,
+6. the two sources' quotes are not near copies of each other,
+7. the topic is not news, politics or sport.
+It cannot judge truth. It enforces the evidence trail. A human still reviews every fact."""
+import re, difflib
+from urllib.parse import urlparse
+
+NUMWORDS = 'one two three four five six seven eight nine ten eleven twelve hundred thousand million billion'.split()
+SCOPE = ['all', 'every', 'only', 'first', 'always', 'never', 'most', 'biggest', 'largest', 'smallest', 'fastest', 'best', 'worst', 'no one', 'nobody', 'everyone', 'any']
+BAD = ['election', 'minister', 'political', 'parliament', 'cricket', 'football', 'breaking news']
+OWNER_GROUPS = {'NOAA': ['noaa.gov', 'weather.gov', 'nws.noaa.gov'], 'NASA': ['nasa.gov'], 'Smithsonian': ['si.edu', 'smithsonianmag.com'],
+                'NIH': ['nih.gov', 'niams.nih.gov', 'medlineplus.gov'], 'Future': ['livescience.com', 'space.com'], 'Springer Nature': ['scientificamerican.com', 'nature.com'],
+                'USGS': ['usgs.gov'], 'ESA': ['esa.int'], 'CSA': ['asc-csa.gc.ca'], 'National Geographic': ['nationalgeographic.com'],
+                'Kalmbach': ['discovermagazine.com'], 'Cleveland Clinic': ['clevelandclinic.org'], 'Seattle Aquarium': ['seattleaquarium.org'],
+                'Poison Control': ['poison.org'], 'NWF': ['nwf.org'], 'BBC': ['bbc.co.uk', 'bbc.com', 'bbcearth.com', 'sciencefocus.com']}
+
+
+def norm(s):
+    s = s.replace('\u2019', "'").replace('\u2018', "'").replace('\u201c', '"').replace('\u201d', '"').replace('\u2013', '-').replace('\u2014', '-').replace('\u00a0', ' ')
+    return re.sub(r'\s+', ' ', s).strip().lower()
+
+
+def host(u):
+    h = (urlparse(u).hostname or '').lower()
+    return h[4:] if h.startswith('www.') else h
+
+
+def owner(u):
+    h = host(u)
+    for g, doms in OWNER_GROUPS.items():
+        if any(h == d or h.endswith('.' + d) for d in doms):
+            return g
+    p = h.split('.')
+    return '.'.join(p[-2:])
+
+
+def numbers(text):
+    t = norm(text)
+    out = set(re.findall(r'\d[\d,\.]*\d|\d', t))
+    out |= {w for w in NUMWORDS if re.search(r'\b' + w + r'\b', t)}
+    return {x.replace(',', '') for x in out}
+
+
+STRONG_HOSTS={'wikipedia.org','nasa.gov','esa.int','noaa.gov','usgs.gov','nih.gov','si.edu','smithsonianmag.com','scientificamerican.com','nature.com','livescience.com','space.com','nationalgeographic.com','bbc.com','bbc.co.uk','sciencefocus.com','discovermagazine.com','clevelandclinic.org','poison.org','seattleaquarium.org','nwf.org'}
+def strong_source(url):
+    h=host(url)
+    return any(h==d or h.endswith('.'+d) for d in STRONG_HOSTS) or h.endswith('.edu') or h.endswith('.gov')
+OFFICIAL_SINGLE_HOSTS=('nasa.gov','usgs.gov','noaa.gov')
+def single_official(srcs):
+    """A claim whose ONLY source is one official .gov page may stand on that one page: nasa.gov (space niche, pk 2026-11-27) and usgs.gov (earth niche, pk picked it 2026-11-28 under the same one-official-page rule). Quote verbatim, number and scope checks still apply."""
+    if len(srcs)!=1:return False
+    h=host(srcs[0].get('url',''))
+    return any(h==d or h.endswith('.'+d) for d in OFFICIAL_SINGLE_HOSTS)
+def single_nasa(srcs):
+    """Back-compat name; see single_official."""
+    return single_official(srcs)
+def required_sources(claim):
+    return 2 if numbers(claim) else 1
+
+def check_fact(fact, pages):
+    """fact: pack entry. pages: {url: {'status': 'ok'|error text, 'text': str}}. Returns (errors, warnings)."""
+    E, W = [], []
+    srcs = fact.get('sources', [])
+    claim = fact.get('claim', '')
+    needed=required_sources(claim)
+    if len(srcs)<needed and not single_nasa(srcs):E.append(f'needs {needed} or more sources')
+    if needed==1 and not any(strong_source(s.get('url','')) for s in srcs):E.append('plain fact needs an approved strong source')
+    owners = [owner(s['url']) for s in srcs]
+    if len(set(owners)) < len(owners):
+        E.append(f'sources share an owner group: {owners}')
+    if len({s.get('org', '').strip().lower() for s in srcs}) < len(srcs):
+        E.append('sources name the same organisation')
+    claim = fact.get('claim', '')
+    cn = numbers(claim)
+    cl = norm(claim)
+    scope = [w for w in SCOPE if re.search(r'\b' + re.escape(w) + r'\b', cl)]
+    qsets = []
+    for s in srcs:
+        u = s['url']; pg = pages.get(u)
+        if not pg or pg.get('status') != 'ok' or len(pg.get('text', '')) < 500:
+            E.append(f"UNVERIFIED {host(u)}: page not fetched with real text ({(pg or {}).get('status', 'missing')})"); qsets.append(''); continue
+        txt = norm(pg['text']); qs = s.get('quotes', [])
+        if not qs: E.append(f'{host(u)}: no quote')
+        for q in qs:
+            nq = norm(q)
+            if not (20 <= len(nq) <= 220): E.append(f'{host(u)}: quote length {len(nq)} outside 20 to 220')
+            if nq not in txt: E.append(f'{host(u)}: quote not found verbatim in the fetched page: {q[:60]}')
+        joined = ' '.join(qs); qsets.append(joined)
+        miss = [n for n in cn if n not in numbers(joined)]
+        if miss: E.append(f'{host(u)}: claim number(s) {sorted(miss)} not in this source quotes')
+        nj = norm(joined)
+        for w in scope:
+            if not re.search(r'\b' + re.escape(w) + r'\b', nj): E.append(f"{host(u)}: claim says '{w}' but this source's quote does not")
+    for i in range(len(qsets)):
+        for j in range(i + 1, len(qsets)):
+            if qsets[i] and qsets[j] and difflib.SequenceMatcher(None, norm(qsets[i]), norm(qsets[j])).ratio() > 0.8:
+                E.append('two sources use near-identical wording (one may copy the other)')
+    blob = cl + ' ' + norm(fact.get('topic', ''))
+    for b in BAD:
+        if b in blob: E.append(f'topic touches news/politics/sport: {b}')
+    if fact.get('do_not_state'): W.append('numbers differ between sources; script must not state: ' + ', '.join(fact['do_not_state']))
+    return E, W

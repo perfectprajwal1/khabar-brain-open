@@ -1,0 +1,79 @@
+name: Pixabay one-clip smoke test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pixabay-one-clip-smoke
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .cache/pixabay-smoke
+          key: pixabay-smoke-storm-clouds-v1
+      - name: One API search and at most one small download
+        env:
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+        shell: python
+        run: |
+          import os,json,time,hashlib,urllib.request,urllib.parse,urllib.error,pathlib
+          root=pathlib.Path('pixabay-smoke');root.mkdir(exist_ok=True)
+          cache=pathlib.Path('.cache/pixabay-smoke');cache.mkdir(parents=True,exist_ok=True)
+          key=os.environ.get('PIXABAY_API_KEY','').strip()
+          if not key:raise SystemExit('Missing PIXABAY_API_KEY')
+          path=cache/'storm-clouds.json'
+          try:
+            cached=json.loads(path.read_text()) if path.exists() else {}
+            if time.time()-cached.get('at',0)<86400:
+              data=cached['data'];print('Using 24-hour cached search')
+            else:
+              u='https://pixabay.com/api/videos/?'+urllib.parse.urlencode(dict(key=key,q='storm clouds',per_page=3,safesearch='true'))
+              with urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'KhabarBrain/1.0'}),timeout=30) as r:data=json.load(r)
+              path.write_text(json.dumps(dict(at=time.time(),data=data)))
+              print('One search completed')
+            hits=data.get('hits',[])
+            if not hits:raise SystemExit('No results; stopped')
+            choices=[]
+            for h in hits:
+              v=h.get('videos',{}).get('tiny',{})
+              if v.get('url') and 0<v.get('size',0)<=15000000:choices.append((v['size'],h,v))
+            if not choices:raise SystemExit('No clip under 15 MB; stopped')
+            _,h,v=min(choices,key=lambda x:x[0])
+            u=v['url'];parsed=urllib.parse.urlparse(u)
+            print('Selected public asset:',urllib.parse.urlunparse(parsed._replace(query='',fragment='')))
+            print('Selected item:',h['id'],h['pageURL'])
+            if parsed.scheme!='https' or parsed.hostname!='cdn.pixabay.com':raise SystemExit('Unexpected media host; stopped')
+            with urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'KhabarBrain/1.0'}),timeout=40) as r:
+              if urllib.parse.urlparse(r.url).hostname!='cdn.pixabay.com':raise SystemExit('Unexpected redirect; stopped')
+              raw=r.read(15000001)
+            if len(raw)>15000000:raise SystemExit('Clip too large; stopped')
+            (root/'clip.mp4').write_bytes(raw)
+            report=dict(id=h['id'],source_url=h['pageURL'],creator=h.get('user'),width=v['width'],height=v['height'],bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest(),license='https://pixabay.com/service/license-summary/',query='storm clouds',rights_reviewed=False,frames_reviewed=False,render_approved=False)
+            (root/'report.json').write_text(json.dumps(report,indent=2));print('One clip downloaded; pending item/frame review')
+          except urllib.error.HTTPError as e:
+            allowed={'server','content-type','content-length','via','retry-after','x-cache','x-cache-status','cf-ray','cf-mitigated','x-ratelimit-limit','x-ratelimit-remaining','x-ratelimit-reset'}
+            snippet=e.read(1200).decode('utf-8','replace').replace(key,'[REDACTED]')
+            diagnostic=dict(status=e.code,headers={a:b for a,b in e.headers.items() if a.lower() in allowed},body_snippet=snippet)
+            (root/'diagnostic.json').write_text(json.dumps(diagnostic,indent=2))
+            print(json.dumps(diagnostic))
+            raise SystemExit('HTTP '+str(e.code)+'; stopped without retry') from None
+          except urllib.error.URLError:raise SystemExit('Network error; stopped without retry') from None
+      - name: Install FFmpeg
+        run: |
+          if ! command -v ffmpeg; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+      - name: Decode test
+        run: ffmpeg -v error -i pixabay-smoke/clip.mp4 -f null -
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pixabay-one-clip-review
+          path: pixabay-smoke/
+          retention-days: 1

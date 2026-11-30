@@ -1,0 +1,303 @@
+import React from 'react';
+import {KineticText, type TypographySpec} from './KineticText';
+import {
+  AbsoluteFill, OffthreadVideo, staticFile, Easing, Sequence, interpolate, useCurrentFrame, useVideoConfig,
+} from 'remotion';
+import {Lottie, type LottieAnimationData} from '@remotion/lottie';
+
+export type WordTime = {text: string; start_s: number; end_s: number};
+export type Scene = {
+  id: string;
+  at_s: number;
+  end_s?: number;
+  kind: 'hook' | 'metric' | 'compare' | 'orbit' | 'steps' | 'stamp' | 'source' | 'diagram' | 'icon';
+  eyebrow?: string;
+  title: string;
+  detail?: string;
+  metric?: string;
+  unit?: string;
+  secondary_metric?: string;
+  secondary_unit?: string;
+  source_title?: string;
+  source_url?: string;
+  sources?: {publisher: string; title: string; url: string}[];
+  asset_credit?: string;
+  asset_source?: string;
+  sticker?: {sprite: string; frames: number; durations_ms: number[]};
+  no_icon?: boolean;
+  accent_icons?: string[];
+  fallback_text?: string;
+  stock_video?: {src: string; credit: string};
+  card_video?: {src: string};
+  icon_key?: string;
+  svg_markup?: string;
+  motion_target?: string;
+  typography?: TypographySpec;
+  pop_text?: TypographySpec;
+  bar_a?: number;
+  bar_b?: number;
+};
+export type MotionBeat = {at_s: number; scene_id: string; cue: string; target: string};
+export type KhabarTopPanelProps = {
+  duration_s: number;
+  topic_label: string;
+  scenes: Scene[];
+  motion_beats: MotionBeat[];
+  word_times?: WordTime[];
+  icons?: Record<string, LottieAnimationData>;
+};
+
+const BRAND_RED = '#D7141E';
+const BRAND_YELLOW = '#FFDC00';
+const TEXT = '#F7F2F0';
+const SOFT = '#B9AAAC';
+const OUT = Easing.bezier(0.16, 1, 0.3, 1);
+const SLIDE_FRAMES = 12;
+const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
+
+const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+// Function words never take the spoken-word highlight.
+const FILLER = new Set('a an the of to in on for with by at as and or but so it its is are was were do does did this that these those we you i they he she us them our your their his her turn turns out also be been being has have had can will would could just still like from into than then there here if not no more most some any very much what which who when where how why ones one get gets got'.split(' '));
+
+const card: React.CSSProperties = {
+  borderRadius: 34,
+  padding: '28px 36px',
+  background: 'linear-gradient(145deg, rgba(215,20,30,.17), rgba(255,211,61,.045) 70%)',
+  border: '1px solid rgba(255,255,255,.1)',
+  boxShadow: 'inset 0 1px 0 rgba(255,255,255,.1), 0 24px 90px rgba(0,0,0,.28)',
+};
+
+function Headline({title, words, nowS, local}: {title: string; words: WordTime[]; nowS: number; local: number}) {
+  const spoken = words.find(w => nowS >= w.start_s && nowS <= w.end_s)?.text;
+  const hot = spoken && !FILLER.has(plain(spoken)) ? plain(spoken) : '';
+  return <div style={{display: 'flex', flexWrap: 'wrap', columnGap: 18, rowGap: 4}}>
+    {title.split(/\s+/).map((word, i) => {
+      const isHot = hot !== '' && plain(word) === hot;
+      return <span key={word + i} style={{display: 'inline-block', opacity: 1, color: isHot ? BRAND_YELLOW : TEXT,
+        textShadow: isHot ? '0 0 28px #ffd33d55' : 'none'}}>{word}</span>;
+    })}
+  </div>;
+}
+
+function PulseMark({local}: {local: number}) {
+  const t = local / 30;
+  return <svg width="390" height="270" viewBox="0 0 390 270">
+    {[0, 1, 2].map(i => {
+      const r = 46 + ((t * 26 + i * 44) % 132);
+      return <circle key={i} cx="195" cy="138" r={r} fill="none" stroke={i % 2 ? '#FFD33D88' : '#ff8179aa'} strokeWidth="3" opacity={Math.max(0, 1 - r / 178)} />;
+    })}
+    <circle cx="195" cy="138" r={26 + 4 * Math.sin(t * 4)} fill="#DA352A" stroke="#ff8179" strokeWidth="3" />
+  </svg>;
+}
+
+function Visual({scene, local, icons}: {scene: Scene; local: number; icons: Record<string, LottieAnimationData>}) {
+  const intro = interpolate(local, [0, 26], [0, 1], {...clamp, easing: OUT});
+  if (scene.sticker) {
+    const s = scene.sticker;
+    const total = s.durations_ms.reduce((a, b) => a + b, 0);
+    let ms = ((local / 30) * 1000) % total;
+    let frame = 0;
+    while (frame < s.frames - 1 && ms >= s.durations_ms[frame]) { ms -= s.durations_ms[frame]; frame++; }
+    return <div style={{width: 256, height: 256, backgroundImage: `url(${staticFile(s.sprite)})`, backgroundPosition: `0 -${frame * 256}px`, transform: 'scale(1.25)'}} />;
+  }
+  if (scene.stock_video) {
+    return <div style={{width: 850, height: 410, borderRadius: 24, overflow: 'hidden', position: 'relative', border: '2px solid #ffdc0044'}}>
+      <OffthreadVideo src={staticFile(scene.stock_video.src)} muted volume={0} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+      <div style={{position: 'absolute', bottom: 8, right: 14, fontSize: 15, color: '#ffffffcc'}}>Illustrative stock · {scene.stock_video.credit}</div>
+    </div>;
+  }
+  if (scene.fallback_text) {
+    return <div style={{width: 820, minHeight: 290, borderLeft: `8px solid ${BRAND_YELLOW}`, borderRadius: 24, padding: '36px 40px', boxSizing: 'border-box',
+      background: 'linear-gradient(135deg,#53151dcc,#190b10)', display: 'flex', alignItems: 'center'}}>
+      <div style={{fontFamily: 'Arial, sans-serif', fontSize: 44, fontWeight: 800, lineHeight: 1.15}}>{scene.fallback_text}</div>
+    </div>;
+  }
+  if (scene.no_icon) return null;
+  const lottie = scene.icon_key ? icons[scene.icon_key] : undefined;
+  if (lottie) {
+    return <div style={{...card, width: 720, height: 390, display: 'grid', placeItems: 'center'}}><Lottie animationData={lottie} loop style={{width: 330, height: 330}} /></div>;
+  }
+  if (scene.svg_markup) {
+    const reveal = interpolate(local, [0, 18], [0, 100], clamp);
+    const sized = scene.svg_markup.replace('<svg ', '<svg width="100%" height="100%" ');
+    return <div style={{...card, width: 720, height: 390, display: 'grid', placeItems: 'center'}}>
+      <div style={{width: 300, height: 300, borderRadius: 18, clipPath: `inset(0 ${100 - reveal}% 0 0)`,
+        background: scene.asset_source === 'bioicons' ? '#f2ede6' : undefined}} dangerouslySetInnerHTML={{__html: sized}} />
+    </div>;
+  }
+  if (scene.kind === 'metric') {
+    return <div style={{...card, display: 'flex', alignItems: 'center', gap: 30}}>
+      <div style={{width: 230, height: 230, borderRadius: '50%', display: 'grid', placeItems: 'center',
+        background: `radial-gradient(circle at 35% 30%, #f4544d, ${BRAND_RED} 62%, #741018)`}}>
+        <span style={{fontSize: 94, fontWeight: 900, letterSpacing: -5, color: TEXT}}>{scene.metric}</span>
+      </div>
+      <div><div style={{fontSize: 34, color: BRAND_YELLOW, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 2}}>{scene.unit}</div>
+        <div style={{fontSize: 24, color: SOFT, marginTop: 8}}>{scene.detail}</div></div>
+    </div>;
+  }
+  if (scene.kind === 'compare') {
+    const rows = [
+      {label: scene.metric ?? '', share: Math.max(0.05, Math.min(1, scene.bar_a ?? 0.9)), value: scene.unit ?? ''},
+      {label: scene.secondary_metric ?? '', share: Math.max(0.05, Math.min(1, scene.bar_b ?? 0.82)), value: scene.secondary_unit ?? ''},
+    ];
+    return <div style={{...card, width: 720, display: 'flex', flexDirection: 'column', gap: 25}}>
+      {rows.map((r, i) => <div key={i}>
+        <div style={{display: 'flex', justifyContent: 'space-between', marginBottom: 10}}>
+          <span style={{fontSize: 20, letterSpacing: 2, color: SOFT, fontWeight: 800}}>{r.label}</span>
+          <span style={{fontSize: 26, fontWeight: 800}}>{r.value}</span>
+        </div>
+        <div style={{height: 18, borderRadius: 20, background: '#ffffff12', overflow: 'hidden'}}>
+          <div style={{width: `${interpolate(intro, [0, 1], [4, r.share * 100])}%`, height: '100%', borderRadius: 20, background: `linear-gradient(90deg, ${BRAND_RED}, ${BRAND_YELLOW})`}} />
+        </div>
+      </div>)}
+    </div>;
+  }
+  if (scene.kind === 'stamp') {
+    const pop = interpolate(local, [0, 15, 25], [0.45, 1.08, 1], {...clamp, easing: OUT});
+    return <div style={{transform: `rotate(-7deg) scale(${pop})`, border: `8px solid ${BRAND_RED}`, background: 'linear-gradient(120deg,#f12832,#b90c18)',
+      padding: '24px 38px', borderRadius: 22, fontSize: 62, fontWeight: 900}}>{scene.metric ?? scene.title}</div>;
+  }
+  if (scene.kind === 'source') {
+    const list = scene.sources ?? [{publisher: 'SOURCE', title: scene.source_title ?? scene.detail ?? '', url: scene.source_url ?? ''}];
+    return <div style={{...card, width: 760}}>
+      <div style={{color: BRAND_YELLOW, fontSize: 17, letterSpacing: 3, fontWeight: 800, marginBottom: 11}}>SOURCE NOTES</div>
+      {list.slice(0, 2).map(s => <div key={s.url} style={{marginTop: 8}}>
+        <span style={{fontSize: 19, fontWeight: 800}}>{s.publisher} · {s.title}</span>
+        <div style={{color: SOFT, fontSize: 15, marginTop: 3}}>{s.url}</div>
+      </div>)}
+    </div>;
+  }
+  // Fact reels use kind "icon": show the scene's concept icon if there is one, else a neutral pulse.
+  const accent = scene.accent_icons?.length ? icons[scene.accent_icons[0]] : undefined;
+  return <div style={{...card, display: 'grid', placeItems: 'center'}}>
+    {accent ? <Lottie animationData={accent} loop style={{width: 330, height: 330}} /> : <PulseMark local={local} />}
+  </div>;
+}
+
+const SLIDE_DIRS: [number, number][] = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+
+function SceneLayer({scene, startFrame, endFrame, words, icons, index}: {
+  scene: Scene; startFrame: number; endFrame: number; words: WordTime[]; icons: Record<string, LottieAnimationData>; index: number;
+}) {
+  const local = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const [dx, dy] = SLIDE_DIRS[index % SLIDE_DIRS.length];
+  const live = Math.max(1, endFrame - startFrame);
+  // Scenes stay opaque; they slide a short way in and out, so there is never a blank or ghosted frame at a cut.
+  const inP = interpolate(local, [0, SLIDE_FRAMES], [0, 1], {...clamp, easing: OUT});
+  const outP = interpolate(local, [Math.max(0, live - SLIDE_FRAMES), live], [0, 1], {...clamp, easing: OUT});
+  const travel = startFrame === 0 ? 0 : (1 - inP) * 28;
+  const move = `translate(${travel * dx - outP * 28 * dx}px, ${travel * dy - outP * 28 * dy}px)`;
+  const nowS = (startFrame + local) / fps;
+
+  const headRef = React.useRef<HTMLDivElement>(null);
+  const [visualTop, setVisualTop] = React.useState(405);
+  React.useLayoutEffect(() => {
+    const el = headRef.current;
+    if (el) setVisualTop(Math.max(405, el.offsetTop + el.offsetHeight + 16));
+  }, [scene.id, scene.title]);
+
+  if (scene.card_video) {
+    return <AbsoluteFill style={{transform: move}}>
+      <OffthreadVideo src={staticFile(scene.card_video.src)} muted volume={0} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+    </AbsoluteFill>;
+  }
+  const centred = (spec: TypographySpec, label: string, withStock: boolean) => <AbsoluteFill style={{transform: move, padding: '150px 70px 80px', boxSizing: 'border-box'}}>
+    {withStock && scene.stock_video && <>
+      <div style={{position: 'absolute', top: 0, left: 0, width: 1080, height: 960, overflow: 'hidden'}}>
+        <OffthreadVideo src={staticFile(scene.stock_video.src)} muted volume={0} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+      </div>
+      <div style={{position: 'absolute', top: 0, left: 0, width: 1080, height: 960, background: 'rgba(8,7,8,0.55)'}} />
+      <div style={{position: 'absolute', right: 80, bottom: 110, fontSize: 16, color: SOFT, zIndex: 2}}>Illustrative stock · {scene.stock_video.credit}</div>
+    </>}
+    <div style={{color: BRAND_YELLOW, fontSize: 20, letterSpacing: 4, fontWeight: 800}}>{label}</div>
+    <div style={{position: 'absolute', inset: '230px 70px 120px', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+      <KineticText spec={spec} />
+    </div>
+  </AbsoluteFill>;
+  if (scene.typography) return centred(scene.typography, scene.eyebrow ?? '', true);
+  // No stock clip: the exact spoken line pops in word by word instead of a static card.
+  if (scene.pop_text && !scene.stock_video) return centred(scene.pop_text, scene.eyebrow ?? '', false);
+
+  const size = scene.title.length > 84 ? 56 : scene.title.length > 66 ? 64 : 77;
+  const showDetail = scene.detail && scene.detail !== scene.title && !['source', 'metric', 'orbit', 'diagram'].includes(scene.kind);
+  // The outer clip keeps sliding text out of the header band; the visual sits below the measured headline.
+  return <AbsoluteFill style={{clipPath: 'inset(102px 0px 0px 0px)'}}>
+    <div style={{position: 'absolute', inset: 0, transform: move, padding: '114px 70px 62px', boxSizing: 'border-box'}}>
+      <div style={{color: BRAND_YELLOW, fontSize: 20, fontWeight: 800, letterSpacing: 4, textTransform: 'uppercase', marginBottom: 22}}>{scene.eyebrow ?? ''}</div>
+      <div ref={headRef} style={{fontFamily: 'Arial, sans-serif', fontSize: size, lineHeight: 1.02, letterSpacing: -2.4, fontWeight: 900, maxWidth: 930, minHeight: 160}}>
+        <Headline title={scene.title} words={words} nowS={nowS} local={local} />
+      </div>
+      <div style={{position: 'absolute', top: visualTop, left: 80, right: 80, bottom: 74, display: 'flex', justifyContent: 'center', alignItems: 'center'}}>
+        <Visual scene={scene} local={local} icons={icons} />
+      </div>
+      {!!scene.accent_icons?.length && !scene.stock_video && <div style={{position: 'absolute', right: 56, top: 540, display: 'flex', gap: 16, zIndex: 3}}>
+        {scene.accent_icons.filter((key, n) => !(scene.kind === 'icon' && !scene.icon_key && n === 0)).map((key, n) => icons[key]
+          ? <div key={key} style={{width: 100, height: 100, padding: 10, borderRadius: 24, background: '#210b10e8', border: '1px solid #ffdc0066',
+              transform: `translateY(${Math.sin(local / 11 + n) * 5}px) rotate(${Math.sin(local / 19 + n) * 4}deg)`}}>
+              <Lottie animationData={icons[key]} loop style={{width: 100, height: 100}} /></div>
+          : null)}
+      </div>}
+      {scene.asset_credit && <div style={{position: 'absolute', right: 80, bottom: 75, fontSize: 16, color: SOFT}}>{scene.asset_credit}</div>}
+      {showDetail && <div style={{position: 'absolute', left: 82, bottom: 42, color: SOFT, fontSize: 22}}>{scene.detail}</div>}
+    </div>
+  </AbsoluteFill>;
+}
+
+function Cue({beat}: {beat: MotionBeat}) {
+  const f = useCurrentFrame();
+  const opacity = interpolate(f, [0, 7, 19], [0, 0.85, 0], {...clamp, easing: OUT});
+  const grow = interpolate(f, [0, 7, 19], [0.65, 1.14, 1.42], {...clamp, easing: OUT});
+  const color = beat.cue.includes('source') ? BRAND_YELLOW : BRAND_RED;
+  const base: React.CSSProperties = {position: 'absolute', pointerEvents: 'none', opacity};
+  if (beat.cue === 'underline_sweep' || beat.cue === 'bar_wipe') {
+    const w = interpolate(f, [0, 12], [0, 700], {...clamp, easing: OUT});
+    return <div style={{...base, left: 80, top: 444, width: w, height: beat.cue === 'bar_wipe' ? 8 : 3, borderRadius: 9, background: `linear-gradient(90deg, ${BRAND_RED}, ${BRAND_YELLOW})`}} />;
+  }
+  if (beat.cue === 'orbit_sweep' || beat.cue === 'diagram_trace') {
+    return <div style={{...base, left: 185, top: 487, width: 400, height: 128, border: `3px solid ${color}bb`, borderRadius: '50%',
+      transform: `rotate(${f * (beat.cue === 'orbit_sweep' ? 3 : 1.5)}deg) scale(${grow})`}} />;
+  }
+  if (beat.cue === 'stamp_hit' || beat.cue === 'hook_snap') {
+    const hit = interpolate(f, [0, 5, 14], [0.62, 1.08, 1], {...clamp, easing: OUT});
+    return <div style={{...base, left: '43%', top: 500, width: 110, height: 110, border: `6px solid ${color}`,
+      borderRadius: beat.cue === 'hook_snap' ? '50%' : 18, transform: `rotate(-8deg) scale(${hit})`}} />;
+  }
+  if (beat.cue === 'step_reveal' || beat.cue === 'counter_tick') {
+    const w = interpolate(f, [0, 12], [0, 220], {...clamp, easing: OUT});
+    return <div style={{...base, left: '43%', top: 510, width: w, height: 10, borderRadius: 10, background: color}} />;
+  }
+  return null;
+}
+
+export const KhabarTopPanel: React.FC<KhabarTopPanelProps> = ({duration_s, topic_label, scenes, motion_beats, word_times = [], icons = {}}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const total = Math.round(duration_s * fps);
+  const progress = interpolate(frame, [0, total], [0, 100], clamp);
+  const ordered = [...scenes].sort((a, b) => a.at_s - b.at_s);
+  return <AbsoluteFill style={{background: 'radial-gradient(ellipse at 52% 59%, #341014 0%, #17090c 41%, #080708 100%)', color: TEXT, overflow: 'hidden'}}>
+    <AbsoluteFill style={{opacity: 0.13, backgroundImage: 'radial-gradient(#ffffff 0.6px, transparent 0.6px)', backgroundSize: '36px 36px',
+      maskImage: 'linear-gradient(to bottom, transparent, black 30%, black 76%, transparent)'}} />
+    {ordered.map((scene, i) => {
+      const start = Math.round(scene.at_s * fps);
+      const next = i + 1 < ordered.length ? Math.round(ordered[i + 1].at_s * fps) : total;
+      const end = Math.min(total, next);
+      return <Sequence key={scene.id} from={start} durationInFrames={Math.max(1, end - start)}>
+        <SceneLayer scene={scene} startFrame={start} endFrame={next} words={word_times} icons={icons} index={i} />
+      </Sequence>;
+    })}
+    {motion_beats.filter(b => !ordered.find(s => s.id === b.scene_id)?.typography).map((b, i) =>
+      <Sequence key={`${b.at_s}-${i}`} from={Math.round(b.at_s * fps)} durationInFrames={20}><Cue beat={b} /></Sequence>)}
+    <div style={{position: 'absolute', top: 42, left: 70, right: 70, display: 'flex', justifyContent: 'space-between', alignItems: 'center', zIndex: 5}}>
+      <div style={{display: 'flex', alignItems: 'center', gap: 15}}>
+        <div style={{width: 38, height: 38, borderRadius: 11, display: 'grid', placeItems: 'center', background: BRAND_RED, fontSize: 17, fontWeight: 900}}>KM</div>
+        <span style={{color: '#E9E0E1', letterSpacing: 3, fontSize: 15, fontWeight: 800}}>KHABAR MINUTE</span>
+      </div>
+      <div style={{color: BRAND_YELLOW, fontSize: 14, letterSpacing: 3, fontWeight: 800, textTransform: 'uppercase'}}>{topic_label}</div>
+    </div>
+    <div style={{position: 'absolute', top: 94, left: 70, right: 70, height: 3, background: '#ffffff1c', borderRadius: 5, zIndex: 5}}>
+      <div style={{width: `${progress}%`, height: '100%', background: `linear-gradient(90deg, ${BRAND_RED}, ${BRAND_YELLOW})`, borderRadius: 5}} />
+    </div>
+  </AbsoluteFill>;
+};

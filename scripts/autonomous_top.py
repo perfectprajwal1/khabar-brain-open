@@ -1,0 +1,102 @@
+"""Autonomous CPU chain: tries EVERY admitted story until one produces a video.
+pk 2026-11-26: 'its should not stop, it should not fail'. A failed story is logged
+(failure-log.json signature) and the next story is tried. The run stops only on
+blocked_by_quota (all providers rate-limited; reported plainly) or when every
+admitted story failed (reasons in failure-log + topic_attempts)."""
+import sys,json,runpy,re
+from pathlib import Path
+ROOT=Path(__file__).resolve().parent.parent
+sys.path.insert(0,str(ROOT/'scripts'))
+from pick_fact import pick
+from evidence_gate import evaluate
+from request_checkpoint import Checkpoints
+import sourcepack
+sourcepack.UA={'User-Agent':'KhabarBrain/1.0'}
+out=Path('new-story');out.mkdir(exist_ok=True)
+from trend_hooks import prepare as prepare_trends
+import os
+trend=prepare_trends(out,os.environ.get('YOUTUBE_TRENDS_API_KEY'))
+os.environ['KB_TREND_REPORT']=str((out/'trend-selection.json').resolve())
+history=json.loads((ROOT/'assets/facts/used_history.json').read_text())
+excluded={'venus','ice','lightning','cleft','thunder'}|set(history['completed_preview_topics'])|set(history.get('gate_blocked_topics',[]))
+ranked=[(score,fid) for score,fid in pick(excluded) if fid not in excluded]
+only=os.environ.get('KB_ONLY_FACT')
+if only:ranked=[(score,fid) for score,fid in pick(set()) if fid==only]
+facts={f['id']:f for f in json.loads((ROOT/'assets/facts/fact_pack.json').read_text())['facts']}
+from fact_pack_audit import admitted as audit_admitted
+import failure_log,quota_state
+admit_ok,admit_bad=audit_admitted(list(facts.values()))
+admitted_ids={f['id'] for f in admit_ok}
+skipped_facts=[{'topic':fid,'status':'pack-audit-skipped','reasons':problems} for fid,problems in admit_bad if fid in dict(ranked)]
+log=[]
+checkpoints=Checkpoints(out/"requests")
+def fetch(url):
+ p=sourcepack.T();p.feed(checkpoints.run("source:"+url,lambda:sourcepack.get(url)))
+ return re.sub(r'\s+',' ',' '.join(sourcepack.norm(x) for x in ''.join(p.o).split('\n') if len(sourcepack.norm(x))>25))
+def check(f):
+ report=evaluate(f,fetch)
+ (out/('evidence-'+f['id']+'.json')).write_text(json.dumps(report,indent=2))
+ return dict(ok=report['ok'],reasons=[r for c in report['claims'] for r in c['reasons']],semantic_status=report['semantic_status'])
+from bounded_repair import StageRejected
+import shutil
+result=[];selected=None;model_topics=0
+log.extend(skipped_facts)
+for topic_index,(score,fid) in enumerate(ranked,1):
+ if fid not in admitted_ids:continue
+ report=check(facts[fid]);log.append({'topic':fid,**report})
+ (out/'topic_attempts.json').write_text(json.dumps(log,indent=2))
+ if not report['ok']:
+  failure_log.record(out,fid,'evidence','C02','; '.join(str(r.get('reason',r)) if isinstance(r,dict) else str(r) for r in report['reasons']) or 'pre-model gate failed')
+  continue
+ model_topics+=1
+ attempt=out/('attempt-'+str(topic_index)+'-'+fid);attempt.mkdir(exist_ok=True)
+ sys.argv=['brain.py',str(attempt),'--fact',fid,'--lang','en','--min-seconds','30']
+ try:
+  runpy.run_path(str(ROOT/'scripts/brain.py'),run_name='__main__')
+ except StageRejected as exc:
+  import llm
+  llm.save_log(attempt/'llm_log.json')
+  result.append({'topic':fid,'status':'output-rejected','reason':str(exc)[:400]})
+  failure_log.record(out,fid,'write','M01',str(exc))
+  (out/'recovery-summary.json').write_text(json.dumps(result,indent=2))
+  continue
+ except SystemExit as exc:
+  if exc.code in (0,None):raise
+  result.append({'topic':fid,'status':'stage-exit','reason':str(exc)[:400]})
+  failure_log.record(out,fid,'write','M02',str(exc))
+  (out/'recovery-summary.json').write_text(json.dumps(result,indent=2))
+  continue
+ except Exception as exc:
+  msg=str(exc)
+  if '429' in msg or 'free-tier limit' in msg or 'key' in msg.lower() and 'not set' in msg:
+   blocked=quota_state.blocked_summary()
+   (out/'blocked.json').write_text(json.dumps({'status':'blocked_by_quota','providers':blocked,'last_error':msg[:400]},indent=2))
+   failure_log.record(out,fid,'models','Q01',msg,outcome='blocked_by_quota')
+   raise SystemExit('blocked_by_quota: '+('; '.join(blocked) if blocked else msg)+'. Free limits reached; not retrying, no story can proceed until reset.')
+  result.append({'topic':fid,'status':'crash','reason':repr(exc)[:400]})
+  failure_log.record(out,fid,'crash','X00',repr(exc))
+  (out/'recovery-summary.json').write_text(json.dumps(result,indent=2))
+  continue
+ import content_drift
+ try:
+  drift=content_drift.run(attempt)
+ except Exception as exc:
+  drift=['drift check could not run: '+repr(exc)]
+ if drift and facts[fid].get('category')=='space':
+  # pk 2026-11-27 ("Don't check", space niche only): drift no longer blocks a space story. It is recorded and must be told to pk with the video.
+  (attempt/'drift-warning.json').write_text(json.dumps({'ok':False,'blocking':False,'note':'Space niche: content-drift check is a warning, not a block (pk 2026-11-27). Words below are not in the cited NASA quote.','problems':drift},indent=2))
+  drift=[]
+ if drift:
+  result.append({'topic':fid,'status':'content-drift','reason':'; '.join(drift)[:400]})
+  failure_log.record(out,fid,'write','D01','; '.join(drift))
+  (out/'recovery-summary.json').write_text(json.dumps(result,indent=2))
+  continue
+ selected=fid
+ for item in attempt.iterdir():
+  if item.is_file():shutil.copy2(item,out/item.name)
+ break
+(out/'selection.json').write_text(json.dumps(dict(selected=selected,ranking=ranked,excluded=sorted(excluded),pack_audit_skipped=[s['topic'] for s in skipped_facts],model_topics_tried=model_topics,method='never-stop: every admitted story, bounded repair per stage, failures logged as signatures'),indent=2))
+if (out/'failure-log.json').exists():
+ queue=failure_log.merge_queue(out/'failure-log.json')
+ (out/'grow-queue.json').write_text(json.dumps(queue,indent=2))
+if not selected:raise SystemExit('No admitted story produced a video this run ('+str(len(log))+' attempts). See failure-log.json, recovery-summary.json and grow-queue.json. Each failure signature is queued for a grow fix.')

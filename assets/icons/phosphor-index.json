@@ -1,0 +1,6654 @@
+{
+ "style": "phosphor-fill",
+ "license": "MIT",
+ "fallback": "info",
+ "count": 1512,
+ "keywords": {
+  "acorn": [
+   "acorn"
+  ],
+  "address": [
+   "address-book",
+   "address-book-tabs"
+  ],
+  "book": [
+   "address-book",
+   "address-book-tabs",
+   "book",
+   "book-bookmark",
+   "book-open",
+   "book-open-text",
+   "book-open-user"
+  ],
+  "tabs": [
+   "address-book-tabs",
+   "tabs"
+  ],
+  "air": [
+   "air-traffic-control"
+  ],
+  "traffic": [
+   "air-traffic-control",
+   "traffic-cone",
+   "traffic-sign",
+   "traffic-signal"
+  ],
+  "control": [
+   "air-traffic-control",
+   "control"
+  ],
+  "airplane": [
+   "airplane",
+   "airplane-in-flight",
+   "airplane-landing",
+   "airplane-takeoff",
+   "airplane-taxiing",
+   "airplane-tilt"
+  ],
+  "in": [
+   "airplane-in-flight",
+   "arrow-square-in",
+   "arrows-in",
+   "arrows-in-cardinal",
+   "arrows-in-line-horizontal",
+   "arrows-in-line-vertical",
+   "arrows-in-simple",
+   "corners-in",
+   "picture-in-picture",
+   "sign-in"
+  ],
+  "flight": [
+   "airplane-in-flight"
+  ],
+  "landing": [
+   "airplane-landing"
+  ],
+  "takeoff": [
+   "airplane-takeoff"
+  ],
+  "taxiing": [
+   "airplane-taxiing"
+  ],
+  "tilt": [
+   "airplane-tilt",
+   "circle-half-tilt",
+   "paper-plane-tilt"
+  ],
+  "airplay": [
+   "airplay"
+  ],
+  "alarm": [
+   "alarm"
+  ],
+  "alien": [
+   "alien"
+  ],
+  "align": [
+   "align-bottom",
+   "align-bottom-simple",
+   "align-center-horizontal",
+   "align-center-horizontal-simple",
+   "align-center-vertical",
+   "align-center-vertical-simple",
+   "align-left",
+   "align-left-simple",
+   "align-right",
+   "align-right-simple",
+   "align-top",
+   "align-top-simple",
+   "text-align-center",
+   "text-align-justify",
+   "text-align-left",
+   "text-align-right"
+  ],
+  "bottom": [
+   "align-bottom",
+   "align-bottom-simple",
+   "drop-half-bottom",
+   "rows-plus-bottom",
+   "square-half-bottom"
+  ],
+  "simple": [
+   "align-bottom-simple",
+   "align-center-horizontal-simple",
+   "align-center-vertical-simple",
+   "align-left-simple",
+   "align-right-simple",
+   "align-top-simple",
+   "anchor-simple",
+   "arrows-in-simple",
+   "arrows-out-simple",
+   "asterisk-simple",
+   "bag-simple",
+   "bell-simple",
+   "bell-simple-ringing",
+   "bell-simple-slash",
+   "bell-simple-z",
+   "bookmark-simple",
+   "bookmarks-simple",
+   "car-simple",
+   "chalkboard-simple",
+   "code-simple",
+   "copy-simple",
+   "crosshair-simple",
+   "crown-simple",
+   "currency-dollar-simple",
+   "download-simple",
+   "drop-simple",
+   "eject-simple",
+   "envelope-simple",
+   "envelope-simple-open",
+   "fingerprint-simple",
+   "fire-simple",
+   "fish-simple",
+   "folder-simple",
+   "folder-simple-dashed",
+   "folder-simple-lock",
+   "folder-simple-minus",
+   "folder-simple-plus",
+   "folder-simple-star",
+   "folder-simple-user",
+   "funnel-simple",
+   "funnel-simple-x",
+   "gitlab-logo-simple",
+   "globe-simple",
+   "globe-simple-x",
+   "handbag-simple",
+   "hourglass-simple",
+   "hourglass-simple-high",
+   "hourglass-simple-low",
+   "hourglass-simple-medium",
+   "house-simple",
+   "ladder-simple",
+   "link-simple",
+   "link-simple-break",
+   "link-simple-horizontal",
+   "link-simple-horizontal-break",
+   "lock-simple",
+   "lock-simple-open",
+   "map-pin-simple",
+   "map-pin-simple-area",
+   "map-pin-simple-line",
+   "megaphone-simple",
+   "mouse-simple",
+   "music-note-simple",
+   "music-notes-simple",
+   "pencil-simple",
+   "pencil-simple-line",
+   "pencil-simple-slash",
+   "person-simple",
+   "person-simple-bike",
+   "person-simple-circle",
+   "person-simple-hike",
+   "person-simple-run",
+   "person-simple-ski",
+   "person-simple-snowboard",
+   "person-simple-swim",
+   "person-simple-tai-chi",
+   "person-simple-throw",
+   "person-simple-walk",
+   "push-pin-simple",
+   "push-pin-simple-slash",
+   "rss-simple",
+   "shopping-cart-simple",
+   "shuffle-simple",
+   "sidebar-simple",
+   "speaker-simple-high",
+   "speaker-simple-low",
+   "speaker-simple-none",
+   "speaker-simple-slash",
+   "speaker-simple-x",
+   "stack-simple",
+   "suitcase-simple",
+   "tag-simple",
+   "television-simple",
+   "thermometer-simple",
+   "tote-simple",
+   "train-simple",
+   "trash-simple",
+   "umbrella-simple",
+   "upload-simple"
+  ],
+  "center": [
+   "align-center-horizontal",
+   "align-center-horizontal-simple",
+   "align-center-vertical",
+   "align-center-vertical-simple",
+   "text-align-center"
+  ],
+  "horizontal": [
+   "align-center-horizontal",
+   "align-center-horizontal-simple",
+   "arrows-horizontal",
+   "arrows-in-line-horizontal",
+   "arrows-out-line-horizontal",
+   "chart-bar-horizontal",
+   "faders-horizontal",
+   "flip-horizontal",
+   "link-simple-horizontal",
+   "link-simple-horizontal-break",
+   "paperclip-horizontal",
+   "sliders-horizontal",
+   "split-horizontal",
+   "square-split-horizontal"
+  ],
+  "vertical": [
+   "align-center-vertical",
+   "align-center-vertical-simple",
+   "arrows-in-line-vertical",
+   "arrows-out-line-vertical",
+   "arrows-vertical",
+   "battery-charging-vertical",
+   "battery-plus-vertical",
+   "battery-vertical-empty",
+   "battery-vertical-full",
+   "battery-vertical-high",
+   "battery-vertical-low",
+   "battery-vertical-medium",
+   "battery-warning-vertical",
+   "coin-vertical",
+   "dots-six-vertical",
+   "dots-three-circle-vertical",
+   "dots-three-outline-vertical",
+   "dots-three-vertical",
+   "flip-vertical",
+   "line-vertical",
+   "split-vertical",
+   "square-split-vertical"
+  ],
+  "left": [
+   "align-left",
+   "align-left-simple",
+   "arrow-arc-left",
+   "arrow-bend-double-up-left",
+   "arrow-bend-down-left",
+   "arrow-bend-left-down",
+   "arrow-bend-left-up",
+   "arrow-bend-up-left",
+   "arrow-circle-down-left",
+   "arrow-circle-left",
+   "arrow-circle-up-left",
+   "arrow-down-left",
+   "arrow-elbow-down-left",
+   "arrow-elbow-left",
+   "arrow-elbow-left-down",
+   "arrow-elbow-left-up",
+   "arrow-elbow-up-left",
+   "arrow-fat-left",
+   "arrow-fat-line-left",
+   "arrow-fat-lines-left",
+   "arrow-left",
+   "arrow-line-down-left",
+   "arrow-line-left",
+   "arrow-line-up-left",
+   "arrow-square-down-left",
+   "arrow-square-left",
+   "arrow-square-up-left",
+   "arrow-u-down-left",
+   "arrow-u-left-down",
+   "arrow-u-left-up",
+   "arrow-u-up-left",
+   "arrow-up-left",
+   "arrows-left-right",
+   "caret-circle-double-left",
+   "caret-circle-left",
+   "caret-double-left",
+   "caret-left",
+   "caret-line-left",
+   "columns-plus-left",
+   "hand-swipe-left",
+   "mouse-left-click",
+   "text-align-left",
+   "toggle-left"
+  ],
+  "right": [
+   "align-right",
+   "align-right-simple",
+   "arrow-arc-right",
+   "arrow-bend-double-up-right",
+   "arrow-bend-down-right",
+   "arrow-bend-right-down",
+   "arrow-bend-right-up",
+   "arrow-bend-up-right",
+   "arrow-circle-down-right",
+   "arrow-circle-right",
+   "arrow-circle-up-right",
+   "arrow-down-right",
+   "arrow-elbow-down-right",
+   "arrow-elbow-right",
+   "arrow-elbow-right-down",
+   "arrow-elbow-right-up",
+   "arrow-elbow-up-right",
+   "arrow-fat-line-right",
+   "arrow-fat-lines-right",
+   "arrow-fat-right",
+   "arrow-line-down-right",
+   "arrow-line-right",
+   "arrow-line-up-right",
+   "arrow-right",
+   "arrow-square-down-right",
+   "arrow-square-right",
+   "arrow-square-up-right",
+   "arrow-u-down-right",
+   "arrow-u-right-down",
+   "arrow-u-right-up",
+   "arrow-u-up-right",
+   "arrow-up-right",
+   "arrows-left-right",
+   "caret-circle-double-right",
+   "caret-circle-right",
+   "caret-double-right",
+   "caret-line-right",
+   "caret-right",
+   "columns-plus-right",
+   "hand-swipe-right",
+   "mouse-right-click",
+   "paper-plane-right",
+   "text-align-right",
+   "toggle-right"
+  ],
+  "top": [
+   "align-top",
+   "align-top-simple",
+   "rows-plus-top"
+  ],
+  "amazon": [
+   "amazon-logo"
+  ],
+  "logo": [
+   "amazon-logo",
+   "android-logo",
+   "angular-logo",
+   "app-store-logo",
+   "apple-logo",
+   "apple-podcasts-logo",
+   "behance-logo",
+   "coda-logo",
+   "codepen-logo",
+   "codesandbox-logo",
+   "dev-to-logo",
+   "discord-logo",
+   "dribbble-logo",
+   "dropbox-logo",
+   "facebook-logo",
+   "fediverse-logo",
+   "figma-logo",
+   "framer-logo",
+   "github-logo",
+   "gitlab-logo",
+   "gitlab-logo-simple",
+   "goodreads-logo",
+   "google-cardboard-logo",
+   "google-chrome-logo",
+   "google-drive-logo",
+   "google-logo",
+   "google-photos-logo",
+   "google-play-logo",
+   "google-podcasts-logo",
+   "instagram-logo",
+   "lastfm-logo",
+   "linkedin-logo",
+   "linktree-logo",
+   "linux-logo",
+   "markdown-logo",
+   "mastodon-logo",
+   "matrix-logo",
+   "medium-logo",
+   "messenger-logo",
+   "meta-logo",
+   "microsoft-excel-logo",
+   "microsoft-outlook-logo",
+   "microsoft-powerpoint-logo",
+   "microsoft-teams-logo",
+   "microsoft-word-logo",
+   "notion-logo",
+   "ny-times-logo",
+   "open-ai-logo",
+   "patreon-logo",
+   "paypal-logo",
+   "phosphor-logo",
+   "pinterest-logo",
+   "pix-logo",
+   "read-cv-logo",
+   "reddit-logo",
+   "replit-logo",
+   "sketch-logo",
+   "skype-logo",
+   "slack-logo",
+   "snapchat-logo",
+   "soundcloud-logo",
+   "spotify-logo",
+   "square-logo",
+   "stack-overflow-logo",
+   "steam-logo",
+   "stripe-logo",
+   "telegram-logo",
+   "threads-logo",
+   "tidal-logo",
+   "tiktok-logo",
+   "tumblr-logo",
+   "twitch-logo",
+   "twitter-logo",
+   "webhooks-logo",
+   "wechat-logo",
+   "whatsapp-logo",
+   "windows-logo",
+   "x-logo",
+   "youtube-logo"
+  ],
+  "ambulance": [
+   "ambulance"
+  ],
+  "anchor": [
+   "anchor",
+   "anchor-simple"
+  ],
+  "android": [
+   "android-logo"
+  ],
+  "angle": [
+   "angle",
+   "brackets-angle"
+  ],
+  "angular": [
+   "angular-logo",
+   "shuffle-angular"
+  ],
+  "aperture": [
+   "aperture"
+  ],
+  "app": [
+   "app-store-logo",
+   "app-window"
+  ],
+  "store": [
+   "app-store-logo"
+  ],
+  "window": [
+   "app-window",
+   "terminal-window"
+  ],
+  "apple": [
+   "apple-logo",
+   "apple-podcasts-logo"
+  ],
+  "podcasts": [
+   "apple-podcasts-logo",
+   "google-podcasts-logo"
+  ],
+  "approximate": [
+   "approximate-equals"
+  ],
+  "equals": [
+   "approximate-equals",
+   "equals",
+   "not-equals"
+  ],
+  "archive": [
+   "archive",
+   "file-archive"
+  ],
+  "armchair": [
+   "armchair"
+  ],
+  "arrow": [
+   "arrow-arc-left",
+   "arrow-arc-right",
+   "arrow-bend-double-up-left",
+   "arrow-bend-double-up-right",
+   "arrow-bend-down-left",
+   "arrow-bend-down-right",
+   "arrow-bend-left-down",
+   "arrow-bend-left-up",
+   "arrow-bend-right-down",
+   "arrow-bend-right-up",
+   "arrow-bend-up-left",
+   "arrow-bend-up-right",
+   "arrow-circle-down",
+   "arrow-circle-down-left",
+   "arrow-circle-down-right",
+   "arrow-circle-left",
+   "arrow-circle-right",
+   "arrow-circle-up",
+   "arrow-circle-up-left",
+   "arrow-circle-up-right",
+   "arrow-clockwise",
+   "arrow-counter-clockwise",
+   "arrow-down",
+   "arrow-down-left",
+   "arrow-down-right",
+   "arrow-elbow-down-left",
+   "arrow-elbow-down-right",
+   "arrow-elbow-left",
+   "arrow-elbow-left-down",
+   "arrow-elbow-left-up",
+   "arrow-elbow-right",
+   "arrow-elbow-right-down",
+   "arrow-elbow-right-up",
+   "arrow-elbow-up-left",
+   "arrow-elbow-up-right",
+   "arrow-fat-down",
+   "arrow-fat-left",
+   "arrow-fat-line-down",
+   "arrow-fat-line-left",
+   "arrow-fat-line-right",
+   "arrow-fat-line-up",
+   "arrow-fat-lines-down",
+   "arrow-fat-lines-left",
+   "arrow-fat-lines-right",
+   "arrow-fat-lines-up",
+   "arrow-fat-right",
+   "arrow-fat-up",
+   "arrow-left",
+   "arrow-line-down",
+   "arrow-line-down-left",
+   "arrow-line-down-right",
+   "arrow-line-left",
+   "arrow-line-right",
+   "arrow-line-up",
+   "arrow-line-up-left",
+   "arrow-line-up-right",
+   "arrow-right",
+   "arrow-square-down",
+   "arrow-square-down-left",
+   "arrow-square-down-right",
+   "arrow-square-in",
+   "arrow-square-left",
+   "arrow-square-out",
+   "arrow-square-right",
+   "arrow-square-up",
+   "arrow-square-up-left",
+   "arrow-square-up-right",
+   "arrow-u-down-left",
+   "arrow-u-down-right",
+   "arrow-u-left-down",
+   "arrow-u-left-up",
+   "arrow-u-right-down",
+   "arrow-u-right-up",
+   "arrow-u-up-left",
+   "arrow-u-up-right",
+   "arrow-up",
+   "arrow-up-left",
+   "arrow-up-right",
+   "box-arrow-down",
+   "box-arrow-up",
+   "cloud-arrow-down",
+   "cloud-arrow-up",
+   "file-arrow-down",
+   "file-arrow-up",
+   "flow-arrow",
+   "hand-arrow-down",
+   "hand-arrow-up",
+   "monitor-arrow-up",
+   "navigation-arrow",
+   "tray-arrow-down",
+   "tray-arrow-up"
+  ],
+  "arc": [
+   "arrow-arc-left",
+   "arrow-arc-right"
+  ],
+  "bend": [
+   "arrow-bend-double-up-left",
+   "arrow-bend-double-up-right",
+   "arrow-bend-down-left",
+   "arrow-bend-down-right",
+   "arrow-bend-left-down",
+   "arrow-bend-left-up",
+   "arrow-bend-right-down",
+   "arrow-bend-right-up",
+   "arrow-bend-up-left",
+   "arrow-bend-up-right"
+  ],
+  "double": [
+   "arrow-bend-double-up-left",
+   "arrow-bend-double-up-right",
+   "caret-circle-double-down",
+   "caret-circle-double-left",
+   "caret-circle-double-right",
+   "caret-circle-double-up",
+   "caret-double-down",
+   "caret-double-left",
+   "caret-double-right",
+   "caret-double-up"
+  ],
+  "up": [
+   "arrow-bend-double-up-left",
+   "arrow-bend-double-up-right",
+   "arrow-bend-left-up",
+   "arrow-bend-right-up",
+   "arrow-bend-up-left",
+   "arrow-bend-up-right",
+   "arrow-circle-up",
+   "arrow-circle-up-left",
+   "arrow-circle-up-right",
+   "arrow-elbow-left-up",
+   "arrow-elbow-right-up",
+   "arrow-elbow-up-left",
+   "arrow-elbow-up-right",
+   "arrow-fat-line-up",
+   "arrow-fat-lines-up",
+   "arrow-fat-up",
+   "arrow-line-up",
+   "arrow-line-up-left",
+   "arrow-line-up-right",
+   "arrow-square-up",
+   "arrow-square-up-left",
+   "arrow-square-up-right",
+   "arrow-u-left-up",
+   "arrow-u-right-up",
+   "arrow-u-up-left",
+   "arrow-u-up-right",
+   "arrow-up",
+   "arrow-up-left",
+   "arrow-up-right",
+   "arrows-down-up",
+   "box-arrow-up",
+   "caret-circle-double-up",
+   "caret-circle-up",
+   "caret-circle-up-down",
+   "caret-double-up",
+   "caret-line-up",
+   "caret-up",
+   "caret-up-down",
+   "chart-line-up",
+   "cloud-arrow-up",
+   "escalator-up",
+   "file-arrow-up",
+   "hand-arrow-up",
+   "monitor-arrow-up",
+   "thumbs-up",
+   "tray-arrow-up",
+   "trend-up"
+  ],
+  "down": [
+   "arrow-bend-down-left",
+   "arrow-bend-down-right",
+   "arrow-bend-left-down",
+   "arrow-bend-right-down",
+   "arrow-circle-down",
+   "arrow-circle-down-left",
+   "arrow-circle-down-right",
+   "arrow-down",
+   "arrow-down-left",
+   "arrow-down-right",
+   "arrow-elbow-down-left",
+   "arrow-elbow-down-right",
+   "arrow-elbow-left-down",
+   "arrow-elbow-right-down",
+   "arrow-fat-down",
+   "arrow-fat-line-down",
+   "arrow-fat-lines-down",
+   "arrow-line-down",
+   "arrow-line-down-left",
+   "arrow-line-down-right",
+   "arrow-square-down",
+   "arrow-square-down-left",
+   "arrow-square-down-right",
+   "arrow-u-down-left",
+   "arrow-u-down-right",
+   "arrow-u-left-down",
+   "arrow-u-right-down",
+   "arrows-down-up",
+   "box-arrow-down",
+   "caret-circle-double-down",
+   "caret-circle-down",
+   "caret-circle-up-down",
+   "caret-double-down",
+   "caret-down",
+   "caret-line-down",
+   "caret-up-down",
+   "chart-line-down",
+   "cloud-arrow-down",
+   "escalator-down",
+   "file-arrow-down",
+   "hand-arrow-down",
+   "thumbs-down",
+   "tray-arrow-down",
+   "trend-down"
+  ],
+  "circle": [
+   "arrow-circle-down",
+   "arrow-circle-down-left",
+   "arrow-circle-down-right",
+   "arrow-circle-left",
+   "arrow-circle-right",
+   "arrow-circle-up",
+   "arrow-circle-up-left",
+   "arrow-circle-up-right",
+   "caret-circle-double-down",
+   "caret-circle-double-left",
+   "caret-circle-double-right",
+   "caret-circle-double-up",
+   "caret-circle-down",
+   "caret-circle-left",
+   "caret-circle-right",
+   "caret-circle-up",
+   "caret-circle-up-down",
+   "chat-circle",
+   "chat-circle-dots",
+   "chat-circle-slash",
+   "chat-circle-text",
+   "chats-circle",
+   "check-circle",
+   "circle",
+   "circle-dashed",
+   "circle-half",
+   "circle-half-tilt",
+   "circle-notch",
+   "currency-circle-dollar",
+   "dots-three-circle",
+   "dots-three-circle-vertical",
+   "fast-forward-circle",
+   "highlighter-circle",
+   "letter-circle-h",
+   "letter-circle-p",
+   "letter-circle-v",
+   "marker-circle",
+   "minus-circle",
+   "number-circle-eight",
+   "number-circle-five",
+   "number-circle-four",
+   "number-circle-nine",
+   "number-circle-one",
+   "number-circle-seven",
+   "number-circle-six",
+   "number-circle-three",
+   "number-circle-two",
+   "number-circle-zero",
+   "pause-circle",
+   "pencil-circle",
+   "person-simple-circle",
+   "play-circle",
+   "plus-circle",
+   "rewind-circle",
+   "skip-back-circle",
+   "skip-forward-circle",
+   "stop-circle",
+   "user-circle",
+   "user-circle-check",
+   "user-circle-dashed",
+   "user-circle-gear",
+   "user-circle-minus",
+   "user-circle-plus",
+   "warning-circle",
+   "x-circle"
+  ],
+  "clockwise": [
+   "arrow-clockwise",
+   "arrow-counter-clockwise",
+   "arrows-clockwise",
+   "arrows-counter-clockwise",
+   "clock-clockwise",
+   "clock-counter-clockwise"
+  ],
+  "counter": [
+   "arrow-counter-clockwise",
+   "arrows-counter-clockwise",
+   "clock-counter-clockwise"
+  ],
+  "elbow": [
+   "arrow-elbow-down-left",
+   "arrow-elbow-down-right",
+   "arrow-elbow-left",
+   "arrow-elbow-left-down",
+   "arrow-elbow-left-up",
+   "arrow-elbow-right",
+   "arrow-elbow-right-down",
+   "arrow-elbow-right-up",
+   "arrow-elbow-up-left",
+   "arrow-elbow-up-right"
+  ],
+  "fat": [
+   "arrow-fat-down",
+   "arrow-fat-left",
+   "arrow-fat-line-down",
+   "arrow-fat-line-left",
+   "arrow-fat-line-right",
+   "arrow-fat-line-up",
+   "arrow-fat-lines-down",
+   "arrow-fat-lines-left",
+   "arrow-fat-lines-right",
+   "arrow-fat-lines-up",
+   "arrow-fat-right",
+   "arrow-fat-up",
+   "check-fat",
+   "share-fat"
+  ],
+  "line": [
+   "arrow-fat-line-down",
+   "arrow-fat-line-left",
+   "arrow-fat-line-right",
+   "arrow-fat-line-up",
+   "arrow-line-down",
+   "arrow-line-down-left",
+   "arrow-line-down-right",
+   "arrow-line-left",
+   "arrow-line-right",
+   "arrow-line-up",
+   "arrow-line-up-left",
+   "arrow-line-up-right",
+   "arrows-in-line-horizontal",
+   "arrows-in-line-vertical",
+   "arrows-out-line-horizontal",
+   "arrows-out-line-vertical",
+   "caret-line-down",
+   "caret-line-left",
+   "caret-line-right",
+   "caret-line-up",
+   "chart-line",
+   "chart-line-down",
+   "chart-line-up",
+   "house-line",
+   "line-segment",
+   "line-segments",
+   "line-vertical",
+   "map-pin-line",
+   "map-pin-simple-line",
+   "pencil-line",
+   "pencil-simple-line"
+  ],
+  "lines": [
+   "arrow-fat-lines-down",
+   "arrow-fat-lines-left",
+   "arrow-fat-lines-right",
+   "arrow-fat-lines-up"
+  ],
+  "square": [
+   "arrow-square-down",
+   "arrow-square-down-left",
+   "arrow-square-down-right",
+   "arrow-square-in",
+   "arrow-square-left",
+   "arrow-square-out",
+   "arrow-square-right",
+   "arrow-square-up",
+   "arrow-square-up-left",
+   "arrow-square-up-right",
+   "brackets-square",
+   "check-square",
+   "check-square-offset",
+   "exclude-square",
+   "image-square",
+   "images-square",
+   "intersect-square",
+   "minus-square",
+   "number-square-eight",
+   "number-square-five",
+   "number-square-four",
+   "number-square-nine",
+   "number-square-one",
+   "number-square-seven",
+   "number-square-six",
+   "number-square-three",
+   "number-square-two",
+   "number-square-zero",
+   "plus-square",
+   "square",
+   "square-half",
+   "square-half-bottom",
+   "square-logo",
+   "square-split-horizontal",
+   "square-split-vertical",
+   "subtract-square",
+   "unite-square",
+   "user-square",
+   "wave-square",
+   "x-square"
+  ],
+  "out": [
+   "arrow-square-out",
+   "arrows-out",
+   "arrows-out-cardinal",
+   "arrows-out-line-horizontal",
+   "arrows-out-line-vertical",
+   "arrows-out-simple",
+   "corners-out",
+   "sign-out"
+  ],
+  "u": [
+   "arrow-u-down-left",
+   "arrow-u-down-right",
+   "arrow-u-left-down",
+   "arrow-u-left-up",
+   "arrow-u-right-down",
+   "arrow-u-right-up",
+   "arrow-u-up-left",
+   "arrow-u-up-right"
+  ],
+  "arrows": [
+   "arrows-clockwise",
+   "arrows-counter-clockwise",
+   "arrows-down-up",
+   "arrows-horizontal",
+   "arrows-in",
+   "arrows-in-cardinal",
+   "arrows-in-line-horizontal",
+   "arrows-in-line-vertical",
+   "arrows-in-simple",
+   "arrows-left-right",
+   "arrows-merge",
+   "arrows-out",
+   "arrows-out-cardinal",
+   "arrows-out-line-horizontal",
+   "arrows-out-line-vertical",
+   "arrows-out-simple",
+   "arrows-split",
+   "arrows-vertical"
+  ],
+  "cardinal": [
+   "arrows-in-cardinal",
+   "arrows-out-cardinal"
+  ],
+  "merge": [
+   "arrows-merge",
+   "git-merge"
+  ],
+  "split": [
+   "arrows-split",
+   "split-horizontal",
+   "split-vertical",
+   "square-split-horizontal",
+   "square-split-vertical"
+  ],
+  "article": [
+   "article",
+   "article-medium",
+   "article-ny-times"
+  ],
+  "medium": [
+   "article-medium",
+   "battery-medium",
+   "battery-vertical-medium",
+   "cell-signal-medium",
+   "hourglass-medium",
+   "hourglass-simple-medium",
+   "medium-logo",
+   "wifi-medium"
+  ],
+  "ny": [
+   "article-ny-times",
+   "ny-times-logo"
+  ],
+  "times": [
+   "article-ny-times",
+   "ny-times-logo"
+  ],
+  "asclepius": [
+   "asclepius"
+  ],
+  "asterisk": [
+   "asterisk",
+   "asterisk-simple"
+  ],
+  "at": [
+   "at"
+  ],
+  "atom": [
+   "atom"
+  ],
+  "avocado": [
+   "avocado"
+  ],
+  "axe": [
+   "axe"
+  ],
+  "baby": [
+   "baby",
+   "baby-carriage"
+  ],
+  "carriage": [
+   "baby-carriage"
+  ],
+  "backpack": [
+   "backpack"
+  ],
+  "backspace": [
+   "backspace"
+  ],
+  "bag": [
+   "bag",
+   "bag-simple",
+   "shopping-bag",
+   "shopping-bag-open",
+   "tea-bag"
+  ],
+  "balloon": [
+   "balloon"
+  ],
+  "bandaids": [
+   "bandaids"
+  ],
+  "bank": [
+   "bank",
+   "piggy-bank"
+  ],
+  "barbell": [
+   "barbell"
+  ],
+  "barcode": [
+   "barcode"
+  ],
+  "barn": [
+   "barn"
+  ],
+  "barricade": [
+   "barricade"
+  ],
+  "baseball": [
+   "baseball",
+   "baseball-cap",
+   "baseball-helmet"
+  ],
+  "cap": [
+   "baseball-cap",
+   "graduation-cap"
+  ],
+  "helmet": [
+   "baseball-helmet",
+   "football-helmet"
+  ],
+  "basket": [
+   "basket"
+  ],
+  "basketball": [
+   "basketball",
+   "court-basketball"
+  ],
+  "bathtub": [
+   "bathtub"
+  ],
+  "battery": [
+   "battery-charging",
+   "battery-charging-vertical",
+   "battery-empty",
+   "battery-full",
+   "battery-high",
+   "battery-low",
+   "battery-medium",
+   "battery-plus",
+   "battery-plus-vertical",
+   "battery-vertical-empty",
+   "battery-vertical-full",
+   "battery-vertical-high",
+   "battery-vertical-low",
+   "battery-vertical-medium",
+   "battery-warning",
+   "battery-warning-vertical",
+   "car-battery"
+  ],
+  "charging": [
+   "battery-charging",
+   "battery-charging-vertical",
+   "charging-station",
+   "plug-charging"
+  ],
+  "empty": [
+   "battery-empty",
+   "battery-vertical-empty",
+   "empty"
+  ],
+  "full": [
+   "battery-full",
+   "battery-vertical-full",
+   "cell-signal-full"
+  ],
+  "high": [
+   "battery-high",
+   "battery-vertical-high",
+   "cell-signal-high",
+   "high-definition",
+   "high-heel",
+   "hourglass-high",
+   "hourglass-simple-high",
+   "speaker-high",
+   "speaker-simple-high",
+   "wifi-high"
+  ],
+  "low": [
+   "battery-low",
+   "battery-vertical-low",
+   "cell-signal-low",
+   "hourglass-low",
+   "hourglass-simple-low",
+   "speaker-low",
+   "speaker-simple-low",
+   "wifi-low"
+  ],
+  "plus": [
+   "battery-plus",
+   "battery-plus-vertical",
+   "calendar-plus",
+   "camera-plus",
+   "circles-three-plus",
+   "columns-plus-left",
+   "columns-plus-right",
+   "file-plus",
+   "folder-plus",
+   "folder-simple-plus",
+   "list-plus",
+   "magnifying-glass-plus",
+   "map-pin-plus",
+   "music-notes-plus",
+   "phone-plus",
+   "plus",
+   "plus-circle",
+   "plus-minus",
+   "plus-square",
+   "rows-plus-bottom",
+   "rows-plus-top",
+   "selection-plus",
+   "shield-plus",
+   "stack-plus",
+   "user-circle-plus",
+   "user-plus"
+  ],
+  "warning": [
+   "battery-warning",
+   "battery-warning-vertical",
+   "cloud-warning",
+   "seal-warning",
+   "shield-warning",
+   "warning",
+   "warning-circle",
+   "warning-diamond",
+   "warning-octagon"
+  ],
+  "beach": [
+   "beach-ball"
+  ],
+  "ball": [
+   "beach-ball",
+   "bowling-ball",
+   "disco-ball",
+   "soccer-ball",
+   "spinner-ball",
+   "tennis-ball"
+  ],
+  "beanie": [
+   "beanie"
+  ],
+  "bed": [
+   "bed"
+  ],
+  "beer": [
+   "beer-bottle",
+   "beer-stein"
+  ],
+  "bottle": [
+   "beer-bottle",
+   "spray-bottle"
+  ],
+  "stein": [
+   "beer-stein"
+  ],
+  "behance": [
+   "behance-logo"
+  ],
+  "bell": [
+   "bell",
+   "bell-ringing",
+   "bell-simple",
+   "bell-simple-ringing",
+   "bell-simple-slash",
+   "bell-simple-z",
+   "bell-slash",
+   "bell-z",
+   "call-bell"
+  ],
+  "ringing": [
+   "bell-ringing",
+   "bell-simple-ringing"
+  ],
+  "slash": [
+   "bell-simple-slash",
+   "bell-slash",
+   "bluetooth-slash",
+   "calendar-slash",
+   "camera-slash",
+   "cell-signal-slash",
+   "chat-centered-slash",
+   "chat-circle-slash",
+   "chat-slash",
+   "chat-teardrop-slash",
+   "cigarette-slash",
+   "cloud-slash",
+   "device-mobile-slash",
+   "drop-slash",
+   "ear-slash",
+   "eye-slash",
+   "gps-slash",
+   "grains-slash",
+   "lightning-slash",
+   "microphone-slash",
+   "network-slash",
+   "pencil-simple-slash",
+   "pencil-slash",
+   "phone-slash",
+   "push-pin-simple-slash",
+   "push-pin-slash",
+   "selection-slash",
+   "shield-slash",
+   "speaker-simple-slash",
+   "speaker-slash",
+   "subtitles-slash",
+   "text-t-slash",
+   "video-camera-slash",
+   "waveform-slash",
+   "webcam-slash",
+   "wifi-slash"
+  ],
+  "z": [
+   "bell-simple-z",
+   "bell-z"
+  ],
+  "belt": [
+   "belt"
+  ],
+  "bezier": [
+   "bezier-curve"
+  ],
+  "curve": [
+   "bezier-curve"
+  ],
+  "bicycle": [
+   "bicycle"
+  ],
+  "binary": [
+   "binary"
+  ],
+  "binoculars": [
+   "binoculars"
+  ],
+  "biohazard": [
+   "biohazard"
+  ],
+  "bird": [
+   "bird"
+  ],
+  "blueprint": [
+   "blueprint"
+  ],
+  "bluetooth": [
+   "bluetooth",
+   "bluetooth-connected",
+   "bluetooth-slash",
+   "bluetooth-x"
+  ],
+  "connected": [
+   "bluetooth-connected",
+   "plugs-connected"
+  ],
+  "x": [
+   "bluetooth-x",
+   "calendar-x",
+   "cell-signal-x",
+   "cloud-x",
+   "file-x",
+   "funnel-simple-x",
+   "funnel-x",
+   "globe-simple-x",
+   "globe-x",
+   "network-x",
+   "phone-x",
+   "receipt-x",
+   "smiley-x-eyes",
+   "speaker-simple-x",
+   "speaker-x",
+   "wifi-x",
+   "x",
+   "x-circle",
+   "x-logo",
+   "x-square"
+  ],
+  "boat": [
+   "boat"
+  ],
+  "bomb": [
+   "bomb"
+  ],
+  "bone": [
+   "bone"
+  ],
+  "bookmark": [
+   "book-bookmark",
+   "bookmark",
+   "bookmark-simple"
+  ],
+  "open": [
+   "book-open",
+   "book-open-text",
+   "book-open-user",
+   "door-open",
+   "envelope-open",
+   "envelope-simple-open",
+   "folder-open",
+   "lock-key-open",
+   "lock-laminated-open",
+   "lock-open",
+   "lock-simple-open",
+   "open-ai-logo",
+   "shopping-bag-open"
+  ],
+  "text": [
+   "book-open-text",
+   "chat-centered-text",
+   "chat-circle-text",
+   "chat-teardrop-text",
+   "chat-text",
+   "clipboard-text",
+   "cursor-text",
+   "file-text",
+   "text-a-underline",
+   "text-aa",
+   "text-align-center",
+   "text-align-justify",
+   "text-align-left",
+   "text-align-right",
+   "text-b",
+   "text-columns",
+   "text-h",
+   "text-h-five",
+   "text-h-four",
+   "text-h-one",
+   "text-h-six",
+   "text-h-three",
+   "text-h-two",
+   "text-indent",
+   "text-italic",
+   "text-outdent",
+   "text-strikethrough",
+   "text-subscript",
+   "text-superscript",
+   "text-t",
+   "text-t-slash",
+   "text-underline"
+  ],
+  "user": [
+   "book-open-user",
+   "clock-user",
+   "folder-simple-user",
+   "folder-user",
+   "user",
+   "user-check",
+   "user-circle",
+   "user-circle-check",
+   "user-circle-dashed",
+   "user-circle-gear",
+   "user-circle-minus",
+   "user-circle-plus",
+   "user-focus",
+   "user-gear",
+   "user-list",
+   "user-minus",
+   "user-plus",
+   "user-rectangle",
+   "user-sound",
+   "user-square",
+   "user-switch"
+  ],
+  "bookmarks": [
+   "bookmarks",
+   "bookmarks-simple"
+  ],
+  "books": [
+   "books"
+  ],
+  "boot": [
+   "boot"
+  ],
+  "boules": [
+   "boules"
+  ],
+  "bounding": [
+   "bounding-box"
+  ],
+  "box": [
+   "bounding-box",
+   "box-arrow-down",
+   "box-arrow-up"
+  ],
+  "bowl": [
+   "bowl-food",
+   "bowl-steam"
+  ],
+  "food": [
+   "bowl-food",
+   "fork-knife",
+   "carrot"
+  ],
+  "steam": [
+   "bowl-steam",
+   "steam-logo"
+  ],
+  "bowling": [
+   "bowling-ball"
+  ],
+  "boxing": [
+   "boxing-glove"
+  ],
+  "glove": [
+   "boxing-glove"
+  ],
+  "brackets": [
+   "brackets-angle",
+   "brackets-curly",
+   "brackets-round",
+   "brackets-square"
+  ],
+  "curly": [
+   "brackets-curly"
+  ],
+  "round": [
+   "brackets-round"
+  ],
+  "brain": [
+   "brain"
+  ],
+  "brandy": [
+   "brandy"
+  ],
+  "bread": [
+   "bread"
+  ],
+  "bridge": [
+   "bridge"
+  ],
+  "briefcase": [
+   "briefcase",
+   "briefcase-metal"
+  ],
+  "metal": [
+   "briefcase-metal"
+  ],
+  "broadcast": [
+   "broadcast"
+  ],
+  "broom": [
+   "broom"
+  ],
+  "browser": [
+   "browser"
+  ],
+  "browsers": [
+   "browsers"
+  ],
+  "bug": [
+   "bug",
+   "bug-beetle",
+   "bug-droid"
+  ],
+  "beetle": [
+   "bug-beetle"
+  ],
+  "droid": [
+   "bug-droid"
+  ],
+  "building": [
+   "building",
+   "building-apartment",
+   "building-office"
+  ],
+  "apartment": [
+   "building-apartment"
+  ],
+  "office": [
+   "building-office",
+   "office-chair"
+  ],
+  "buildings": [
+   "buildings"
+  ],
+  "bulldozer": [
+   "bulldozer"
+  ],
+  "bus": [
+   "bus"
+  ],
+  "butterfly": [
+   "butterfly"
+  ],
+  "cable": [
+   "cable-car"
+  ],
+  "car": [
+   "cable-car",
+   "car",
+   "car-battery",
+   "car-profile",
+   "car-simple",
+   "police-car"
+  ],
+  "cactus": [
+   "cactus"
+  ],
+  "cake": [
+   "cake"
+  ],
+  "calculator": [
+   "calculator"
+  ],
+  "calendar": [
+   "calendar",
+   "calendar-blank",
+   "calendar-check",
+   "calendar-dot",
+   "calendar-dots",
+   "calendar-heart",
+   "calendar-minus",
+   "calendar-plus",
+   "calendar-slash",
+   "calendar-star",
+   "calendar-x"
+  ],
+  "blank": [
+   "calendar-blank",
+   "note-blank",
+   "smiley-blank"
+  ],
+  "check": [
+   "calendar-check",
+   "check",
+   "check-circle",
+   "check-fat",
+   "check-square",
+   "check-square-offset",
+   "cloud-check",
+   "seal-check",
+   "shield-check",
+   "user-check",
+   "user-circle-check"
+  ],
+  "dot": [
+   "calendar-dot",
+   "dot",
+   "dot-outline"
+  ],
+  "dots": [
+   "calendar-dots",
+   "chat-centered-dots",
+   "chat-circle-dots",
+   "chat-dots",
+   "chat-teardrop-dots",
+   "dots-nine",
+   "dots-six",
+   "dots-six-vertical",
+   "dots-three",
+   "dots-three-circle",
+   "dots-three-circle-vertical",
+   "dots-three-outline",
+   "dots-three-outline-vertical",
+   "dots-three-vertical"
+  ],
+  "heart": [
+   "calendar-heart",
+   "hand-heart",
+   "heart",
+   "heart-break",
+   "heart-half",
+   "heart-straight",
+   "heart-straight-break",
+   "list-heart"
+  ],
+  "minus": [
+   "calendar-minus",
+   "file-minus",
+   "folder-minus",
+   "folder-simple-minus",
+   "magnifying-glass-minus",
+   "minus",
+   "minus-circle",
+   "minus-square",
+   "music-notes-minus",
+   "plus-minus",
+   "stack-minus",
+   "user-circle-minus",
+   "user-minus"
+  ],
+  "star": [
+   "calendar-star",
+   "folder-simple-star",
+   "folder-star",
+   "list-star",
+   "shield-star",
+   "shooting-star",
+   "star",
+   "star-and-crescent",
+   "star-four",
+   "star-half",
+   "star-of-david"
+  ],
+  "call": [
+   "call-bell",
+   "phone-call"
+  ],
+  "camera": [
+   "camera",
+   "camera-plus",
+   "camera-rotate",
+   "camera-slash",
+   "device-mobile-camera",
+   "device-tablet-camera",
+   "security-camera",
+   "video-camera",
+   "video-camera-slash"
+  ],
+  "rotate": [
+   "camera-rotate",
+   "device-rotate"
+  ],
+  "campfire": [
+   "campfire"
+  ],
+  "profile": [
+   "car-profile"
+  ],
+  "cardholder": [
+   "cardholder"
+  ],
+  "cards": [
+   "cards",
+   "cards-three"
+  ],
+  "three": [
+   "cards-three",
+   "circles-three",
+   "circles-three-plus",
+   "dice-three",
+   "dots-three",
+   "dots-three-circle",
+   "dots-three-circle-vertical",
+   "dots-three-outline",
+   "dots-three-outline-vertical",
+   "dots-three-vertical",
+   "intersect-three",
+   "number-circle-three",
+   "number-square-three",
+   "number-three",
+   "text-h-three",
+   "three-d",
+   "users-three",
+   "vector-three"
+  ],
+  "caret": [
+   "caret-circle-double-down",
+   "caret-circle-double-left",
+   "caret-circle-double-right",
+   "caret-circle-double-up",
+   "caret-circle-down",
+   "caret-circle-left",
+   "caret-circle-right",
+   "caret-circle-up",
+   "caret-circle-up-down",
+   "caret-double-down",
+   "caret-double-left",
+   "caret-double-right",
+   "caret-double-up",
+   "caret-down",
+   "caret-left",
+   "caret-line-down",
+   "caret-line-left",
+   "caret-line-right",
+   "caret-line-up",
+   "caret-right",
+   "caret-up",
+   "caret-up-down"
+  ],
+  "carrot": [
+   "carrot"
+  ],
+  "cash": [
+   "cash-register"
+  ],
+  "register": [
+   "cash-register"
+  ],
+  "cassette": [
+   "cassette-tape"
+  ],
+  "tape": [
+   "cassette-tape"
+  ],
+  "castle": [
+   "castle-turret"
+  ],
+  "turret": [
+   "castle-turret"
+  ],
+  "cat": [
+   "cat"
+  ],
+  "cell": [
+   "cell-signal-full",
+   "cell-signal-high",
+   "cell-signal-low",
+   "cell-signal-medium",
+   "cell-signal-none",
+   "cell-signal-slash",
+   "cell-signal-x",
+   "cell-tower"
+  ],
+  "signal": [
+   "cell-signal-full",
+   "cell-signal-high",
+   "cell-signal-low",
+   "cell-signal-medium",
+   "cell-signal-none",
+   "cell-signal-slash",
+   "cell-signal-x",
+   "traffic-signal"
+  ],
+  "none": [
+   "cell-signal-none",
+   "speaker-none",
+   "speaker-simple-none",
+   "wifi-none"
+  ],
+  "tower": [
+   "cell-tower",
+   "computer-tower",
+   "crane-tower",
+   "desktop-tower"
+  ],
+  "certificate": [
+   "certificate"
+  ],
+  "chair": [
+   "chair",
+   "office-chair"
+  ],
+  "chalkboard": [
+   "chalkboard",
+   "chalkboard-simple",
+   "chalkboard-teacher"
+  ],
+  "teacher": [
+   "chalkboard-teacher"
+  ],
+  "champagne": [
+   "champagne"
+  ],
+  "station": [
+   "charging-station"
+  ],
+  "chart": [
+   "chart-bar",
+   "chart-bar-horizontal",
+   "chart-donut",
+   "chart-line",
+   "chart-line-down",
+   "chart-line-up",
+   "chart-pie",
+   "chart-pie-slice",
+   "chart-polar",
+   "chart-scatter",
+   "presentation-chart",
+   "projector-screen-chart"
+  ],
+  "bar": [
+   "chart-bar",
+   "chart-bar-horizontal"
+  ],
+  "donut": [
+   "chart-donut"
+  ],
+  "pie": [
+   "chart-pie",
+   "chart-pie-slice"
+  ],
+  "slice": [
+   "chart-pie-slice",
+   "orange-slice"
+  ],
+  "polar": [
+   "chart-polar"
+  ],
+  "scatter": [
+   "chart-scatter"
+  ],
+  "chat": [
+   "chat",
+   "chat-centered",
+   "chat-centered-dots",
+   "chat-centered-slash",
+   "chat-centered-text",
+   "chat-circle",
+   "chat-circle-dots",
+   "chat-circle-slash",
+   "chat-circle-text",
+   "chat-dots",
+   "chat-slash",
+   "chat-teardrop",
+   "chat-teardrop-dots",
+   "chat-teardrop-slash",
+   "chat-teardrop-text",
+   "chat-text"
+  ],
+  "centered": [
+   "chat-centered",
+   "chat-centered-dots",
+   "chat-centered-slash",
+   "chat-centered-text"
+  ],
+  "teardrop": [
+   "chat-teardrop",
+   "chat-teardrop-dots",
+   "chat-teardrop-slash",
+   "chat-teardrop-text",
+   "chats-teardrop"
+  ],
+  "chats": [
+   "chats",
+   "chats-circle",
+   "chats-teardrop"
+  ],
+  "offset": [
+   "check-square-offset"
+  ],
+  "checkerboard": [
+   "checkerboard"
+  ],
+  "checks": [
+   "checks",
+   "list-checks"
+  ],
+  "cheers": [
+   "cheers"
+  ],
+  "cheese": [
+   "cheese"
+  ],
+  "chef": [
+   "chef-hat"
+  ],
+  "hat": [
+   "chef-hat",
+   "cowboy-hat",
+   "hard-hat"
+  ],
+  "cherries": [
+   "cherries"
+  ],
+  "church": [
+   "church"
+  ],
+  "cigarette": [
+   "cigarette",
+   "cigarette-slash"
+  ],
+  "dashed": [
+   "circle-dashed",
+   "file-dashed",
+   "folder-dashed",
+   "folder-simple-dashed",
+   "rectangle-dashed",
+   "triangle-dashed",
+   "user-circle-dashed"
+  ],
+  "half": [
+   "circle-half",
+   "circle-half-tilt",
+   "drop-half",
+   "drop-half-bottom",
+   "heart-half",
+   "square-half",
+   "square-half-bottom",
+   "star-half"
+  ],
+  "notch": [
+   "circle-notch"
+  ],
+  "circles": [
+   "circles-four",
+   "circles-three",
+   "circles-three-plus"
+  ],
+  "four": [
+   "circles-four",
+   "diamonds-four",
+   "dice-four",
+   "four-k",
+   "grid-four",
+   "number-circle-four",
+   "number-four",
+   "number-square-four",
+   "squares-four",
+   "star-four",
+   "text-h-four",
+   "users-four"
+  ],
+  "circuitry": [
+   "circuitry"
+  ],
+  "city": [
+   "city"
+  ],
+  "clipboard": [
+   "clipboard",
+   "clipboard-text"
+  ],
+  "clock": [
+   "clock",
+   "clock-afternoon",
+   "clock-clockwise",
+   "clock-countdown",
+   "clock-counter-clockwise",
+   "clock-user"
+  ],
+  "afternoon": [
+   "clock-afternoon"
+  ],
+  "countdown": [
+   "clock-countdown"
+  ],
+  "closed": [
+   "closed-captioning",
+   "eye-closed"
+  ],
+  "captioning": [
+   "closed-captioning"
+  ],
+  "cloud": [
+   "cloud",
+   "cloud-arrow-down",
+   "cloud-arrow-up",
+   "cloud-check",
+   "cloud-fog",
+   "cloud-lightning",
+   "cloud-moon",
+   "cloud-rain",
+   "cloud-slash",
+   "cloud-snow",
+   "cloud-sun",
+   "cloud-warning",
+   "cloud-x",
+   "file-cloud",
+   "rainbow-cloud"
+  ],
+  "fog": [
+   "cloud-fog"
+  ],
+  "lightning": [
+   "cloud-lightning",
+   "lightning",
+   "lightning-a",
+   "lightning-slash"
+  ],
+  "moon": [
+   "cloud-moon",
+   "moon",
+   "moon-stars"
+  ],
+  "rain": [
+   "cloud-rain"
+  ],
+  "snow": [
+   "cloud-snow"
+  ],
+  "sun": [
+   "cloud-sun",
+   "sun",
+   "sun-dim",
+   "sun-horizon"
+  ],
+  "clover": [
+   "clover"
+  ],
+  "club": [
+   "club"
+  ],
+  "coat": [
+   "coat-hanger"
+  ],
+  "hanger": [
+   "coat-hanger"
+  ],
+  "coda": [
+   "coda-logo"
+  ],
+  "code": [
+   "code",
+   "code-block",
+   "code-simple",
+   "file-code",
+   "qr-code"
+  ],
+  "block": [
+   "code-block"
+  ],
+  "codepen": [
+   "codepen-logo"
+  ],
+  "codesandbox": [
+   "codesandbox-logo"
+  ],
+  "coffee": [
+   "coffee",
+   "coffee-bean"
+  ],
+  "bean": [
+   "coffee-bean"
+  ],
+  "coin": [
+   "coin",
+   "coin-vertical"
+  ],
+  "coins": [
+   "coins",
+   "hand-coins"
+  ],
+  "columns": [
+   "columns",
+   "columns-plus-left",
+   "columns-plus-right",
+   "text-columns"
+  ],
+  "command": [
+   "command"
+  ],
+  "compass": [
+   "compass",
+   "compass-rose",
+   "compass-tool"
+  ],
+  "rose": [
+   "compass-rose"
+  ],
+  "tool": [
+   "compass-tool"
+  ],
+  "computer": [
+   "computer-tower"
+  ],
+  "confetti": [
+   "confetti"
+  ],
+  "contactless": [
+   "contactless-payment"
+  ],
+  "payment": [
+   "contactless-payment"
+  ],
+  "cookie": [
+   "cookie"
+  ],
+  "cooking": [
+   "cooking-pot"
+  ],
+  "pot": [
+   "cooking-pot"
+  ],
+  "copy": [
+   "copy",
+   "copy-simple"
+  ],
+  "copyleft": [
+   "copyleft"
+  ],
+  "copyright": [
+   "copyright"
+  ],
+  "corners": [
+   "corners-in",
+   "corners-out",
+   "frame-corners"
+  ],
+  "couch": [
+   "couch"
+  ],
+  "court": [
+   "court-basketball"
+  ],
+  "cow": [
+   "cow"
+  ],
+  "cowboy": [
+   "cowboy-hat"
+  ],
+  "cpu": [
+   "cpu"
+  ],
+  "crane": [
+   "crane",
+   "crane-tower"
+  ],
+  "credit": [
+   "credit-card"
+  ],
+  "card": [
+   "credit-card",
+   "graphics-card",
+   "identification-card",
+   "sim-card"
+  ],
+  "cricket": [
+   "cricket"
+  ],
+  "crop": [
+   "crop"
+  ],
+  "cross": [
+   "cross",
+   "crown-cross"
+  ],
+  "crosshair": [
+   "crosshair",
+   "crosshair-simple"
+  ],
+  "crown": [
+   "crown",
+   "crown-cross",
+   "crown-simple"
+  ],
+  "cube": [
+   "cube",
+   "cube-focus",
+   "cube-transparent"
+  ],
+  "focus": [
+   "cube-focus",
+   "user-focus"
+  ],
+  "transparent": [
+   "cube-transparent"
+  ],
+  "currency": [
+   "currency-btc",
+   "currency-circle-dollar",
+   "currency-cny",
+   "currency-dollar",
+   "currency-dollar-simple",
+   "currency-eth",
+   "currency-eur",
+   "currency-gbp",
+   "currency-inr",
+   "currency-jpy",
+   "currency-krw",
+   "currency-kzt",
+   "currency-ngn",
+   "currency-rub"
+  ],
+  "btc": [
+   "currency-btc"
+  ],
+  "dollar": [
+   "currency-circle-dollar",
+   "currency-dollar",
+   "currency-dollar-simple"
+  ],
+  "cny": [
+   "currency-cny"
+  ],
+  "eth": [
+   "currency-eth"
+  ],
+  "eur": [
+   "currency-eur"
+  ],
+  "gbp": [
+   "currency-gbp"
+  ],
+  "inr": [
+   "currency-inr"
+  ],
+  "jpy": [
+   "currency-jpy"
+  ],
+  "krw": [
+   "currency-krw"
+  ],
+  "kzt": [
+   "currency-kzt"
+  ],
+  "ngn": [
+   "currency-ngn"
+  ],
+  "rub": [
+   "currency-rub"
+  ],
+  "cursor": [
+   "cursor",
+   "cursor-click",
+   "cursor-text"
+  ],
+  "click": [
+   "cursor-click",
+   "mouse-left-click",
+   "mouse-middle-click",
+   "mouse-right-click"
+  ],
+  "cylinder": [
+   "cylinder"
+  ],
+  "database": [
+   "database"
+  ],
+  "desk": [
+   "desk"
+  ],
+  "desktop": [
+   "desktop",
+   "desktop-tower"
+  ],
+  "detective": [
+   "detective"
+  ],
+  "dev": [
+   "dev-to-logo"
+  ],
+  "to": [
+   "dev-to-logo"
+  ],
+  "device": [
+   "device-mobile",
+   "device-mobile-camera",
+   "device-mobile-slash",
+   "device-mobile-speaker",
+   "device-rotate",
+   "device-tablet",
+   "device-tablet-camera",
+   "device-tablet-speaker"
+  ],
+  "mobile": [
+   "device-mobile",
+   "device-mobile-camera",
+   "device-mobile-slash",
+   "device-mobile-speaker"
+  ],
+  "speaker": [
+   "device-mobile-speaker",
+   "device-tablet-speaker",
+   "speaker-hifi",
+   "speaker-high",
+   "speaker-low",
+   "speaker-none",
+   "speaker-simple-high",
+   "speaker-simple-low",
+   "speaker-simple-none",
+   "speaker-simple-slash",
+   "speaker-simple-x",
+   "speaker-slash",
+   "speaker-x"
+  ],
+  "tablet": [
+   "device-tablet",
+   "device-tablet-camera",
+   "device-tablet-speaker"
+  ],
+  "devices": [
+   "devices"
+  ],
+  "diamond": [
+   "diamond",
+   "warning-diamond"
+  ],
+  "diamonds": [
+   "diamonds-four"
+  ],
+  "dice": [
+   "dice-five",
+   "dice-four",
+   "dice-one",
+   "dice-six",
+   "dice-three",
+   "dice-two"
+  ],
+  "five": [
+   "dice-five",
+   "number-circle-five",
+   "number-five",
+   "number-square-five",
+   "text-h-five"
+  ],
+  "one": [
+   "dice-one",
+   "number-circle-one",
+   "number-one",
+   "number-square-one",
+   "text-h-one"
+  ],
+  "six": [
+   "dice-six",
+   "dots-six",
+   "dots-six-vertical",
+   "gear-six",
+   "number-circle-six",
+   "number-six",
+   "number-square-six",
+   "text-h-six"
+  ],
+  "two": [
+   "dice-two",
+   "number-circle-two",
+   "number-square-two",
+   "number-two",
+   "text-h-two",
+   "vector-two"
+  ],
+  "disc": [
+   "disc"
+  ],
+  "disco": [
+   "disco-ball"
+  ],
+  "discord": [
+   "discord-logo"
+  ],
+  "divide": [
+   "divide"
+  ],
+  "dna": [
+   "dna"
+  ],
+  "dog": [
+   "dog"
+  ],
+  "door": [
+   "door",
+   "door-open"
+  ],
+  "outline": [
+   "dot-outline",
+   "dots-three-outline",
+   "dots-three-outline-vertical"
+  ],
+  "nine": [
+   "dots-nine",
+   "grid-nine",
+   "number-circle-nine",
+   "number-nine",
+   "number-square-nine"
+  ],
+  "download": [
+   "download",
+   "download-simple"
+  ],
+  "dress": [
+   "dress"
+  ],
+  "dresser": [
+   "dresser"
+  ],
+  "dribbble": [
+   "dribbble-logo"
+  ],
+  "drone": [
+   "drone"
+  ],
+  "drop": [
+   "drop",
+   "drop-half",
+   "drop-half-bottom",
+   "drop-simple",
+   "drop-slash"
+  ],
+  "dropbox": [
+   "dropbox-logo"
+  ],
+  "ear": [
+   "ear",
+   "ear-slash"
+  ],
+  "egg": [
+   "egg",
+   "egg-crack"
+  ],
+  "crack": [
+   "egg-crack"
+  ],
+  "eject": [
+   "eject",
+   "eject-simple"
+  ],
+  "elevator": [
+   "elevator"
+  ],
+  "engine": [
+   "engine"
+  ],
+  "envelope": [
+   "envelope",
+   "envelope-open",
+   "envelope-simple",
+   "envelope-simple-open"
+  ],
+  "equalizer": [
+   "equalizer"
+  ],
+  "eraser": [
+   "eraser"
+  ],
+  "escalator": [
+   "escalator-down",
+   "escalator-up"
+  ],
+  "exam": [
+   "exam"
+  ],
+  "exclamation": [
+   "exclamation-mark"
+  ],
+  "mark": [
+   "exclamation-mark",
+   "question-mark"
+  ],
+  "exclude": [
+   "exclude",
+   "exclude-square"
+  ],
+  "export": [
+   "export"
+  ],
+  "eye": [
+   "eye",
+   "eye-closed",
+   "eye-slash",
+   "hand-eye"
+  ],
+  "eyedropper": [
+   "eyedropper",
+   "eyedropper-sample"
+  ],
+  "sample": [
+   "eyedropper-sample"
+  ],
+  "eyeglasses": [
+   "eyeglasses"
+  ],
+  "eyes": [
+   "eyes",
+   "smiley-x-eyes"
+  ],
+  "face": [
+   "face-mask"
+  ],
+  "mask": [
+   "face-mask",
+   "mask-happy",
+   "mask-sad"
+  ],
+  "facebook": [
+   "facebook-logo"
+  ],
+  "factory": [
+   "factory"
+  ],
+  "faders": [
+   "faders",
+   "faders-horizontal"
+  ],
+  "fallout": [
+   "fallout-shelter"
+  ],
+  "shelter": [
+   "fallout-shelter"
+  ],
+  "fan": [
+   "fan"
+  ],
+  "farm": [
+   "farm"
+  ],
+  "fast": [
+   "fast-forward",
+   "fast-forward-circle"
+  ],
+  "forward": [
+   "fast-forward",
+   "fast-forward-circle",
+   "skip-forward",
+   "skip-forward-circle"
+  ],
+  "feather": [
+   "feather"
+  ],
+  "fediverse": [
+   "fediverse-logo"
+  ],
+  "figma": [
+   "figma-logo"
+  ],
+  "file": [
+   "file",
+   "file-archive",
+   "file-arrow-down",
+   "file-arrow-up",
+   "file-audio",
+   "file-c",
+   "file-c-sharp",
+   "file-cloud",
+   "file-code",
+   "file-cpp",
+   "file-css",
+   "file-csv",
+   "file-dashed",
+   "file-doc",
+   "file-html",
+   "file-image",
+   "file-ini",
+   "file-jpg",
+   "file-js",
+   "file-jsx",
+   "file-lock",
+   "file-magnifying-glass",
+   "file-md",
+   "file-minus",
+   "file-pdf",
+   "file-plus",
+   "file-png",
+   "file-ppt",
+   "file-py",
+   "file-rs",
+   "file-sql",
+   "file-svg",
+   "file-text",
+   "file-ts",
+   "file-tsx",
+   "file-txt",
+   "file-video",
+   "file-vue",
+   "file-x",
+   "file-xls",
+   "file-zip"
+  ],
+  "audio": [
+   "file-audio"
+  ],
+  "c": [
+   "file-c",
+   "file-c-sharp"
+  ],
+  "sharp": [
+   "file-c-sharp"
+  ],
+  "cpp": [
+   "file-cpp"
+  ],
+  "css": [
+   "file-css"
+  ],
+  "csv": [
+   "file-csv"
+  ],
+  "doc": [
+   "file-doc"
+  ],
+  "html": [
+   "file-html"
+  ],
+  "image": [
+   "file-image",
+   "image",
+   "image-broken",
+   "image-square"
+  ],
+  "ini": [
+   "file-ini"
+  ],
+  "jpg": [
+   "file-jpg"
+  ],
+  "js": [
+   "file-js"
+  ],
+  "jsx": [
+   "file-jsx"
+  ],
+  "lock": [
+   "file-lock",
+   "folder-lock",
+   "folder-simple-lock",
+   "lock",
+   "lock-key",
+   "lock-key-open",
+   "lock-laminated",
+   "lock-laminated-open",
+   "lock-open",
+   "lock-simple",
+   "lock-simple-open"
+  ],
+  "magnifying": [
+   "file-magnifying-glass",
+   "list-magnifying-glass",
+   "magnifying-glass",
+   "magnifying-glass-minus",
+   "magnifying-glass-plus"
+  ],
+  "glass": [
+   "file-magnifying-glass",
+   "list-magnifying-glass",
+   "magnifying-glass",
+   "magnifying-glass-minus",
+   "magnifying-glass-plus",
+   "pint-glass"
+  ],
+  "md": [
+   "file-md"
+  ],
+  "pdf": [
+   "file-pdf"
+  ],
+  "png": [
+   "file-png"
+  ],
+  "ppt": [
+   "file-ppt"
+  ],
+  "py": [
+   "file-py"
+  ],
+  "rs": [
+   "file-rs"
+  ],
+  "sql": [
+   "file-sql"
+  ],
+  "svg": [
+   "file-svg"
+  ],
+  "ts": [
+   "file-ts"
+  ],
+  "tsx": [
+   "file-tsx"
+  ],
+  "txt": [
+   "file-txt"
+  ],
+  "video": [
+   "file-video",
+   "video",
+   "video-camera",
+   "video-camera-slash",
+   "video-conference"
+  ],
+  "vue": [
+   "file-vue"
+  ],
+  "xls": [
+   "file-xls"
+  ],
+  "zip": [
+   "file-zip"
+  ],
+  "files": [
+   "files"
+  ],
+  "film": [
+   "film-reel",
+   "film-script",
+   "film-slate",
+   "film-strip"
+  ],
+  "reel": [
+   "film-reel"
+  ],
+  "script": [
+   "film-script"
+  ],
+  "slate": [
+   "film-slate"
+  ],
+  "strip": [
+   "film-strip"
+  ],
+  "fingerprint": [
+   "fingerprint",
+   "fingerprint-simple"
+  ],
+  "finn": [
+   "finn-the-human"
+  ],
+  "the": [
+   "finn-the-human"
+  ],
+  "human": [
+   "finn-the-human"
+  ],
+  "fire": [
+   "fire",
+   "fire-extinguisher",
+   "fire-simple",
+   "fire-truck"
+  ],
+  "extinguisher": [
+   "fire-extinguisher"
+  ],
+  "truck": [
+   "fire-truck",
+   "truck",
+   "truck-trailer"
+  ],
+  "first": [
+   "first-aid",
+   "first-aid-kit"
+  ],
+  "aid": [
+   "first-aid",
+   "first-aid-kit"
+  ],
+  "kit": [
+   "first-aid-kit"
+  ],
+  "fish": [
+   "fish",
+   "fish-simple"
+  ],
+  "flag": [
+   "flag",
+   "flag-banner",
+   "flag-banner-fold",
+   "flag-checkered",
+   "flag-pennant"
+  ],
+  "banner": [
+   "flag-banner",
+   "flag-banner-fold"
+  ],
+  "fold": [
+   "flag-banner-fold"
+  ],
+  "checkered": [
+   "flag-checkered",
+   "shield-checkered"
+  ],
+  "pennant": [
+   "flag-pennant"
+  ],
+  "flame": [
+   "flame"
+  ],
+  "flashlight": [
+   "flashlight"
+  ],
+  "flask": [
+   "flask"
+  ],
+  "flip": [
+   "flip-horizontal",
+   "flip-vertical"
+  ],
+  "floppy": [
+   "floppy-disk",
+   "floppy-disk-back"
+  ],
+  "disk": [
+   "floppy-disk",
+   "floppy-disk-back"
+  ],
+  "back": [
+   "floppy-disk-back",
+   "skip-back",
+   "skip-back-circle"
+  ],
+  "flow": [
+   "flow-arrow"
+  ],
+  "flower": [
+   "flower",
+   "flower-lotus",
+   "flower-tulip"
+  ],
+  "lotus": [
+   "flower-lotus"
+  ],
+  "tulip": [
+   "flower-tulip"
+  ],
+  "flying": [
+   "flying-saucer"
+  ],
+  "saucer": [
+   "flying-saucer"
+  ],
+  "folder": [
+   "folder",
+   "folder-dashed",
+   "folder-lock",
+   "folder-minus",
+   "folder-open",
+   "folder-plus",
+   "folder-simple",
+   "folder-simple-dashed",
+   "folder-simple-lock",
+   "folder-simple-minus",
+   "folder-simple-plus",
+   "folder-simple-star",
+   "folder-simple-user",
+   "folder-star",
+   "folder-user"
+  ],
+  "folders": [
+   "folders"
+  ],
+  "football": [
+   "football",
+   "football-helmet"
+  ],
+  "footprints": [
+   "footprints"
+  ],
+  "fork": [
+   "fork-knife",
+   "git-fork"
+  ],
+  "knife": [
+   "fork-knife",
+   "knife"
+  ],
+  "k": [
+   "four-k"
+  ],
+  "frame": [
+   "frame-corners"
+  ],
+  "framer": [
+   "framer-logo"
+  ],
+  "function": [
+   "function"
+  ],
+  "funnel": [
+   "funnel",
+   "funnel-simple",
+   "funnel-simple-x",
+   "funnel-x"
+  ],
+  "game": [
+   "game-controller"
+  ],
+  "controller": [
+   "game-controller"
+  ],
+  "garage": [
+   "garage"
+  ],
+  "gas": [
+   "gas-can",
+   "gas-pump"
+  ],
+  "can": [
+   "gas-can"
+  ],
+  "pump": [
+   "gas-pump"
+  ],
+  "gauge": [
+   "gauge"
+  ],
+  "gavel": [
+   "gavel"
+  ],
+  "gear": [
+   "gear",
+   "gear-fine",
+   "gear-six",
+   "user-circle-gear",
+   "user-gear"
+  ],
+  "fine": [
+   "gear-fine"
+  ],
+  "gender": [
+   "gender-female",
+   "gender-intersex",
+   "gender-male",
+   "gender-neuter",
+   "gender-nonbinary",
+   "gender-transgender"
+  ],
+  "female": [
+   "gender-female"
+  ],
+  "intersex": [
+   "gender-intersex"
+  ],
+  "male": [
+   "gender-male"
+  ],
+  "neuter": [
+   "gender-neuter"
+  ],
+  "nonbinary": [
+   "gender-nonbinary"
+  ],
+  "transgender": [
+   "gender-transgender"
+  ],
+  "ghost": [
+   "ghost"
+  ],
+  "gif": [
+   "gif"
+  ],
+  "gift": [
+   "gift"
+  ],
+  "git": [
+   "git-branch",
+   "git-commit",
+   "git-diff",
+   "git-fork",
+   "git-merge",
+   "git-pull-request"
+  ],
+  "branch": [
+   "git-branch"
+  ],
+  "commit": [
+   "git-commit"
+  ],
+  "diff": [
+   "git-diff"
+  ],
+  "pull": [
+   "git-pull-request"
+  ],
+  "request": [
+   "git-pull-request"
+  ],
+  "github": [
+   "github-logo"
+  ],
+  "gitlab": [
+   "gitlab-logo",
+   "gitlab-logo-simple"
+  ],
+  "globe": [
+   "globe",
+   "globe-hemisphere-east",
+   "globe-hemisphere-west",
+   "globe-simple",
+   "globe-simple-x",
+   "globe-stand",
+   "globe-x"
+  ],
+  "hemisphere": [
+   "globe-hemisphere-east",
+   "globe-hemisphere-west"
+  ],
+  "east": [
+   "globe-hemisphere-east"
+  ],
+  "west": [
+   "globe-hemisphere-west"
+  ],
+  "stand": [
+   "globe-stand"
+  ],
+  "goggles": [
+   "goggles"
+  ],
+  "golf": [
+   "golf"
+  ],
+  "goodreads": [
+   "goodreads-logo"
+  ],
+  "google": [
+   "google-cardboard-logo",
+   "google-chrome-logo",
+   "google-drive-logo",
+   "google-logo",
+   "google-photos-logo",
+   "google-play-logo",
+   "google-podcasts-logo"
+  ],
+  "cardboard": [
+   "google-cardboard-logo"
+  ],
+  "chrome": [
+   "google-chrome-logo"
+  ],
+  "drive": [
+   "google-drive-logo",
+   "hard-drive"
+  ],
+  "photos": [
+   "google-photos-logo"
+  ],
+  "play": [
+   "google-play-logo",
+   "monitor-play",
+   "play",
+   "play-circle",
+   "play-pause"
+  ],
+  "gps": [
+   "gps",
+   "gps-fix",
+   "gps-slash"
+  ],
+  "fix": [
+   "gps-fix"
+  ],
+  "gradient": [
+   "gradient"
+  ],
+  "graduation": [
+   "graduation-cap"
+  ],
+  "grains": [
+   "grains",
+   "grains-slash"
+  ],
+  "graph": [
+   "graph"
+  ],
+  "graphics": [
+   "graphics-card"
+  ],
+  "greater": [
+   "greater-than",
+   "greater-than-or-equal"
+  ],
+  "than": [
+   "greater-than",
+   "greater-than-or-equal",
+   "less-than",
+   "less-than-or-equal"
+  ],
+  "or": [
+   "greater-than-or-equal",
+   "less-than-or-equal"
+  ],
+  "equal": [
+   "greater-than-or-equal",
+   "less-than-or-equal"
+  ],
+  "grid": [
+   "grid-four",
+   "grid-nine"
+  ],
+  "guitar": [
+   "guitar"
+  ],
+  "hair": [
+   "hair-dryer"
+  ],
+  "dryer": [
+   "hair-dryer"
+  ],
+  "hamburger": [
+   "hamburger"
+  ],
+  "hammer": [
+   "hammer"
+  ],
+  "hand": [
+   "hand",
+   "hand-arrow-down",
+   "hand-arrow-up",
+   "hand-coins",
+   "hand-deposit",
+   "hand-eye",
+   "hand-fist",
+   "hand-grabbing",
+   "hand-heart",
+   "hand-palm",
+   "hand-peace",
+   "hand-pointing",
+   "hand-soap",
+   "hand-swipe-left",
+   "hand-swipe-right",
+   "hand-tap",
+   "hand-waving",
+   "hand-withdraw"
+  ],
+  "deposit": [
+   "hand-deposit"
+  ],
+  "fist": [
+   "hand-fist"
+  ],
+  "grabbing": [
+   "hand-grabbing"
+  ],
+  "palm": [
+   "hand-palm",
+   "tree-palm"
+  ],
+  "peace": [
+   "hand-peace",
+   "peace"
+  ],
+  "pointing": [
+   "hand-pointing"
+  ],
+  "soap": [
+   "hand-soap"
+  ],
+  "swipe": [
+   "hand-swipe-left",
+   "hand-swipe-right"
+  ],
+  "tap": [
+   "hand-tap"
+  ],
+  "waving": [
+   "hand-waving"
+  ],
+  "withdraw": [
+   "hand-withdraw"
+  ],
+  "handbag": [
+   "handbag",
+   "handbag-simple"
+  ],
+  "hands": [
+   "hands-clapping",
+   "hands-praying"
+  ],
+  "clapping": [
+   "hands-clapping"
+  ],
+  "praying": [
+   "hands-praying"
+  ],
+  "handshake": [
+   "handshake"
+  ],
+  "hard": [
+   "hard-drive",
+   "hard-drives",
+   "hard-hat"
+  ],
+  "drives": [
+   "hard-drives"
+  ],
+  "hash": [
+   "hash",
+   "hash-straight"
+  ],
+  "straight": [
+   "hash-straight",
+   "heart-straight",
+   "heart-straight-break",
+   "magnet-straight",
+   "pen-nib-straight"
+  ],
+  "head": [
+   "head-circuit"
+  ],
+  "circuit": [
+   "head-circuit"
+  ],
+  "headlights": [
+   "headlights"
+  ],
+  "headphones": [
+   "headphones"
+  ],
+  "headset": [
+   "headset"
+  ],
+  "break": [
+   "heart-break",
+   "heart-straight-break",
+   "link-break",
+   "link-simple-break",
+   "link-simple-horizontal-break"
+  ],
+  "heartbeat": [
+   "heartbeat"
+  ],
+  "hexagon": [
+   "hexagon"
+  ],
+  "definition": [
+   "high-definition",
+   "standard-definition"
+  ],
+  "heel": [
+   "high-heel"
+  ],
+  "highlighter": [
+   "highlighter",
+   "highlighter-circle"
+  ],
+  "hockey": [
+   "hockey"
+  ],
+  "hoodie": [
+   "hoodie"
+  ],
+  "horse": [
+   "horse"
+  ],
+  "hospital": [
+   "hospital"
+  ],
+  "hourglass": [
+   "hourglass",
+   "hourglass-high",
+   "hourglass-low",
+   "hourglass-medium",
+   "hourglass-simple",
+   "hourglass-simple-high",
+   "hourglass-simple-low",
+   "hourglass-simple-medium"
+  ],
+  "house": [
+   "house",
+   "house-line",
+   "house-simple"
+  ],
+  "hurricane": [
+   "hurricane"
+  ],
+  "ice": [
+   "ice-cream"
+  ],
+  "cream": [
+   "ice-cream"
+  ],
+  "identification": [
+   "identification-badge",
+   "identification-card"
+  ],
+  "badge": [
+   "identification-badge"
+  ],
+  "broken": [
+   "image-broken"
+  ],
+  "images": [
+   "images",
+   "images-square"
+  ],
+  "infinity": [
+   "infinity"
+  ],
+  "info": [
+   "info"
+  ],
+  "instagram": [
+   "instagram-logo"
+  ],
+  "intersect": [
+   "intersect",
+   "intersect-square",
+   "intersect-three"
+  ],
+  "intersection": [
+   "intersection"
+  ],
+  "invoice": [
+   "invoice"
+  ],
+  "island": [
+   "island"
+  ],
+  "jar": [
+   "jar",
+   "jar-label",
+   "tip-jar"
+  ],
+  "label": [
+   "jar-label"
+  ],
+  "jeep": [
+   "jeep"
+  ],
+  "joystick": [
+   "joystick"
+  ],
+  "kanban": [
+   "kanban"
+  ],
+  "key": [
+   "key",
+   "key-return",
+   "lock-key",
+   "lock-key-open"
+  ],
+  "return": [
+   "key-return"
+  ],
+  "keyboard": [
+   "keyboard"
+  ],
+  "keyhole": [
+   "keyhole"
+  ],
+  "ladder": [
+   "ladder",
+   "ladder-simple"
+  ],
+  "lamp": [
+   "lamp",
+   "lamp-pendant"
+  ],
+  "pendant": [
+   "lamp-pendant"
+  ],
+  "laptop": [
+   "laptop"
+  ],
+  "lasso": [
+   "lasso"
+  ],
+  "lastfm": [
+   "lastfm-logo"
+  ],
+  "layout": [
+   "layout"
+  ],
+  "leaf": [
+   "leaf"
+  ],
+  "lectern": [
+   "lectern"
+  ],
+  "lego": [
+   "lego",
+   "lego-smiley"
+  ],
+  "smiley": [
+   "lego-smiley",
+   "scan-smiley",
+   "smiley",
+   "smiley-angry",
+   "smiley-blank",
+   "smiley-meh",
+   "smiley-melting",
+   "smiley-nervous",
+   "smiley-sad",
+   "smiley-sticker",
+   "smiley-wink",
+   "smiley-x-eyes"
+  ],
+  "less": [
+   "less-than",
+   "less-than-or-equal"
+  ],
+  "letter": [
+   "letter-circle-h",
+   "letter-circle-p",
+   "letter-circle-v"
+  ],
+  "h": [
+   "letter-circle-h",
+   "text-h",
+   "text-h-five",
+   "text-h-four",
+   "text-h-one",
+   "text-h-six",
+   "text-h-three",
+   "text-h-two"
+  ],
+  "p": [
+   "letter-circle-p"
+  ],
+  "v": [
+   "letter-circle-v"
+  ],
+  "lifebuoy": [
+   "lifebuoy"
+  ],
+  "lightbulb": [
+   "lightbulb",
+   "lightbulb-filament"
+  ],
+  "filament": [
+   "lightbulb-filament"
+  ],
+  "lighthouse": [
+   "lighthouse"
+  ],
+  "a": [
+   "lightning-a",
+   "text-a-underline"
+  ],
+  "segment": [
+   "line-segment"
+  ],
+  "segments": [
+   "line-segments"
+  ],
+  "link": [
+   "link",
+   "link-break",
+   "link-simple",
+   "link-simple-break",
+   "link-simple-horizontal",
+   "link-simple-horizontal-break"
+  ],
+  "linkedin": [
+   "linkedin-logo"
+  ],
+  "linktree": [
+   "linktree-logo"
+  ],
+  "linux": [
+   "linux-logo"
+  ],
+  "list": [
+   "list",
+   "list-bullets",
+   "list-checks",
+   "list-dashes",
+   "list-heart",
+   "list-magnifying-glass",
+   "list-numbers",
+   "list-plus",
+   "list-star",
+   "phone-list",
+   "user-list"
+  ],
+  "bullets": [
+   "list-bullets"
+  ],
+  "dashes": [
+   "list-dashes"
+  ],
+  "numbers": [
+   "list-numbers"
+  ],
+  "laminated": [
+   "lock-laminated",
+   "lock-laminated-open"
+  ],
+  "lockers": [
+   "lockers"
+  ],
+  "log": [
+   "log"
+  ],
+  "magic": [
+   "magic-wand"
+  ],
+  "wand": [
+   "magic-wand"
+  ],
+  "magnet": [
+   "magnet",
+   "magnet-straight"
+  ],
+  "mailbox": [
+   "mailbox"
+  ],
+  "map": [
+   "map-pin",
+   "map-pin-area",
+   "map-pin-line",
+   "map-pin-plus",
+   "map-pin-simple",
+   "map-pin-simple-area",
+   "map-pin-simple-line",
+   "map-trifold"
+  ],
+  "pin": [
+   "map-pin",
+   "map-pin-area",
+   "map-pin-line",
+   "map-pin-plus",
+   "map-pin-simple",
+   "map-pin-simple-area",
+   "map-pin-simple-line",
+   "push-pin",
+   "push-pin-simple",
+   "push-pin-simple-slash",
+   "push-pin-slash"
+  ],
+  "area": [
+   "map-pin-area",
+   "map-pin-simple-area"
+  ],
+  "trifold": [
+   "map-trifold"
+  ],
+  "markdown": [
+   "markdown-logo"
+  ],
+  "marker": [
+   "marker-circle"
+  ],
+  "martini": [
+   "martini"
+  ],
+  "happy": [
+   "mask-happy"
+  ],
+  "sad": [
+   "mask-sad",
+   "smiley-sad"
+  ],
+  "mastodon": [
+   "mastodon-logo"
+  ],
+  "math": [
+   "math-operations"
+  ],
+  "operations": [
+   "math-operations"
+  ],
+  "matrix": [
+   "matrix-logo"
+  ],
+  "medal": [
+   "medal",
+   "medal-military"
+  ],
+  "military": [
+   "medal-military"
+  ],
+  "megaphone": [
+   "megaphone",
+   "megaphone-simple"
+  ],
+  "member": [
+   "member-of",
+   "not-member-of"
+  ],
+  "of": [
+   "member-of",
+   "not-member-of",
+   "not-subset-of",
+   "not-superset-of",
+   "star-of-david",
+   "subset-of",
+   "subset-proper-of",
+   "superset-of",
+   "superset-proper-of"
+  ],
+  "memory": [
+   "memory"
+  ],
+  "messenger": [
+   "messenger-logo"
+  ],
+  "meta": [
+   "meta-logo"
+  ],
+  "meteor": [
+   "meteor"
+  ],
+  "metronome": [
+   "metronome"
+  ],
+  "microphone": [
+   "microphone",
+   "microphone-slash",
+   "microphone-stage"
+  ],
+  "stage": [
+   "microphone-stage"
+  ],
+  "microscope": [
+   "microscope"
+  ],
+  "microsoft": [
+   "microsoft-excel-logo",
+   "microsoft-outlook-logo",
+   "microsoft-powerpoint-logo",
+   "microsoft-teams-logo",
+   "microsoft-word-logo"
+  ],
+  "excel": [
+   "microsoft-excel-logo"
+  ],
+  "outlook": [
+   "microsoft-outlook-logo"
+  ],
+  "powerpoint": [
+   "microsoft-powerpoint-logo"
+  ],
+  "teams": [
+   "microsoft-teams-logo"
+  ],
+  "word": [
+   "microsoft-word-logo"
+  ],
+  "money": [
+   "coins",
+   "wallet",
+   "bank",
+   "money",
+   "money-wavy"
+  ],
+  "wavy": [
+   "money-wavy"
+  ],
+  "monitor": [
+   "monitor",
+   "monitor-arrow-up",
+   "monitor-play"
+  ],
+  "stars": [
+   "moon-stars"
+  ],
+  "moped": [
+   "moped",
+   "moped-front"
+  ],
+  "front": [
+   "moped-front"
+  ],
+  "mosque": [
+   "mosque"
+  ],
+  "motorcycle": [
+   "motorcycle"
+  ],
+  "mountains": [
+   "mountains"
+  ],
+  "mouse": [
+   "mouse",
+   "mouse-left-click",
+   "mouse-middle-click",
+   "mouse-right-click",
+   "mouse-scroll",
+   "mouse-simple"
+  ],
+  "middle": [
+   "mouse-middle-click"
+  ],
+  "scroll": [
+   "mouse-scroll",
+   "scroll"
+  ],
+  "music": [
+   "music-note",
+   "music-note-simple",
+   "music-notes",
+   "music-notes-minus",
+   "music-notes-plus",
+   "music-notes-simple"
+  ],
+  "note": [
+   "music-note",
+   "music-note-simple",
+   "note",
+   "note-blank",
+   "note-pencil"
+  ],
+  "notes": [
+   "music-notes",
+   "music-notes-minus",
+   "music-notes-plus",
+   "music-notes-simple"
+  ],
+  "navigation": [
+   "navigation-arrow"
+  ],
+  "needle": [
+   "needle"
+  ],
+  "network": [
+   "network",
+   "network-slash",
+   "network-x",
+   "share-network"
+  ],
+  "newspaper": [
+   "newspaper",
+   "newspaper-clipping"
+  ],
+  "clipping": [
+   "newspaper-clipping"
+  ],
+  "not": [
+   "not-equals",
+   "not-member-of",
+   "not-subset-of",
+   "not-superset-of"
+  ],
+  "subset": [
+   "not-subset-of",
+   "subset-of",
+   "subset-proper-of"
+  ],
+  "superset": [
+   "not-superset-of",
+   "superset-of",
+   "superset-proper-of"
+  ],
+  "notches": [
+   "notches"
+  ],
+  "pencil": [
+   "note-pencil",
+   "pencil",
+   "pencil-circle",
+   "pencil-line",
+   "pencil-ruler",
+   "pencil-simple",
+   "pencil-simple-line",
+   "pencil-simple-slash",
+   "pencil-slash"
+  ],
+  "notebook": [
+   "notebook"
+  ],
+  "notepad": [
+   "notepad"
+  ],
+  "notification": [
+   "notification"
+  ],
+  "notion": [
+   "notion-logo"
+  ],
+  "nuclear": [
+   "nuclear-plant"
+  ],
+  "plant": [
+   "nuclear-plant",
+   "plant",
+   "potted-plant"
+  ],
+  "number": [
+   "number-circle-eight",
+   "number-circle-five",
+   "number-circle-four",
+   "number-circle-nine",
+   "number-circle-one",
+   "number-circle-seven",
+   "number-circle-six",
+   "number-circle-three",
+   "number-circle-two",
+   "number-circle-zero",
+   "number-eight",
+   "number-five",
+   "number-four",
+   "number-nine",
+   "number-one",
+   "number-seven",
+   "number-six",
+   "number-square-eight",
+   "number-square-five",
+   "number-square-four",
+   "number-square-nine",
+   "number-square-one",
+   "number-square-seven",
+   "number-square-six",
+   "number-square-three",
+   "number-square-two",
+   "number-square-zero",
+   "number-three",
+   "number-two",
+   "number-zero"
+  ],
+  "eight": [
+   "number-circle-eight",
+   "number-eight",
+   "number-square-eight"
+  ],
+  "seven": [
+   "number-circle-seven",
+   "number-seven",
+   "number-square-seven"
+  ],
+  "zero": [
+   "number-circle-zero",
+   "number-square-zero",
+   "number-zero"
+  ],
+  "numpad": [
+   "numpad"
+  ],
+  "nut": [
+   "nut"
+  ],
+  "octagon": [
+   "octagon",
+   "warning-octagon"
+  ],
+  "onigiri": [
+   "onigiri"
+  ],
+  "ai": [
+   "brain",
+   "robot",
+   "open-ai-logo"
+  ],
+  "option": [
+   "option"
+  ],
+  "orange": [
+   "orange",
+   "orange-slice"
+  ],
+  "oven": [
+   "oven"
+  ],
+  "package": [
+   "package"
+  ],
+  "paint": [
+   "paint-brush",
+   "paint-brush-broad",
+   "paint-brush-household",
+   "paint-bucket",
+   "paint-roller"
+  ],
+  "brush": [
+   "paint-brush",
+   "paint-brush-broad",
+   "paint-brush-household"
+  ],
+  "broad": [
+   "paint-brush-broad"
+  ],
+  "household": [
+   "paint-brush-household"
+  ],
+  "bucket": [
+   "paint-bucket"
+  ],
+  "roller": [
+   "paint-roller"
+  ],
+  "palette": [
+   "palette"
+  ],
+  "panorama": [
+   "panorama"
+  ],
+  "pants": [
+   "pants"
+  ],
+  "paper": [
+   "paper-plane",
+   "paper-plane-right",
+   "paper-plane-tilt",
+   "toilet-paper"
+  ],
+  "plane": [
+   "paper-plane",
+   "paper-plane-right",
+   "paper-plane-tilt"
+  ],
+  "paperclip": [
+   "paperclip",
+   "paperclip-horizontal"
+  ],
+  "parachute": [
+   "parachute"
+  ],
+  "paragraph": [
+   "paragraph"
+  ],
+  "parallelogram": [
+   "parallelogram"
+  ],
+  "park": [
+   "park"
+  ],
+  "password": [
+   "password"
+  ],
+  "path": [
+   "path"
+  ],
+  "patreon": [
+   "patreon-logo"
+  ],
+  "pause": [
+   "pause",
+   "pause-circle",
+   "phone-pause",
+   "play-pause"
+  ],
+  "paw": [
+   "paw-print"
+  ],
+  "print": [
+   "paw-print"
+  ],
+  "paypal": [
+   "paypal-logo"
+  ],
+  "pen": [
+   "pen",
+   "pen-nib",
+   "pen-nib-straight"
+  ],
+  "nib": [
+   "pen-nib",
+   "pen-nib-straight"
+  ],
+  "ruler": [
+   "pencil-ruler",
+   "ruler"
+  ],
+  "pentagon": [
+   "pentagon"
+  ],
+  "pentagram": [
+   "pentagram"
+  ],
+  "pepper": [
+   "pepper"
+  ],
+  "percent": [
+   "percent",
+   "seal-percent"
+  ],
+  "person": [
+   "person",
+   "person-arms-spread",
+   "person-simple",
+   "person-simple-bike",
+   "person-simple-circle",
+   "person-simple-hike",
+   "person-simple-run",
+   "person-simple-ski",
+   "person-simple-snowboard",
+   "person-simple-swim",
+   "person-simple-tai-chi",
+   "person-simple-throw",
+   "person-simple-walk"
+  ],
+  "arms": [
+   "person-arms-spread"
+  ],
+  "spread": [
+   "person-arms-spread"
+  ],
+  "bike": [
+   "person-simple-bike"
+  ],
+  "hike": [
+   "person-simple-hike"
+  ],
+  "run": [
+   "person-simple-run"
+  ],
+  "ski": [
+   "person-simple-ski"
+  ],
+  "snowboard": [
+   "person-simple-snowboard"
+  ],
+  "swim": [
+   "person-simple-swim"
+  ],
+  "tai": [
+   "person-simple-tai-chi"
+  ],
+  "chi": [
+   "person-simple-tai-chi"
+  ],
+  "throw": [
+   "person-simple-throw"
+  ],
+  "walk": [
+   "person-simple-walk"
+  ],
+  "perspective": [
+   "perspective"
+  ],
+  "phone": [
+   "phone",
+   "phone-call",
+   "phone-disconnect",
+   "phone-incoming",
+   "phone-list",
+   "phone-outgoing",
+   "phone-pause",
+   "phone-plus",
+   "phone-slash",
+   "phone-transfer",
+   "phone-x"
+  ],
+  "disconnect": [
+   "phone-disconnect"
+  ],
+  "incoming": [
+   "phone-incoming"
+  ],
+  "outgoing": [
+   "phone-outgoing"
+  ],
+  "transfer": [
+   "phone-transfer"
+  ],
+  "phosphor": [
+   "phosphor-logo"
+  ],
+  "pi": [
+   "pi"
+  ],
+  "piano": [
+   "piano-keys"
+  ],
+  "keys": [
+   "piano-keys"
+  ],
+  "picnic": [
+   "picnic-table"
+  ],
+  "table": [
+   "picnic-table",
+   "table"
+  ],
+  "picture": [
+   "picture-in-picture",
+   "picture-in-picture"
+  ],
+  "piggy": [
+   "piggy-bank"
+  ],
+  "pill": [
+   "pill"
+  ],
+  "ping": [
+   "ping-pong"
+  ],
+  "pong": [
+   "ping-pong"
+  ],
+  "pint": [
+   "pint-glass"
+  ],
+  "pinterest": [
+   "pinterest-logo"
+  ],
+  "pinwheel": [
+   "pinwheel"
+  ],
+  "pipe": [
+   "pipe",
+   "pipe-wrench"
+  ],
+  "wrench": [
+   "pipe-wrench",
+   "wrench"
+  ],
+  "pix": [
+   "pix-logo"
+  ],
+  "pizza": [
+   "pizza"
+  ],
+  "placeholder": [
+   "placeholder"
+  ],
+  "planet": [
+   "planet"
+  ],
+  "playlist": [
+   "playlist"
+  ],
+  "plug": [
+   "plug",
+   "plug-charging"
+  ],
+  "plugs": [
+   "plugs",
+   "plugs-connected"
+  ],
+  "poker": [
+   "poker-chip"
+  ],
+  "chip": [
+   "poker-chip"
+  ],
+  "police": [
+   "police-car"
+  ],
+  "polygon": [
+   "polygon"
+  ],
+  "popcorn": [
+   "popcorn"
+  ],
+  "popsicle": [
+   "popsicle"
+  ],
+  "potted": [
+   "potted-plant"
+  ],
+  "power": [
+   "power"
+  ],
+  "prescription": [
+   "prescription"
+  ],
+  "presentation": [
+   "presentation",
+   "presentation-chart"
+  ],
+  "printer": [
+   "printer"
+  ],
+  "prohibit": [
+   "prohibit",
+   "prohibit-inset"
+  ],
+  "inset": [
+   "prohibit-inset"
+  ],
+  "projector": [
+   "projector-screen",
+   "projector-screen-chart"
+  ],
+  "screen": [
+   "projector-screen",
+   "projector-screen-chart"
+  ],
+  "pulse": [
+   "pulse"
+  ],
+  "push": [
+   "push-pin",
+   "push-pin-simple",
+   "push-pin-simple-slash",
+   "push-pin-slash"
+  ],
+  "puzzle": [
+   "puzzle-piece"
+  ],
+  "piece": [
+   "puzzle-piece"
+  ],
+  "qr": [
+   "qr-code"
+  ],
+  "question": [
+   "question",
+   "question-mark",
+   "seal-question"
+  ],
+  "queue": [
+   "queue"
+  ],
+  "quotes": [
+   "quotes"
+  ],
+  "rabbit": [
+   "rabbit"
+  ],
+  "racquet": [
+   "racquet"
+  ],
+  "radical": [
+   "radical"
+  ],
+  "radio": [
+   "radio",
+   "radio-button"
+  ],
+  "button": [
+   "radio-button"
+  ],
+  "radioactive": [
+   "radioactive"
+  ],
+  "rainbow": [
+   "rainbow",
+   "rainbow-cloud"
+  ],
+  "ranking": [
+   "ranking"
+  ],
+  "read": [
+   "read-cv-logo"
+  ],
+  "cv": [
+   "read-cv-logo"
+  ],
+  "receipt": [
+   "receipt",
+   "receipt-x"
+  ],
+  "record": [
+   "record",
+   "vinyl-record"
+  ],
+  "rectangle": [
+   "rectangle",
+   "rectangle-dashed",
+   "user-rectangle"
+  ],
+  "recycle": [
+   "recycle"
+  ],
+  "reddit": [
+   "reddit-logo"
+  ],
+  "repeat": [
+   "repeat",
+   "repeat-once"
+  ],
+  "once": [
+   "repeat-once"
+  ],
+  "replit": [
+   "replit-logo"
+  ],
+  "resize": [
+   "resize"
+  ],
+  "rewind": [
+   "rewind",
+   "rewind-circle"
+  ],
+  "road": [
+   "road-horizon"
+  ],
+  "horizon": [
+   "road-horizon",
+   "sun-horizon"
+  ],
+  "robot": [
+   "robot"
+  ],
+  "rocket": [
+   "rocket",
+   "rocket-launch"
+  ],
+  "launch": [
+   "rocket-launch"
+  ],
+  "rows": [
+   "rows",
+   "rows-plus-bottom",
+   "rows-plus-top"
+  ],
+  "rss": [
+   "rss",
+   "rss-simple"
+  ],
+  "rug": [
+   "rug"
+  ],
+  "sailboat": [
+   "sailboat"
+  ],
+  "scales": [
+   "scales"
+  ],
+  "scan": [
+   "scan",
+   "scan-smiley"
+  ],
+  "scissors": [
+   "scissors"
+  ],
+  "scooter": [
+   "scooter"
+  ],
+  "screencast": [
+   "screencast"
+  ],
+  "screwdriver": [
+   "screwdriver"
+  ],
+  "scribble": [
+   "scribble",
+   "scribble-loop"
+  ],
+  "loop": [
+   "scribble-loop"
+  ],
+  "seal": [
+   "seal",
+   "seal-check",
+   "seal-percent",
+   "seal-question",
+   "seal-warning"
+  ],
+  "seat": [
+   "seat"
+  ],
+  "seatbelt": [
+   "seatbelt"
+  ],
+  "security": [
+   "security-camera"
+  ],
+  "selection": [
+   "selection",
+   "selection-all",
+   "selection-background",
+   "selection-foreground",
+   "selection-inverse",
+   "selection-plus",
+   "selection-slash"
+  ],
+  "all": [
+   "selection-all"
+  ],
+  "background": [
+   "selection-background"
+  ],
+  "foreground": [
+   "selection-foreground"
+  ],
+  "inverse": [
+   "selection-inverse"
+  ],
+  "shapes": [
+   "shapes"
+  ],
+  "share": [
+   "share",
+   "share-fat",
+   "share-network"
+  ],
+  "shield": [
+   "shield",
+   "shield-check",
+   "shield-checkered",
+   "shield-chevron",
+   "shield-plus",
+   "shield-slash",
+   "shield-star",
+   "shield-warning"
+  ],
+  "chevron": [
+   "shield-chevron",
+   "tag-chevron"
+  ],
+  "shipping": [
+   "shipping-container"
+  ],
+  "container": [
+   "shipping-container"
+  ],
+  "shirt": [
+   "shirt-folded",
+   "t-shirt"
+  ],
+  "folded": [
+   "shirt-folded"
+  ],
+  "shooting": [
+   "shooting-star"
+  ],
+  "shopping": [
+   "shopping-bag",
+   "shopping-bag-open",
+   "shopping-cart",
+   "shopping-cart-simple"
+  ],
+  "cart": [
+   "shopping-cart",
+   "shopping-cart-simple"
+  ],
+  "shovel": [
+   "shovel"
+  ],
+  "shower": [
+   "shower"
+  ],
+  "shrimp": [
+   "shrimp"
+  ],
+  "shuffle": [
+   "shuffle",
+   "shuffle-angular",
+   "shuffle-simple"
+  ],
+  "sidebar": [
+   "sidebar",
+   "sidebar-simple"
+  ],
+  "sigma": [
+   "sigma"
+  ],
+  "sign": [
+   "sign-in",
+   "sign-out",
+   "traffic-sign"
+  ],
+  "signature": [
+   "signature"
+  ],
+  "signpost": [
+   "signpost"
+  ],
+  "sim": [
+   "sim-card"
+  ],
+  "siren": [
+   "siren"
+  ],
+  "sketch": [
+   "sketch-logo"
+  ],
+  "skip": [
+   "skip-back",
+   "skip-back-circle",
+   "skip-forward",
+   "skip-forward-circle"
+  ],
+  "skull": [
+   "skull"
+  ],
+  "skype": [
+   "skype-logo"
+  ],
+  "slack": [
+   "slack-logo"
+  ],
+  "sliders": [
+   "sliders",
+   "sliders-horizontal"
+  ],
+  "slideshow": [
+   "slideshow"
+  ],
+  "angry": [
+   "smiley-angry"
+  ],
+  "meh": [
+   "smiley-meh"
+  ],
+  "melting": [
+   "smiley-melting"
+  ],
+  "nervous": [
+   "smiley-nervous"
+  ],
+  "sticker": [
+   "smiley-sticker",
+   "sticker"
+  ],
+  "wink": [
+   "smiley-wink"
+  ],
+  "snapchat": [
+   "snapchat-logo"
+  ],
+  "sneaker": [
+   "sneaker",
+   "sneaker-move"
+  ],
+  "move": [
+   "sneaker-move"
+  ],
+  "snowflake": [
+   "snowflake"
+  ],
+  "soccer": [
+   "soccer-ball"
+  ],
+  "sock": [
+   "sock"
+  ],
+  "solar": [
+   "solar-panel",
+   "solar-roof"
+  ],
+  "panel": [
+   "solar-panel"
+  ],
+  "roof": [
+   "solar-roof"
+  ],
+  "sort": [
+   "sort-ascending",
+   "sort-descending"
+  ],
+  "ascending": [
+   "sort-ascending"
+  ],
+  "descending": [
+   "sort-descending"
+  ],
+  "soundcloud": [
+   "soundcloud-logo"
+  ],
+  "spade": [
+   "spade"
+  ],
+  "sparkle": [
+   "sparkle"
+  ],
+  "hifi": [
+   "speaker-hifi"
+  ],
+  "speedometer": [
+   "speedometer"
+  ],
+  "sphere": [
+   "sphere"
+  ],
+  "spinner": [
+   "spinner",
+   "spinner-ball",
+   "spinner-gap"
+  ],
+  "gap": [
+   "spinner-gap"
+  ],
+  "spiral": [
+   "spiral"
+  ],
+  "spotify": [
+   "spotify-logo"
+  ],
+  "spray": [
+   "spray-bottle"
+  ],
+  "squares": [
+   "squares-four"
+  ],
+  "stack": [
+   "stack",
+   "stack-minus",
+   "stack-overflow-logo",
+   "stack-plus",
+   "stack-simple"
+  ],
+  "overflow": [
+   "stack-overflow-logo"
+  ],
+  "stairs": [
+   "stairs"
+  ],
+  "stamp": [
+   "stamp"
+  ],
+  "standard": [
+   "standard-definition"
+  ],
+  "and": [
+   "star-and-crescent"
+  ],
+  "crescent": [
+   "star-and-crescent"
+  ],
+  "david": [
+   "star-of-david"
+  ],
+  "steering": [
+   "steering-wheel"
+  ],
+  "wheel": [
+   "steering-wheel"
+  ],
+  "steps": [
+   "steps"
+  ],
+  "stethoscope": [
+   "stethoscope"
+  ],
+  "stool": [
+   "stool"
+  ],
+  "stop": [
+   "stop",
+   "stop-circle"
+  ],
+  "storefront": [
+   "storefront"
+  ],
+  "strategy": [
+   "strategy"
+  ],
+  "stripe": [
+   "stripe-logo"
+  ],
+  "student": [
+   "student"
+  ],
+  "proper": [
+   "subset-proper-of",
+   "superset-proper-of"
+  ],
+  "subtitles": [
+   "subtitles",
+   "subtitles-slash"
+  ],
+  "subtract": [
+   "subtract",
+   "subtract-square"
+  ],
+  "subway": [
+   "subway"
+  ],
+  "suitcase": [
+   "suitcase",
+   "suitcase-rolling",
+   "suitcase-simple",
+   "trolley-suitcase"
+  ],
+  "rolling": [
+   "suitcase-rolling"
+  ],
+  "dim": [
+   "sun-dim"
+  ],
+  "sunglasses": [
+   "sunglasses"
+  ],
+  "swap": [
+   "swap"
+  ],
+  "swatches": [
+   "swatches"
+  ],
+  "swimming": [
+   "swimming-pool"
+  ],
+  "pool": [
+   "swimming-pool"
+  ],
+  "sword": [
+   "sword"
+  ],
+  "synagogue": [
+   "synagogue"
+  ],
+  "syringe": [
+   "syringe"
+  ],
+  "t": [
+   "t-shirt",
+   "text-t",
+   "text-t-slash"
+  ],
+  "tag": [
+   "tag",
+   "tag-chevron",
+   "tag-simple"
+  ],
+  "target": [
+   "target"
+  ],
+  "taxi": [
+   "taxi"
+  ],
+  "tea": [
+   "tea-bag"
+  ],
+  "telegram": [
+   "telegram-logo"
+  ],
+  "television": [
+   "television",
+   "television-simple"
+  ],
+  "tennis": [
+   "tennis-ball"
+  ],
+  "tent": [
+   "tent"
+  ],
+  "terminal": [
+   "terminal",
+   "terminal-window"
+  ],
+  "test": [
+   "test-tube"
+  ],
+  "tube": [
+   "test-tube"
+  ],
+  "underline": [
+   "text-a-underline",
+   "text-underline"
+  ],
+  "aa": [
+   "text-aa"
+  ],
+  "justify": [
+   "text-align-justify"
+  ],
+  "b": [
+   "text-b"
+  ],
+  "indent": [
+   "text-indent"
+  ],
+  "italic": [
+   "text-italic"
+  ],
+  "outdent": [
+   "text-outdent"
+  ],
+  "strikethrough": [
+   "text-strikethrough"
+  ],
+  "subscript": [
+   "text-subscript"
+  ],
+  "superscript": [
+   "text-superscript"
+  ],
+  "textbox": [
+   "textbox"
+  ],
+  "thermometer": [
+   "thermometer",
+   "thermometer-cold",
+   "thermometer-hot",
+   "thermometer-simple"
+  ],
+  "cold": [
+   "thermometer-cold"
+  ],
+  "hot": [
+   "thermometer-hot"
+  ],
+  "threads": [
+   "threads-logo"
+  ],
+  "d": [
+   "three-d"
+  ],
+  "thumbs": [
+   "thumbs-down",
+   "thumbs-up"
+  ],
+  "ticket": [
+   "ticket"
+  ],
+  "tidal": [
+   "tidal-logo"
+  ],
+  "tiktok": [
+   "tiktok-logo"
+  ],
+  "tilde": [
+   "tilde"
+  ],
+  "timer": [
+   "timer"
+  ],
+  "tip": [
+   "tip-jar"
+  ],
+  "tipi": [
+   "tipi"
+  ],
+  "tire": [
+   "tire"
+  ],
+  "toggle": [
+   "toggle-left",
+   "toggle-right"
+  ],
+  "toilet": [
+   "toilet",
+   "toilet-paper"
+  ],
+  "toolbox": [
+   "toolbox"
+  ],
+  "tooth": [
+   "tooth"
+  ],
+  "tornado": [
+   "tornado"
+  ],
+  "tote": [
+   "tote",
+   "tote-simple"
+  ],
+  "towel": [
+   "towel"
+  ],
+  "tractor": [
+   "tractor"
+  ],
+  "trademark": [
+   "trademark",
+   "trademark-registered"
+  ],
+  "registered": [
+   "trademark-registered"
+  ],
+  "cone": [
+   "traffic-cone"
+  ],
+  "train": [
+   "train",
+   "train-regional",
+   "train-simple"
+  ],
+  "regional": [
+   "train-regional"
+  ],
+  "tram": [
+   "tram"
+  ],
+  "translate": [
+   "translate"
+  ],
+  "trash": [
+   "trash",
+   "trash-simple"
+  ],
+  "tray": [
+   "tray",
+   "tray-arrow-down",
+   "tray-arrow-up"
+  ],
+  "treasure": [
+   "treasure-chest"
+  ],
+  "chest": [
+   "treasure-chest"
+  ],
+  "tree": [
+   "tree",
+   "tree-evergreen",
+   "tree-palm",
+   "tree-structure",
+   "tree-view"
+  ],
+  "evergreen": [
+   "tree-evergreen"
+  ],
+  "structure": [
+   "tree-structure"
+  ],
+  "view": [
+   "tree-view"
+  ],
+  "trend": [
+   "trend-down",
+   "trend-up"
+  ],
+  "triangle": [
+   "triangle",
+   "triangle-dashed",
+   "wave-triangle"
+  ],
+  "trolley": [
+   "trolley",
+   "trolley-suitcase"
+  ],
+  "trophy": [
+   "trophy"
+  ],
+  "trailer": [
+   "truck-trailer"
+  ],
+  "tumblr": [
+   "tumblr-logo"
+  ],
+  "twitch": [
+   "twitch-logo"
+  ],
+  "twitter": [
+   "twitter-logo"
+  ],
+  "umbrella": [
+   "umbrella",
+   "umbrella-simple"
+  ],
+  "union": [
+   "union"
+  ],
+  "unite": [
+   "unite",
+   "unite-square"
+  ],
+  "upload": [
+   "upload",
+   "upload-simple"
+  ],
+  "usb": [
+   "usb"
+  ],
+  "sound": [
+   "user-sound"
+  ],
+  "switch": [
+   "user-switch"
+  ],
+  "users": [
+   "users",
+   "users-four",
+   "users-three"
+  ],
+  "van": [
+   "van"
+  ],
+  "vault": [
+   "vault"
+  ],
+  "vector": [
+   "vector-three",
+   "vector-two"
+  ],
+  "vibrate": [
+   "vibrate"
+  ],
+  "conference": [
+   "video-conference"
+  ],
+  "vignette": [
+   "vignette"
+  ],
+  "vinyl": [
+   "vinyl-record"
+  ],
+  "virtual": [
+   "virtual-reality"
+  ],
+  "reality": [
+   "virtual-reality"
+  ],
+  "virus": [
+   "virus"
+  ],
+  "visor": [
+   "visor"
+  ],
+  "voicemail": [
+   "voicemail"
+  ],
+  "volleyball": [
+   "volleyball"
+  ],
+  "wall": [
+   "wall"
+  ],
+  "wallet": [
+   "wallet"
+  ],
+  "warehouse": [
+   "warehouse"
+  ],
+  "washing": [
+   "washing-machine"
+  ],
+  "machine": [
+   "washing-machine"
+  ],
+  "watch": [
+   "watch"
+  ],
+  "wave": [
+   "wave-sawtooth",
+   "wave-sine",
+   "wave-square",
+   "wave-triangle"
+  ],
+  "sawtooth": [
+   "wave-sawtooth"
+  ],
+  "sine": [
+   "wave-sine"
+  ],
+  "waveform": [
+   "waveform",
+   "waveform-slash"
+  ],
+  "waves": [
+   "waves"
+  ],
+  "webcam": [
+   "webcam",
+   "webcam-slash"
+  ],
+  "webhooks": [
+   "webhooks-logo"
+  ],
+  "wechat": [
+   "wechat-logo"
+  ],
+  "whatsapp": [
+   "whatsapp-logo"
+  ],
+  "wheelchair": [
+   "wheelchair",
+   "wheelchair-motion"
+  ],
+  "motion": [
+   "wheelchair-motion"
+  ],
+  "wifi": [
+   "wifi-high",
+   "wifi-low",
+   "wifi-medium",
+   "wifi-none",
+   "wifi-slash",
+   "wifi-x"
+  ],
+  "wind": [
+   "wind"
+  ],
+  "windmill": [
+   "windmill"
+  ],
+  "windows": [
+   "windows-logo"
+  ],
+  "wine": [
+   "wine"
+  ],
+  "yarn": [
+   "yarn"
+  ],
+  "yin": [
+   "yin-yang"
+  ],
+  "yang": [
+   "yin-yang"
+  ],
+  "youtube": [
+   "youtube-logo"
+  ],
+  "finance": [
+   "bank",
+   "wallet",
+   "currency-dollar",
+   "chart-line-up",
+   "coins"
+  ],
+  "savings": [
+   "piggy-bank",
+   "bank"
+  ],
+  "engineering": [
+   "hard-hat",
+   "bridge",
+   "ruler",
+   "buildings",
+   "gear"
+  ],
+  "construction": [
+   "hard-hat",
+   "crane"
+  ],
+  "load": [
+   "barbell",
+   "scales"
+  ],
+  "news": [
+   "newspaper",
+   "broadcast",
+   "microphone"
+  ],
+  "verified": [
+   "seal-check",
+   "check-circle"
+  ],
+  "tech": [
+   "cpu",
+   "code",
+   "circuitry",
+   "device-mobile"
+  ],
+  "space": [
+   "planet",
+   "rocket",
+   "sun",
+   "moon"
+  ],
+  "orbit": [
+   "planet",
+   "sun"
+  ],
+  "spin": [
+   "arrows-counter-clockwise",
+   "clock"
+  ],
+  "reverse": [
+   "arrow-u-up-left"
+  ],
+  "biology": [
+   "dna",
+   "heartbeat",
+   "microscope"
+  ],
+  "health": [
+   "heartbeat",
+   "first-aid-kit"
+  ],
+  "climate": [
+   "thermometer",
+   "cloud-sun",
+   "drop"
+  ],
+  "nature": [
+   "tree",
+   "leaf",
+   "flower"
+  ],
+  "travel": [
+   "airplane",
+   "train",
+   "map-pin"
+  ],
+  "law": [
+   "scales",
+   "gavel"
+  ],
+  "safety": [
+   "shield-check",
+   "warning"
+  ],
+  "education": [
+   "graduation-cap",
+   "book-open"
+  ],
+  "time": [
+   "clock",
+   "timer",
+   "hourglass"
+  ],
+  "water": [
+   "drop",
+   "waves"
+  ],
+  "electricity": [
+   "lightning",
+   "plug"
+  ]
+ },
+ "allowlist": [
+  "acorn",
+  "address-book",
+  "address-book-tabs",
+  "air-traffic-control",
+  "airplane",
+  "airplane-in-flight",
+  "airplane-landing",
+  "airplane-takeoff",
+  "airplane-taxiing",
+  "airplane-tilt",
+  "airplay",
+  "alarm",
+  "alien",
+  "align-bottom",
+  "align-bottom-simple",
+  "align-center-horizontal",
+  "align-center-horizontal-simple",
+  "align-center-vertical",
+  "align-center-vertical-simple",
+  "align-left",
+  "align-left-simple",
+  "align-right",
+  "align-right-simple",
+  "align-top",
+  "align-top-simple",
+  "amazon-logo",
+  "ambulance",
+  "anchor",
+  "anchor-simple",
+  "android-logo",
+  "angle",
+  "angular-logo",
+  "aperture",
+  "app-store-logo",
+  "app-window",
+  "apple-logo",
+  "apple-podcasts-logo",
+  "approximate-equals",
+  "archive",
+  "armchair",
+  "arrow-arc-left",
+  "arrow-arc-right",
+  "arrow-bend-double-up-left",
+  "arrow-bend-double-up-right",
+  "arrow-bend-down-left",
+  "arrow-bend-down-right",
+  "arrow-bend-left-down",
+  "arrow-bend-left-up",
+  "arrow-bend-right-down",
+  "arrow-bend-right-up",
+  "arrow-bend-up-left",
+  "arrow-bend-up-right",
+  "arrow-circle-down",
+  "arrow-circle-down-left",
+  "arrow-circle-down-right",
+  "arrow-circle-left",
+  "arrow-circle-right",
+  "arrow-circle-up",
+  "arrow-circle-up-left",
+  "arrow-circle-up-right",
+  "arrow-clockwise",
+  "arrow-counter-clockwise",
+  "arrow-down",
+  "arrow-down-left",
+  "arrow-down-right",
+  "arrow-elbow-down-left",
+  "arrow-elbow-down-right",
+  "arrow-elbow-left",
+  "arrow-elbow-left-down",
+  "arrow-elbow-left-up",
+  "arrow-elbow-right",
+  "arrow-elbow-right-down",
+  "arrow-elbow-right-up",
+  "arrow-elbow-up-left",
+  "arrow-elbow-up-right",
+  "arrow-fat-down",
+  "arrow-fat-left",
+  "arrow-fat-line-down",
+  "arrow-fat-line-left",
+  "arrow-fat-line-right",
+  "arrow-fat-line-up",
+  "arrow-fat-lines-down",
+  "arrow-fat-lines-left",
+  "arrow-fat-lines-right",
+  "arrow-fat-lines-up",
+  "arrow-fat-right",
+  "arrow-fat-up",
+  "arrow-left",
+  "arrow-line-down",
+  "arrow-line-down-left",
+  "arrow-line-down-right",
+  "arrow-line-left",
+  "arrow-line-right",
+  "arrow-line-up",
+  "arrow-line-up-left",
+  "arrow-line-up-right",
+  "arrow-right",
+  "arrow-square-down",
+  "arrow-square-down-left",
+  "arrow-square-down-right",
+  "arrow-square-in",
+  "arrow-square-left",
+  "arrow-square-out",
+  "arrow-square-right",
+  "arrow-square-up",
+  "arrow-square-up-left",
+  "arrow-square-up-right",
+  "arrow-u-down-left",
+  "arrow-u-down-right",
+  "arrow-u-left-down",
+  "arrow-u-left-up",
+  "arrow-u-right-down",
+  "arrow-u-right-up",
+  "arrow-u-up-left",
+  "arrow-u-up-right",
+  "arrow-up",
+  "arrow-up-left",
+  "arrow-up-right",
+  "arrows-clockwise",
+  "arrows-counter-clockwise",
+  "arrows-down-up",
+  "arrows-horizontal",
+  "arrows-in",
+  "arrows-in-cardinal",
+  "arrows-in-line-horizontal",
+  "arrows-in-line-vertical",
+  "arrows-in-simple",
+  "arrows-left-right",
+  "arrows-merge",
+  "arrows-out",
+  "arrows-out-cardinal",
+  "arrows-out-line-horizontal",
+  "arrows-out-line-vertical",
+  "arrows-out-simple",
+  "arrows-split",
+  "arrows-vertical",
+  "article",
+  "article-medium",
+  "article-ny-times",
+  "asclepius",
+  "asterisk",
+  "asterisk-simple",
+  "at",
+  "atom",
+  "avocado",
+  "axe",
+  "baby",
+  "baby-carriage",
+  "backpack",
+  "backspace",
+  "bag",
+  "bag-simple",
+  "balloon",
+  "bandaids",
+  "bank",
+  "barbell",
+  "barcode",
+  "barn",
+  "barricade",
+  "baseball",
+  "baseball-cap",
+  "baseball-helmet",
+  "basket",
+  "basketball",
+  "bathtub",
+  "battery-charging",
+  "battery-charging-vertical",
+  "battery-empty",
+  "battery-full",
+  "battery-high",
+  "battery-low",
+  "battery-medium",
+  "battery-plus",
+  "battery-plus-vertical",
+  "battery-vertical-empty",
+  "battery-vertical-full",
+  "battery-vertical-high",
+  "battery-vertical-low",
+  "battery-vertical-medium",
+  "battery-warning",
+  "battery-warning-vertical",
+  "beach-ball",
+  "beanie",
+  "bed",
+  "beer-bottle",
+  "beer-stein",
+  "behance-logo",
+  "bell",
+  "bell-ringing",
+  "bell-simple",
+  "bell-simple-ringing",
+  "bell-simple-slash",
+  "bell-simple-z",
+  "bell-slash",
+  "bell-z",
+  "belt",
+  "bezier-curve",
+  "bicycle",
+  "binary",
+  "binoculars",
+  "biohazard",
+  "bird",
+  "blueprint",
+  "bluetooth",
+  "bluetooth-connected",
+  "bluetooth-slash",
+  "bluetooth-x",
+  "boat",
+  "bomb",
+  "bone",
+  "book",
+  "book-bookmark",
+  "book-open",
+  "book-open-text",
+  "book-open-user",
+  "bookmark",
+  "bookmark-simple",
+  "bookmarks",
+  "bookmarks-simple",
+  "books",
+  "boot",
+  "boules",
+  "bounding-box",
+  "bowl-food",
+  "bowl-steam",
+  "bowling-ball",
+  "box-arrow-down",
+  "box-arrow-up",
+  "boxing-glove",
+  "brackets-angle",
+  "brackets-curly",
+  "brackets-round",
+  "brackets-square",
+  "brain",
+  "brandy",
+  "bread",
+  "bridge",
+  "briefcase",
+  "briefcase-metal",
+  "broadcast",
+  "broom",
+  "browser",
+  "browsers",
+  "bug",
+  "bug-beetle",
+  "bug-droid",
+  "building",
+  "building-apartment",
+  "building-office",
+  "buildings",
+  "bulldozer",
+  "bus",
+  "butterfly",
+  "cable-car",
+  "cactus",
+  "cake",
+  "calculator",
+  "calendar",
+  "calendar-blank",
+  "calendar-check",
+  "calendar-dot",
+  "calendar-dots",
+  "calendar-heart",
+  "calendar-minus",
+  "calendar-plus",
+  "calendar-slash",
+  "calendar-star",
+  "calendar-x",
+  "call-bell",
+  "camera",
+  "camera-plus",
+  "camera-rotate",
+  "camera-slash",
+  "campfire",
+  "car",
+  "car-battery",
+  "car-profile",
+  "car-simple",
+  "cardholder",
+  "cards",
+  "cards-three",
+  "caret-circle-double-down",
+  "caret-circle-double-left",
+  "caret-circle-double-right",
+  "caret-circle-double-up",
+  "caret-circle-down",
+  "caret-circle-left",
+  "caret-circle-right",
+  "caret-circle-up",
+  "caret-circle-up-down",
+  "caret-double-down",
+  "caret-double-left",
+  "caret-double-right",
+  "caret-double-up",
+  "caret-down",
+  "caret-left",
+  "caret-line-down",
+  "caret-line-left",
+  "caret-line-right",
+  "caret-line-up",
+  "caret-right",
+  "caret-up",
+  "caret-up-down",
+  "carrot",
+  "cash-register",
+  "cassette-tape",
+  "castle-turret",
+  "cat",
+  "cell-signal-full",
+  "cell-signal-high",
+  "cell-signal-low",
+  "cell-signal-medium",
+  "cell-signal-none",
+  "cell-signal-slash",
+  "cell-signal-x",
+  "cell-tower",
+  "certificate",
+  "chair",
+  "chalkboard",
+  "chalkboard-simple",
+  "chalkboard-teacher",
+  "champagne",
+  "charging-station",
+  "chart-bar",
+  "chart-bar-horizontal",
+  "chart-donut",
+  "chart-line",
+  "chart-line-down",
+  "chart-line-up",
+  "chart-pie",
+  "chart-pie-slice",
+  "chart-polar",
+  "chart-scatter",
+  "chat",
+  "chat-centered",
+  "chat-centered-dots",
+  "chat-centered-slash",
+  "chat-centered-text",
+  "chat-circle",
+  "chat-circle-dots",
+  "chat-circle-slash",
+  "chat-circle-text",
+  "chat-dots",
+  "chat-slash",
+  "chat-teardrop",
+  "chat-teardrop-dots",
+  "chat-teardrop-slash",
+  "chat-teardrop-text",
+  "chat-text",
+  "chats",
+  "chats-circle",
+  "chats-teardrop",
+  "check",
+  "check-circle",
+  "check-fat",
+  "check-square",
+  "check-square-offset",
+  "checkerboard",
+  "checks",
+  "cheers",
+  "cheese",
+  "chef-hat",
+  "cherries",
+  "church",
+  "cigarette",
+  "cigarette-slash",
+  "circle",
+  "circle-dashed",
+  "circle-half",
+  "circle-half-tilt",
+  "circle-notch",
+  "circles-four",
+  "circles-three",
+  "circles-three-plus",
+  "circuitry",
+  "city",
+  "clipboard",
+  "clipboard-text",
+  "clock",
+  "clock-afternoon",
+  "clock-clockwise",
+  "clock-countdown",
+  "clock-counter-clockwise",
+  "clock-user",
+  "closed-captioning",
+  "cloud",
+  "cloud-arrow-down",
+  "cloud-arrow-up",
+  "cloud-check",
+  "cloud-fog",
+  "cloud-lightning",
+  "cloud-moon",
+  "cloud-rain",
+  "cloud-slash",
+  "cloud-snow",
+  "cloud-sun",
+  "cloud-warning",
+  "cloud-x",
+  "clover",
+  "club",
+  "coat-hanger",
+  "coda-logo",
+  "code",
+  "code-block",
+  "code-simple",
+  "codepen-logo",
+  "codesandbox-logo",
+  "coffee",
+  "coffee-bean",
+  "coin",
+  "coin-vertical",
+  "coins",
+  "columns",
+  "columns-plus-left",
+  "columns-plus-right",
+  "command",
+  "compass",
+  "compass-rose",
+  "compass-tool",
+  "computer-tower",
+  "confetti",
+  "contactless-payment",
+  "control",
+  "cookie",
+  "cooking-pot",
+  "copy",
+  "copy-simple",
+  "copyleft",
+  "copyright",
+  "corners-in",
+  "corners-out",
+  "couch",
+  "court-basketball",
+  "cow",
+  "cowboy-hat",
+  "cpu",
+  "crane",
+  "crane-tower",
+  "credit-card",
+  "cricket",
+  "crop",
+  "cross",
+  "crosshair",
+  "crosshair-simple",
+  "crown",
+  "crown-cross",
+  "crown-simple",
+  "cube",
+  "cube-focus",
+  "cube-transparent",
+  "currency-btc",
+  "currency-circle-dollar",
+  "currency-cny",
+  "currency-dollar",
+  "currency-dollar-simple",
+  "currency-eth",
+  "currency-eur",
+  "currency-gbp",
+  "currency-inr",
+  "currency-jpy",
+  "currency-krw",
+  "currency-kzt",
+  "currency-ngn",
+  "currency-rub",
+  "cursor",
+  "cursor-click",
+  "cursor-text",
+  "cylinder",
+  "database",
+  "desk",
+  "desktop",
+  "desktop-tower",
+  "detective",
+  "dev-to-logo",
+  "device-mobile",
+  "device-mobile-camera",
+  "device-mobile-slash",
+  "device-mobile-speaker",
+  "device-rotate",
+  "device-tablet",
+  "device-tablet-camera",
+  "device-tablet-speaker",
+  "devices",
+  "diamond",
+  "diamonds-four",
+  "dice-five",
+  "dice-four",
+  "dice-one",
+  "dice-six",
+  "dice-three",
+  "dice-two",
+  "disc",
+  "disco-ball",
+  "discord-logo",
+  "divide",
+  "dna",
+  "dog",
+  "door",
+  "door-open",
+  "dot",
+  "dot-outline",
+  "dots-nine",
+  "dots-six",
+  "dots-six-vertical",
+  "dots-three",
+  "dots-three-circle",
+  "dots-three-circle-vertical",
+  "dots-three-outline",
+  "dots-three-outline-vertical",
+  "dots-three-vertical",
+  "download",
+  "download-simple",
+  "dress",
+  "dresser",
+  "dribbble-logo",
+  "drone",
+  "drop",
+  "drop-half",
+  "drop-half-bottom",
+  "drop-simple",
+  "drop-slash",
+  "dropbox-logo",
+  "ear",
+  "ear-slash",
+  "egg",
+  "egg-crack",
+  "eject",
+  "eject-simple",
+  "elevator",
+  "empty",
+  "engine",
+  "envelope",
+  "envelope-open",
+  "envelope-simple",
+  "envelope-simple-open",
+  "equalizer",
+  "equals",
+  "eraser",
+  "escalator-down",
+  "escalator-up",
+  "exam",
+  "exclamation-mark",
+  "exclude",
+  "exclude-square",
+  "export",
+  "eye",
+  "eye-closed",
+  "eye-slash",
+  "eyedropper",
+  "eyedropper-sample",
+  "eyeglasses",
+  "eyes",
+  "face-mask",
+  "facebook-logo",
+  "factory",
+  "faders",
+  "faders-horizontal",
+  "fallout-shelter",
+  "fan",
+  "farm",
+  "fast-forward",
+  "fast-forward-circle",
+  "feather",
+  "fediverse-logo",
+  "figma-logo",
+  "file",
+  "file-archive",
+  "file-arrow-down",
+  "file-arrow-up",
+  "file-audio",
+  "file-c",
+  "file-c-sharp",
+  "file-cloud",
+  "file-code",
+  "file-cpp",
+  "file-css",
+  "file-csv",
+  "file-dashed",
+  "file-doc",
+  "file-html",
+  "file-image",
+  "file-ini",
+  "file-jpg",
+  "file-js",
+  "file-jsx",
+  "file-lock",
+  "file-magnifying-glass",
+  "file-md",
+  "file-minus",
+  "file-pdf",
+  "file-plus",
+  "file-png",
+  "file-ppt",
+  "file-py",
+  "file-rs",
+  "file-sql",
+  "file-svg",
+  "file-text",
+  "file-ts",
+  "file-tsx",
+  "file-txt",
+  "file-video",
+  "file-vue",
+  "file-x",
+  "file-xls",
+  "file-zip",
+  "files",
+  "film-reel",
+  "film-script",
+  "film-slate",
+  "film-strip",
+  "fingerprint",
+  "fingerprint-simple",
+  "finn-the-human",
+  "fire",
+  "fire-extinguisher",
+  "fire-simple",
+  "fire-truck",
+  "first-aid",
+  "first-aid-kit",
+  "fish",
+  "fish-simple",
+  "flag",
+  "flag-banner",
+  "flag-banner-fold",
+  "flag-checkered",
+  "flag-pennant",
+  "flame",
+  "flashlight",
+  "flask",
+  "flip-horizontal",
+  "flip-vertical",
+  "floppy-disk",
+  "floppy-disk-back",
+  "flow-arrow",
+  "flower",
+  "flower-lotus",
+  "flower-tulip",
+  "flying-saucer",
+  "folder",
+  "folder-dashed",
+  "folder-lock",
+  "folder-minus",
+  "folder-open",
+  "folder-plus",
+  "folder-simple",
+  "folder-simple-dashed",
+  "folder-simple-lock",
+  "folder-simple-minus",
+  "folder-simple-plus",
+  "folder-simple-star",
+  "folder-simple-user",
+  "folder-star",
+  "folder-user",
+  "folders",
+  "football",
+  "football-helmet",
+  "footprints",
+  "fork-knife",
+  "four-k",
+  "frame-corners",
+  "framer-logo",
+  "function",
+  "funnel",
+  "funnel-simple",
+  "funnel-simple-x",
+  "funnel-x",
+  "game-controller",
+  "garage",
+  "gas-can",
+  "gas-pump",
+  "gauge",
+  "gavel",
+  "gear",
+  "gear-fine",
+  "gear-six",
+  "gender-female",
+  "gender-intersex",
+  "gender-male",
+  "gender-neuter",
+  "gender-nonbinary",
+  "gender-transgender",
+  "ghost",
+  "gif",
+  "gift",
+  "git-branch",
+  "git-commit",
+  "git-diff",
+  "git-fork",
+  "git-merge",
+  "git-pull-request",
+  "github-logo",
+  "gitlab-logo",
+  "gitlab-logo-simple",
+  "globe",
+  "globe-hemisphere-east",
+  "globe-hemisphere-west",
+  "globe-simple",
+  "globe-simple-x",
+  "globe-stand",
+  "globe-x",
+  "goggles",
+  "golf",
+  "goodreads-logo",
+  "google-cardboard-logo",
+  "google-chrome-logo",
+  "google-drive-logo",
+  "google-logo",
+  "google-photos-logo",
+  "google-play-logo",
+  "google-podcasts-logo",
+  "gps",
+  "gps-fix",
+  "gps-slash",
+  "gradient",
+  "graduation-cap",
+  "grains",
+  "grains-slash",
+  "graph",
+  "graphics-card",
+  "greater-than",
+  "greater-than-or-equal",
+  "grid-four",
+  "grid-nine",
+  "guitar",
+  "hair-dryer",
+  "hamburger",
+  "hammer",
+  "hand",
+  "hand-arrow-down",
+  "hand-arrow-up",
+  "hand-coins",
+  "hand-deposit",
+  "hand-eye",
+  "hand-fist",
+  "hand-grabbing",
+  "hand-heart",
+  "hand-palm",
+  "hand-peace",
+  "hand-pointing",
+  "hand-soap",
+  "hand-swipe-left",
+  "hand-swipe-right",
+  "hand-tap",
+  "hand-waving",
+  "hand-withdraw",
+  "handbag",
+  "handbag-simple",
+  "hands-clapping",
+  "hands-praying",
+  "handshake",
+  "hard-drive",
+  "hard-drives",
+  "hard-hat",
+  "hash",
+  "hash-straight",
+  "head-circuit",
+  "headlights",
+  "headphones",
+  "headset",
+  "heart",
+  "heart-break",
+  "heart-half",
+  "heart-straight",
+  "heart-straight-break",
+  "heartbeat",
+  "hexagon",
+  "high-definition",
+  "high-heel",
+  "highlighter",
+  "highlighter-circle",
+  "hockey",
+  "hoodie",
+  "horse",
+  "hospital",
+  "hourglass",
+  "hourglass-high",
+  "hourglass-low",
+  "hourglass-medium",
+  "hourglass-simple",
+  "hourglass-simple-high",
+  "hourglass-simple-low",
+  "hourglass-simple-medium",
+  "house",
+  "house-line",
+  "house-simple",
+  "hurricane",
+  "ice-cream",
+  "identification-badge",
+  "identification-card",
+  "image",
+  "image-broken",
+  "image-square",
+  "images",
+  "images-square",
+  "infinity",
+  "info",
+  "instagram-logo",
+  "intersect",
+  "intersect-square",
+  "intersect-three",
+  "intersection",
+  "invoice",
+  "island",
+  "jar",
+  "jar-label",
+  "jeep",
+  "joystick",
+  "kanban",
+  "key",
+  "key-return",
+  "keyboard",
+  "keyhole",
+  "knife",
+  "ladder",
+  "ladder-simple",
+  "lamp",
+  "lamp-pendant",
+  "laptop",
+  "lasso",
+  "lastfm-logo",
+  "layout",
+  "leaf",
+  "lectern",
+  "lego",
+  "lego-smiley",
+  "less-than",
+  "less-than-or-equal",
+  "letter-circle-h",
+  "letter-circle-p",
+  "letter-circle-v",
+  "lifebuoy",
+  "lightbulb",
+  "lightbulb-filament",
+  "lighthouse",
+  "lightning",
+  "lightning-a",
+  "lightning-slash",
+  "line-segment",
+  "line-segments",
+  "line-vertical",
+  "link",
+  "link-break",
+  "link-simple",
+  "link-simple-break",
+  "link-simple-horizontal",
+  "link-simple-horizontal-break",
+  "linkedin-logo",
+  "linktree-logo",
+  "linux-logo",
+  "list",
+  "list-bullets",
+  "list-checks",
+  "list-dashes",
+  "list-heart",
+  "list-magnifying-glass",
+  "list-numbers",
+  "list-plus",
+  "list-star",
+  "lock",
+  "lock-key",
+  "lock-key-open",
+  "lock-laminated",
+  "lock-laminated-open",
+  "lock-open",
+  "lock-simple",
+  "lock-simple-open",
+  "lockers",
+  "log",
+  "magic-wand",
+  "magnet",
+  "magnet-straight",
+  "magnifying-glass",
+  "magnifying-glass-minus",
+  "magnifying-glass-plus",
+  "mailbox",
+  "map-pin",
+  "map-pin-area",
+  "map-pin-line",
+  "map-pin-plus",
+  "map-pin-simple",
+  "map-pin-simple-area",
+  "map-pin-simple-line",
+  "map-trifold",
+  "markdown-logo",
+  "marker-circle",
+  "martini",
+  "mask-happy",
+  "mask-sad",
+  "mastodon-logo",
+  "math-operations",
+  "matrix-logo",
+  "medal",
+  "medal-military",
+  "medium-logo",
+  "megaphone",
+  "megaphone-simple",
+  "member-of",
+  "memory",
+  "messenger-logo",
+  "meta-logo",
+  "meteor",
+  "metronome",
+  "microphone",
+  "microphone-slash",
+  "microphone-stage",
+  "microscope",
+  "microsoft-excel-logo",
+  "microsoft-outlook-logo",
+  "microsoft-powerpoint-logo",
+  "microsoft-teams-logo",
+  "microsoft-word-logo",
+  "minus",
+  "minus-circle",
+  "minus-square",
+  "money",
+  "money-wavy",
+  "monitor",
+  "monitor-arrow-up",
+  "monitor-play",
+  "moon",
+  "moon-stars",
+  "moped",
+  "moped-front",
+  "mosque",
+  "motorcycle",
+  "mountains",
+  "mouse",
+  "mouse-left-click",
+  "mouse-middle-click",
+  "mouse-right-click",
+  "mouse-scroll",
+  "mouse-simple",
+  "music-note",
+  "music-note-simple",
+  "music-notes",
+  "music-notes-minus",
+  "music-notes-plus",
+  "music-notes-simple",
+  "navigation-arrow",
+  "needle",
+  "network",
+  "network-slash",
+  "network-x",
+  "newspaper",
+  "newspaper-clipping",
+  "not-equals",
+  "not-member-of",
+  "not-subset-of",
+  "not-superset-of",
+  "notches",
+  "note",
+  "note-blank",
+  "note-pencil",
+  "notebook",
+  "notepad",
+  "notification",
+  "notion-logo",
+  "nuclear-plant",
+  "number-circle-eight",
+  "number-circle-five",
+  "number-circle-four",
+  "number-circle-nine",
+  "number-circle-one",
+  "number-circle-seven",
+  "number-circle-six",
+  "number-circle-three",
+  "number-circle-two",
+  "number-circle-zero",
+  "number-eight",
+  "number-five",
+  "number-four",
+  "number-nine",
+  "number-one",
+  "number-seven",
+  "number-six",
+  "number-square-eight",
+  "number-square-five",
+  "number-square-four",
+  "number-square-nine",
+  "number-square-one",
+  "number-square-seven",
+  "number-square-six",
+  "number-square-three",
+  "number-square-two",
+  "number-square-zero",
+  "number-three",
+  "number-two",
+  "number-zero",
+  "numpad",
+  "nut",
+  "ny-times-logo",
+  "octagon",
+  "office-chair",
+  "onigiri",
+  "open-ai-logo",
+  "option",
+  "orange",
+  "orange-slice",
+  "oven",
+  "package",
+  "paint-brush",
+  "paint-brush-broad",
+  "paint-brush-household",
+  "paint-bucket",
+  "paint-roller",
+  "palette",
+  "panorama",
+  "pants",
+  "paper-plane",
+  "paper-plane-right",
+  "paper-plane-tilt",
+  "paperclip",
+  "paperclip-horizontal",
+  "parachute",
+  "paragraph",
+  "parallelogram",
+  "park",
+  "password",
+  "path",
+  "patreon-logo",
+  "pause",
+  "pause-circle",
+  "paw-print",
+  "paypal-logo",
+  "peace",
+  "pen",
+  "pen-nib",
+  "pen-nib-straight",
+  "pencil",
+  "pencil-circle",
+  "pencil-line",
+  "pencil-ruler",
+  "pencil-simple",
+  "pencil-simple-line",
+  "pencil-simple-slash",
+  "pencil-slash",
+  "pentagon",
+  "pentagram",
+  "pepper",
+  "percent",
+  "person",
+  "person-arms-spread",
+  "person-simple",
+  "person-simple-bike",
+  "person-simple-circle",
+  "person-simple-hike",
+  "person-simple-run",
+  "person-simple-ski",
+  "person-simple-snowboard",
+  "person-simple-swim",
+  "person-simple-tai-chi",
+  "person-simple-throw",
+  "person-simple-walk",
+  "perspective",
+  "phone",
+  "phone-call",
+  "phone-disconnect",
+  "phone-incoming",
+  "phone-list",
+  "phone-outgoing",
+  "phone-pause",
+  "phone-plus",
+  "phone-slash",
+  "phone-transfer",
+  "phone-x",
+  "phosphor-logo",
+  "pi",
+  "piano-keys",
+  "picnic-table",
+  "picture-in-picture",
+  "piggy-bank",
+  "pill",
+  "ping-pong",
+  "pint-glass",
+  "pinterest-logo",
+  "pinwheel",
+  "pipe",
+  "pipe-wrench",
+  "pix-logo",
+  "pizza",
+  "placeholder",
+  "planet",
+  "plant",
+  "play",
+  "play-circle",
+  "play-pause",
+  "playlist",
+  "plug",
+  "plug-charging",
+  "plugs",
+  "plugs-connected",
+  "plus",
+  "plus-circle",
+  "plus-minus",
+  "plus-square",
+  "poker-chip",
+  "police-car",
+  "polygon",
+  "popcorn",
+  "popsicle",
+  "potted-plant",
+  "power",
+  "prescription",
+  "presentation",
+  "presentation-chart",
+  "printer",
+  "prohibit",
+  "prohibit-inset",
+  "projector-screen",
+  "projector-screen-chart",
+  "pulse",
+  "push-pin",
+  "push-pin-simple",
+  "push-pin-simple-slash",
+  "push-pin-slash",
+  "puzzle-piece",
+  "qr-code",
+  "question",
+  "question-mark",
+  "queue",
+  "quotes",
+  "rabbit",
+  "racquet",
+  "radical",
+  "radio",
+  "radio-button",
+  "radioactive",
+  "rainbow",
+  "rainbow-cloud",
+  "ranking",
+  "read-cv-logo",
+  "receipt",
+  "receipt-x",
+  "record",
+  "rectangle",
+  "rectangle-dashed",
+  "recycle",
+  "reddit-logo",
+  "repeat",
+  "repeat-once",
+  "replit-logo",
+  "resize",
+  "rewind",
+  "rewind-circle",
+  "road-horizon",
+  "robot",
+  "rocket",
+  "rocket-launch",
+  "rows",
+  "rows-plus-bottom",
+  "rows-plus-top",
+  "rss",
+  "rss-simple",
+  "rug",
+  "ruler",
+  "sailboat",
+  "scales",
+  "scan",
+  "scan-smiley",
+  "scissors",
+  "scooter",
+  "screencast",
+  "screwdriver",
+  "scribble",
+  "scribble-loop",
+  "scroll",
+  "seal",
+  "seal-check",
+  "seal-percent",
+  "seal-question",
+  "seal-warning",
+  "seat",
+  "seatbelt",
+  "security-camera",
+  "selection",
+  "selection-all",
+  "selection-background",
+  "selection-foreground",
+  "selection-inverse",
+  "selection-plus",
+  "selection-slash",
+  "shapes",
+  "share",
+  "share-fat",
+  "share-network",
+  "shield",
+  "shield-check",
+  "shield-checkered",
+  "shield-chevron",
+  "shield-plus",
+  "shield-slash",
+  "shield-star",
+  "shield-warning",
+  "shipping-container",
+  "shirt-folded",
+  "shooting-star",
+  "shopping-bag",
+  "shopping-bag-open",
+  "shopping-cart",
+  "shopping-cart-simple",
+  "shovel",
+  "shower",
+  "shrimp",
+  "shuffle",
+  "shuffle-angular",
+  "shuffle-simple",
+  "sidebar",
+  "sidebar-simple",
+  "sigma",
+  "sign-in",
+  "sign-out",
+  "signature",
+  "signpost",
+  "sim-card",
+  "siren",
+  "sketch-logo",
+  "skip-back",
+  "skip-back-circle",
+  "skip-forward",
+  "skip-forward-circle",
+  "skull",
+  "skype-logo",
+  "slack-logo",
+  "sliders",
+  "sliders-horizontal",
+  "slideshow",
+  "smiley",
+  "smiley-angry",
+  "smiley-blank",
+  "smiley-meh",
+  "smiley-melting",
+  "smiley-nervous",
+  "smiley-sad",
+  "smiley-sticker",
+  "smiley-wink",
+  "smiley-x-eyes",
+  "snapchat-logo",
+  "sneaker",
+  "sneaker-move",
+  "snowflake",
+  "soccer-ball",
+  "sock",
+  "solar-panel",
+  "solar-roof",
+  "sort-ascending",
+  "sort-descending",
+  "soundcloud-logo",
+  "spade",
+  "sparkle",
+  "speaker-hifi",
+  "speaker-high",
+  "speaker-low",
+  "speaker-none",
+  "speaker-simple-high",
+  "speaker-simple-low",
+  "speaker-simple-none",
+  "speaker-simple-slash",
+  "speaker-simple-x",
+  "speaker-slash",
+  "speaker-x",
+  "speedometer",
+  "sphere",
+  "spinner",
+  "spinner-ball",
+  "spinner-gap",
+  "spiral",
+  "split-horizontal",
+  "split-vertical",
+  "spotify-logo",
+  "spray-bottle",
+  "square",
+  "square-half",
+  "square-half-bottom",
+  "square-logo",
+  "square-split-horizontal",
+  "square-split-vertical",
+  "squares-four",
+  "stack",
+  "stack-minus",
+  "stack-overflow-logo",
+  "stack-plus",
+  "stack-simple",
+  "stairs",
+  "stamp",
+  "standard-definition",
+  "star",
+  "star-and-crescent",
+  "star-four",
+  "star-half",
+  "star-of-david",
+  "steam-logo",
+  "steering-wheel",
+  "steps",
+  "stethoscope",
+  "sticker",
+  "stool",
+  "stop",
+  "stop-circle",
+  "storefront",
+  "strategy",
+  "stripe-logo",
+  "student",
+  "subset-of",
+  "subset-proper-of",
+  "subtitles",
+  "subtitles-slash",
+  "subtract",
+  "subtract-square",
+  "subway",
+  "suitcase",
+  "suitcase-rolling",
+  "suitcase-simple",
+  "sun",
+  "sun-dim",
+  "sun-horizon",
+  "sunglasses",
+  "superset-of",
+  "superset-proper-of",
+  "swap",
+  "swatches",
+  "swimming-pool",
+  "sword",
+  "synagogue",
+  "syringe",
+  "t-shirt",
+  "table",
+  "tabs",
+  "tag",
+  "tag-chevron",
+  "tag-simple",
+  "target",
+  "taxi",
+  "tea-bag",
+  "telegram-logo",
+  "television",
+  "television-simple",
+  "tennis-ball",
+  "tent",
+  "terminal",
+  "terminal-window",
+  "test-tube",
+  "text-a-underline",
+  "text-aa",
+  "text-align-center",
+  "text-align-justify",
+  "text-align-left",
+  "text-align-right",
+  "text-b",
+  "text-columns",
+  "text-h",
+  "text-h-five",
+  "text-h-four",
+  "text-h-one",
+  "text-h-six",
+  "text-h-three",
+  "text-h-two",
+  "text-indent",
+  "text-italic",
+  "text-outdent",
+  "text-strikethrough",
+  "text-subscript",
+  "text-superscript",
+  "text-t",
+  "text-t-slash",
+  "text-underline",
+  "textbox",
+  "thermometer",
+  "thermometer-cold",
+  "thermometer-hot",
+  "thermometer-simple",
+  "threads-logo",
+  "three-d",
+  "thumbs-down",
+  "thumbs-up",
+  "ticket",
+  "tidal-logo",
+  "tiktok-logo",
+  "tilde",
+  "timer",
+  "tip-jar",
+  "tipi",
+  "tire",
+  "toggle-left",
+  "toggle-right",
+  "toilet",
+  "toilet-paper",
+  "toolbox",
+  "tooth",
+  "tornado",
+  "tote",
+  "tote-simple",
+  "towel",
+  "tractor",
+  "trademark",
+  "trademark-registered",
+  "traffic-cone",
+  "traffic-sign",
+  "traffic-signal",
+  "train",
+  "train-regional",
+  "train-simple",
+  "tram",
+  "translate",
+  "trash",
+  "trash-simple",
+  "tray",
+  "tray-arrow-down",
+  "tray-arrow-up",
+  "treasure-chest",
+  "tree",
+  "tree-evergreen",
+  "tree-palm",
+  "tree-structure",
+  "tree-view",
+  "trend-down",
+  "trend-up",
+  "triangle",
+  "triangle-dashed",
+  "trolley",
+  "trolley-suitcase",
+  "trophy",
+  "truck",
+  "truck-trailer",
+  "tumblr-logo",
+  "twitch-logo",
+  "twitter-logo",
+  "umbrella",
+  "umbrella-simple",
+  "union",
+  "unite",
+  "unite-square",
+  "upload",
+  "upload-simple",
+  "usb",
+  "user",
+  "user-check",
+  "user-circle",
+  "user-circle-check",
+  "user-circle-dashed",
+  "user-circle-gear",
+  "user-circle-minus",
+  "user-circle-plus",
+  "user-focus",
+  "user-gear",
+  "user-list",
+  "user-minus",
+  "user-plus",
+  "user-rectangle",
+  "user-sound",
+  "user-square",
+  "user-switch",
+  "users",
+  "users-four",
+  "users-three",
+  "van",
+  "vault",
+  "vector-three",
+  "vector-two",
+  "vibrate",
+  "video",
+  "video-camera",
+  "video-camera-slash",
+  "video-conference",
+  "vignette",
+  "vinyl-record",
+  "virtual-reality",
+  "virus",
+  "visor",
+  "voicemail",
+  "volleyball",
+  "wall",
+  "wallet",
+  "warehouse",
+  "warning",
+  "warning-circle",
+  "warning-diamond",
+  "warning-octagon",
+  "washing-machine",
+  "watch",
+  "wave-sawtooth",
+  "wave-sine",
+  "wave-square",
+  "wave-triangle",
+  "waveform",
+  "waveform-slash",
+  "waves",
+  "webcam",
+  "webcam-slash",
+  "webhooks-logo",
+  "wechat-logo",
+  "whatsapp-logo",
+  "wheelchair",
+  "wheelchair-motion",
+  "wifi-high",
+  "wifi-low",
+  "wifi-medium",
+  "wifi-none",
+  "wifi-slash",
+  "wifi-x",
+  "wind",
+  "windmill",
+  "windows-logo",
+  "wine",
+  "wrench",
+  "x",
+  "x-circle",
+  "x-logo",
+  "x-square",
+  "yarn",
+  "yin-yang",
+  "youtube-logo"
+ ]
+}

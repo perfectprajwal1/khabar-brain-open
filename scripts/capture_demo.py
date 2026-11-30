@@ -24,8 +24,21 @@ CURSOR_JS = """
 """
 recipes = json.loads((Path(__file__).resolve().parent.parent / 'assets/demo/recipes.json').read_text())
 rid = sys.argv[sys.argv.index('--recipe') + 1] if '--recipe' in sys.argv else 'passwords'
-rec = recipes.get(rid) or recipes['_fallback']
-print('recipe', rid if rid in recipes else '_fallback', rec['tool'])
+FACT = None
+if rid.startswith('fact:'):
+    FACT = next(f for f in json.loads((Path(__file__).resolve().parent.parent / 'assets/facts/fact_pack.json').read_text())['facts'] if f['id'] == rid[5:])
+    rec = {'mode': 'fact', 'tool': 'own animation card + source highlight', 'hide': [], 'steps': []}
+else:
+    rec = recipes.get(rid) or recipes['_fallback']
+print('recipe', rid if (FACT or rid in recipes) else '_fallback', rec['tool'])
+HL_JS = '''(q) => {
+          const n = s => s.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\s+/g, ' ');
+          const key = n(q).slice(0, 45); const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          while (w.nextNode()) { const t = w.currentNode, i = n(t.nodeValue).indexOf(key);
+            if (i >= 0 && t.parentElement && !/SCRIPT|STYLE/.test(t.parentElement.tagName)) {
+              const m = document.createElement('mark'); m.style.cssText = 'background:#facc15;color:#000;padding:2px 0'; m.id = 'kbmark';
+              const r = document.createRange(); r.selectNodeContents(t); r.surroundContents(m); m.scrollIntoView({block: 'center'}); return true; } }
+          return false; }'''
 events = []  # (t, x, y, zoom)
 with sync_playwright() as p:
     b = p.chromium.launch()
@@ -36,7 +49,44 @@ with sync_playwright() as p:
     hide = ','.join(rec.get('hide') or [])
     if hide:
         page.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent=%s;document.head.appendChild(s)})" % json.dumps(hide + '{display:none!important}'))
-    if rec['mode'] == 'cards':
+    if rec['mode'] == 'fact':
+        vis = FACT['visual']
+        if '--visual' in sys.argv and Path(sys.argv[sys.argv.index('--visual') + 1]).exists():   # card spec chosen by the brain and validated by validator/card_spec.py
+            vis = json.loads(Path(sys.argv[sys.argv.index('--visual') + 1]).read_text())
+        secs = float(vis.get('seconds', 9))
+        if '--seconds' in sys.argv: secs = max(6.0, float(sys.argv[sys.argv.index('--seconds') + 1]) - 7.4)   # card phase fills the voice length, source highlight is the end beat
+        vis = dict(vis, seconds=secs)
+        page.goto((Path(__file__).resolve().parent.parent / 'assets/demo/cards.html').as_uri() + '#' + __import__('urllib.parse').parse.quote(json.dumps(vis)))
+        page.wait_for_timeout(int(secs * 1000))
+        found = False
+        QUOTE_END = FACT.get('end_style', 'quote') == 'quote'
+        if QUOTE_END:        # clean source-sentence end card, no third-party page (they block headless Chrome and show cookie banners)
+            from urllib.parse import urlparse, quote as _q
+            _s = FACT['claims'][0]['sources'][0]
+            page.goto((Path(__file__).resolve().parent.parent / 'assets/demo/source.html').as_uri() + '#' + _q(json.dumps({'quote': _s['quotes'][0], 'org': _s['org'], 'host': urlparse(_s['url']).netloc, 'highlight': FACT.get('end_highlight', [])})))
+            page.wait_for_timeout(600)
+        for src in ([] if QUOTE_END else FACT['sources']):      # first source whose page loads in the browser and holds the quote
+            q = src['quotes'][0]
+            try:
+                page.goto(src['url'], wait_until='domcontentloaded', timeout=25000); page.wait_for_timeout(2500)
+            except Exception:
+                continue
+            page.add_style_tag(content='[class*=cookie],[id*=cookie],[id*=onetrust],[class*=consent],[id*=consent]{display:none!important}')
+            page.evaluate("document.querySelectorAll('*').forEach(e=>{const c=getComputedStyle(e);if((c.position==='fixed'||c.position==='sticky')&&e.getBoundingClientRect().height>60&&e.getBoundingClientRect().top>200)e.remove()})")
+            found = page.evaluate(HL_JS, q)
+            if found: break
+        if not found and not QUOTE_END:    # no source page showed the quote: hold the card screen instead of a bare page top
+            page.goto((Path(__file__).resolve().parent.parent / 'assets/demo/cards.html').as_uri() + '#' + __import__('urllib.parse').parse.quote(json.dumps(dict(vis, seconds=9))))
+            print('WARNING: no source highlight found, holding the card screen')
+        page.wait_for_timeout(900)
+        events.append((now(), W / 2, H / 2, 1.0))
+        if found:
+            bb = page.locator('#kbmark').bounding_box()
+            if bb: events.append((now(), W / 2, bb['y'] + bb['height'] / 2, 1.5)); page.mouse.move(bb['x'] + 20, bb['y'] + 10, steps=15)
+        print('highlight found:', found)
+        page.wait_for_timeout(3800)
+        events.append((now(), W / 2, H / 2, 1.5 if found else 1.0))
+    elif rec['mode'] == 'cards':
         page.goto((Path(__file__).resolve().parent.parent / rec['file']).as_uri()); page.wait_for_timeout(int(rec.get('seconds', 12)) * 1000)
     else:
         page.goto(rec['url'], wait_until='domcontentloaded'); page.wait_for_timeout(2500)

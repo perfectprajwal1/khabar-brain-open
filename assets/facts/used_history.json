@@ -1,0 +1,31 @@
+{
+  "completed_preview_topics": [
+    "venus",
+    "ice",
+    "thunder",
+    "octopus",
+    "tardigrade",
+    "onion",
+    "earthquake",
+    "uranus",
+    "pinatubo",
+    "baikal",
+    "ocean-depth",
+    "volcano"
+  ],
+  "last_topic": "volcano",
+  "last_icon": null,
+  "note": "History seeded from completed private previews through run45286934018. earthquake added 2026-11-29 (joined reel delivered to pk, run 46229311948). Now updated automatically at the end of each successful new-story-top run by scripts/mark_used_fact.py; the picker excludes completed_preview_topics.",
+  "gate_blocked_topics": [
+    "bones",
+    "sunlight",
+    "otter",
+    "wombat",
+    "crow",
+    "flamingo",
+    "axolotl",
+    "mercury",
+    "mars"
+  ],
+  "gate_blocked_note": "2026-11-27: these failed the strict gate in 3+ runs (new-story runs 45884315546, 45885382292, 45886508354, 45887667894). Skipped so the 12-call budget goes to untried topics. Remove a topic from this list after fixing its sources. flamingo and axolotl are paused (not failed for good): pk picked the space niche on 2026-11-27, so the call budget goes to space topics. 2026-11-29 6:12 PM NPT: niche flipped - pk said 'Planet is boring' and picked Earth/USGS; planet stories are wrong picks now, so mercury and mars are paused (uranus/venus already excluded). Remove after pk reopens the space niche."
+}

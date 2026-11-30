@@ -1,0 +1,2236 @@
+{
+  "commit": "daa0365c09795789ed2bc6e8b228c97736cb6669",
+  "source_url": "https://api.github.com/repos/microsoft/fluentui-emoji-animated/git/trees/daa0365c09795789ed2bc6e8b228c97736cb6669?recursive=1",
+  "assets": [
+    {
+      "subject": "Aerial tramway",
+      "path": "assets/Aerial tramway/animated/aerial_tramway_animated.png",
+      "git_blob_sha": "95e99b722f6ece34ef6db9170d7b7c204f28ab60"
+    },
+    {
+      "subject": "Airplane arrival",
+      "path": "assets/Airplane arrival/animated/airplane_arrival_animated.png",
+      "git_blob_sha": "3e96268bebbaf20fac76af083d14d7e8d260a7d7"
+    },
+    {
+      "subject": "Airplane departure",
+      "path": "assets/Airplane departure/animated/airplane_departure_animated.png",
+      "git_blob_sha": "6504b5b2eb429be10330d1d3d244550d2b08d267"
+    },
+    {
+      "subject": "Airplane",
+      "path": "assets/Airplane/animated/airplane_animated.png",
+      "git_blob_sha": "3e943089ea528ba9c14c6e9c64b16d09d55a1bd4"
+    },
+    {
+      "subject": "Alarm clock",
+      "path": "assets/Alarm clock/animated/alarm_clock_animated.png",
+      "git_blob_sha": "2290fc435ef399de8fedef42cdb9949483b95936"
+    },
+    {
+      "subject": "Alien monster",
+      "path": "assets/Alien monster/animated/alien_monster_animated.png",
+      "git_blob_sha": "ed171338529ab359fff3595d069a030675af52d6"
+    },
+    {
+      "subject": "Alien",
+      "path": "assets/Alien/animated/alien_animated.png",
+      "git_blob_sha": "ba702ae48a9f3e388c5ed0bfdc02012991965a3e"
+    },
+    {
+      "subject": "Ambulance",
+      "path": "assets/Ambulance/animated/ambulance_animated.png",
+      "git_blob_sha": "ca6e2a03365298b191583dfce838def3b6866093"
+    },
+    {
+      "subject": "Anatomical heart",
+      "path": "assets/Anatomical heart/animated/anatomical_heart_animated.png",
+      "git_blob_sha": "5ff7e82e8e70036e9c9708b7826fbea4296df3be"
+    },
+    {
+      "subject": "Angry face with horns",
+      "path": "assets/Angry face with horns/animated/angry_face_with_horns_animated.png",
+      "git_blob_sha": "cff36d6a7ebfdf8be188c0b935d4c62fb4ccd30d"
+    },
+    {
+      "subject": "Angry face",
+      "path": "assets/Angry face/animated/angry_face_animated.png",
+      "git_blob_sha": "3e8fdb8283502121662d43601de71fd521c6dfdc"
+    },
+    {
+      "subject": "Anguished face",
+      "path": "assets/Anguished face/animated/anguished_face_animated.png",
+      "git_blob_sha": "87660824c4003982d7251a58b031ca0b46e7ee96"
+    },
+    {
+      "subject": "Ant",
+      "path": "assets/Ant/animated/ant_animated.png",
+      "git_blob_sha": "89d437bd70e84becc15f6ccbbffbfa3317be76e4"
+    },
+    {
+      "subject": "Anxious face with sweat",
+      "path": "assets/Anxious face with sweat/animated/anxious_face_with_sweat_animated.png",
+      "git_blob_sha": "eedf8e9bbf19c9620f09f83208fd4ef3ea44fc93"
+    },
+    {
+      "subject": "Articulated lorry",
+      "path": "assets/Articulated lorry/animated/articulated_lorry_animated.png",
+      "git_blob_sha": "6a55279031ad6b428597bde476efb8a2ead80390"
+    },
+    {
+      "subject": "Astonished face",
+      "path": "assets/Astonished face/animated/astonished_face_animated.png",
+      "git_blob_sha": "e8dff7e00a309ab6fb7342b1673c746ab90bfefa"
+    },
+    {
+      "subject": "Auto rickshaw",
+      "path": "assets/Auto rickshaw/animated/auto_rickshaw_animated.png",
+      "git_blob_sha": "0ed019b7f81d9d7fe26ab5897763888283f04362"
+    },
+    {
+      "subject": "Automobile",
+      "path": "assets/Automobile/animated/automobile_animated.png",
+      "git_blob_sha": "8b8a8d87e2e4d44431a2df91e06ef3f2d1924ebe"
+    },
+    {
+      "subject": "Baby chick",
+      "path": "assets/Baby chick/animated/baby_chick_animated.png",
+      "git_blob_sha": "7b6e64761ed4018d8c87f7669f568b0afe6d9a25"
+    },
+    {
+      "subject": "Badger",
+      "path": "assets/Badger/animated/badger_animated.png",
+      "git_blob_sha": "785c61f15c38e18126ab08f8f6a96d9f07c5b88e"
+    },
+    {
+      "subject": "Barber pole",
+      "path": "assets/Barber pole/animated/barber_pole_animated.png",
+      "git_blob_sha": "c2bba7958e58cd9b63bdc2dcf4d0c81cc3d50adb"
+    },
+    {
+      "subject": "Bat",
+      "path": "assets/Bat/animated/bat_animated.png",
+      "git_blob_sha": "a6dac645f2be80fe6bce842f5419356789694263"
+    },
+    {
+      "subject": "Beaming face with smiling eyes",
+      "path": "assets/Beaming face with smiling eyes/animated/beaming_face_with_smiling_eyes_animated.png",
+      "git_blob_sha": "36701fbe9f4afa36657b38b610a74909c0ea92ff"
+    },
+    {
+      "subject": "Bear",
+      "path": "assets/Bear/animated/bear_animated.png",
+      "git_blob_sha": "e2d9cb7c6cc0289893f13e9c1b8d1b58591e5bef"
+    },
+    {
+      "subject": "Beating heart",
+      "path": "assets/Beating heart/animated/beating_heart_animated.png",
+      "git_blob_sha": "74bbfbb3b7ef28163b74c8254779f35201f80de1"
+    },
+    {
+      "subject": "Beaver",
+      "path": "assets/Beaver/animated/beaver_animated.png",
+      "git_blob_sha": "915e2d0c312f8988bea2be52c17fe52914b65ab9"
+    },
+    {
+      "subject": "Beer mug",
+      "path": "assets/Beer mug/animated/beer_mug_animated.png",
+      "git_blob_sha": "de78cb2593c592cd0bf4083bce81e91423207980"
+    },
+    {
+      "subject": "Beetle",
+      "path": "assets/Beetle/animated/beetle_animated.png",
+      "git_blob_sha": "9ba3bf014c740ba5c334b63226084a7fc861659f"
+    },
+    {
+      "subject": "Bird",
+      "path": "assets/Bird/animated/bird_animated.png",
+      "git_blob_sha": "822d64f0d83860da1da9f6ca662e06016375a9e9"
+    },
+    {
+      "subject": "Birthday cake",
+      "path": "assets/Birthday cake/animated/birthday_cake_animated.png",
+      "git_blob_sha": "d508eac1d09503e8b0825665c99bf1b13266b302"
+    },
+    {
+      "subject": "Bison",
+      "path": "assets/Bison/animated/bison_animated.png",
+      "git_blob_sha": "1081bf7a271c3c861adf2e3510fd347453a25cbc"
+    },
+    {
+      "subject": "Black bird",
+      "path": "assets/Black bird/animated/black_bird_animated.png",
+      "git_blob_sha": "36ca6d4084a86585ee5d6ea4161acf77e845865c"
+    },
+    {
+      "subject": "Black cat",
+      "path": "assets/Black cat/animated/black_cat_animated.png",
+      "git_blob_sha": "283dda529f6bb12babee987789b739b5cfeb42b4"
+    },
+    {
+      "subject": "Black flag",
+      "path": "assets/Black flag/animated/black_flag_animated.png",
+      "git_blob_sha": "d8367b40a610d9d9dd84b59ebf9bda46a936f2c6"
+    },
+    {
+      "subject": "Black heart",
+      "path": "assets/Black heart/animated/black_heart_animated.png",
+      "git_blob_sha": "d6b63654fb7597299ac28467ea043a07ce8468b0"
+    },
+    {
+      "subject": "Blowfish",
+      "path": "assets/Blowfish/animated/blowfish_animated.png",
+      "git_blob_sha": "1ac25d4a31199b3b277d0fb5d04e6a3e11667754"
+    },
+    {
+      "subject": "Blue heart",
+      "path": "assets/Blue heart/animated/blue_heart_animated.png",
+      "git_blob_sha": "123cd4a58e18f9f0d32e8c1d80548bdf4bbe9e80"
+    },
+    {
+      "subject": "Boar",
+      "path": "assets/Boar/animated/boar_animated.png",
+      "git_blob_sha": "b574c0cedda8aec0d415f401052600388bf5a78b"
+    },
+    {
+      "subject": "Bomb",
+      "path": "assets/Bomb/animated/bomb_animated.png",
+      "git_blob_sha": "e9d248e56a59ce71f5d3eed271280f75eb9eb09d"
+    },
+    {
+      "subject": "Bone",
+      "path": "assets/Bone/animated/bone_animated.png",
+      "git_blob_sha": "f6f57e39ff48df5862ea9b0c82913d99386caed6"
+    },
+    {
+      "subject": "Bottle with popping cork",
+      "path": "assets/Bottle with popping cork/animated/bottle_with_popping_cork_animated.png",
+      "git_blob_sha": "24a17ece0af866201236c0115600d133a8c697b8"
+    },
+    {
+      "subject": "Brain",
+      "path": "assets/Brain/animated/brain_animated.png",
+      "git_blob_sha": "acaae5379ff50cf8e8ab8810783f16318479c6b9"
+    },
+    {
+      "subject": "Broken heart",
+      "path": "assets/Broken heart/animated/broken_heart_animated.png",
+      "git_blob_sha": "4b04d13f39f15b5bcfdc4ff41b074eb26a4d95d9"
+    },
+    {
+      "subject": "Brown heart",
+      "path": "assets/Brown heart/animated/brown_heart_animated.png",
+      "git_blob_sha": "6c91c80cedbb58b81bf4e278766f19bf19a333f1"
+    },
+    {
+      "subject": "Bug",
+      "path": "assets/Bug/animated/bug_animated.png",
+      "git_blob_sha": "4eef100f886e005a99de60e6e267e353666ea567"
+    },
+    {
+      "subject": "Bus",
+      "path": "assets/Bus/animated/bus_animated.png",
+      "git_blob_sha": "22ceb6b6a4ec6c840891ee5951796bc9bd5b256b"
+    },
+    {
+      "subject": "Bust in silhouette",
+      "path": "assets/Bust in silhouette/animated/bust_in_silhouette_animated.png",
+      "git_blob_sha": "593bebf4502267118b55c3c32a6ee092ab08a37a"
+    },
+    {
+      "subject": "Busts in silhouette",
+      "path": "assets/Busts in silhouette/animated/busts_in_silhouette_animated.png",
+      "git_blob_sha": "f9052f8efbea61099603611b1657a76a95c9aad3"
+    },
+    {
+      "subject": "Butterfly",
+      "path": "assets/Butterfly/animated/butterfly_animated.png",
+      "git_blob_sha": "92c067429f35f34e33a7ca851f5633cc54feb201"
+    },
+    {
+      "subject": "Camel",
+      "path": "assets/Camel/animated/camel_animated.png",
+      "git_blob_sha": "22b21f7431ce912fec1b221cde1860f5d6cfae21"
+    },
+    {
+      "subject": "Camera with flash",
+      "path": "assets/Camera with flash/animated/camera_with_flash_animated.png",
+      "git_blob_sha": "44ec294e58b720f0f5c71c853704694e3955c281"
+    },
+    {
+      "subject": "Canoe",
+      "path": "assets/Canoe/animated/canoe_animated.png",
+      "git_blob_sha": "559eacd781f8c393899b68c0519ec27c8e6055e7"
+    },
+    {
+      "subject": "Cat face",
+      "path": "assets/Cat face/animated/cat_face_animated.png",
+      "git_blob_sha": "bd60f96b015a26287486fe4bce5fde4a6e90ed56"
+    },
+    {
+      "subject": "Cat with tears of joy",
+      "path": "assets/Cat with tears of joy/animated/cat_with_tears_of_joy_animated.png",
+      "git_blob_sha": "c2374156c8e679a4c3e8e7f88e117d423c4b1e1e"
+    },
+    {
+      "subject": "Cat with wry smile",
+      "path": "assets/Cat with wry smile/animated/cat_with_wry_smile_animated.png",
+      "git_blob_sha": "449872256eeda55e1eaa86b057d64bd85a980962"
+    },
+    {
+      "subject": "Cat",
+      "path": "assets/Cat/animated/cat_animated.png",
+      "git_blob_sha": "65c7c5761b3ccd2b102dd2d9a784ce45caaf502b"
+    },
+    {
+      "subject": "Chequered flag",
+      "path": "assets/Chequered flag/animated/chequered_flag_animated.png",
+      "git_blob_sha": "ad2bbebea8a3278d53be63b48a8897a6c6b8f2db"
+    },
+    {
+      "subject": "Chicken",
+      "path": "assets/Chicken/animated/chicken_animated.png",
+      "git_blob_sha": "b72e82bd9a6220e29180a04bdf76dff312248619"
+    },
+    {
+      "subject": "Chipmunk",
+      "path": "assets/Chipmunk/animated/chipmunk_animated.png",
+      "git_blob_sha": "c729bc53860b121b3b9cb78613bf805fd9e16ae4"
+    },
+    {
+      "subject": "Christmas tree",
+      "path": "assets/Christmas tree/animated/christmas_tree_animated.png",
+      "git_blob_sha": "7019d87e9de7580190b83d08a166f98f31bbf8ca"
+    },
+    {
+      "subject": "Clinking beer mugs",
+      "path": "assets/Clinking beer mugs/animated/clinking_beer_mugs_animated.png",
+      "git_blob_sha": "8ea9a77ff1f3da15d5303572618485f20b473914"
+    },
+    {
+      "subject": "Clinking glasses",
+      "path": "assets/Clinking glasses/animated/clinking_glasses_animated.png",
+      "git_blob_sha": "9d2fd0ff935b258c1cce9c2d75728cac67b00700"
+    },
+    {
+      "subject": "Closed umbrella",
+      "path": "assets/Closed umbrella/animated/closed_umbrella_animated.png",
+      "git_blob_sha": "624e7bd6ac5c565cd806bcdd2c5ce3142e3bf6af"
+    },
+    {
+      "subject": "Cloud with lightning and rain",
+      "path": "assets/Cloud with lightning and rain/animated/cloud_with_lightning_and_rain_animated.png",
+      "git_blob_sha": "3f3cf88676dad42ddc9809d1f04ea95b6ce01ba8"
+    },
+    {
+      "subject": "Cloud with lightning",
+      "path": "assets/Cloud with lightning/animated/cloud_with_lightning_animated.png",
+      "git_blob_sha": "4a4bdbf7062d1a4d5626e7fc62937e39880b8ac5"
+    },
+    {
+      "subject": "Cloud with rain",
+      "path": "assets/Cloud with rain/animated/cloud_with_rain_animated.png",
+      "git_blob_sha": "73029668527b60dc4db635076c252c5c07da0c88"
+    },
+    {
+      "subject": "Cloud with snow",
+      "path": "assets/Cloud with snow/animated/cloud_with_snow_animated.png",
+      "git_blob_sha": "a9139bae116565591db1e1affc36547866c9f136"
+    },
+    {
+      "subject": "Cloud",
+      "path": "assets/Cloud/animated/cloud_animated.png",
+      "git_blob_sha": "a6752d968b188fa7a4305b9a77085a4bcb15cb02"
+    },
+    {
+      "subject": "Clown face",
+      "path": "assets/Clown face/animated/clown_face_animated.png",
+      "git_blob_sha": "0b6bb783d43f20e3cb1b6070ed54f1498363ef37"
+    },
+    {
+      "subject": "Cockroach",
+      "path": "assets/Cockroach/animated/cockroach_animated.png",
+      "git_blob_sha": "643b68672b99f39579b681a1b9d33cc08894d55f"
+    },
+    {
+      "subject": "Cocktail glass",
+      "path": "assets/Cocktail glass/animated/cocktail_glass_animated.png",
+      "git_blob_sha": "31e9bdc8367cfc3693111bac9c1560d5e76332fc"
+    },
+    {
+      "subject": "Cold face",
+      "path": "assets/Cold face/animated/cold_face_animated.png",
+      "git_blob_sha": "45a121551c70331d49cff389d63190b8a7c2c7d6"
+    },
+    {
+      "subject": "Comet",
+      "path": "assets/Comet/animated/comet_animated.png",
+      "git_blob_sha": "c37b7a6d2f91847638dc18e367039bdda7c576a5"
+    },
+    {
+      "subject": "Compass",
+      "path": "assets/Compass/animated/compass_animated.png",
+      "git_blob_sha": "08cedbcc47c8998408223e1c0d50c18c7662b2cb"
+    },
+    {
+      "subject": "Confounded face",
+      "path": "assets/Confounded face/animated/confounded_face_animated.png",
+      "git_blob_sha": "81dc96ceced900da980e6a83c370e534b2a4f5d8"
+    },
+    {
+      "subject": "Confused face",
+      "path": "assets/Confused face/animated/confused_face_animated.png",
+      "git_blob_sha": "03f6826e9041afc0968c5f261c8b8c515e5b32f9"
+    },
+    {
+      "subject": "Cow face",
+      "path": "assets/Cow face/animated/cow_face_animated.png",
+      "git_blob_sha": "3c6dfc34d61328c000b3396a58f3858c7c2c123a"
+    },
+    {
+      "subject": "Cow",
+      "path": "assets/Cow/animated/cow_animated.png",
+      "git_blob_sha": "74dbf3f58d8ed62ad2e33bed5a3586b2b6ccc01e"
+    },
+    {
+      "subject": "Cowboy hat face",
+      "path": "assets/Cowboy hat face/animated/cowboy_hat_face_animated.png",
+      "git_blob_sha": "01694ae7387c628ad1377503bafb6118b3f5856c"
+    },
+    {
+      "subject": "Crab",
+      "path": "assets/Crab/animated/crab_animated.png",
+      "git_blob_sha": "b39925fd2cecde44dc157562124e4399bab276bd"
+    },
+    {
+      "subject": "Cricket",
+      "path": "assets/Cricket/animated/cricket_animated.png",
+      "git_blob_sha": "11010b24667747f9fe5f73a2049d7ac190e35443"
+    },
+    {
+      "subject": "Crocodile",
+      "path": "assets/Crocodile/animated/crocodile_animated.png",
+      "git_blob_sha": "b94bf6be04b4fa1ea9ee1ef10caf9e063a26555f"
+    },
+    {
+      "subject": "Crossed flags",
+      "path": "assets/Crossed flags/animated/crossed_flags_animated.png",
+      "git_blob_sha": "a701b3ac7c696d8510412d51e21421d4f05fac63"
+    },
+    {
+      "subject": "Crying cat",
+      "path": "assets/Crying cat/animated/crying_cat_animated.png",
+      "git_blob_sha": "13a328cda3a5380f3c85046760215117ef4bd03a"
+    },
+    {
+      "subject": "Crying face",
+      "path": "assets/Crying face/animated/crying_face_animated.png",
+      "git_blob_sha": "c71127078376e09065c241ffa8938d342d3bee3f"
+    },
+    {
+      "subject": "Crystal ball",
+      "path": "assets/Crystal ball/animated/crystal_ball_animated.png",
+      "git_blob_sha": "7b2bd52e4dabd543e10be8ec297b5d9c90147679"
+    },
+    {
+      "subject": "Cyclone",
+      "path": "assets/Cyclone/animated/cyclone_animated.png",
+      "git_blob_sha": "bbcaf8f12388e1d8f186e4525bf35e0643993075"
+    },
+    {
+      "subject": "Deer",
+      "path": "assets/Deer/animated/deer_animated.png",
+      "git_blob_sha": "96a102f619151f818ab8ce2e11d04386895588bb"
+    },
+    {
+      "subject": "Delivery truck",
+      "path": "assets/Delivery truck/animated/delivery_truck_animated.png",
+      "git_blob_sha": "7e623f73f4390966ece4e5a9d078e820f31eb1b6"
+    },
+    {
+      "subject": "Disappointed face",
+      "path": "assets/Disappointed face/animated/disappointed_face_animated.png",
+      "git_blob_sha": "b82a8d15363b6bf699d386c3b1f9161866b80fdd"
+    },
+    {
+      "subject": "Disguised face",
+      "path": "assets/Disguised face/animated/disguised_face_animated.png",
+      "git_blob_sha": "8be07e5c7e37888e19836d89f136a92c661365f1"
+    },
+    {
+      "subject": "Dodo",
+      "path": "assets/Dodo/animated/dodo_animated.png",
+      "git_blob_sha": "d39bcdcf6067dc078517f5eafe54c6484cc6e282"
+    },
+    {
+      "subject": "Dog face",
+      "path": "assets/Dog face/animated/dog_face_animated.png",
+      "git_blob_sha": "bef0a6aa927387a81f61148599a2027b2726d8f8"
+    },
+    {
+      "subject": "Dog",
+      "path": "assets/Dog/animated/dog_animated.png",
+      "git_blob_sha": "3dbd89c0228af4542b16e8142d5c604a73e318b0"
+    },
+    {
+      "subject": "Dolphin",
+      "path": "assets/Dolphin/animated/dolphin_animated.png",
+      "git_blob_sha": "278a024bd97e8c9426867f5c0cd31113f84d698b"
+    },
+    {
+      "subject": "Donkey",
+      "path": "assets/Donkey/animated/donkey_animated.png",
+      "git_blob_sha": "dca8f5d79a221b7f706bb26fc641da5f78418ba3"
+    },
+    {
+      "subject": "Dove",
+      "path": "assets/Dove/animated/dove_animated.png",
+      "git_blob_sha": "30c85a886cd8c495bf49b275a2cb20286c26d2d9"
+    },
+    {
+      "subject": "Downcast face with sweat",
+      "path": "assets/Downcast face with sweat/animated/downcast_face_with_sweat_animated.png",
+      "git_blob_sha": "49d3427e1c63a6fbb0534fe81206a47ab54361af"
+    },
+    {
+      "subject": "Dragon face",
+      "path": "assets/Dragon face/animated/dragon_face_animated.png",
+      "git_blob_sha": "e4efe4982a8aecad3ec81045a4a171e92c9b297f"
+    },
+    {
+      "subject": "Dragon",
+      "path": "assets/Dragon/animated/dragon_animated.png",
+      "git_blob_sha": "fbf546536a025702db2f95b2dbf98da768f5a9ed"
+    },
+    {
+      "subject": "Drooling face",
+      "path": "assets/Drooling face/animated/drooling_face_animated.png",
+      "git_blob_sha": "0fbd27b5d4ed9a5499d9f2157d39dff4f7702938"
+    },
+    {
+      "subject": "Droplet",
+      "path": "assets/Droplet/animated/droplet_animated.png",
+      "git_blob_sha": "011ce470ae57b538da70001e4361874cd3342303"
+    },
+    {
+      "subject": "Duck",
+      "path": "assets/Duck/animated/duck_animated.png",
+      "git_blob_sha": "16a03cdc1889f7aaa3dc135eebb4b7c4125cb733"
+    },
+    {
+      "subject": "Eagle",
+      "path": "assets/Eagle/animated/eagle_animated.png",
+      "git_blob_sha": "6a191d2f834b2b701c0ca8c440c59cd79e2448d9"
+    },
+    {
+      "subject": "Eight oclock",
+      "path": "assets/Eight oclock/animated/eight_oclock_animated.png",
+      "git_blob_sha": "a046478162ae2d35abb5fe879552635dffdd5d16"
+    },
+    {
+      "subject": "Eight-thirty",
+      "path": "assets/Eight-thirty/animated/eight-thirty_animated.png",
+      "git_blob_sha": "18daad79717bb3b8dc255bc06ba63ffb09d0f7d7"
+    },
+    {
+      "subject": "Elephant",
+      "path": "assets/Elephant/animated/elephant_animated.png",
+      "git_blob_sha": "fcb3747092ff80edc4045bec323233af8b1c3fc1"
+    },
+    {
+      "subject": "Eleven oclock",
+      "path": "assets/Eleven oclock/animated/eleven_oclock_animated.png",
+      "git_blob_sha": "44579553fc86c67e0dad28067d56da8d5f2e9013"
+    },
+    {
+      "subject": "Eleven-thirty",
+      "path": "assets/Eleven-thirty/animated/eleven-thirty_animated.png",
+      "git_blob_sha": "1e923e33ffd113ed82b7d25008279f0d2e1516f4"
+    },
+    {
+      "subject": "Ewe",
+      "path": "assets/Ewe/animated/ewe_animated.png",
+      "git_blob_sha": "c06771d451f669b61cb1f4b1b3f5329f45bb4126"
+    },
+    {
+      "subject": "Exploding head",
+      "path": "assets/Exploding head/animated/exploding_head_animated.png",
+      "git_blob_sha": "26b427316bcf9f4af23bb8b6e4b32a02cf88132c"
+    },
+    {
+      "subject": "Eye",
+      "path": "assets/Eye/animated/eye_animated.png",
+      "git_blob_sha": "c8a5e9c8a66083ccb89298a44edac2c2f743966b"
+    },
+    {
+      "subject": "Eyes",
+      "path": "assets/Eyes/animated/eyes_animated.png",
+      "git_blob_sha": "9318b56aa3cf40ce13b67a7e54bdd882472d3306"
+    },
+    {
+      "subject": "Face blowing a kiss",
+      "path": "assets/Face blowing a kiss/animated/face_blowing_a_kiss_animated.png",
+      "git_blob_sha": "dc2f9d360eea7e853a2709b25a4f2a9fe95b4691"
+    },
+    {
+      "subject": "Face exhaling",
+      "path": "assets/Face exhaling/animated/face_exhaling_animated.png",
+      "git_blob_sha": "db1d069cca7b342212a1343ea832002b92890acd"
+    },
+    {
+      "subject": "Face holding back tears",
+      "path": "assets/Face holding back tears/animated/face_holding_back_tears_animated.png",
+      "git_blob_sha": "62b646fd83fe5b08872d69affefc39cb86073af9"
+    },
+    {
+      "subject": "Face in clouds",
+      "path": "assets/Face in clouds/animated/face_in_clouds_animated.png",
+      "git_blob_sha": "f5688956c75d56ecd9260d828d4e5d73cfcb489a"
+    },
+    {
+      "subject": "Face savoring food",
+      "path": "assets/Face savoring food/animated/face_savoring_food_animated.png",
+      "git_blob_sha": "17e8e6abfe87cf81a1ccff84915e5097c455437c"
+    },
+    {
+      "subject": "Face screaming in fear",
+      "path": "assets/Face screaming in fear/animated/face_screaming_in_fear_animated.png",
+      "git_blob_sha": "f5b4a2a4cc40c369597662e02524b6635af73254"
+    },
+    {
+      "subject": "Face vomiting",
+      "path": "assets/Face vomiting/animated/face_vomiting_animated.png",
+      "git_blob_sha": "dea6df4aebe557e0c09799a35ade9ffd19e9b76c"
+    },
+    {
+      "subject": "Face with hand over mouth",
+      "path": "assets/Face with hand over mouth/animated/face_with_hand_over_mouth_animated.png",
+      "git_blob_sha": "3505ab186d4d29f15f36db11fecf2af27ff2fdb0"
+    },
+    {
+      "subject": "Face with head-bandage",
+      "path": "assets/Face with head-bandage/animated/face_with_head-bandage_animated.png",
+      "git_blob_sha": "b1b1bd4e2e6dea64250193c25d209f1e07736a4d"
+    },
+    {
+      "subject": "Face with medical mask",
+      "path": "assets/Face with medical mask/animated/face_with_medical_mask_animated.png",
+      "git_blob_sha": "01a20d516c1801f2bb9fd1a67f2055f770447240"
+    },
+    {
+      "subject": "Face with monocle",
+      "path": "assets/Face with monocle/animated/face_with_monocle_animated.png",
+      "git_blob_sha": "21cb6df536f3988da23a3e00ff58aa8d9352451a"
+    },
+    {
+      "subject": "Face with open eyes and hand over mouth",
+      "path": "assets/Face with open eyes and hand over mouth/animated/face_with_open_eyes_and_hand_over_mouth_animated.png",
+      "git_blob_sha": "4a533306bbd2b910fc5f7bfd0bc4366d38f75325"
+    },
+    {
+      "subject": "Face with open mouth",
+      "path": "assets/Face with open mouth/animated/face_with_open_mouth_animated.png",
+      "git_blob_sha": "80c98dd8f0b1d5421254ce8fecc6f7db8a464351"
+    },
+    {
+      "subject": "Face with raised eyebrow",
+      "path": "assets/Face with raised eyebrow/animated/face_with_raised_eyebrow_animated.png",
+      "git_blob_sha": "8911c8e99bb60794c235890caaff5c704d167804"
+    },
+    {
+      "subject": "Face with rolling eyes",
+      "path": "assets/Face with rolling eyes/animated/face_with_rolling_eyes_animated.png",
+      "git_blob_sha": "623f7aea80509a7d00c81d2ad5a7e92f56444ff4"
+    },
+    {
+      "subject": "Face with spiral eyes",
+      "path": "assets/Face with spiral eyes/animated/face_with_spiral_eyes_animated.png",
+      "git_blob_sha": "a2a690c9b95c7e5658a76b0cc94eb15c7bbbca19"
+    },
+    {
+      "subject": "Face with steam from nose",
+      "path": "assets/Face with steam from nose/animated/face_with_steam_from_nose_animated.png",
+      "git_blob_sha": "1fe76a001dda07f7803a528cec508bf37ad7b19a"
+    },
+    {
+      "subject": "Face with symbols on mouth",
+      "path": "assets/Face with symbols on mouth/animated/face_with_symbols_on_mouth_animated.png",
+      "git_blob_sha": "80d388bb84c0de4425181ff99dae7bd842d31919"
+    },
+    {
+      "subject": "Face with tears of joy",
+      "path": "assets/Face with tears of joy/animated/face_with_tears_of_joy_animated.png",
+      "git_blob_sha": "1872ff9df2678a42d6f33d0df4e57ba0e0cfa02b"
+    },
+    {
+      "subject": "Face with thermometer",
+      "path": "assets/Face with thermometer/animated/face_with_thermometer_animated.png",
+      "git_blob_sha": "9ed883c0a6e5589054a3e6842d0a40bfa3cce640"
+    },
+    {
+      "subject": "Face with tongue",
+      "path": "assets/Face with tongue/animated/face_with_tongue_animated.png",
+      "git_blob_sha": "13098e85850b918a0327d2670f3a2755e1b8ddb2"
+    },
+    {
+      "subject": "Face without mouth",
+      "path": "assets/Face without mouth/animated/face_without_mouth_animated.png",
+      "git_blob_sha": "f1106a4c03778feabaa3b99896282e3af1ed3d18"
+    },
+    {
+      "subject": "Fearful face",
+      "path": "assets/Fearful face/animated/fearful_face_animated.png",
+      "git_blob_sha": "a9352f48ae4fbf8e11e15f7b9147af95a6fb77c7"
+    },
+    {
+      "subject": "Ferris wheel",
+      "path": "assets/Ferris wheel/animated/ferris_wheel_animated.png",
+      "git_blob_sha": "4abb05b79325371b6b44ed22063f58ab09e6c861"
+    },
+    {
+      "subject": "Ferry",
+      "path": "assets/Ferry/animated/ferry_animated.png",
+      "git_blob_sha": "65ed016c6f0a71790d3d86ec0703b20c0c2b7e5d"
+    },
+    {
+      "subject": "Fire engine",
+      "path": "assets/Fire engine/animated/fire_engine_animated.png",
+      "git_blob_sha": "72edb637522e708b2b448bf78e06bf5765473c39"
+    },
+    {
+      "subject": "Fire",
+      "path": "assets/Fire/animated/fire_animated.png",
+      "git_blob_sha": "9586a071eb547f160a4eaf19757f2b78d0ba2a22"
+    },
+    {
+      "subject": "First quarter moon face",
+      "path": "assets/First quarter moon face/animated/first_quarter_moon_face_animated.png",
+      "git_blob_sha": "8f2ea6bd7110ef0931b8635a2995ac33b2313642"
+    },
+    {
+      "subject": "Fish",
+      "path": "assets/Fish/animated/fish_animated.png",
+      "git_blob_sha": "f1b34373bfc109051193076c3c580196fd20b097"
+    },
+    {
+      "subject": "Five oclock",
+      "path": "assets/Five oclock/animated/five_oclock_animated.png",
+      "git_blob_sha": "a389f869881f5cabae5d0d4b8ed6ba532914d6c9"
+    },
+    {
+      "subject": "Five-thirty",
+      "path": "assets/Five-thirty/animated/five-thirty_animated.png",
+      "git_blob_sha": "d956ba25e379dc2c0c44aa31b611fe464f3bed66"
+    },
+    {
+      "subject": "Flamingo",
+      "path": "assets/Flamingo/animated/flamingo_animated.png",
+      "git_blob_sha": "b7b747bdb3b41f5ed50487692a330c04f22852e0"
+    },
+    {
+      "subject": "Flushed face",
+      "path": "assets/Flushed face/animated/flushed_face_animated.png",
+      "git_blob_sha": "049f946a76290c5b453936d75ed3bb46a305c20e"
+    },
+    {
+      "subject": "Fly",
+      "path": "assets/Fly/animated/fly_animated.png",
+      "git_blob_sha": "4cb27fba795a13323006721ee99bf99cfee23212"
+    },
+    {
+      "subject": "Flying saucer",
+      "path": "assets/Flying saucer/animated/flying_saucer_animated.png",
+      "git_blob_sha": "4219a876a2bcc5099d440fad48a6e290c3a7d1c3"
+    },
+    {
+      "subject": "Fog",
+      "path": "assets/Fog/animated/fog_animated.png",
+      "git_blob_sha": "2991f6bf72f4802025ad5b3eab57b13a832f1216"
+    },
+    {
+      "subject": "Footprints",
+      "path": "assets/Footprints/animated/footprints_animated.png",
+      "git_blob_sha": "2629d0aa8d01b04f9082a40bd2af34a1226d8f4c"
+    },
+    {
+      "subject": "Fountain",
+      "path": "assets/Fountain/animated/fountain_animated.png",
+      "git_blob_sha": "92e4dec8e079f3b734d2b2d18d39f2160e7aa654"
+    },
+    {
+      "subject": "Four oclock",
+      "path": "assets/Four oclock/animated/four_oclock_animated.png",
+      "git_blob_sha": "a041605cf1c336bf9c5cc78b00eaeadf1ac5bb13"
+    },
+    {
+      "subject": "Four-thirty",
+      "path": "assets/Four-thirty/animated/four-thirty_animated.png",
+      "git_blob_sha": "5155000496e25ca71c91359eefe4d13f75c9ce40"
+    },
+    {
+      "subject": "Fox",
+      "path": "assets/Fox/animated/fox_animated.png",
+      "git_blob_sha": "34c0700bba910bb9e2554fe788f57c1b03d17ce3"
+    },
+    {
+      "subject": "Frog",
+      "path": "assets/Frog/animated/frog_animated.png",
+      "git_blob_sha": "b373b55d4ac2b123ae4101cc93cf4c113941d173"
+    },
+    {
+      "subject": "Front-facing baby chick",
+      "path": "assets/Front-facing baby chick/animated/front-facing_baby_chick_animated.png",
+      "git_blob_sha": "54c74aa179ee9dcbe264ab492b21c8e4ac2d2799"
+    },
+    {
+      "subject": "Frowning face with open mouth",
+      "path": "assets/Frowning face with open mouth/animated/frowning_face_with_open_mouth_animated.png",
+      "git_blob_sha": "e0f3a807a4560bcab28e40e486addc2de4be9c0e"
+    },
+    {
+      "subject": "Frowning face",
+      "path": "assets/Frowning face/animated/frowning_face_animated.png",
+      "git_blob_sha": "e92f9799794e4b23a7a725de7ebce248c43fef5b"
+    },
+    {
+      "subject": "Full moon face",
+      "path": "assets/Full moon face/animated/full_moon_face_animated.png",
+      "git_blob_sha": "2b7bbf622ba511d61815aba21733de03fd240d2f"
+    },
+    {
+      "subject": "Ghost",
+      "path": "assets/Ghost/animated/ghost_animated.png",
+      "git_blob_sha": "38aa42bc733e29e406b034c81e698c39229ea8e5"
+    },
+    {
+      "subject": "Giraffe",
+      "path": "assets/Giraffe/animated/giraffe_animated.png",
+      "git_blob_sha": "8815dd5a393cbc836980e1655e4781d4b973c669"
+    },
+    {
+      "subject": "Glowing star",
+      "path": "assets/Glowing star/animated/glowing_star_animated.png",
+      "git_blob_sha": "077a83e5f9b0740be9bc7c05442ec074265ab642"
+    },
+    {
+      "subject": "Goat",
+      "path": "assets/Goat/animated/goat_animated.png",
+      "git_blob_sha": "b73f0d827f0d0d8f43f2e28d2be0bc2bc0341bcd"
+    },
+    {
+      "subject": "Goblin",
+      "path": "assets/Goblin/animated/goblin_animated.png",
+      "git_blob_sha": "1a68340bbdd5eea64768f0aff880ffe509d6d9ca"
+    },
+    {
+      "subject": "Goose",
+      "path": "assets/Goose/animated/goose_animated.png",
+      "git_blob_sha": "5fd153f82afabde5e56f7ecb6297ec166d6449e9"
+    },
+    {
+      "subject": "Gorilla",
+      "path": "assets/Gorilla/animated/gorilla_animated.png",
+      "git_blob_sha": "561e25c43daf74a497d838b5976b53d3e43acc86"
+    },
+    {
+      "subject": "Green heart",
+      "path": "assets/Green heart/animated/green_heart_animated.png",
+      "git_blob_sha": "5ce4fece186a700b6c3af9a14186e198663d7000"
+    },
+    {
+      "subject": "Grey heart",
+      "path": "assets/Grey heart/animated/grey_heart_animated.png",
+      "git_blob_sha": "901aaaebc4d73ffb0d15c5e05c0b37a402d5e48d"
+    },
+    {
+      "subject": "Grimacing face",
+      "path": "assets/Grimacing face/animated/grimacing_face_animated.png",
+      "git_blob_sha": "817331cb6182930ee6d2828f70e519612a7324be"
+    },
+    {
+      "subject": "Grinning cat with smiling eyes",
+      "path": "assets/Grinning cat with smiling eyes/animated/grinning_cat_with_smiling_eyes_animated.png",
+      "git_blob_sha": "1d4d6aeacc653a096fb8427f27e9f9432df23cbc"
+    },
+    {
+      "subject": "Grinning cat",
+      "path": "assets/Grinning cat/animated/grinning_cat_animated.png",
+      "git_blob_sha": "783ebd6415915cbc2b970701826c3b667f0eccce"
+    },
+    {
+      "subject": "Grinning face with big eyes",
+      "path": "assets/Grinning face with big eyes/animated/grinning_face_with_big_eyes_animated.png",
+      "git_blob_sha": "83674aa712caa432b5ac1221faa3c869ab683536"
+    },
+    {
+      "subject": "Grinning face with smiling eyes",
+      "path": "assets/Grinning face with smiling eyes/animated/grinning_face_with_smiling_eyes_animated.png",
+      "git_blob_sha": "d3139307fa1b5144744e5c869ec7a9d78d5177f3"
+    },
+    {
+      "subject": "Grinning face with sweat",
+      "path": "assets/Grinning face with sweat/animated/grinning_face_with_sweat_animated.png",
+      "git_blob_sha": "b19e27530b4cd4fbfc60a45fa72226c8a377c272"
+    },
+    {
+      "subject": "Grinning face",
+      "path": "assets/Grinning face/animated/grinning_face_animated.png",
+      "git_blob_sha": "f93d497b4be7b8fdbaf1af7e191c19fa0bdd1e97"
+    },
+    {
+      "subject": "Grinning squinting face",
+      "path": "assets/Grinning squinting face/animated/grinning_squinting_face_animated.png",
+      "git_blob_sha": "09f602d3060791f511917e471f67249d821d8948"
+    },
+    {
+      "subject": "Growing heart",
+      "path": "assets/Growing heart/animated/growing_heart_animated.png",
+      "git_blob_sha": "8af17d4b0a1f40f438e6694ebbbc83c9c3b65cc3"
+    },
+    {
+      "subject": "Guide dog",
+      "path": "assets/Guide dog/animated/guide_dog_animated.png",
+      "git_blob_sha": "e26ec885e220eeff902f8bd6e5c05fd0b17a9553"
+    },
+    {
+      "subject": "Hamster",
+      "path": "assets/Hamster/animated/hamster_animated.png",
+      "git_blob_sha": "aa0d4b3dfc6250c676e2a59a10adc8fa8f5ad3c1"
+    },
+    {
+      "subject": "Hatching chick",
+      "path": "assets/Hatching chick/animated/hatching_chick_animated.png",
+      "git_blob_sha": "bfc3e989143a27193d56f183ee5af784f06d3577"
+    },
+    {
+      "subject": "Head shaking horizontally",
+      "path": "assets/Head shaking horizontally/animated/head_shaking_horizontally_animated.png",
+      "git_blob_sha": "07502b869d24ae4bf2a5c8af81736f1b594e93e1"
+    },
+    {
+      "subject": "Head shaking vertically",
+      "path": "assets/Head shaking vertically/animated/head_shaking_vertically_animated.png",
+      "git_blob_sha": "c7887e90a69f96daa712ed391bdbd341f525a08d"
+    },
+    {
+      "subject": "Hear-no-evil monkey",
+      "path": "assets/Hear-no-evil monkey/animated/hear-no-evil_monkey_animated.png",
+      "git_blob_sha": "63b187477c6d80ef1184bf1c62567bc4f1153fe0"
+    },
+    {
+      "subject": "Heart decoration",
+      "path": "assets/Heart decoration/animated/heart_decoration_animated.png",
+      "git_blob_sha": "66bd4960dd1b10443fb1a13173ebd53670f70530"
+    },
+    {
+      "subject": "Heart exclamation",
+      "path": "assets/Heart exclamation/animated/heart_exclamation_animated.png",
+      "git_blob_sha": "b79930b1e27fe92d5bf2e004488dfa755d7803e1"
+    },
+    {
+      "subject": "Heart on fire",
+      "path": "assets/Heart on fire/animated/heart_on_fire_animated.png",
+      "git_blob_sha": "af9351c7521608baf84bbfc025bdd25fb0116771"
+    },
+    {
+      "subject": "Heart with arrow",
+      "path": "assets/Heart with arrow/animated/heart_with_arrow_animated.png",
+      "git_blob_sha": "cf534d99a780d642b751d33db6b713172b3b2bad"
+    },
+    {
+      "subject": "Heart with ribbon",
+      "path": "assets/Heart with ribbon/animated/heart_with_ribbon_animated.png",
+      "git_blob_sha": "a5fed0950c680460edba60a43f1ed9f03119476b"
+    },
+    {
+      "subject": "Hedgehog",
+      "path": "assets/Hedgehog/animated/hedgehog_animated.png",
+      "git_blob_sha": "60c180b53f1e8caa882b0640a69ef0099c79bd6f"
+    },
+    {
+      "subject": "Helicopter",
+      "path": "assets/Helicopter/animated/helicopter_animated.png",
+      "git_blob_sha": "99b36016943fc172bafdf3cbb0cc8c8c197abf2d"
+    },
+    {
+      "subject": "High voltage",
+      "path": "assets/High voltage/animated/high_voltage_animated.png",
+      "git_blob_sha": "e37dec94164578c90b78a6108931d727eca3cbee"
+    },
+    {
+      "subject": "Hippopotamus",
+      "path": "assets/Hippopotamus/animated/hippopotamus_animated.png",
+      "git_blob_sha": "3262dd828dbe1c57865e0a0e5cb781f3584b0ddd"
+    },
+    {
+      "subject": "Honeybee",
+      "path": "assets/Honeybee/animated/honeybee_animated.png",
+      "git_blob_sha": "1fe43064070b7f30012d9d8e78672a685fb40256"
+    },
+    {
+      "subject": "Horse face",
+      "path": "assets/Horse face/animated/horse_face_animated.png",
+      "git_blob_sha": "7870b870296858ab6c1b9213deb2fd74960b5ff0"
+    },
+    {
+      "subject": "Horse",
+      "path": "assets/Horse/animated/horse_animated.png",
+      "git_blob_sha": "e7eec559a96423ac9f33c1936bbdbb5afac1a5b5"
+    },
+    {
+      "subject": "Hot beverage",
+      "path": "assets/Hot beverage/animated/hot_beverage_animated.png",
+      "git_blob_sha": "037636d0f8da3377a9f7da704236a6ed960df15e"
+    },
+    {
+      "subject": "Hot face",
+      "path": "assets/Hot face/animated/hot_face_animated.png",
+      "git_blob_sha": "0b7a2bc6606a883a06432987f8d016fa490bc9e4"
+    },
+    {
+      "subject": "Hourglass done",
+      "path": "assets/Hourglass done/animated/hourglass_done_animated.png",
+      "git_blob_sha": "cd9b4150a3d712082610427f956fffae51795f9d"
+    },
+    {
+      "subject": "Hourglass not done",
+      "path": "assets/Hourglass not done/animated/hourglass_not_done_animated.png",
+      "git_blob_sha": "1f6904b1ab1552d16b69e23ac1b7db71f89fff38"
+    },
+    {
+      "subject": "Hugging face",
+      "path": "assets/Hugging face/animated/hugging_face_animated.png",
+      "git_blob_sha": "5022aceb8274feab9dc7363b669d133abe57c7c6"
+    },
+    {
+      "subject": "Hundred points",
+      "path": "assets/Hundred points/animated/hundred_points_animated.png",
+      "git_blob_sha": "6047e5dcf8981fa8307c5ecac6fdeb95fc8e5734"
+    },
+    {
+      "subject": "Hushed face",
+      "path": "assets/Hushed face/animated/hushed_face_animated.png",
+      "git_blob_sha": "6aebe23c4e0a9db5b0648976e09a28cbef7a292b"
+    },
+    {
+      "subject": "Hut",
+      "path": "assets/Hut/animated/hut_animated.png",
+      "git_blob_sha": "4e2a3707dd716b4fb185dcbd3a386195fad83440"
+    },
+    {
+      "subject": "Jack-o-lantern",
+      "path": "assets/Jack-o-lantern/animated/jack-o-lantern_animated.png",
+      "git_blob_sha": "89ab09f395291d2129cda1a025728b56a9a58841"
+    },
+    {
+      "subject": "Jellyfish",
+      "path": "assets/Jellyfish/animated/jellyfish_animated.png",
+      "git_blob_sha": "c7cc84f07c93f5cc78d0be7515f8a808687f15d4"
+    },
+    {
+      "subject": "Kangaroo",
+      "path": "assets/Kangaroo/animated/kangaroo_animated.png",
+      "git_blob_sha": "e48c35b8adf970a5dbebbbcd9549f6442842a002"
+    },
+    {
+      "subject": "Kissing cat",
+      "path": "assets/Kissing cat/animated/kissing_cat_animated.png",
+      "git_blob_sha": "5d630a20df6ed3a63eda266fbe9155ec19a1a23d"
+    },
+    {
+      "subject": "Kissing face with closed eyes",
+      "path": "assets/Kissing face with closed eyes/animated/kissing_face_with_closed_eyes_animated.png",
+      "git_blob_sha": "71e01f0009e72740be5344918b6be42027367f7e"
+    },
+    {
+      "subject": "Kissing face with smiling eyes",
+      "path": "assets/Kissing face with smiling eyes/animated/kissing_face_with_smiling_eyes_animated.png",
+      "git_blob_sha": "01a803469c4f89a38135cc4cb5daff86b536e41e"
+    },
+    {
+      "subject": "Kissing face",
+      "path": "assets/Kissing face/animated/kissing_face_animated.png",
+      "git_blob_sha": "04b357c35342b93336443df03034d7241e6105fc"
+    },
+    {
+      "subject": "Knocked-out face",
+      "path": "assets/Knocked-out face/animated/knocked-out_face_animated.png",
+      "git_blob_sha": "333915f684dd3f51e6d9e347f9103f6a11405009"
+    },
+    {
+      "subject": "Koala",
+      "path": "assets/Koala/animated/koala_animated.png",
+      "git_blob_sha": "d13ee297deb94d74afb4858786ce95542b909905"
+    },
+    {
+      "subject": "Lady beetle",
+      "path": "assets/Lady beetle/animated/lady_beetle_animated.png",
+      "git_blob_sha": "cb5e3fd298eab1d7775e669815e3b799f5c1fe33"
+    },
+    {
+      "subject": "Last quarter moon face",
+      "path": "assets/Last quarter moon face/animated/last_quarter_moon_face_animated.png",
+      "git_blob_sha": "b0eb6987369312e63e3f65e6800998218c67c116"
+    },
+    {
+      "subject": "Leaf fluttering in wind",
+      "path": "assets/Leaf fluttering in wind/animated/leaf_fluttering_in_wind_animated.png",
+      "git_blob_sha": "5820ff2d9adb008d05d2434665d478d605768031"
+    },
+    {
+      "subject": "Leopard",
+      "path": "assets/Leopard/animated/leopard_animated.png",
+      "git_blob_sha": "f00b79a6a0bdd4a3a611119c8a5112c252922652"
+    },
+    {
+      "subject": "Light blue heart",
+      "path": "assets/Light blue heart/animated/light_blue_heart_animated.png",
+      "git_blob_sha": "968cab8c3c81f421b40806c506218d47e0eca5d3"
+    },
+    {
+      "subject": "Light rail",
+      "path": "assets/Light rail/animated/light_rail_animated.png",
+      "git_blob_sha": "87bea0de32ef6d7b5b2d4ff148d20d6a985059a8"
+    },
+    {
+      "subject": "Lion",
+      "path": "assets/Lion/animated/lion_animated.png",
+      "git_blob_sha": "ad343b66744bd97befd66f5c69da61461fa36dde"
+    },
+    {
+      "subject": "Lizard",
+      "path": "assets/Lizard/animated/lizard_animated.png",
+      "git_blob_sha": "0fe3f8d3865ffb1488abbb36962caed01f91f51c"
+    },
+    {
+      "subject": "Llama",
+      "path": "assets/Llama/animated/llama_animated.png",
+      "git_blob_sha": "50b88817d70c5a8296e4bfd7d3822a5a149854e0"
+    },
+    {
+      "subject": "Lobster",
+      "path": "assets/Lobster/animated/lobster_animated.png",
+      "git_blob_sha": "a037cc39f083130b54d398855c6f3ae7a7a91032"
+    },
+    {
+      "subject": "Locomotive",
+      "path": "assets/Locomotive/animated/locomotive_animated.png",
+      "git_blob_sha": "23310e4f7e156503e1603936a53dd130648357dc"
+    },
+    {
+      "subject": "Loudly crying face",
+      "path": "assets/Loudly crying face/animated/loudly_crying_face_animated.png",
+      "git_blob_sha": "50fa2c9f31396cd16b504d2573d618a3cc93b14d"
+    },
+    {
+      "subject": "Love letter",
+      "path": "assets/Love letter/animated/love_letter_animated.png",
+      "git_blob_sha": "6bd54b824d6f3548c8760152d176d30cd9b123e4"
+    },
+    {
+      "subject": "Lungs",
+      "path": "assets/Lungs/animated/lungs_animated.png",
+      "git_blob_sha": "a389584ffc832d1f472b4ae27cd2575e36c2d38d"
+    },
+    {
+      "subject": "Lying face",
+      "path": "assets/Lying face/animated/lying_face_animated.png",
+      "git_blob_sha": "7bf6f80f5225c04756bf4b35b1b20dd720f9d55e"
+    },
+    {
+      "subject": "Mammoth",
+      "path": "assets/Mammoth/animated/mammoth_animated.png",
+      "git_blob_sha": "568883158d7201df7ee6637acf49700cf922ee8f"
+    },
+    {
+      "subject": "Man genie",
+      "path": "assets/Man genie/animated/man_genie_animated.png",
+      "git_blob_sha": "dd63ea725aa2dd4e89b149bb1d3f84552278bfe3"
+    },
+    {
+      "subject": "Man zombie",
+      "path": "assets/Man zombie/animated/man_zombie_animated.png",
+      "git_blob_sha": "78899fde3b1d2326509c1fa0cd2645bba245d22c"
+    },
+    {
+      "subject": "Mantelpiece clock",
+      "path": "assets/Mantelpiece clock/animated/mantelpiece_clock_animated.png",
+      "git_blob_sha": "d4bcd0db4cd2fb2b58589daaed1dbbe8d0264ad3"
+    },
+    {
+      "subject": "Maracas",
+      "path": "assets/Maracas/animated/maracas_animated.png",
+      "git_blob_sha": "5406e4cff64d32ea0bb107fa3698eff8f09bdb49"
+    },
+    {
+      "subject": "Mechanical arm",
+      "path": "assets/Mechanical arm/animated/mechanical_arm_animated.png",
+      "git_blob_sha": "f17cf7d64072b710708c0062a589c5130ad19c6a"
+    },
+    {
+      "subject": "Mechanical leg",
+      "path": "assets/Mechanical leg/animated/mechanical_leg_animated.png",
+      "git_blob_sha": "bcb3c0aee24497cca3f377d9b0fe9091a44d4bd0"
+    },
+    {
+      "subject": "Melting face",
+      "path": "assets/Melting face/animated/melting_face_animated.png",
+      "git_blob_sha": "64974f6f82bd7268e8da8284f44cf24f261392b5"
+    },
+    {
+      "subject": "Mending heart",
+      "path": "assets/Mending heart/animated/mending_heart_animated.png",
+      "git_blob_sha": "c5b4c5c88b98fc7bd18156a3957cc1ee32d311b3"
+    },
+    {
+      "subject": "Microbe",
+      "path": "assets/Microbe/animated/microbe_animated.png",
+      "git_blob_sha": "06f3fcc174e6a913f31317da9f863d4e9adfa8c2"
+    },
+    {
+      "subject": "Milky way",
+      "path": "assets/Milky way/animated/milky_way_animated.png",
+      "git_blob_sha": "f0afc9c50ffbe91131e1b21083c9517429523514"
+    },
+    {
+      "subject": "Minibus",
+      "path": "assets/Minibus/animated/minibus_animated.png",
+      "git_blob_sha": "83c656f6d60bfce0cf42fa242673ced023d173cf"
+    },
+    {
+      "subject": "Money-mouth face",
+      "path": "assets/Money-mouth face/animated/money-mouth_face_animated.png",
+      "git_blob_sha": "12867cfb47992e65e47df67a51c1c083724b4e0c"
+    },
+    {
+      "subject": "Monkey face",
+      "path": "assets/Monkey face/animated/monkey_face_animated.png",
+      "git_blob_sha": "744bfa4e4d66cd25104affb31a86145699acc6e4"
+    },
+    {
+      "subject": "Monkey",
+      "path": "assets/Monkey/animated/monkey_animated.png",
+      "git_blob_sha": "1a9ff2628418e7c42f6999e15182e460223cfddc"
+    },
+    {
+      "subject": "Monorail",
+      "path": "assets/Monorail/animated/monorail_animated.png",
+      "git_blob_sha": "e4021b8b5d512690c7664e2ef3fa39e4c62b5f24"
+    },
+    {
+      "subject": "Moose",
+      "path": "assets/Moose/animated/moose_animated.png",
+      "git_blob_sha": "75d369b91109b87173c0a33673110d5ab56d6277"
+    },
+    {
+      "subject": "Mosquito",
+      "path": "assets/Mosquito/animated/mosquito_animated.png",
+      "git_blob_sha": "29e704cad06c57314381d513d32aca8f86f5da8a"
+    },
+    {
+      "subject": "Motor boat",
+      "path": "assets/Motor boat/animated/motor_boat_animated.png",
+      "git_blob_sha": "1dae9240855c4ab7a6c2c7be81b2b63a5e29a969"
+    },
+    {
+      "subject": "Motorcycle",
+      "path": "assets/Motorcycle/animated/motorcycle_animated.png",
+      "git_blob_sha": "b2befb8be976e46b09a4059efffcca73aed1c9de"
+    },
+    {
+      "subject": "Mountain cableway",
+      "path": "assets/Mountain cableway/animated/mountain_cableway_animated.png",
+      "git_blob_sha": "de77a83a99480bbb01407772cd1c86a9054957f2"
+    },
+    {
+      "subject": "Mouse face",
+      "path": "assets/Mouse face/animated/mouse_face_animated.png",
+      "git_blob_sha": "80f9da7acf0bd5fd40b7c0b04c60501b42a89ebd"
+    },
+    {
+      "subject": "Mouse",
+      "path": "assets/Mouse/animated/mouse_animated.png",
+      "git_blob_sha": "f5b9d66fd92db706aaa90d3afe01350c6beb6c27"
+    },
+    {
+      "subject": "Mouth",
+      "path": "assets/Mouth/animated/mouth_animated.png",
+      "git_blob_sha": "e451858b0339f97df36e94a67506525f3e374db3"
+    },
+    {
+      "subject": "Musical notes",
+      "path": "assets/Musical notes/animated/musical_notes_animated.png",
+      "git_blob_sha": "21b126960782611aeaf2956732c08e8efde3a590"
+    },
+    {
+      "subject": "Nauseated face",
+      "path": "assets/Nauseated face/animated/nauseated_face_animated.png",
+      "git_blob_sha": "4dceb8bf7d89264c87aef3b3d6bf5253ad1e6caa"
+    },
+    {
+      "subject": "Nerd face",
+      "path": "assets/Nerd face/animated/nerd_face_animated.png",
+      "git_blob_sha": "9cf695009c6a1afd90c075800bfe92319d508b1e"
+    },
+    {
+      "subject": "Neutral face",
+      "path": "assets/Neutral face/animated/neutral_face_animated.png",
+      "git_blob_sha": "5dc544c369340ad7f76adcf815611a45ef44b456"
+    },
+    {
+      "subject": "New moon face",
+      "path": "assets/New moon face/animated/new_moon_face_animated.png",
+      "git_blob_sha": "9b29412029126c2acded6ce42c31c1391ac6abc9"
+    },
+    {
+      "subject": "Nine oclock",
+      "path": "assets/Nine oclock/animated/nine_oclock_animated.png",
+      "git_blob_sha": "dd3a31688707e0fcf5ba0859fd150107e6a5cc05"
+    },
+    {
+      "subject": "Nine-thirty",
+      "path": "assets/Nine-thirty/animated/nine-thirty_animated.png",
+      "git_blob_sha": "c8ac3f88e2db7366bf541f25b39c1f4b59543812"
+    },
+    {
+      "subject": "Octopus",
+      "path": "assets/Octopus/animated/octopus_animated.png",
+      "git_blob_sha": "200a53884c55660768ecd9ca57f39109b7dfe6dc"
+    },
+    {
+      "subject": "Ogre",
+      "path": "assets/Ogre/animated/ogre_animated.png",
+      "git_blob_sha": "51cdc1b62a854c33743120a5f1f844f689885c95"
+    },
+    {
+      "subject": "Oncoming automobile",
+      "path": "assets/Oncoming automobile/animated/oncoming_automobile_animated.png",
+      "git_blob_sha": "7a911678a9d5804b97492e0ca62caacd44dcd44e"
+    },
+    {
+      "subject": "Oncoming police car",
+      "path": "assets/Oncoming police car/animated/oncoming_police_car_animated.png",
+      "git_blob_sha": "cabdf4f4b6abc23ac2d0b8fff6d1e62ed13e4e92"
+    },
+    {
+      "subject": "Oncoming taxi",
+      "path": "assets/Oncoming taxi/animated/oncoming_taxi_animated.png",
+      "git_blob_sha": "631da3ee55dad12e67d06814d9d89e04eb20bf38"
+    },
+    {
+      "subject": "One oclock",
+      "path": "assets/One oclock/animated/one_oclock_animated.png",
+      "git_blob_sha": "09768345cda9ceb090be7f413c6b3389e34923a3"
+    },
+    {
+      "subject": "One-thirty",
+      "path": "assets/One-thirty/animated/one-thirty_animated.png",
+      "git_blob_sha": "867eccfe711d412acfbc0d11ec997b06ec5761f4"
+    },
+    {
+      "subject": "Orange heart",
+      "path": "assets/Orange heart/animated/orange_heart_animated.png",
+      "git_blob_sha": "22f4f280608a76c22a602aa134dbf43f29a87515"
+    },
+    {
+      "subject": "Orangutan",
+      "path": "assets/Orangutan/animated/orangutan_animated.png",
+      "git_blob_sha": "c962badc571e4e66e020fa45328f4da9263b774f"
+    },
+    {
+      "subject": "Otter",
+      "path": "assets/Otter/animated/otter_animated.png",
+      "git_blob_sha": "724ac98f34c3529c92a985c0004e438a7e4f1189"
+    },
+    {
+      "subject": "Owl",
+      "path": "assets/Owl/animated/owl_animated.png",
+      "git_blob_sha": "a3eb663e80f2ef3d2fe88d45590e1687cd79c6d5"
+    },
+    {
+      "subject": "Ox",
+      "path": "assets/Ox/animated/ox_animated.png",
+      "git_blob_sha": "41cac04bc275fa4798efba5f0edc60f36a199d0a"
+    },
+    {
+      "subject": "Panda",
+      "path": "assets/Panda/animated/panda_animated.png",
+      "git_blob_sha": "d6a026e99ddbadf6ae68e0ded1c45b10ade2406b"
+    },
+    {
+      "subject": "Parachute",
+      "path": "assets/Parachute/animated/parachute_animated.png",
+      "git_blob_sha": "18a5b5860c10fd50f785351e713d0de04ff1fb38"
+    },
+    {
+      "subject": "Parrot",
+      "path": "assets/Parrot/animated/parrot_animated.png",
+      "git_blob_sha": "6c1cf0c47635d6378389d57919b4b535a08a7703"
+    },
+    {
+      "subject": "Party popper",
+      "path": "assets/Party popper/animated/party_popper_animated.png",
+      "git_blob_sha": "b11a62de548adf1ef8c389c1f5ff833337ad1a28"
+    },
+    {
+      "subject": "Partying face",
+      "path": "assets/Partying face/animated/partying_face_animated.png",
+      "git_blob_sha": "622374fe947bd5b2b99c4aa0fe562748746c448b"
+    },
+    {
+      "subject": "Passenger ship",
+      "path": "assets/Passenger ship/animated/passenger_ship_animated.png",
+      "git_blob_sha": "c1ff0b1bbd1cece01fbbf5ca627c92639b85e5e0"
+    },
+    {
+      "subject": "Paw prints",
+      "path": "assets/Paw prints/animated/paw_prints_animated.png",
+      "git_blob_sha": "a17dfd0de6a58f6ee1c8223937042748d39055f9"
+    },
+    {
+      "subject": "Peacock",
+      "path": "assets/Peacock/animated/peacock_animated.png",
+      "git_blob_sha": "9cb25d44b0a930aaf9eaa4602f5e38ff6889e998"
+    },
+    {
+      "subject": "Penguin",
+      "path": "assets/Penguin/animated/penguin_animated.png",
+      "git_blob_sha": "70a5bc0019dab931fb11a051e9f1a5a59055291f"
+    },
+    {
+      "subject": "Pensive face",
+      "path": "assets/Pensive face/animated/pensive_face_animated.png",
+      "git_blob_sha": "7e7b9e1558f7e9de5f4927d5fe37caf882d9af9c"
+    },
+    {
+      "subject": "People hugging",
+      "path": "assets/People hugging/animated/people_hugging_animated.png",
+      "git_blob_sha": "f5c22be06e66045daec0ccf11094a533d274b1b6"
+    },
+    {
+      "subject": "Persevering face",
+      "path": "assets/Persevering face/animated/persevering_face_animated.png",
+      "git_blob_sha": "0e6b507547f57927c011a0798066ac944d8795f2"
+    },
+    {
+      "subject": "Person fencing",
+      "path": "assets/Person fencing/animated/person_fencing_animated.png",
+      "git_blob_sha": "700a2a171434688acdfe82ff11bb9dbb6e9d501e"
+    },
+    {
+      "subject": "Person zombie",
+      "path": "assets/Person zombie/animated/person_zombie_animated.png",
+      "git_blob_sha": "353d4e005a802f700dc4d05db5f5fd7ca2ee4f74"
+    },
+    {
+      "subject": "Phoenix",
+      "path": "assets/Phoenix/animated/phoenix_animated.png",
+      "git_blob_sha": "816f3ff59da907e08015803e7c037ea5fc99d8ab"
+    },
+    {
+      "subject": "Pig face",
+      "path": "assets/Pig face/animated/pig_face_animated.png",
+      "git_blob_sha": "0df87e5c4eadff62b35667d0ad62ca3f1e1197d8"
+    },
+    {
+      "subject": "Pig nose",
+      "path": "assets/Pig nose/animated/pig_nose_animated.png",
+      "git_blob_sha": "6938a14e2544e0b5b07aeba5fedbd5d3de6b0b4d"
+    },
+    {
+      "subject": "Pig",
+      "path": "assets/Pig/animated/pig_animated.png",
+      "git_blob_sha": "805773a4258b1b314476aa54f4dd2f7399cd1f0f"
+    },
+    {
+      "subject": "Pile of poo",
+      "path": "assets/Pile of poo/animated/pile_of_poo_animated.png",
+      "git_blob_sha": "7a7828d7ee1b59142f5f64058a2533ab3037fb6e"
+    },
+    {
+      "subject": "Pink heart",
+      "path": "assets/Pink heart/animated/pink_heart_animated.png",
+      "git_blob_sha": "07b0678c326b1127b98b8138c24b0c2e26822e28"
+    },
+    {
+      "subject": "Pirate flag",
+      "path": "assets/Pirate flag/animated/pirate_flag_animated.png",
+      "git_blob_sha": "efdb3dca99076e45db8022936904d2df4ff75823"
+    },
+    {
+      "subject": "Pleading face",
+      "path": "assets/Pleading face/animated/pleading_face_animated.png",
+      "git_blob_sha": "8db7b914d431246f6c55398998343efbeefd112a"
+    },
+    {
+      "subject": "Polar bear",
+      "path": "assets/Polar bear/animated/polar_bear_animated.png",
+      "git_blob_sha": "b675a741854fefe4f576191dd1c6577489f22f1c"
+    },
+    {
+      "subject": "Police car",
+      "path": "assets/Police car/animated/police_car_animated.png",
+      "git_blob_sha": "b200fda19c28702bac102c134cc40b8e826c380f"
+    },
+    {
+      "subject": "Poodle",
+      "path": "assets/Poodle/animated/poodle_animated.png",
+      "git_blob_sha": "6d3c9ca3f9202ee84ac2567309a806c3b65da184"
+    },
+    {
+      "subject": "Pouting face",
+      "path": "assets/Pouting face/animated/pouting_face_animated.png",
+      "git_blob_sha": "2afa5e51fc7ea761fa467eec7d7caa9dbe19d5b5"
+    },
+    {
+      "subject": "Purple heart",
+      "path": "assets/Purple heart/animated/purple_heart_animated.png",
+      "git_blob_sha": "2dd06db4f051be9d757d8a210ba892647d16d5ae"
+    },
+    {
+      "subject": "Rabbit face",
+      "path": "assets/Rabbit face/animated/rabbit_face_animated.png",
+      "git_blob_sha": "4d5b7249167080a0f65ef3dcc889aef6e7a3b51d"
+    },
+    {
+      "subject": "Rabbit",
+      "path": "assets/Rabbit/animated/rabbit_animated.png",
+      "git_blob_sha": "a0dce3f01a7dcb59129198ba470a207920a586c8"
+    },
+    {
+      "subject": "Raccoon",
+      "path": "assets/Raccoon/animated/raccoon_animated.png",
+      "git_blob_sha": "275dfccf131872330d06e66b36e2c6e9688b221e"
+    },
+    {
+      "subject": "Racing car",
+      "path": "assets/Racing car/animated/racing_car_animated.png",
+      "git_blob_sha": "843c1d253148821e70975f7f9f02aca907bf626c"
+    },
+    {
+      "subject": "Rainbow flag",
+      "path": "assets/Rainbow flag/animated/rainbow_flag_animated.png",
+      "git_blob_sha": "68f4cdfa6cfb9a53cfa0f4181fc87e2a2e6f0ef1"
+    },
+    {
+      "subject": "Rainbow",
+      "path": "assets/Rainbow/animated/rainbow_animated.png",
+      "git_blob_sha": "9ff5be5722d76428f0c410afe54598672f1e25a6"
+    },
+    {
+      "subject": "Ram",
+      "path": "assets/Ram/animated/ram_animated.png",
+      "git_blob_sha": "73ddb4c476a3ceb55022e7bb9f8a48b288293c73"
+    },
+    {
+      "subject": "Rat",
+      "path": "assets/Rat/animated/rat_animated.png",
+      "git_blob_sha": "ac575f444c04b5bcb578011db8c092b0f422e9fe"
+    },
+    {
+      "subject": "Red heart",
+      "path": "assets/Red heart/animated/red_heart_animated.png",
+      "git_blob_sha": "596465121ac370a79940c4d2c78f55b7cf9c63ea"
+    },
+    {
+      "subject": "Relieved face",
+      "path": "assets/Relieved face/animated/relieved_face_animated.png",
+      "git_blob_sha": "651d52329e26158253620ac5919cea3f6435579b"
+    },
+    {
+      "subject": "Revolving hearts",
+      "path": "assets/Revolving hearts/animated/revolving_hearts_animated.png",
+      "git_blob_sha": "732a8ea8c9b51ec6c7fa2ee42858fdde79105705"
+    },
+    {
+      "subject": "Rhinoceros",
+      "path": "assets/Rhinoceros/animated/rhinoceros_animated.png",
+      "git_blob_sha": "70a281ea19b5c8edf61de70b4f097e85a3f57b14"
+    },
+    {
+      "subject": "Ringed planet",
+      "path": "assets/Ringed planet/animated/ringed_planet_animated.png",
+      "git_blob_sha": "8ba2dfc971102194dba940191bf0d571b9354601"
+    },
+    {
+      "subject": "Robot",
+      "path": "assets/Robot/animated/robot_animated.png",
+      "git_blob_sha": "24e6a71bb58cf929abe12c21a23bf8a8056e4c74"
+    },
+    {
+      "subject": "Rocket",
+      "path": "assets/Rocket/animated/rocket_animated.png",
+      "git_blob_sha": "8fc8e84177635743c6ab2cce99164c8ae48e6e06"
+    },
+    {
+      "subject": "Roller coaster",
+      "path": "assets/Roller coaster/animated/roller_coaster_animated.png",
+      "git_blob_sha": "f08e0c0c19dcb5148ed894ea43609a40da77781d"
+    },
+    {
+      "subject": "Roller skate",
+      "path": "assets/Roller skate/animated/roller_skate_animated.png",
+      "git_blob_sha": "eeaf2e736c3ead513189e660fe9124f52ed4aefb"
+    },
+    {
+      "subject": "Rolling on the floor laughing",
+      "path": "assets/Rolling on the floor laughing/animated/rolling_on_the_floor_laughing_animated.png",
+      "git_blob_sha": "8b9305af534d774cf5b74abf069d94037286b5b4"
+    },
+    {
+      "subject": "Rooster",
+      "path": "assets/Rooster/animated/rooster_animated.png",
+      "git_blob_sha": "3f7d0aaf4e8d9e421ced2f7ba9767aa5d5f9ba87"
+    },
+    {
+      "subject": "Sad but relieved face",
+      "path": "assets/Sad but relieved face/animated/sad_but_relieved_face_animated.png",
+      "git_blob_sha": "61f941960fa130cdf45886314a5dac1c5d106014"
+    },
+    {
+      "subject": "Sailboat",
+      "path": "assets/Sailboat/animated/sailboat_animated.png",
+      "git_blob_sha": "7c52dd36eb51eac334d5e2415ef1c68a99f90f67"
+    },
+    {
+      "subject": "Sauropod",
+      "path": "assets/Sauropod/animated/sauropod_animated.png",
+      "git_blob_sha": "5b795f1eb4972eb3eeab22863199eeafd380987e"
+    },
+    {
+      "subject": "Scorpion",
+      "path": "assets/Scorpion/animated/scorpion_animated.png",
+      "git_blob_sha": "a536303b3a1c228201105cf34f54943e95a26d7e"
+    },
+    {
+      "subject": "Seal",
+      "path": "assets/Seal/animated/seal_animated.png",
+      "git_blob_sha": "03e24972f1c774834778d3019d3715dc1d7d6e58"
+    },
+    {
+      "subject": "Seat",
+      "path": "assets/Seat/animated/seat_animated.png",
+      "git_blob_sha": "677f84212464c96d7de5930662bea08de9d1ff85"
+    },
+    {
+      "subject": "See-no-evil monkey",
+      "path": "assets/See-no-evil monkey/animated/see-no-evil_monkey_animated.png",
+      "git_blob_sha": "7e2a9c5ae1838d4fd18c7feca5af33bbfae41260"
+    },
+    {
+      "subject": "Service dog",
+      "path": "assets/Service dog/animated/service_dog_animated.png",
+      "git_blob_sha": "aa816bfcb0a5d2490687f7566ba608a5f338d4b4"
+    },
+    {
+      "subject": "Seven oclock",
+      "path": "assets/Seven oclock/animated/seven_oclock_animated.png",
+      "git_blob_sha": "e74b98d7395e8904902d91faa0f7074db6342634"
+    },
+    {
+      "subject": "Seven-thirty",
+      "path": "assets/Seven-thirty/animated/seven-thirty_animated.png",
+      "git_blob_sha": "6a3ab156505ac29db1ee1379d77a0a63d3abdf29"
+    },
+    {
+      "subject": "Shaking face",
+      "path": "assets/Shaking face/animated/shaking_face_animated.png",
+      "git_blob_sha": "e4bf54df7ab2139e2c9d9211c4fb8dbb22cf1489"
+    },
+    {
+      "subject": "Shark",
+      "path": "assets/Shark/animated/shark_animated.png",
+      "git_blob_sha": "ffab871526ee3ce8239f849d8dd7b60161ca9179"
+    },
+    {
+      "subject": "Ship",
+      "path": "assets/Ship/animated/ship_animated.png",
+      "git_blob_sha": "a121029a15396102827b822d78f2c37d79976c9c"
+    },
+    {
+      "subject": "Shooting star",
+      "path": "assets/Shooting star/animated/shooting_star_animated.png",
+      "git_blob_sha": "e614920c6b35f2414e5c07bd59c63f5d6149c183"
+    },
+    {
+      "subject": "Shrimp",
+      "path": "assets/Shrimp/animated/shrimp_animated.png",
+      "git_blob_sha": "967ab4e1af7c970c70ec1c1f6f7003c5a0c40935"
+    },
+    {
+      "subject": "Shushing face",
+      "path": "assets/Shushing face/animated/shushing_face_animated.png",
+      "git_blob_sha": "fb8655d2113a91e20768ba61c8c0f11eaf452a7c"
+    },
+    {
+      "subject": "Six oclock",
+      "path": "assets/Six oclock/animated/six_oclock_animated.png",
+      "git_blob_sha": "f6fc568d810e1b72e29335765faa85e9b1beca3a"
+    },
+    {
+      "subject": "Six-thirty",
+      "path": "assets/Six-thirty/animated/six-thirty_animated.png",
+      "git_blob_sha": "8f55efd9226783470ae3c015560a716dd58cb4cd"
+    },
+    {
+      "subject": "Skull and crossbones",
+      "path": "assets/Skull and crossbones/animated/skull_and_crossbones_animated.png",
+      "git_blob_sha": "6142de309be983755040eadefccf4962159cb69f"
+    },
+    {
+      "subject": "Skull",
+      "path": "assets/Skull/animated/skull_animated.png",
+      "git_blob_sha": "fefa59544aa66ec617735ec5cf2f28a9366d981c"
+    },
+    {
+      "subject": "Skunk",
+      "path": "assets/Skunk/animated/skunk_animated.png",
+      "git_blob_sha": "c6cf857aed61e0de890d3e9d5c575d91100feffb"
+    },
+    {
+      "subject": "Sleeping face",
+      "path": "assets/Sleeping face/animated/sleeping_face_animated.png",
+      "git_blob_sha": "dd6a281f636cc527a45e2864bd0a2acd4797b69a"
+    },
+    {
+      "subject": "Sleepy face",
+      "path": "assets/Sleepy face/animated/sleepy_face_animated.png",
+      "git_blob_sha": "9146b4d6e28b04bdbba2231e1e6b2ab46473bebb"
+    },
+    {
+      "subject": "Slightly frowning face",
+      "path": "assets/Slightly frowning face/animated/slightly_frowning_face_animated.png",
+      "git_blob_sha": "5b729a9c4a242049ec955e1629a2fe595ad6055e"
+    },
+    {
+      "subject": "Slightly smiling face",
+      "path": "assets/Slightly smiling face/animated/slightly_smiling_face_animated.png",
+      "git_blob_sha": "1d4643eaca4c35ac35a3cd62a9e1e7e420b2b28a"
+    },
+    {
+      "subject": "Sloth",
+      "path": "assets/Sloth/animated/sloth_animated.png",
+      "git_blob_sha": "edaf72fdd4185bde3e81da5ef31d041a09c4f0c7"
+    },
+    {
+      "subject": "Small airplane",
+      "path": "assets/Small airplane/animated/small_airplane_animated.png",
+      "git_blob_sha": "bcb64defb3f88b3dccd009ba108c8a6677519f4a"
+    },
+    {
+      "subject": "Smiling cat with heart-eyes",
+      "path": "assets/Smiling cat with heart-eyes/animated/smiling_cat_with_heart-eyes_animated.png",
+      "git_blob_sha": "3551b7d96a354b5226cfb441cb42a94426497699"
+    },
+    {
+      "subject": "Smiling face with halo",
+      "path": "assets/Smiling face with halo/animated/smiling_face_with_halo_animated.png",
+      "git_blob_sha": "cc1a37d2ee3c77aa59710d84d058ba373c8a446a"
+    },
+    {
+      "subject": "Smiling face with heart-eyes",
+      "path": "assets/Smiling face with heart-eyes/animated/smiling_face_with_heart-eyes_animated.png",
+      "git_blob_sha": "923c994f922b81abd6eec4c17442a36bceb4a150"
+    },
+    {
+      "subject": "Smiling face with hearts",
+      "path": "assets/Smiling face with hearts/animated/smiling_face_with_hearts_animated.png",
+      "git_blob_sha": "300a4dfa6fbf7bfb51b8b7e5385c4238d4a749e4"
+    },
+    {
+      "subject": "Smiling face with horns",
+      "path": "assets/Smiling face with horns/animated/smiling_face_with_horns_animated.png",
+      "git_blob_sha": "ad0c1eb71ae40c5e8ba95c94ee27501c102c83fd"
+    },
+    {
+      "subject": "Smiling face with smiling eyes",
+      "path": "assets/Smiling face with smiling eyes/animated/smiling_face_with_smiling_eyes_animated.png",
+      "git_blob_sha": "1bf0df0c9fa38c5e8477d9d1f05bf8dc99a8ca1e"
+    },
+    {
+      "subject": "Smiling face with sunglasses",
+      "path": "assets/Smiling face with sunglasses/animated/smiling_face_with_sunglasses_animated.png",
+      "git_blob_sha": "d33b40eb8834349fca9bee8afb125014a3155105"
+    },
+    {
+      "subject": "Smiling face with tear",
+      "path": "assets/Smiling face with tear/animated/smiling_face_with_tear_animated.png",
+      "git_blob_sha": "8cccb9c9fe99b6d822c12c2cb03fabe60ccd3624"
+    },
+    {
+      "subject": "Smiling face",
+      "path": "assets/Smiling face/animated/smiling_face_animated.png",
+      "git_blob_sha": "5f7529af26a506656b4bf8fe9912dbd2d89b0e5e"
+    },
+    {
+      "subject": "Smirking face",
+      "path": "assets/Smirking face/animated/smirking_face_animated.png",
+      "git_blob_sha": "151b672c1601cb4808e4d62ad20425a47ee6818a"
+    },
+    {
+      "subject": "Snail",
+      "path": "assets/Snail/animated/snail_animated.png",
+      "git_blob_sha": "9ad5757682a506a5c0f1b1e9fa13f7a054636928"
+    },
+    {
+      "subject": "Snake",
+      "path": "assets/Snake/animated/snake_animated.png",
+      "git_blob_sha": "840bf7fc19251af28423a6695eb20a2dd6328b27"
+    },
+    {
+      "subject": "Sneezing face",
+      "path": "assets/Sneezing face/animated/sneezing_face_animated.png",
+      "git_blob_sha": "4d0d3436af6445c08246091731dad25c1c37e61e"
+    },
+    {
+      "subject": "Snowflake",
+      "path": "assets/Snowflake/animated/snowflake_animated.png",
+      "git_blob_sha": "fde1bff590cb4d781c556f22cbaa5bee9555fa08"
+    },
+    {
+      "subject": "Snowman without snow",
+      "path": "assets/Snowman without snow/animated/snowman_without_snow_animated.png",
+      "git_blob_sha": "122b9b945df6854287120a28be81dbec829c5b09"
+    },
+    {
+      "subject": "Snowman",
+      "path": "assets/Snowman/animated/snowman_animated.png",
+      "git_blob_sha": "794b8b01afce20991fb61c715301817878533c31"
+    },
+    {
+      "subject": "Sparkling heart",
+      "path": "assets/Sparkling heart/animated/sparkling_heart_animated.png",
+      "git_blob_sha": "98f742d587570bf783b16de48a2a7464d4a023ee"
+    },
+    {
+      "subject": "Speak-no-evil monkey",
+      "path": "assets/Speak-no-evil monkey/animated/speak-no-evil_monkey_animated.png",
+      "git_blob_sha": "fe054b3f9847e51c2f306dd806dcaee5584a5cec"
+    },
+    {
+      "subject": "Speaking head",
+      "path": "assets/Speaking head/animated/speaking_head_animated.png",
+      "git_blob_sha": "80b6a2fc48922a297b6f49d1cc4f48a3a0f1d39f"
+    },
+    {
+      "subject": "Speedboat",
+      "path": "assets/Speedboat/animated/speedboat_animated.png",
+      "git_blob_sha": "fb2bc8d5299a1524f469c344d410894c850591d1"
+    },
+    {
+      "subject": "Spider web",
+      "path": "assets/Spider web/animated/spider_web_animated.png",
+      "git_blob_sha": "3960f4446692a5e222e2c6b49b8cac75600aa580"
+    },
+    {
+      "subject": "Spider",
+      "path": "assets/Spider/animated/spider_animated.png",
+      "git_blob_sha": "d516efb39627f9df449d9e25793032822c6b5d80"
+    },
+    {
+      "subject": "Spiral calendar",
+      "path": "assets/Spiral calendar/animated/spiral_calendar_animated.png",
+      "git_blob_sha": "f2e8640ac2e4b19e50e6740bd13987d42f9accb3"
+    },
+    {
+      "subject": "Spiral shell",
+      "path": "assets/Spiral shell/animated/spiral_shell_animated.png",
+      "git_blob_sha": "d3e8fa2ad3832e0b89887baa4408d8578b5206c6"
+    },
+    {
+      "subject": "Sport utility vehicle",
+      "path": "assets/Sport utility vehicle/animated/sport_utility_vehicle_animated.png",
+      "git_blob_sha": "f022e219bbaf107f0a43a28aafb4523bc63b4030"
+    },
+    {
+      "subject": "Spouting whale",
+      "path": "assets/Spouting whale/animated/spouting_whale_animated.png",
+      "git_blob_sha": "de77e0b13d79a0c0134deb650af2673402437287"
+    },
+    {
+      "subject": "Squid",
+      "path": "assets/Squid/animated/squid_animated.png",
+      "git_blob_sha": "7cdf5e7bfe89515a8e2a248ed98c46b3331c9cc5"
+    },
+    {
+      "subject": "Squinting face with tongue",
+      "path": "assets/Squinting face with tongue/animated/squinting_face_with_tongue_animated.png",
+      "git_blob_sha": "ba7d4c239fffce64ce230a8e61ec605935f73041"
+    },
+    {
+      "subject": "Star-struck",
+      "path": "assets/Star-struck/animated/star-struck_animated.png",
+      "git_blob_sha": "3c99f291eae650cf9350a38e48ec1abd65d0bf5a"
+    },
+    {
+      "subject": "Star",
+      "path": "assets/Star/animated/star_animated.png",
+      "git_blob_sha": "3958ac18ee15ea02b63907c23d9c649a80280db0"
+    },
+    {
+      "subject": "Stopwatch",
+      "path": "assets/Stopwatch/animated/stopwatch_animated.png",
+      "git_blob_sha": "85596c322f5645da9cb6678a652c4873b524c45a"
+    },
+    {
+      "subject": "Sun behind cloud",
+      "path": "assets/Sun behind cloud/animated/sun_behind_cloud_animated.png",
+      "git_blob_sha": "bce359cb08ced625fecfbf7c8e64137215378eda"
+    },
+    {
+      "subject": "Sun behind large cloud",
+      "path": "assets/Sun behind large cloud/animated/sun_behind_large_cloud_animated.png",
+      "git_blob_sha": "b42cb6795380f29f941a321b00269c19df2aa797"
+    },
+    {
+      "subject": "Sun behind rain cloud",
+      "path": "assets/Sun behind rain cloud/animated/sun_behind_rain_cloud_animated.png",
+      "git_blob_sha": "39be6686c73919114ec5694bb7a045a4e9a972a3"
+    },
+    {
+      "subject": "Sun behind small cloud",
+      "path": "assets/Sun behind small cloud/animated/sun_behind_small_cloud_animated.png",
+      "git_blob_sha": "ca6d78f65a8c75652e25529fd643cc974fc5d2a2"
+    },
+    {
+      "subject": "Sun with face",
+      "path": "assets/Sun with face/animated/sun_with_face_animated.png",
+      "git_blob_sha": "29d980a7eed4f25ab53db9ef21f4d53f5a57f8ee"
+    },
+    {
+      "subject": "Sun",
+      "path": "assets/Sun/animated/sun_animated.png",
+      "git_blob_sha": "7d1a503ddab06d3077cf9b69326264804799b526"
+    },
+    {
+      "subject": "Suspension railway",
+      "path": "assets/Suspension railway/animated/suspension_railway_animated.png",
+      "git_blob_sha": "ec0d017e9988f03ad9576107fd0bc6b526c406b0"
+    },
+    {
+      "subject": "Swan",
+      "path": "assets/Swan/animated/swan_animated.png",
+      "git_blob_sha": "e899e40faab0146c68215fe51743c7e7036923b0"
+    },
+    {
+      "subject": "T-rex",
+      "path": "assets/T-rex/animated/t-rex_animated.png",
+      "git_blob_sha": "edf4fd19dc47b51bbd69911486537e0b9957013c"
+    },
+    {
+      "subject": "Taxi",
+      "path": "assets/Taxi/animated/taxi_animated.png",
+      "git_blob_sha": "a299ba852ac2de9e0e8293a114e7c96063b617a8"
+    },
+    {
+      "subject": "Teacup without handle",
+      "path": "assets/Teacup without handle/animated/teacup_without_handle_animated.png",
+      "git_blob_sha": "f23c9ce918a187109071319eb2e8e751b11980de"
+    },
+    {
+      "subject": "Teddy bear",
+      "path": "assets/Teddy bear/animated/teddy_bear_animated.png",
+      "git_blob_sha": "73098f50c22a7e2362a7cf2fe3481e82e1b77151"
+    },
+    {
+      "subject": "Telephone receiver",
+      "path": "assets/Telephone receiver/animated/telephone_receiver_animated.png",
+      "git_blob_sha": "f5e4a8ee13d1f06096f11d0c8591d29002064391"
+    },
+    {
+      "subject": "Ten oclock",
+      "path": "assets/Ten oclock/animated/ten_oclock_animated.png",
+      "git_blob_sha": "2a8fa709ba09c337b4f5d524a507a7f5f4fbdbfb"
+    },
+    {
+      "subject": "Ten-thirty",
+      "path": "assets/Ten-thirty/animated/ten-thirty_animated.png",
+      "git_blob_sha": "4e5dc2207cf4fdaee388b14a124024b3adc3eea1"
+    },
+    {
+      "subject": "Thinking face",
+      "path": "assets/Thinking face/animated/thinking_face_animated.png",
+      "git_blob_sha": "ae1f069531f2590ebcd8209f0b0e5cc99cbadd44"
+    },
+    {
+      "subject": "Three oclock",
+      "path": "assets/Three oclock/animated/three_oclock_animated.png",
+      "git_blob_sha": "3ad062b1b93ada5efb1365a828fa6c79a21b22a9"
+    },
+    {
+      "subject": "Three-thirty",
+      "path": "assets/Three-thirty/animated/three-thirty_animated.png",
+      "git_blob_sha": "096368e0f63104659c19b986146f9a152f29c6b4"
+    },
+    {
+      "subject": "Tiger face",
+      "path": "assets/Tiger face/animated/tiger_face_animated.png",
+      "git_blob_sha": "5bd5da6259e1fe43242baa011d867ec568d6bc75"
+    },
+    {
+      "subject": "Tiger",
+      "path": "assets/Tiger/animated/tiger_animated.png",
+      "git_blob_sha": "c798942e48ac7a8cb8ec85475779499020028ca5"
+    },
+    {
+      "subject": "Timer clock",
+      "path": "assets/Timer clock/animated/timer_clock_animated.png",
+      "git_blob_sha": "2eed6e7a79eadf6523c9ea6da04a87330cbe1fae"
+    },
+    {
+      "subject": "Tired face",
+      "path": "assets/Tired face/animated/tired_face_animated.png",
+      "git_blob_sha": "4a9a586c1f28fd595977777cd4411699061da583"
+    },
+    {
+      "subject": "Tongue",
+      "path": "assets/Tongue/animated/tongue_animated.png",
+      "git_blob_sha": "521c4fdf7101fd74ddf50d61830ac034c0555ed6"
+    },
+    {
+      "subject": "Tooth",
+      "path": "assets/Tooth/animated/tooth_animated.png",
+      "git_blob_sha": "67809d912267e81ff6cb613e4f09f469ab9b0494"
+    },
+    {
+      "subject": "Tornado",
+      "path": "assets/Tornado/animated/tornado_animated.png",
+      "git_blob_sha": "d36b42ce3c7aac239b2a84e5bd571b137a12845a"
+    },
+    {
+      "subject": "Tractor",
+      "path": "assets/Tractor/animated/tractor_animated.png",
+      "git_blob_sha": "e998f9ac7731ffc4ff68a4897d647fbfa20cc241"
+    },
+    {
+      "subject": "Tram car",
+      "path": "assets/Tram car/animated/tram_car_animated.png",
+      "git_blob_sha": "372c95e021dc6d9dfb5b8591379385a4b71e575e"
+    },
+    {
+      "subject": "Transgender flag",
+      "path": "assets/Transgender flag/animated/transgender_flag_animated.png",
+      "git_blob_sha": "fc8b5c55af8d519a53f5caf5c19187d7af57da49"
+    },
+    {
+      "subject": "Triangular flag",
+      "path": "assets/Triangular flag/animated/triangular_flag_animated.png",
+      "git_blob_sha": "3d9ebc140f67f97f902a0bd7fb10b8444c6be067"
+    },
+    {
+      "subject": "Trolleybus",
+      "path": "assets/Trolleybus/animated/trolleybus_animated.png",
+      "git_blob_sha": "11fbf8382bd38b9c05d885c19b21bc8a2e69821f"
+    },
+    {
+      "subject": "Tropical drink",
+      "path": "assets/Tropical drink/animated/tropical_drink_animated.png",
+      "git_blob_sha": "34d339734fb1bc27772e61487526887209a4911a"
+    },
+    {
+      "subject": "Tropical fish",
+      "path": "assets/Tropical fish/animated/tropical_fish_animated.png",
+      "git_blob_sha": "541adf50a58c7310e4a352e2b5a9de66667dc4e9"
+    },
+    {
+      "subject": "Tumbler glass",
+      "path": "assets/Tumbler glass/animated/tumbler_glass_animated.png",
+      "git_blob_sha": "6dcbceac895a0395c45b9bd1dcdd2a9ef6715278"
+    },
+    {
+      "subject": "Turkey",
+      "path": "assets/Turkey/animated/turkey_animated.png",
+      "git_blob_sha": "270e869ee624e28f7f8e40373cc3bb71dd9f7b67"
+    },
+    {
+      "subject": "Turtle",
+      "path": "assets/Turtle/animated/turtle_animated.png",
+      "git_blob_sha": "69340a94dd33843cb9b2a9a7e533102d2ca7e4b9"
+    },
+    {
+      "subject": "Twelve oclock",
+      "path": "assets/Twelve oclock/animated/twelve_oclock_animated.png",
+      "git_blob_sha": "ae0ed6939eaad5a866fdb7bddedf06fd51ef0e2c"
+    },
+    {
+      "subject": "Twelve-thirty",
+      "path": "assets/Twelve-thirty/animated/twelve-thirty_animated.png",
+      "git_blob_sha": "bce2ed7e77cea65c621ce1ca87f76bb69e426c04"
+    },
+    {
+      "subject": "Two hearts",
+      "path": "assets/Two hearts/animated/two_hearts_animated.png",
+      "git_blob_sha": "b6e9a15612c4b6138d4555730107ba5d38040727"
+    },
+    {
+      "subject": "Two oclock",
+      "path": "assets/Two oclock/animated/two_oclock_animated.png",
+      "git_blob_sha": "fdf748263c4b0899d867e88ded3fa6c28b4a16c8"
+    },
+    {
+      "subject": "Two-hump camel",
+      "path": "assets/Two-hump camel/animated/two-hump_camel_animated.png",
+      "git_blob_sha": "dd3001f010bcfee35b9becd74210cebd45f0eb12"
+    },
+    {
+      "subject": "Two-thirty",
+      "path": "assets/Two-thirty/animated/two-thirty_animated.png",
+      "git_blob_sha": "e95072a1c55716bf29a9b86ea4b0fabc4a3e8cf9"
+    },
+    {
+      "subject": "Umbrella with rain drops",
+      "path": "assets/Umbrella with rain drops/animated/umbrella_with_rain_drops_animated.png",
+      "git_blob_sha": "14a2f3c4d4a40d3e2c888bf17740859e551cffe0"
+    },
+    {
+      "subject": "Umbrella",
+      "path": "assets/Umbrella/animated/umbrella_animated.png",
+      "git_blob_sha": "a1377e256c6dc20ae1b1a73c3d87eda7ccfa229d"
+    },
+    {
+      "subject": "Unamused face",
+      "path": "assets/Unamused face/animated/unamused_face_animated.png",
+      "git_blob_sha": "bb04ff89f06c0de5f109272d9f65a24e010d4110"
+    },
+    {
+      "subject": "Unicorn",
+      "path": "assets/Unicorn/animated/unicorn_animated.png",
+      "git_blob_sha": "ef35a3b1f5b8e6852c535e810467ed166b059fe2"
+    },
+    {
+      "subject": "Upside-down face",
+      "path": "assets/Upside-down face/animated/upside-down_face_animated.png",
+      "git_blob_sha": "7f984f4928db79f23f914ae346399b97f9cc15aa"
+    },
+    {
+      "subject": "Watch",
+      "path": "assets/Watch/animated/watch_animated.png",
+      "git_blob_sha": "b66e3f946f98219c1afa0a51d0b2007e8ea8894d"
+    },
+    {
+      "subject": "Water buffalo",
+      "path": "assets/Water buffalo/animated/water_buffalo_animated.png",
+      "git_blob_sha": "c7f4173f9facbb92780408d4c5f68d4e39c98272"
+    },
+    {
+      "subject": "Water wave",
+      "path": "assets/Water wave/animated/water_wave_animated.png",
+      "git_blob_sha": "f968ff2e1770b841ca5e630b5e3c97f5d8fef08c"
+    },
+    {
+      "subject": "Weary cat",
+      "path": "assets/Weary cat/animated/weary_cat_animated.png",
+      "git_blob_sha": "971b8e51de27324d76c771a40476287ad6e8215f"
+    },
+    {
+      "subject": "Weary face",
+      "path": "assets/Weary face/animated/weary_face_animated.png",
+      "git_blob_sha": "f8389890e4a26fd7856bae909c5db8d194d57d4f"
+    },
+    {
+      "subject": "Whale",
+      "path": "assets/Whale/animated/whale_animated.png",
+      "git_blob_sha": "7641fa299af772750e965bd4d01be1c78201c223"
+    },
+    {
+      "subject": "White flag",
+      "path": "assets/White flag/animated/white_flag_animated.png",
+      "git_blob_sha": "4e3c6cc7d3c535826cf258c9f3e40b18630f3afa"
+    },
+    {
+      "subject": "White heart",
+      "path": "assets/White heart/animated/white_heart_animated.png",
+      "git_blob_sha": "2204865ac26d82c194e271b53b706bb38fc95a5c"
+    },
+    {
+      "subject": "Wilted flower",
+      "path": "assets/Wilted flower/animated/wilted_flower_animated.png",
+      "git_blob_sha": "205be5a8b885b03230a3cb071879abd3d839a3f4"
+    },
+    {
+      "subject": "Wind face",
+      "path": "assets/Wind face/animated/wind_face_animated.png",
+      "git_blob_sha": "63a8e2dfea505199c8172014a2b38e64b2ac3530"
+    },
+    {
+      "subject": "Wing",
+      "path": "assets/Wing/animated/wing_animated.png",
+      "git_blob_sha": "77aeadef4a1bbd72a02f40cd9449707768d0aae2"
+    },
+    {
+      "subject": "Winking face with tongue",
+      "path": "assets/Winking face with tongue/animated/winking_face_with_tongue_animated.png",
+      "git_blob_sha": "df769d1559278ad3a5d0aafc4592fa81649bec0a"
+    },
+    {
+      "subject": "Winking face",
+      "path": "assets/Winking face/animated/winking_face_animated.png",
+      "git_blob_sha": "3c823e2264fdfb372cb04aa01c3c957801a7a7e1"
+    },
+    {
+      "subject": "Wolf",
+      "path": "assets/Wolf/animated/wolf_animated.png",
+      "git_blob_sha": "0b8a625cf4f8377edce017575173005b4d8ced16"
+    },
+    {
+      "subject": "Woman genie",
+      "path": "assets/Woman genie/animated/woman_genie_animated.png",
+      "git_blob_sha": "55a5624578ec31e5b573c125da00ee10c4315e85"
+    },
+    {
+      "subject": "Woman zombie",
+      "path": "assets/Woman zombie/animated/woman_zombie_animated.png",
+      "git_blob_sha": "17864879a8fde564555f6547404ad9f162043fcf"
+    },
+    {
+      "subject": "Wood",
+      "path": "assets/Wood/animated/wood_animated.png",
+      "git_blob_sha": "d6ae26c71a2fca767d48785183d0f0b285fe182d"
+    },
+    {
+      "subject": "Woozy face",
+      "path": "assets/Woozy face/animated/woozy_face_animated.png",
+      "git_blob_sha": "15a560b6759dd09ea8a96677cae60aa1b1fe7a34"
+    },
+    {
+      "subject": "Worm",
+      "path": "assets/Worm/animated/worm_animated.png",
+      "git_blob_sha": "870c6fbd9693cc93f9500cbe9c83906ced8e004e"
+    },
+    {
+      "subject": "Worried face",
+      "path": "assets/Worried face/animated/worried_face_animated.png",
+      "git_blob_sha": "de8174cefc59e4316dc9e9603d67d3c0c6edf1ae"
+    },
+    {
+      "subject": "Yawning face",
+      "path": "assets/Yawning face/animated/yawning_face_animated.png",
+      "git_blob_sha": "1d8e7d47dbd7dc10db8d9234ef2dd51ff26bcd13"
+    },
+    {
+      "subject": "Yellow heart",
+      "path": "assets/Yellow heart/animated/yellow_heart_animated.png",
+      "git_blob_sha": "1d8a92b666f4f6312a87e09f4691fd0ec8f906f2"
+    },
+    {
+      "subject": "Zany face",
+      "path": "assets/Zany face/animated/zany_face_animated.png",
+      "git_blob_sha": "1de5050970ad079aa73d0d9cb03672126232d0f1"
+    },
+    {
+      "subject": "Zebra",
+      "path": "assets/Zebra/animated/zebra_animated.png",
+      "git_blob_sha": "6653eeffe4ff35a43665b8f4fbd93c429a419af8"
+    },
+    {
+      "subject": "Zipper-mouth face",
+      "path": "assets/Zipper-mouth face/animated/zipper-mouth_face_animated.png",
+      "git_blob_sha": "a6aa7487183a41624a92d52a6f669fc9ec1b8c92"
+    },
+    {
+      "subject": "Zzz",
+      "path": "assets/Zzz/animated/zzz_animated.png",
+      "git_blob_sha": "3726e01d75b98f151fb43a478566d8ea85d941bc"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+# Animated asset sources
+- useAnimations clock: https://github.com/useAnimations/react-useanimations/blob/main/icons/clock.json , MIT; licence in useanimations/LICENSE. Clock color adjusted to cream during PNG export. No account used.
+- lucide-animated clock React source: https://github.com/pqoqubbw/icons/blob/main/icons/clock.tsx , MIT; licence in lucide-animated/LICENSE. Downloaded for evaluation, NOT converted/rendered yet. This is React/Motion code, not Lottie JSON. No account used.
+- Solar system, Fazanash UI UX: https://lottiefiles.com/free-animation/solar-system-DLgxWW6a3f . Lottie Simple License: https://lottiefiles.com/page/license . Public dotLottie downloaded from the asset URL recorded in lottiefiles/provenance.json. No account/login. Rendered as an illustrative orbit icon, not an astronomical scale diagram. Licence retained; derivatives remain subject to that licence.
+- CPU decoder: rlottie-python 1.3.8 package reports LGPL-2.1; bundled rlottie is also LGPL-2.1. Used dynamically as an installed render dependency, not vendored. No binary copied into the repo. Review dependency licensing before distributing an application/binary; rendered previews are the present output.
+
+Selection is opt-in from reviewed local animated assets; default remains Phosphor fill/duotone. Avoid mixing outline animation and fill icons without a coherent art direction. Only one MIT clock + one LottieFiles orbit animation tested. No broad catalogue scraping, account, payment or key.
+
+Additional real MIT Lottie JSON from useAnimations/react-useanimations/icons/: sun.json, rotateCcw.json, alertTriangle.json, checkCircle.json. All use native downloaded path animation in the all-Lottie overlay, recolored yellow with existing alpha preserved. Same MIT licence retained. The tested all-Lottie overlay uses these plus clock.json, not transform-animated SVG replacements.

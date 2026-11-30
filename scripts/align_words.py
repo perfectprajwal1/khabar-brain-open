@@ -5,7 +5,7 @@ Runs faster-whisper (MIT) with word timestamps on the voice, then maps each SCRI
 alignment on character similarity, and interpolates the words that found no match. Caption text always stays the script text.
 Fallback: if the heard word count is not within 25 percent of the script, or fewer than 45 percent of script words match,
 OUT.json is the unchanged estimate and the report says method=estimate (flagged). Whisper's Nepali spelling is poor; only its timing is used."""
-import json, sys, difflib, re, subprocess
+import os, json, sys, difflib, re, subprocess
 from pathlib import Path
 
 voice, inp, outp = sys.argv[1:4]
@@ -24,10 +24,11 @@ def fallback(why):
 
 try:
     from faster_whisper import WhisperModel
-    seg, _ = WhisperModel(model, device='cpu', compute_type='int8').transcribe(voice, language='ne', word_timestamps=True, beam_size=5)
+    seg, _ = WhisperModel(model, device='cpu', compute_type='int8').transcribe(voice, language=os.environ.get('KB_LANG', 'en'), word_timestamps=True, beam_size=5)
     heard = [(w.word.strip(), w.start, w.end) for s in seg for w in s.words if w.word.strip()]
 except Exception as e:
-    fallback('faster-whisper failed: ' + type(e).__name__)
+    import traceback; traceback.print_exc()
+    fallback('faster-whisper failed: ' + type(e).__name__ + ': ' + str(e)[:200])
 rep['heard_words'] = len(heard)
 n, m = len(est), len(heard)
 if m == 0 or abs(m - n) > 0.25 * n:
