@@ -70,7 +70,14 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check pillow==12.3.0 faster-whisper==1.2.1 numpy==2.2.6 onnxruntime==1.23.2 av==17.1.0 tokenizers==0.23.3 ctranslate2==4.9.1
           sudo apt-get update && sudo apt-get install -y fonts-noto-color-emoji libraqm0
-          python scripts/align_words.py parts/voice.mp3 parts/words.json parts/words_aligned.json || cp parts/words.json parts/words_aligned.json
+          # One alignment per voice: reuse the top run's verified whisper alignment when it
+          # exists (pops, captions and icons then share one timing). Re-roll whisper only when
+          # the top fell back to estimated timing or the file is missing (old artifacts).
+          if python3 -c "import json;rep=json.load(open('parts/align_report.json'));wa=json.load(open('parts/words_aligned.json'));assert rep.get('method')=='whisper' and isinstance(wa,list) and wa and 'start' in wa[0]" 2>/dev/null; then
+            echo "reusing the top's verified whisper alignment (one timing for pops, captions, icons)"
+          else
+            python scripts/align_words.py parts/voice.mp3 parts/words.json parts/words_aligned.json || cp parts/words.json parts/words_aligned.json
+          fi
           python scripts/retime_icons.py parts/words.json parts/words_aligned.json parts/icons.json
           python scripts/compose_split.py parts/top-with-stock.mp4 kaggle_out/lipsync.mp4 parts/voice.mp3 "-" draft_reel.mp4 --words parts/words_aligned.json
       - name: Gate the joined reel
