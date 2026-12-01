@@ -35,8 +35,12 @@ def apply_auto_text(timeline):
   if line:lines.append(line)
   if reason or len(lines)>(7 if role=='hook' else 3):report.append(dict(scene_id=scene['id'],role=role,selected=False,reason=reason or 'too many lines'));continue
   start=scene['at_s'];end=scene.get('end_s',next((s['at_s'] for s in scenes if s['at_s']>start),timeline['duration_s']))
-  in_scene=[w for w in words if start<=w['start_s']<end]
-  flat=[(t,w['start_s']) for w in in_scene for t in tokens(w['text'])]
+  # Hook: match from the scene start through the rest of the voice. A tight line boundary can put the
+  # hook's last word a few ms into the next scene's window (whisper snaps neighbours to one timestamp),
+  # which wrongly excluded it and forced the flat-card fallback (tsunami reel 2026-12-01).
+  # Other roles keep the strict scene window.
+  pool=[w for w in words if w['start_s']>=start] if role=='hook' else [w for w in words if start<=w['start_s']<end]
+  flat=[(t,w['start_s']) for w in pool for t in tokens(w['text'])]
   matches=[i for i in range(len(flat)-len(wanted)+1) if [t for t,_ in flat[i:i+len(wanted)]]==wanted]
   if len(matches)!=1:report.append(dict(scene_id=scene['id'],role=role,selected=False,reason='missing or ambiguous exact aligned-word timing'));continue
   onsets=[round(flat[matches[0]+i][1]-start,3) for i in range(len(wanted))]
@@ -44,8 +48,17 @@ def apply_auto_text(timeline):
   # Hook words pop at their spoken onsets, so a long hook needs no absolute onset cap,
   # only the settled reading hold at the end; other roles keep the 5s cap.
   required_hold=.4 if role=='hook' else .55
+  if role=='hook':
+   # A hook's last word may spill a beat past the cut; nudge its pop one frame inside the scene
+   # (inaudible, still spoken at that moment) instead of losing the whole opening. Over 0.3s of
+   # spill means the line truly does not fit its scene: keep the fallback.
+   spill=onsets[-1]-(end-start-1/timeline.get('fps',30))
+   if 0<spill<=0.3:onsets[-1]=round(end-start-1/timeline.get('fps',30),3)
+   elif spill>0.3:report.append(dict(scene_id=scene['id'],role=role,selected=False,reason='last word spills %.2fs past the scene cut'%spill));continue
   late=False if role=='hook' else onsets[-1]>5
-  if late or end-start-onsets[-1]+1/timeline.get('fps',30)<required_hold:
+  # Hook pops need no minimum settled hold (the spill clamp above already keeps the last word
+  # one frame inside the scene); other roles keep their reading-hold rule.
+  if late or (role!='hook' and end-start-onsets[-1]+1/timeline.get('fps',30)<required_hold):
    if role=='final' and onsets[-1]<=5 and scene is scenes[-1]:
     # Add a silent final reading hold, never compress or invent spoken timing.
     extra=round(max(0,.55-(end-start-onsets[-1])),3)
