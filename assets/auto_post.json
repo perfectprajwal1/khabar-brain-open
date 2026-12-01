@@ -1,11 +1,11 @@
 {
-  "enabled": false,
+  "enabled": true,
   "max_posts_per_day": 3,
-  "caption": "AI voiceover \u2022 fictional dialogue",
+  "caption": "AI voiceover • fictional dialogue",
   "ai_label": "off",
   "channels": [
     "tiktok"
   ],
-  "note": "PAUSED 2026-12-01 by task agent on pk's order via main: hold reel 2 (flat-card opening + garbled hook text), rebuild with the opening and hook fixes, re-enable when the fixed reel is ready. Set back to true to resume.",
+  "note": "RE-ENABLED 2026-12-01: fixed tsunami reel verified (volcano-style opening, clean hook, gates pass, join run 46642802547). Pause commit dd1c176 held reel 2 per pk via main.",
   "max_story_attempts_per_day": 4
 }
