@@ -40,4 +40,8 @@ class TrendHooks(unittest.TestCase):
   t=dict(auto_text=True,duration_s=5,fps=30,word_times=words,scenes=[dict(id='s0',title='Why do onions make you cry?',narration='Why do onions make you cry?',at_s=0,end_s=2.216)])
   self.assertIn('typography',apply_auto_text(t)['scenes'][0])
   t['scenes'][0].pop('typography');t['scenes'][0]['end_s']=1.9
+  # New hook contract (pk 2026-12-01 'I need opening same as volcano'): a hook whose last word lands
+  # inside the cut always pops; no minimum settled hold. Only a real spill past the cut falls back.
+  self.assertIn('typography',apply_auto_text(t)['scenes'][0])
+  t['scenes'][0].pop('typography');t['scenes'][0]['end_s']=1.5
   self.assertNotIn('typography',apply_auto_text(t)['scenes'][0])
