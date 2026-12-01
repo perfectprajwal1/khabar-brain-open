@@ -91,12 +91,25 @@ def _short(text, maxw=11):
     # Viral rule 1.3: a hook never explains. Cut the lead clause before "because"; the body line keeps the full quote.
     text = re.split(r'\s+because\b', text, maxsplit=1)[0]
     words = text.split()
+
+    def _no_dangling_paren(ws):
+        # Never end a slice inside an open parenthesis: the cut word would read as garbled text
+        # (tsunami hook 2026-12-01 ended "...(like normal."). Drop from the dangling '(' onward;
+        # the words before it stay verbatim and the sentence still ends clean.
+        out, depth = [], 0
+        for w in ws:
+            depth += w.count('(') - w.count(')')
+            if depth > 0:
+                break
+            out.append(w)
+        return out
+
     if len(words) <= maxw:
-        return text.rstrip('.')
+        return ' '.join(_no_dangling_paren(words)).rstrip('.')
     for i, w in enumerate(words[:maxw + 4]):
         if w.endswith((',', ';')) and i >= 4:
-            return ' '.join(words[:i + 1]).rstrip(',;')
-    return ' '.join(words[:maxw])
+            return ' '.join(_no_dangling_paren(words[:i + 1])).rstrip(',;')
+    return ' '.join(_no_dangling_paren(words[:maxw]))
 
 
 def compose(research, max_body=5):
