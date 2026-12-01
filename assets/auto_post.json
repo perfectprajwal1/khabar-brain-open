@@ -1,11 +1,11 @@
 {
-  "enabled": true,
+  "enabled": false,
   "max_posts_per_day": 3,
-  "caption": "AI voiceover • fictional dialogue",
+  "caption": "AI voiceover \u2022 fictional dialogue",
   "ai_label": "off",
   "channels": [
     "tiktok"
   ],
-  "note": "pk 2026-11-30 3:15 AM: 'Everything should be auto'. To stop all automatic upload say 'stop auto': set enabled to false (the chain still builds reels, nothing is uploaded). max_story_attempts_per_day caps automatic retries after a failed reel (no gate is loosened).",
+  "note": "PAUSED 2026-12-01 by task agent on pk's order via main: hold reel 2 (flat-card opening + garbled hook text), rebuild with the opening and hook fixes, re-enable when the fixed reel is ready. Set back to true to resume.",
   "max_story_attempts_per_day": 4
 }
