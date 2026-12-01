@@ -21,7 +21,9 @@ def apply_auto_text(timeline):
   # pk 2026-11-29 (his TikTok hook reference): the hook ALWAYS pops word by word, digits included.
   # The number/safety protection still governs key/surprise/final candidates.
   elif role!='hook' and (intent in ('number','safety','source','comparison') or scene.get('kind') in ('metric','compare','source') or re.search(r'\d|\b(five|mile|safe|warning|never|always)\b',title,re.I)):reason='protected number, safety, source or comparison keeps its explanatory visual'
-  elif not wanted or len(wanted)>(14 if role=='hook' else 8) or len(title)>(110 if role=='hook' else 62):reason='text exceeds readable short-phrase budget'
+  # Hook budget is wider (pk 2026-12-01: 'I need opening same as volcano'): a long spoken hook still pops
+  # word by word over the stock clip; the renderer shrinks the type when there are more than 5 lines.
+  elif not wanted or len(wanted)>(24 if role=='hook' else 8) or len(title)>(140 if role=='hook' else 62):reason='text exceeds readable short-phrase budget'
   elif not any(heard[i:i+len(wanted)]==wanted for i in range(len(heard)-len(wanted)+1)):reason='title is not an exact spoken phrase; no automatic rewrite'
   if reason:report.append(dict(scene_id=scene['id'],role=role,selected=False,reason=reason));continue
   # Greedy intact-word wrapping, never truncate.
@@ -31,7 +33,7 @@ def apply_auto_text(timeline):
    if len((line+' '+word).strip())>18:lines.append(line);line=word
    else:line=(line+' '+word).strip()
   if line:lines.append(line)
-  if reason or len(lines)>(5 if role=='hook' else 3):report.append(dict(scene_id=scene['id'],role=role,selected=False,reason=reason or 'too many lines'));continue
+  if reason or len(lines)>(7 if role=='hook' else 3):report.append(dict(scene_id=scene['id'],role=role,selected=False,reason=reason or 'too many lines'));continue
   start=scene['at_s'];end=scene.get('end_s',next((s['at_s'] for s in scenes if s['at_s']>start),timeline['duration_s']))
   in_scene=[w for w in words if start<=w['start_s']<end]
   flat=[(t,w['start_s']) for w in in_scene for t in tokens(w['text'])]
@@ -39,8 +41,11 @@ def apply_auto_text(timeline):
   if len(matches)!=1:report.append(dict(scene_id=scene['id'],role=role,selected=False,reason='missing or ambiguous exact aligned-word timing'));continue
   onsets=[round(flat[matches[0]+i][1]-start,3) for i in range(len(wanted))]
   # A short opening can settle in 0.4s; the ending gets a full 0.55s hold.
+  # Hook words pop at their spoken onsets, so a long hook needs no absolute onset cap,
+  # only the settled reading hold at the end; other roles keep the 5s cap.
   required_hold=.4 if role=='hook' else .55
-  if onsets[-1]>(7 if role=='hook' else 5) or end-start-onsets[-1]+1/timeline.get('fps',30)<required_hold:
+  late=False if role=='hook' else onsets[-1]>5
+  if late or end-start-onsets[-1]+1/timeline.get('fps',30)<required_hold:
    if role=='final' and onsets[-1]<=5 and scene is scenes[-1]:
     # Add a silent final reading hold, never compress or invent spoken timing.
     extra=round(max(0,.55-(end-start-onsets[-1])),3)

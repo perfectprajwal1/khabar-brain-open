@@ -6,8 +6,10 @@ export const KineticText:React.FC<{spec:TypographySpec}> = ({spec}) => {
  const frame=useCurrentFrame();const {fps}=useVideoConfig();
  if(spec.effect==='dance') {
   let index=0;
+  // More than 5 wrapped lines (a long spoken hook) shrink so the stack always fits the panel.
+  const shrink=spec.lines.length>5?5/spec.lines.length:1;
   return <div style={{width:900,display:'flex',flexDirection:'column',alignItems:'center',gap:4,fontFamily:'Arial, sans-serif',fontWeight:900,lineHeight:1.02,textAlign:'center'}}>
-   {spec.lines.map((line,i)=><div key={i} style={{display:'flex',justifyContent:'center',gap:26,fontSize:line.length>15?78:line.length>10?96:124,whiteSpace:'nowrap'}}>
+   {spec.lines.map((line,i)=><div key={i} style={{display:'flex',justifyContent:'center',gap:26*shrink,fontSize:(line.length>15?78:line.length>10?96:124)*shrink,whiteSpace:'nowrap'}}>
     {line.split(/\s+/).map((word,j)=>{
      const n=index++;const onset=spec.word_at_s?.[n]??n*.13;const f=frame-Math.round(onset*fps);const t=Math.max(0,f/fps);
      // Hidden before its spoken onset: each word pops in when the voice says it and
