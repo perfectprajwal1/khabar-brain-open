@@ -38,8 +38,9 @@
     {
       "source_run": "46829514799",
       "at": "2026-12-02T13:05:22.216574+05:45",
-      "status": "attempting",
-      "video_url": "https://perfectprajwal1.github.io/khabar-brain-open/run-46829514799.mp4"
+      "status": "posted",
+      "video_url": "https://perfectprajwal1.github.io/khabar-brain-open/run-46829514799.mp4",
+      "post_id": "6b0fc6b9daec19e797fa539c"
     }
   ]
 }
