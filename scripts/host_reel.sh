@@ -14,8 +14,12 @@ cp "$REEL" "$WORK/run-$RUN.mp4"
 cd "$WORK"
 git config user.name khabar-brain-bot; git config user.email noreply@example.com
 git add -- "run-$RUN.mp4"
-git commit -q -m "Finished reel from run $RUN"
-git push -q origin reels
+if git diff --cached --quiet; then
+  echo "reel already on the reels branch (an earlier attempt committed it); checking it is live"
+else
+  git commit -q -m "Finished reel from run $RUN"
+  git push -q origin reels
+fi
 rm -f "$KEYF"
 URL="https://perfectprajwal1.github.io/khabar-brain-open/run-$RUN.mp4"
 for i in $(seq 1 40); do
