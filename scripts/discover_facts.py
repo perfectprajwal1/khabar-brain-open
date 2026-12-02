@@ -316,7 +316,7 @@ def discover(outdir, maxn=6, apply=False):
             have = {s.get('url') for s in c.get('sources', [])}
             for u in ok_ext:
                 if u not in have:
-                    c.setdefault('sources', []).append({'org': '', 'url': u})
+                    c.setdefault('sources', []).append({'org': urllib.parse.urlparse(u).netloc.replace('www.', ''), 'url': u})
         P = extract_quotes(cand, pages)
         if P:
             rejected.append({'id': cand.get('id'), 'stage': 'extraction', 'reasons': P})
