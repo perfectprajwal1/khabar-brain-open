@@ -57,6 +57,11 @@ Reply ONLY JSON: {{"sources":[{{"url":"...","quotes":["..."]}}],"claims":[{{"id"
 
 MAX_PAGES_PER_CAND = 6
 EXCERPT_CHARS = 3500
+# external domains accepted from Wikipedia reference links (bot-friendly, strong sources)
+EXT_DOMAINS = ('livescience.com', 'smithsonianmag.com', 'scientificamerican.com', 'nationalgeographic.com',
+               'bbc.com', 'bbc.co.uk', 'nature.com', 'science.org', 'nasa.gov', 'noaa.gov', 'usgs.gov',
+               'sciencedaily.com', 'phys.org', 'earthsky.org')
+_RESOLVED = {}
 
 
 GENERIC = {'than', 'then', 'that', 'this', 'with', 'from', 'longer', 'shorter', 'bigger', 'smaller',
@@ -80,7 +85,31 @@ def wiki_url(title):
 
 def _wiki_extract(title):
     d = json.loads(sourcepack.get(wiki_url(title)))
-    return re.sub(r'\s+', ' ', ' '.join(p.get('extract', '') for p in d.get('query', {}).get('pages', {}).values()))
+    text = re.sub(r'\s+', ' ', ' '.join(p.get('extract', '') for p in d.get('query', {}).get('pages', {}).values()))
+    pages = d.get('query', {}).get('pages', {})
+    for pg in pages.values():
+        if pg.get('extract'):
+            _RESOLVED[title] = pg.get('title', title)
+    return text
+
+
+def wiki_extlinks(title):
+    """Real external reference URLs of the resolved Wikipedia article, filtered to strong
+    bot-friendly domains. Unlike model-invented URLs, these exist by construction."""
+    title = _RESOLVED.get(title, title)
+    url = ('https://en.wikipedia.org/w/api.php?action=query&prop=extlinks&ellimit=200&format=json&titles='
+           + urllib.parse.quote(title))
+    try:
+        d = json.loads(sourcepack.get(url))
+    except Exception:
+        return []
+    out = []
+    for pg in d.get('query', {}).get('pages', {}).values():
+        for l in pg.get('extlinks', []):
+            u = l.get('*', '')
+            if u.startswith('https://') and any(dom in u for dom in EXT_DOMAINS):
+                out.append(u)
+    return list(dict.fromkeys(out))[:4]
 
 
 def fetch(url):
@@ -270,6 +299,18 @@ def discover(outdir, maxn=6, apply=False):
                 if m:
                     s['url'] = wiki_url(urllib.parse.unquote(m.group(1)).replace('_', ' '))
         pages = fetch_pages(cand)
+        wt = (cand.get('wiki_title') or '').strip()
+        if wt:
+            for u in wiki_extlinks(wt):
+                if u not in pages:
+                    try:
+                        pages[u] = {'status': 'ok', 'text': fetch(u)}
+                    except Exception as exc:
+                        pages[u] = {'status': type(exc).__name__ + ': ' + str(exc)[:80], 'text': ''}
+            ok_refs = [u for u in pages if 'wikipedia.org' not in u and pages[u]['status'] == 'ok' and len(pages[u]['text']) > 400]
+            for u in ok_refs:
+                if all(s2.get('url') != u for s2 in cand.get('sources', [])):
+                    cand.setdefault('sources', []).append({'org': urllib.parse.urlparse(u).netloc.replace('www.', ''), 'url': u})
         ok_ext = [u for u, pg in pages.items() if pg['status'] == 'ok' and len(pg['text']) > 400 and 'wikipedia.org' not in u]
         for c in cand.get('claims', []):
             have = {s.get('url') for s in c.get('sources', [])}
