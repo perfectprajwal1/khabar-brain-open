@@ -48,8 +48,8 @@ if not any(fid in admitted_ids for _,fid in ranked):
   log.append({'topic':'discovery','status':'error','reasons':[type(exc).__name__+': '+str(exc)[:200]]})
 checkpoints=Checkpoints(out/"requests")
 def fetch(url):
- p=sourcepack.T();p.feed(checkpoints.run("source:"+url,lambda:sourcepack.get(url)))
- return re.sub(r'\s+',' ',' '.join(sourcepack.norm(x) for x in ''.join(p.o).split('\n') if len(sourcepack.norm(x))>25))
+ raw=checkpoints.run("source:"+url,lambda:sourcepack.get(url))
+ return sourcepack.page_text_from_raw(url,raw)
 def check(f):
  report=evaluate(f,fetch)
  (out/('evidence-'+f['id']+'.json')).write_text(json.dumps(report,indent=2))

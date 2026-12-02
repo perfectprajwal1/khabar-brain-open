@@ -80,8 +80,7 @@ if FACT_ID:
             raw = sourcepack.get(s['url'])
         except Exception as exc:
             raise Stop('UNVERIFIED fact %s: source fetch failed for %s (%s); no model request made.' % (FACT_ID, s['url'], type(exc).__name__))
-        t = sourcepack.T(); t.feed(raw)
-        txt = _re.sub(r'\s+', ' ', ' '.join(sourcepack.norm(x) for x in ''.join(t.o).split('\n') if len(sourcepack.norm(x)) > 25))
+        txt = sourcepack.page_text_from_raw(s['url'], raw)
         pg[s['url']] = {'status': 'ok', 'text': txt}; pages.append({'publisher': s['org'], 'url': s['url'], 'text': txt})
     for c in F['claims']:      # every claim must pass the strict fact rules against the live pages, before any model request
         E, W = fact_rules.check_fact({'topic': F['topic'], 'claim': c['text'], 'sources': c['sources']}, pg)

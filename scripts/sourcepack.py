@@ -33,6 +33,18 @@ def get(url):
         return r.read().decode('utf-8', 'replace')
 
 
+def page_text_from_raw(url, raw, min_line=25):
+    """Raw response body -> readable page text. Wikipedia API URLs return JSON, not HTML:
+    parse the extract so quotes with non-ASCII characters or double quotes match verbatim
+    (the old HTML-only path left JSON escapes like \\u2044 and \\" in the text, and every
+    pack quote containing those characters failed the live verbatim check)."""
+    if 'wikipedia.org/w/api.php' in url:
+        d = json.loads(raw)
+        return re.sub(r'\s+', ' ', ' '.join(p.get('extract', '') for p in d.get('query', {}).get('pages', {}).values())).strip()
+    p = T(); p.feed(raw)
+    return re.sub(r'\s+', ' ', ' '.join(norm(x) for x in ''.join(p.o).split('\n') if len(norm(x)) > min_line))
+
+
 def fetch_topic(entry):
     out = []
     for s in entry['sources']:

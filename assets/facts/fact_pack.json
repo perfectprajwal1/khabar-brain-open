@@ -4607,7 +4607,20 @@
    "do_not_state": [
     "an exact collision date - estimates range from about 40 to 50 million years ago",
     "that the collision is finished - India is still pushing into Asia"
-   ]
+   ],
+   "official_ledger": {
+    "publisher": "USGS",
+    "url": "https://pubs.usgs.gov/gip/dynamic/himalaya.html",
+    "quotes": [
+     "This immense mountain range began to form between 40 and 50 million years ago, when two large landmasses, India and Eurasia, driven by plate movement, collided.",
+     "About 225 million years ago, India was a large island still situated off the Australian coast, and a vast ocean (called Tethys Sea) separated India from the Asian continent.",
+     "When India rammed into Asia about 40 to 50 million years ago, its northward advance slowed by about half.",
+     "The collision and associated decrease in the rate of plate movement are interpreted to mark the beginning of the rapid uplift of the Himalayas.",
+     "The Himalayas continue to rise more than 1 cm a year",
+     "In just 50 million years, peaks such as Mt. Everest have risen to heights of more than 9 km.",
+     "The impinging of the two landmasses has yet to end."
+    ]
+   }
   },
   {
    "id": "bengal-tiger-india",
