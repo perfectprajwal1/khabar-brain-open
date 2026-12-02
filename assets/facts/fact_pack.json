@@ -4464,6 +4464,170 @@
     "that it crosses several countries - it stays in China"
    ],
    "note": "Added 2026-12-02 to grow the topic pool. Every source page fetched live and every quote verified verbatim at addition time; same pack audit and live evidence rules as all pack facts."
+  },
+  {
+   "id": "bhutan-unclimbed-mountain",
+   "topic": "the world's highest unclimbed mountain",
+   "claim": "The highest unclimbed mountain on Earth stands in Bhutan.",
+   "category": "earth",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Gangkhar+Puensum",
+     "quotes": [
+      "is the highest mountain in Bhutan and the highest unclimbed mountain in the world, with an elevation of 7,570 metres"
+     ]
+    },
+    {
+     "org": "Guinness World Records",
+     "url": "https://www.guinnessworldrecords.com/world-records/71549-tallest-mountain-unclimbed",
+     "quotes": [
+      "At 7,570 m (24,835 ft), Kangkar Pünzum in Bhutan is ranked as the world's 40th highest peak, and the highest mountain yet to be climbed."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "Its name honors three spirit brothers.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Gangkhar+Puensum",
+       "quotes": [
+        "In the Dzongkha language, its name means \"White Peak of the Three Spiritual Brothers\"."
+       ]
+      },
+      {
+       "org": "MyBhutan",
+       "url": "https://www.mybhutan.com/explorer/attractions/gangkhar-puensum",
+       "quotes": [
+        "Gangkhar Puensum, as a great mountain, is held to be home to three spirits; its name translates literally as “Mountain of the Three Brothers” in Dzongkha, the local tongue."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Climbing it is banned - all mountaineering is outlawed in Bhutan.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Gangkhar+Puensum",
+       "quotes": [
+        "In 1994, Bhutan banned the climbing of peaks over 6,000 metres (20,000 ft) and since 2003, all mountaineering has been banned in Bhutan."
+       ]
+      },
+      {
+       "org": "Guinness World Records",
+       "url": "https://www.guinnessworldrecords.com/world-records/71549-tallest-mountain-unclimbed",
+       "quotes": [
+        "Since 2003, all climbing in Bhutan has been outlawed – for religious reasons – so it could remain unclimbed for many years to come."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "that nobody ever tried to climb it - four expeditions failed in 1985 and 1986 before the ban",
+    "the exact elevation beyond the official figure - maps disagree"
+   ]
+  },
+  {
+   "id": "india-plate-collision",
+   "topic": "India's collision with Asia",
+   "claim": "The Himalayas rose when India rammed into Asia.",
+   "category": "earth",
+   "sources": [
+    {
+     "org": "USGS",
+     "url": "https://pubs.usgs.gov/gip/dynamic/himalaya.html",
+     "quotes": [
+      "The collision and associated decrease in the rate of plate movement are interpreted to mark the beginning of the rapid uplift of the Himalayas."
+     ]
+    },
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Himalayas",
+     "quotes": [
+      "The Himalayas were uplifted after the collision of the Indian tectonic plate with the Eurasian plate"
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "The crash slowed India's northward advance by about half.",
+     "sources": [
+      {
+       "org": "USGS",
+       "url": "https://pubs.usgs.gov/gip/dynamic/himalaya.html",
+       "quotes": [
+        "When India rammed into Asia about 40 to 50 million years ago, its northward advance slowed by about half."
+       ]
+      },
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Himalayas",
+       "quotes": [
+        "plate velocity that exceeds any modern example. This velocity considerably slowed to ca. 5 cm/yr following the collision, yet India continued to protrude into Asia for more than 2000 km."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "an exact collision date - estimates range from about 40 to 50 million years ago",
+    "that the collision is finished - India is still pushing into Asia"
+   ]
+  },
+  {
+   "id": "bengal-tiger-india",
+   "topic": "Bengal tigers",
+   "claim": "Tigers are the largest members of the cat family.",
+   "category": "nature",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Bengal+tiger",
+     "quotes": [
+      "It ranks among the largest of wild cats."
+     ]
+    },
+    {
+     "org": "National Geographic",
+     "url": "https://www.nationalgeographic.com/animals/mammals/facts/bengal-tiger",
+     "quotes": [
+      "Tigers are the largest members of the cat family and are renowned for their power and strength."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "Hunting and forest destruction have slashed their numbers.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Bengal+tiger",
+       "quotes": [
+        "It is threatened by poaching, habitat loss and habitat fragmentation."
+       ]
+      },
+      {
+       "org": "National Geographic",
+       "url": "https://www.nationalgeographic.com/animals/mammals/facts/bengal-tiger",
+       "quotes": [
+        "Over the last 100 years, hunting and forest destruction have reduced tiger populations from hundreds of thousands of animals to perhaps fewer than 2,500."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "exact current population figures - surveys differ and dates vary",
+    "that Bengal tigers live only in India - they also range across Nepal, Bhutan, Bangladesh and southwest China"
+   ]
   }
  ],
  "lang": "en"
