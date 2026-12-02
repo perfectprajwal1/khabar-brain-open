@@ -46,11 +46,13 @@ def numbers(text):
     return {x.replace(',', '') for x in out}
 
 
-STRONG_HOSTS={'wikipedia.org','nasa.gov','esa.int','noaa.gov','usgs.gov','nih.gov','si.edu','smithsonianmag.com','scientificamerican.com','nature.com','livescience.com','space.com','nationalgeographic.com','bbc.com','bbc.co.uk','sciencefocus.com','discovermagazine.com','clevelandclinic.org','poison.org','seattleaquarium.org','nwf.org'}
+STRONG_HOSTS={'wikipedia.org','nasa.gov','esa.int','noaa.gov','usgs.gov','nih.gov','si.edu','smithsonianmag.com','scientificamerican.com','nature.com','livescience.com','space.com','nationalgeographic.com','bbc.com','bbc.co.uk','sciencefocus.com','discovermagazine.com','clevelandclinic.org','poison.org','seattleaquarium.org','nwf.org','unesco.org','ntb.gov.np'}
 def strong_source(url):
     h=host(url)
     return any(h==d or h.endswith('.'+d) for d in STRONG_HOSTS) or h.endswith('.edu') or h.endswith('.gov')
-OFFICIAL_SINGLE_HOSTS=('nasa.gov','usgs.gov','noaa.gov')
+OFFICIAL_SINGLE_HOSTS=('nasa.gov','usgs.gov','noaa.gov','whc.unesco.org','ntb.gov.np','nationalzoo.si.edu')
+# whc.unesco.org (heritage niche), ntb.gov.np (Nepal tourism) and nationalzoo.si.edu (animals):
+# pk approved all three 2026-12-02 under the same one-official-page rule as USGS (relayed by main).
 def single_official(srcs):
     """A claim whose ONLY source is one official .gov page may stand on that one page: nasa.gov (space niche, pk 2026-11-27) and usgs.gov (earth niche, pk picked it 2026-11-28 under the same one-official-page rule). Quote verbatim, number and scope checks still apply."""
     if len(srcs)!=1:return False

@@ -4288,6 +4288,18 @@
       "badge_icon": "lightning"
      }
     ]
+   },
+   "official_ledger": {
+    "publisher": "Smithsonian's National Zoo",
+    "url": "https://nationalzoo.si.edu/animals/giant-panda",
+    "quotes": [
+     "As few as 1,864 giant pandas live in their native habitat, while another 600 pandas live in zoos and breeding centers around the world.",
+     "Giant pandas live in a few mountain ranges in south central China, in Sichuan, Shaanxi and Gansu provinces.",
+     "Giant pandas are native to central China and have come to symbolize vulnerable species.",
+     "Female pandas ovulate only once a year, in the spring.",
+     "In the wild, giant pandas typically nap between feedings for two to four hours at a time, snoozing on their side, back, or belly, either sprawled or curled up.",
+     "They estimate that lifespan is about 15-20 years for wild pandas and about 30 years for those in human care."
+    ]
    }
   },
   {
@@ -4380,6 +4392,18 @@
       "badge_icon": "lightning"
      }
     ]
+   },
+   "official_ledger": {
+    "publisher": "Nepal Tourism Board",
+    "url": "https://ntb.gov.np/en/living-goddess-kumari",
+    "quotes": [
+     "Kumari, the living goddess, represents Taleju Bhawani and is said to be the living incarnation of the goddess herself.",
+     "Legend states that the ancient kings of Nepal were devotees of goddess Taleju.",
+     "A Kumari candidate is selected from a Buddhist family of Shakya clan.",
+     "Once a Kumari attains puberty, she loses the divine status",
+     "There are different Kumaris in Patan, Bhaktapur, Bungmati, Thimi and other Newar towns.",
+     "Kumari Ghar, the house of Living Goddess Kumari, is located on the southern side of the Kathmandu Durbar Square premises."
+    ]
    }
   },
   {
@@ -4444,6 +4468,15 @@
       "badge": "",
       "badge_icon": "lightning"
      }
+    ]
+   },
+   "official_ledger": {
+    "publisher": "UNESCO",
+    "url": "https://whc.unesco.org/en/list/666/",
+    "quotes": [
+     "The Lord Buddha was born in 623 BC in the sacred area of Lumbini located in the Terai plains of southern Nepal, testified by the inscription on the pillar erected by the Mauryan Emperor Asoka in 249 BC.",
+     "The site is now being developed as a Buddhist pilgrimage centre, where the archaeological remains associated with the birth of the Lord Buddha form a central feature.",
+     "The entire property is owned by the Government of Nepal."
     ]
    }
   },
