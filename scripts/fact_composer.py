@@ -161,14 +161,29 @@ def compose(research, max_body=5):
         return ls
     # First hook candidate that keeps every topic word alive (a hook built from the claim that carries the
     # topic words would otherwise take them out of the script).
+    def _hook_ok(text):
+        # Candidate must also pass the repo's own hook rules (viral_rules.hook_errors, the same
+        # check writer-check enforces later); otherwise the composer would knowingly pick a hook
+        # the run then rejects (india-plate-collision 2026-12-02: 16-word legacy hook, valid
+        # question hook sat unused).
+        try:
+            import viral_rules
+            return not viral_rules.hook_errors(text)
+        except Exception:
+            return True   # validator unavailable: writer-check still enforces downstream
     lines = None
+    topic_fit = None
     for cand, also in candidates:
         ls = build(cand, also)
-        if not [w for w in content_drift.check_topic(research.get('topic', ''), ls) if w not in SAFE_TOPIC_QUESTIONS]:
+        if [w for w in content_drift.check_topic(research.get('topic', ''), ls) if w not in SAFE_TOPIC_QUESTIONS]:
+            continue
+        if topic_fit is None:
+            topic_fit = ls
+        if _hook_ok(ls[0]['text'] if ls else ''):
             lines = ls
             break
     if lines is None:
-        lines = build(*candidates[-1])
+        lines = topic_fit if topic_fit is not None else build(*candidates[-1])
 
     # Topic coverage: the drift topic check requires every topic word somewhere in the
     # script. Words already covered by cited quote lines are fine. A word no quote
