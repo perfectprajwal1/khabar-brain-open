@@ -39,7 +39,7 @@ PROPOSE_PROMPT = """You are the research desk of a science-facts reel channel. P
 - No politics, news, celebrities, sports, deaths, war, religion or health advice. Evergreen science only.
 - Sources: for every fact give (a) the exact Wikipedia article title about it (field wiki_title) and (b) 1-2 OTHER strong source pages as real URLs you are confident exist TODAY (safest: britannica.com - its URLs follow britannica.com/science/<topic> and britannica.com/animal/<name>; also livescience.com, smithsonianmag.com, scientificamerican.com, nasa.gov, usgs.gov, noaa.gov). A URL that does not really exist gets the whole fact rejected, so only give URLs you are sure of. Pick pages whose text directly states the fact.
 - The claim is one plain sentence, no numbers unless every source states the same number.
-- claims: 3-4 short sub-claims the reel can speak, each naming the URLs of 2 independent sources from your source list that support it.
+- claims: REQUIRED, at least 3 short sub-claims the reel can speak (ids c1, c2, c3, ...), each naming the URLs of 2 independent sources from your source list that support it. A candidate with fewer than 3 sub-claims is a failed proposal.
 - do_not_state: things the sources do NOT support that a script might be tempted to say.
 - Do NOT write quotes. Quote extraction happens later from the fetched pages.
 Reply ONLY JSON: {{"candidates":[{{"id":"short-slug","topic":"5-9 word hook topic","claim":"one sentence","category":"animal|earth|space|body|plant|ocean|science","wiki_title":"Exact Wikipedia article title","sources":[{{"org":"...","url":"..."}}],"claims":[{{"id":"c1","text":"...","sources":[{{"org":"...","url":"..."}}]}}],"do_not_state":["..."]}}]}}"""
@@ -121,8 +121,8 @@ def shape_problems(cand, existing_ids, existing_topics):
     if not cand.get('topic') or not cand.get('claim'):
         P.append('missing topic or claim')
     has_wiki = bool((cand.get('wiki_title') or '').strip())
-    if len(cand.get('claims', [])) < 2:
-        P.append('fewer than 2 sub-claims')
+    if not cand.get('claims'):
+        P.append('no sub-claims')  # same minimum as the pack audit
     urls = [s.get('url', '') for s in cand.get('sources', [])]
     if len(urls) + (1 if has_wiki else 0) < 2:
         P.append('fewer than 2 source URLs on the top claim')
@@ -219,11 +219,11 @@ def extract_quotes(cand, pages):
             s['quotes'] = [repair_quote(q, text) for q in s.get('quotes', [])]
     if not any(s['quotes'] for s in cand['sources']):
         return ['extraction found no verbatim quote for the top claim']
-    if len(claims_out) < 2:
+    if not claims_out:
         diag = 'ok_pages=%d top_quoted=%d ex_claim_ids=%s claim_src_urls=%s' % (
             len(ok_urls), sum(1 for s in cand['sources'] if s['quotes']), sorted(ex_claims),
             {c.get('id'): [s.get('url', '')[:60] for s in c.get('sources', [])] for c in orig_claims})
-        return ['fewer than 2 sub-claims survived extraction (no verbatim quotes found for the rest)', diag]
+        return ['no sub-claims survived extraction (no verbatim quotes found)', diag]
     return []
 
 
