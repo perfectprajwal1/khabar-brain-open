@@ -1,0 +1,268 @@
+#!/usr/bin/env python3
+"""Automatic topic discovery (pk 2026-12-01: 'it should pick automatically any topic').
+
+When the approved fact pool runs out, the writer provider PROPOSES new evergreen
+science/nature fact candidates. Nothing is admitted on the model's word. Two stages:
+
+1. PROPOSE: the model suggests topics, claims and real source URLs (no quotes - a
+   model cannot copy text it cannot see, so asking it for quotes only invites
+   paraphrases that fail admission).
+2. EXTRACT: each source page is fetched live, the page text is handed back to the
+   model, and it copies VERBATIM quotes out of the actual fetched text.
+
+Every candidate then passes the SAME gates as a hand-written pack fact: the offline
+pack audit (fact_pack_audit.audit_fact) plus the live evidence rules
+(validator/fact_rules.check_fact on the freshly fetched pages). Any error rejects the
+candidate; rejection reasons are recorded. Accepted facts are written to
+new-story/discovery.json, and with --apply appended to assets/facts/fact_pack.json
+(marked discovered=true, note records the live verification date).
+
+Bounds: one proposal call plus at most one extraction call per candidate per run,
+at most --max candidates, model temperature fixed. No gate is loosened. Free tiers
+only; keys come from env, never printed.
+Usage: discover_facts.py --out new-story [--apply] [--max 6]
+"""
+import json, os, re, sys, datetime, urllib.parse
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'scripts')); sys.path.insert(0, str(ROOT / 'validator'))
+import sourcepack
+sourcepack.UA = {'User-Agent': 'KhabarBrain/1.0'}
+import fact_rules
+from fact_pack_audit import audit_fact
+
+PACK = ROOT / 'assets/facts/fact_pack.json'
+BAD_WORDS = re.compile(r'\b(election|minister|political|parliament|cricket|football|breaking news|celebrity|death|killed|war|shoot)\b', re.I)
+PROPOSE_PROMPT = """You are the research desk of a science-facts reel channel. Propose EXACTLY {n} NEW evergreen science, animal, earth, space, body or plant facts that make people say "I did not know that". Rules:
+- Do NOT repeat or rephrase these covered topics: {covered}.
+- No politics, news, celebrities, sports, deaths, war, religion or health advice. Evergreen science only.
+- Sources: for every fact give (a) the exact Wikipedia article title about it (field wiki_title) and (b) 1-2 OTHER strong source pages as real URLs you are confident exist TODAY (safest: britannica.com - its URLs follow britannica.com/science/<topic> and britannica.com/animal/<name>; also livescience.com, smithsonianmag.com, scientificamerican.com, nasa.gov, usgs.gov, noaa.gov). A URL that does not really exist gets the whole fact rejected, so only give URLs you are sure of. Pick pages whose text directly states the fact.
+- The claim is one plain sentence, no numbers unless every source states the same number.
+- claims: 3-4 short sub-claims the reel can speak, each naming the URLs of 2 independent sources from your source list that support it.
+- do_not_state: things the sources do NOT support that a script might be tempted to say.
+- Do NOT write quotes. Quote extraction happens later from the fetched pages.
+Reply ONLY JSON: {{"candidates":[{{"id":"short-slug","topic":"5-9 word hook topic","claim":"one sentence","category":"animal|earth|space|body|plant|ocean|science","wiki_title":"Exact Wikipedia article title","sources":[{{"org":"...","url":"..."}}],"claims":[{{"id":"c1","text":"...","sources":[{{"org":"...","url":"..."}}]}}],"do_not_state":["..."]}}]}}"""
+
+EXTRACT_PROMPT = """Below are excerpts fetched live from web pages about this fact:
+TOPIC: {topic}
+CLAIM: {claim}
+SUB-CLAIMS:
+{claims_block}
+
+PAGE EXCERPTS:
+{pages_block}
+
+Your main job is the SUB-CLAIMS: for EVERY sub-claim, copy 1-2 VERBATIM quotes (20-220 characters each) from the excerpts of the URLs listed for it. Then do the same for the top CLAIM. A quote must be an exact character-for-character substring of that page's excerpt above - copy, never paraphrase. Search each excerpt thoroughly before giving up on a claim. If a listed URL's excerpt truly contains no usable quote for a claim, drop that URL from that claim; only mark a claim "drop": true when it ends up with fewer than 2 URLs with quotes.
+Reply ONLY JSON: {{"sources":[{{"url":"...","quotes":["..."]}}],"claims":[{{"id":"c1","drop":false,"sources":[{{"url":"...","quotes":["..."]}}]}}]}}"""
+
+MAX_PAGES_PER_CAND = 6
+EXCERPT_CHARS = 3500
+
+
+def norm_words(text):
+    return set(re.findall(r'[a-z]{4,}', (text or '').lower()))
+
+
+def wiki_url(title):
+    return 'https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=' + urllib.parse.quote(title)
+
+
+def _wiki_extract(title):
+    d = json.loads(sourcepack.get(wiki_url(title)))
+    return re.sub(r'\s+', ' ', ' '.join(p.get('extract', '') for p in d.get('query', {}).get('pages', {}).values()))
+
+
+def fetch(url):
+    if 'wikipedia.org/w/api.php' in url:
+        title = urllib.parse.unquote(urllib.parse.parse_qs(urllib.parse.urlparse(url).query).get('titles', [''])[0])
+        text = _wiki_extract(title)
+        if len(text) < 400:
+            # title guess missed: resolve the real article title via OpenSearch, once.
+            # Accept the suggestion only if it shares a content word with the requested
+            # title - an unrelated article is worse than no article.
+            s = json.loads(sourcepack.get('https://en.wikipedia.org/w/api.php?action=opensearch&limit=1&format=json&search=' + urllib.parse.quote(title)))
+            if len(s) > 1 and s[1] and norm_words(title) & norm_words(s[1][0]):
+                text = _wiki_extract(s[1][0])
+        return text
+    p = sourcepack.T()
+    p.feed(sourcepack.get(url))
+    return re.sub(r'\s+', ' ', ' '.join(sourcepack.norm(x) for x in ''.join(p.o).split('\n') if len(sourcepack.norm(x)) > 25))
+
+
+def shape_problems(cand, existing_ids, existing_topics):
+    """Deterministic rejects before any network or model trust: shape, dupes, banned scope."""
+    P = []
+    fid = cand.get('id', '')
+    if not re.fullmatch(r'[a-z0-9][a-z0-9-]{2,30}', fid or ''):
+        P.append('id is not a clean slug')
+    if fid in existing_ids:
+        P.append('id already in the pack')
+    words = norm_words(cand.get('topic') + ' ' + cand.get('claim'))
+    for t in existing_topics:
+        shared = words & norm_words(t)
+        if len(shared) >= 2:
+            P.append('too close to covered topic %r (shares %s)' % (t, sorted(shared)[:3]))
+            break
+    blob = json.dumps(cand, ensure_ascii=False)
+    if BAD_WORDS.search(blob):
+        P.append('banned scope word in fact: ' + BAD_WORDS.search(blob).group(0))
+    if not cand.get('topic') or not cand.get('claim'):
+        P.append('missing topic or claim')
+    has_wiki = bool((cand.get('wiki_title') or '').strip())
+    if len(cand.get('claims', [])) < 2:
+        P.append('fewer than 2 sub-claims')
+    urls = [s.get('url', '') for s in cand.get('sources', [])]
+    if len(urls) + (1 if has_wiki else 0) < 2:
+        P.append('fewer than 2 source URLs on the top claim')
+    for c in cand.get('claims', []):
+        if not c.get('text'):
+            P.append('claim %s: missing text' % c.get('id'))
+        if len([s.get('url', '') for s in c.get('sources', [])]) + (1 if has_wiki else 0) < 2:
+            P.append('claim %s: fewer than 2 source URLs' % c.get('id'))
+    return P
+
+
+def offline_problems(cand, existing_ids, existing_topics):
+    """Full offline gate (post-extraction): shape + the pack audit hand-written facts pass."""
+    return shape_problems(cand, existing_ids, existing_topics) + audit_fact(cand)
+
+
+def fetch_pages(cand):
+    urls = list(dict.fromkeys(s['url'] for s in cand.get('sources', []) + [s for c in cand.get('claims', []) for s in c.get('sources', [])]))
+    pages = {}
+    for u in urls:
+        try:
+            pages[u] = {'status': 'ok', 'text': fetch(u)}
+        except Exception as exc:
+            pages[u] = {'status': type(exc).__name__ + ': ' + str(exc)[:80], 'text': ''}
+    return pages
+
+
+def extract_quotes(cand, pages):
+    """Stage 2: the model copies verbatim quotes out of the fetched page text. Returns problems."""
+    import llm
+    orig_claims = json.loads(json.dumps(cand.get('claims', [])))
+    ok_pages = [(u, p['text']) for u, p in pages.items() if p['status'] == 'ok' and len(p['text']) > 400]
+    ok_urls = {u for u, _ in ok_pages}
+    if len(ok_urls) < 2:
+        return ['fewer than 2 source pages fetched successfully: ' + '; '.join('%s=%s' % (u, p['status']) for u, p in pages.items())][:1] + \
+               ['%s -> %s' % (u, p['status']) for u, p in pages.items() if p['status'] != 'ok'][:4]
+    claims_block = '\n'.join('- %s (id %s), sources: %s' % (c.get('text', ''), c.get('id', '?'), ', '.join(s['url'] for s in c.get('sources', [])))
+                             for c in cand.get('claims', []))
+    pages_block = '\n\n'.join('URL: %s\n"""%s"""' % (u, t[:EXCERPT_CHARS]) for u, t in ok_pages[:MAX_PAGES_PER_CAND])
+    prompt = EXTRACT_PROMPT.format(topic=cand['topic'], claim=cand['claim'], claims_block=claims_block or '(none)', pages_block=pages_block)
+    reply, meta = llm.run('research', prompt, temperature=0.3,
+                          shape='{"sources":[{"url":"","quotes":[""]}],"claims":[{"id":"","drop":false,"sources":[{"url":"","quotes":[""]}]}]}')
+    if not reply:
+        return ['quote extraction returned nothing']
+    by_url = {s.get('url'): [q for q in s.get('quotes', []) if isinstance(q, str) and 20 <= len(q) <= 220]
+              for s in reply.get('sources', [])}
+    cand['sources'] = [{'org': s.get('org', ''), 'url': s['url'], 'quotes': by_url.get(s['url'], [])}
+                       for s in cand.get('sources', []) if s.get('url') in ok_urls]
+    claims_out = []
+    ex_claims = {c.get('id'): c for c in reply.get('claims', [])}
+    for c in cand.get('claims', []):
+        ex = ex_claims.get(c.get('id')) or {}
+        if ex.get('drop'):
+            continue
+        ex_by_url = {s.get('url'): [q for q in s.get('quotes', []) if isinstance(q, str) and 20 <= len(q) <= 220]
+                     for s in ex.get('sources', [])}
+        # fallback: reuse URL-level quotes the model returned for the top claim when
+        # it omitted this claim - the verbatim/scope/number gates still decide support
+        for u, qs in by_url.items():
+            ex_by_url.setdefault(u, qs)
+        srcs = [{'org': s.get('org', ''), 'url': s['url'], 'quotes': ex_by_url.get(s['url'], [])}
+                for s in c.get('sources', []) if s.get('url') in ok_urls]
+        claims_out.append({'id': c.get('id'), 'text': c['text'], 'sources': srcs})
+    cand['claims'] = claims_out
+    if not any(s['quotes'] for s in cand['sources']):
+        return ['extraction found no verbatim quote for the top claim']
+    if len(claims_out) < 2:
+        diag = 'ok_pages=%d top_quoted=%d ex_claim_ids=%s claim_src_urls=%s' % (
+            len(ok_urls), sum(1 for s in cand['sources'] if s['quotes']), sorted(ex_claims),
+            {c.get('id'): [s.get('url', '')[:60] for s in c.get('sources', [])] for c in orig_claims})
+        return ['fewer than 2 sub-claims survived extraction (no verbatim quotes found for the rest)', diag]
+    return []
+
+
+def live_problems(cand, pages):
+    """The same live evidence gates verify_facts.py applies to hand-written facts."""
+    E = []
+    e, w = fact_rules.check_fact(cand, pages)
+    E += e
+    for c in cand.get('claims', []):
+        e2, w2 = fact_rules.check_fact({'topic': cand['topic'], 'claim': c['text'], 'sources': c['sources']}, pages)
+        E += ['claim %s: %s' % (c.get('id'), x) for x in e2]
+    return E
+
+
+def discover(outdir, maxn=6, apply=False):
+    import llm
+    outdir = Path(outdir); outdir.mkdir(exist_ok=True)
+    pack = json.loads(PACK.read_text())
+    existing_ids = {f['id'] for f in pack['facts']}
+    existing_topics = [f['topic'] for f in pack['facts']]
+    hist = json.loads((ROOT / 'assets/facts/used_history.json').read_text())
+    covered = existing_topics + [t.replace('-', ' ') for t in hist.get('gate_blocked_topics', [])]
+    prompt = PROPOSE_PROMPT.format(n=maxn, covered='; '.join(covered))
+    reply, meta = llm.run('research', prompt, temperature=0.7,
+                          shape='{"candidates":[{"id":"","topic":"","claim":"","category":"","sources":[{"org":"","url":""}],"claims":[{"id":"c1","text":"","sources":[{"org":"","url":""}]}],"do_not_state":[""]}]}')
+    cands = (reply or {}).get('candidates') or []
+    if not cands:
+        raise SystemExit('discovery: provider returned no candidates')
+    accepted, rejected = [], []
+    for cand in cands[:maxn]:
+        P = shape_problems(cand, existing_ids, existing_topics)
+        if P:
+            rejected.append({'id': cand.get('id'), 'stage': 'shape', 'reasons': P})
+            continue
+        wt = (cand.get('wiki_title') or '').strip()
+        if wt:
+            wsrc = {'org': 'Wikipedia', 'url': wiki_url(wt)}
+            cand['sources'] = [wsrc] + cand.get('sources', [])
+            for c in cand.get('claims', []):
+                c['sources'] = [dict(wsrc)] + c.get('sources', [])
+        # normalize any article-style Wikipedia URLs the model invented into the API form
+        for group in [cand.get('sources', [])] + [c.get('sources', []) for c in cand.get('claims', [])]:
+            for s in group:
+                m = re.match(r'https?://en\.wikipedia\.org/wiki/([^#?]+)', s.get('url', ''))
+                if m:
+                    s['url'] = wiki_url(urllib.parse.unquote(m.group(1)).replace('_', ' '))
+        pages = fetch_pages(cand)
+        P = extract_quotes(cand, pages)
+        if P:
+            rejected.append({'id': cand.get('id'), 'stage': 'extraction', 'reasons': P})
+            continue
+        P = audit_fact(cand)
+        if P:
+            rejected.append({'id': cand.get('id'), 'stage': 'offline-audit', 'reasons': P})
+            continue
+        E = live_problems(cand, pages)
+        if E:
+            rejected.append({'id': cand.get('id'), 'stage': 'live-evidence', 'reasons': E[:8]})
+            continue
+        cand['category'] = cand.get('category') or 'science'
+        cand['discovered'] = True
+        cand['note'] = ('Discovered automatically %s (pk 2026-12-01 "it should pick automatically any topic"). '
+                        'Quotes extracted verbatim from live-fetched pages and verified by the same gates as a '
+                        'hand-written pack fact. Provider: %s.'
+                        % (datetime.datetime.utcnow().strftime('%Y-%m-%d'), (meta or {}).get('provider', '?')))
+        accepted.append(cand)
+    llm.save_log(outdir / 'discovery_llm_log.json')
+    report = {'accepted': accepted, 'rejected': rejected, 'provider': (meta or {}).get('provider'),
+              'model': (meta or {}).get('model'), 'capped_at': maxn,
+              'note': 'Model proposes, live sources decide: every accepted fact passed the offline pack audit and the live evidence rules, zero errors.'}
+    (outdir / 'discovery.json').write_text(json.dumps(report, indent=2, ensure_ascii=False))
+    print('discovery: %d accepted, %d rejected -> %s' % (len(accepted), len(rejected), outdir / 'discovery.json'))
+    if apply and accepted:
+        pack['facts'] += accepted
+        PACK.write_text(json.dumps(pack, indent=1, ensure_ascii=False))
+        print('appended to fact_pack.json:', ', '.join(c['id'] for c in accepted))
+    return accepted
+
+
+if __name__ == '__main__':
+    outdir = Path(sys.argv[sys.argv.index('--out') + 1]) if '--out' in sys.argv else Path('new-story')
+    maxn = int(sys.argv[sys.argv.index('--max') + 1]) if '--max' in sys.argv else 6
+    discover(outdir, maxn=maxn, apply='--apply' in sys.argv)

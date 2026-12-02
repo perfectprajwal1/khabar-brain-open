@@ -29,6 +29,23 @@ admit_ok,admit_bad=audit_admitted(list(facts.values()))
 admitted_ids={f['id'] for f in admit_ok}
 skipped_facts=[{'topic':fid,'status':'pack-audit-skipped','reasons':problems} for fid,problems in admit_bad if fid in dict(ranked)]
 log=[]
+# pk 2026-12-01 'it should pick automatically any topic': when every approved fact is used,
+# discover new ones FIRST (model proposes, live sources decide, same gates), then rank again.
+if not any(fid in admitted_ids for _,fid in ranked):
+ try:
+  import discover_facts
+  new=discover_facts.discover(out,maxn=int(os.environ.get('KB_DISCOVERY_MAX','6')),apply=True)
+  if new:
+   facts={f['id']:f for f in json.loads((ROOT/'assets/facts/fact_pack.json').read_text())['facts']}
+   admit_new,_=audit_admitted([f for f in facts.values() if f['id'] in {c['id'] for c in new}])
+   admitted_ids|={f['id'] for f in admit_new}
+   ranked=[(s,fid) for s,fid in pick(excluded) if fid not in excluded]
+   log.append({'topic':'discovery','status':'ok','accepted':[c['id'] for c in new]})
+  else:
+   log.append({'topic':'discovery','status':'empty','reasons':['no candidate passed the gates']})
+ except Exception as exc:
+  if type(exc).__name__=='Stop':raise
+  log.append({'topic':'discovery','status':'error','reasons':[type(exc).__name__+': '+str(exc)[:200]]})
 checkpoints=Checkpoints(out/"requests")
 def fetch(url):
  p=sourcepack.T();p.feed(checkpoints.run("source:"+url,lambda:sourcepack.get(url)))
