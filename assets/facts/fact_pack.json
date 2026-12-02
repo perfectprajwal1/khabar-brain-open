@@ -4061,7 +4061,8 @@
      "org": "Wikipedia",
      "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Mount%20Everest",
      "quotes": [
-      "On 8 December 2020, it was jointly announced by the two countries that the new official height is 8,848.86 metres (29,031.7 ft)."
+      "On 8 December 2020, it was jointly announced by the two countries that the new official height is 8,848.86 metres (29,031.7 ft).",
+      "Its height was most recently measured in 2020 through a joint survey by Nepalese and Chinese authorities as 8,848.86 m"
      ]
     },
     {
