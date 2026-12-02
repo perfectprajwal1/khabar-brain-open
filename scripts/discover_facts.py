@@ -28,7 +28,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'scripts')); sys.path.insert(0, str(ROOT / 'validator'))
 import sourcepack
-sourcepack.UA = {'User-Agent': 'KhabarBrain/1.0'}
 import fact_rules
 from fact_pack_audit import audit_fact
 
