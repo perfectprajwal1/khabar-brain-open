@@ -60,8 +60,19 @@ MAX_PAGES_PER_CAND = 6
 EXCERPT_CHARS = 3500
 
 
+GENERIC = {'than', 'then', 'that', 'this', 'with', 'from', 'longer', 'shorter', 'bigger', 'smaller',
+           'faster', 'slower', 'more', 'most', 'less', 'least', 'about', 'over', 'under', 'world',
+           'time', 'year', 'years', 'many', 'much', 'really', 'actually', 'people', 'every', 'only',
+           'even', 'just', 'like', 'into', 'when', 'what', 'some', 'very', 'make', 'makes', 'made',
+           'take', 'takes', 'keep', 'keeps'}
+
+
 def norm_words(text):
     return set(re.findall(r'[a-z]{4,}', (text or '').lower()))
+
+
+def topic_words(text):
+    return norm_words(text) - GENERIC
 
 
 def wiki_url(title):
@@ -98,9 +109,9 @@ def shape_problems(cand, existing_ids, existing_topics):
         P.append('id is not a clean slug')
     if fid in existing_ids:
         P.append('id already in the pack')
-    words = norm_words(cand.get('topic') + ' ' + cand.get('claim'))
+    words = topic_words(cand.get('topic') + ' ' + cand.get('claim'))
     for t in existing_topics:
-        shared = words & norm_words(t)
+        shared = words & topic_words(t)
         if len(shared) >= 2:
             P.append('too close to covered topic %r (shares %s)' % (t, sorted(shared)[:3]))
             break
@@ -137,6 +148,32 @@ def fetch_pages(cand):
         except Exception as exc:
             pages[u] = {'status': type(exc).__name__ + ': ' + str(exc)[:80], 'text': ''}
     return pages
+
+
+def _flex_regex(q):
+    out = []
+    for ch in q:
+        if ch in "'‘’`":
+            out.append("['‘’`]")
+        elif ch in '"“”':
+            out.append('["“”]')
+        elif ch in '-–—':
+            out.append('[-–—]')
+        elif ch.isspace():
+            out.append(r'\s+')
+        else:
+            out.append(re.escape(ch))
+    return re.compile(''.join(out))
+
+
+def repair_quote(q, text):
+    """If the model's quote differs from the page only in typography (curly vs straight
+    quotes, dash variants, whitespace), replace it with the page's exact substring.
+    The stored quote stays truly verbatim; anything worse is left for the gate to reject."""
+    if q in text:
+        return q
+    m = _flex_regex(q).search(text)
+    return m.group(0) if m else q
 
 
 def extract_quotes(cand, pages):
@@ -176,6 +213,10 @@ def extract_quotes(cand, pages):
                 for s in c.get('sources', []) if s.get('url') in ok_urls]
         claims_out.append({'id': c.get('id'), 'text': c['text'], 'sources': srcs})
     cand['claims'] = claims_out
+    for group in [cand.get('sources', [])] + [c.get('sources', []) for c in cand.get('claims', [])]:
+        for s in group:
+            text = (pages.get(s.get('url')) or {}).get('text', '')
+            s['quotes'] = [repair_quote(q, text) for q in s.get('quotes', [])]
     if not any(s['quotes'] for s in cand['sources']):
         return ['extraction found no verbatim quote for the top claim']
     if len(claims_out) < 2:

@@ -114,6 +114,28 @@ class Extraction(unittest.TestCase):
             llm.run = orig
 
 
+class RepairAndOverlap(unittest.TestCase):
+    def test_curly_quote_repaired_to_page_substring(self):
+        page = "Intro. The Moon exerts a gravitational pull on Earth’s oceans. Tides rise."
+        q = "The Moon exerts a gravitational pull on Earth's oceans."
+        self.assertEqual(D.repair_quote(q, page), "The Moon exerts a gravitational pull on Earth’s oceans.")
+
+    def test_real_difference_not_repaired(self):
+        page = 'Honey has a pH between 3 and 4.5 and is very acidic.'
+        q = 'Honey never spoils because of magic.'
+        self.assertEqual(D.repair_quote(q, page), q)
+
+    def test_generic_word_overlap_does_not_reject(self):
+        c = cand(topic='Sharks are older than trees', claim='Sharks existed before trees.')
+        P = D.shape_problems(c, {'wombat'}, ['A day on Venus is longer than its year'])
+        self.assertFalse(any('too close' in p for p in P))
+
+    def test_real_overlap_still_rejects(self):
+        c = cand(topic='Wombats produce cube poop', claim='Wombat poop is cube shaped.')
+        P = D.shape_problems(c, {'wombat2'}, ['Wombats poop cubes'])
+        self.assertTrue(any('too close' in p for p in P))
+
+
 class LiveGate(unittest.TestCase):
     def test_verbatim_quote_rule_applies(self):
         """The live check must fail a quote that is not verbatim on the page (stubbed page)."""
