@@ -33,13 +33,17 @@ def apply(t,cache,root=ROOT):
   source,e=chosen;key=(source,e['path'])
   if key not in used and len(used)>=MAX_DOWNLOADS:
    report.append({'scene_id':scene['id'],'options':options,'status':'download-cap-use-existing'});continue
-  if source=='fluent':
-   path,meta=fluent_get(e,Path(cache)/source);scene['sticker']=sprite(path,meta,root);scene.pop('svg_markup',None)
-   line='Fluent emoji: Microsoft, MIT. Source: '+meta['source_url']
-  else:
-   raw,meta=svg_get(source,e,Path(cache)/source);scene['svg_markup']=raw;scene.pop('sticker',None);line=credit(meta)
-   if source=='openmoji' and not first_openmoji:
-    scene['asset_credit']='OpenMoji · CC BY-SA4.0';first_openmoji=True
+  try:
+   if source=='fluent':
+    path,meta=fluent_get(e,Path(cache)/source);scene['sticker']=sprite(path,meta,root);scene.pop('svg_markup',None)
+    line='Fluent emoji: Microsoft, MIT. Source: '+meta['source_url']
+   else:
+    raw,meta=svg_get(source,e,Path(cache)/source);scene['svg_markup']=raw;scene.pop('sticker',None);line=credit(meta)
+    if source=='openmoji' and not first_openmoji:
+     scene['asset_credit']='OpenMoji · CC BY-SA4.0';first_openmoji=True
+  except ValueError as ex:
+   # A pinned asset the safety gates reject is skipped like a no-match; the gates still reject it, the run survives.
+   report.append({'scene_id':scene['id'],'options':options,'status':'asset-rejected','detail':str(ex)});continue
   scene['asset_source']=source
   scene.pop('no_icon',None);scene.pop('icon_key',None);used.add(key)
   if line not in credits:credits.append(line)

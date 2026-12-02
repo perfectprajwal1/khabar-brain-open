@@ -31,3 +31,13 @@ class Sources(unittest.TestCase):
   self.assertTrue(any(e['subject']=='octopus' for e in catalog('openmoji')['assets']))
  def test_numbers_not_erased_from_subject(self):
   self.assertEqual(select('test tube',[{'subject':'1 5 TUBE'}]),[])
+class RejectedAssetFallback(unittest.TestCase):
+ def test_gate_rejected_svg_skips_scene_not_run(self):
+  import tempfile,story_visual_assets as sva
+  t={'topic_label':'x','scenes':[{'id':'s1','narration':'Female pandas ovulate only once a year, in the spring.'}]}
+  old=sva.svg_get
+  sva.svg_get=lambda *a,**k:(_ for _ in ()).throw(ValueError('Unsupported external SVG content'))
+  try:
+   with tempfile.TemporaryDirectory() as d:out=sva.apply(t,d)
+  finally:sva.svg_get=old
+  self.assertEqual(out['visual_asset_selection'][0]['status'],'asset-rejected')
