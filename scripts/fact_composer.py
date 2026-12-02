@@ -27,6 +27,19 @@ QUALIFIERS = ('as much as', 'at least', 'up to', 'more than', 'less than', 'abou
               'over', 'under', 'roughly', 'around', 'approximately')
 _STOP_AFTER = {'a', 'an', 'the', 'at', 'in', 'on', 'of', 'for', 'by', 'during', 'since', 'from', 'with', 'and', 'or', 'to',
                'is', 'are', 'was', 'were', 'has', 'have', 'had', 'that', 'which', 'when', 'than', 'while', 'as', 'its', 'their'}
+# Participles a lead clause can never end on either: they dangle once the connector or auxiliary
+# after them is trimmed away ("...and is said to."). Trimming only ever drops words, so the
+# remaining clause stays verbatim and still ends clean.
+_DANGLING_FINAL = {'be', 'been', 'being', 'said', 'made', 'known', 'called', 'named', 'considered',
+                   'deemed', 'believed', 'found', 'given', 'taken', 'held', 'left', 'seen', 'used',
+                   'based', 'described', 'regarded', 'dubbed', 'termed'}
+
+
+def _undangle(words):
+    ws = list(words)
+    while ws and ws[-1].strip('.,();"\'').lower() in _STOP_AFTER | _DANGLING_FINAL:
+        ws.pop()
+    return ws
 _NUM_RE = re.compile(r'\d[\d,]*(?:\.\d+)?%?')
 
 
@@ -78,6 +91,7 @@ def _number_hook(text):
         follow.append(w.strip('.,;:()"\''))
         if w[-1] in ',;.':
             break
+    follow = _undangle(follow)
     if not follow:
         # no phrase after the number (unit sits before it, as in 'magnitude 9.5'): caller builds the subject hook
         return None
@@ -104,12 +118,16 @@ def _short(text, maxw=11):
             out.append(w)
         return out
 
+    def _finish(ws):
+        out = _undangle(_no_dangling_paren(ws))
+        return ' '.join(out if out else _no_dangling_paren(ws))
+
     if len(words) <= maxw:
-        return ' '.join(_no_dangling_paren(words)).rstrip('.')
+        return _finish(words).rstrip('.')
     for i, w in enumerate(words[:maxw + 4]):
         if w.endswith((',', ';')) and i >= 4:
-            return ' '.join(_no_dangling_paren(words[:i + 1])).rstrip(',;')
-    return ' '.join(_no_dangling_paren(words[:maxw]))
+            return _finish(words[:i + 1]).rstrip(',;')
+    return _finish(words[:maxw])
 
 
 def compose(research, max_body=5):

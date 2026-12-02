@@ -20,3 +20,14 @@ class ShortHookTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class DanglingHookTests(unittest.TestCase):
+    def test_never_ends_on_dangling_connector_or_participle(self):
+        # Real kumari hook 2026-12-02: the 11-word slice ended "...and is said to." on the live reel.
+        q = 'Kumari, the living goddess, represents Taleju Bhawani and is said to be the living incarnation of the goddess herself.'
+        out = _short(q)
+        self.assertEqual(out, 'Kumari, the living goddess, represents Taleju Bhawani')
+        self.assertNotIn(out.lower().split()[-1], ('to', 'and', 'is', 'said', 'the', 'of', 'a'))
+    def test_undangle_never_empties_the_slice(self):
+        from fact_composer import _undangle
+        self.assertEqual(_undangle(['the', 'and', 'to']), [])
