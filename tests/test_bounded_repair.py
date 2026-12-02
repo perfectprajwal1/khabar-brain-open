@@ -3,7 +3,8 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent/'scripts'))
 import bounded_repair as r
 class Repair(unittest.TestCase):
- def setUp(self):r.CALLS=0
+ def setUp(self):r.CALLS=0;r._TOPIC_START=None
+ def tearDown(self):r.CALLS=0;r._TOPIC_START=None
  def test_error_feedback_then_pass(self):
   prompts=[]
   def request(p):prompts.append(p);return (0 if len(prompts)==1 else 1),{}
@@ -24,3 +25,22 @@ class Repair(unittest.TestCase):
  def test_global_budget(self):
   r.CALLS=12
   with self.assertRaises(r.StageRejected):r.generate('t','p',lambda p:(1,{}),lambda v:[])
+
+ def test_topic_cap(self):
+  r.begin_topic()
+  with self.assertRaises(r.StageRejected) as cm:r.generate('t','p',lambda p:(0,{}),lambda v:['bad'])
+  self.assertTrue(str(cm.exception).startswith('Topic'+str(r.TOPIC_CALL_BUDGET)))
+  self.assertEqual(r.CALLS,r.TOPIC_CALL_BUDGET)
+ def test_topic_allowance_refreshes(self):
+  r.begin_topic()
+  with self.assertRaises(r.StageRejected):r.generate('t','p',lambda p:(0,{}),lambda v:['bad'])
+  r.begin_topic()
+  v,_=r.generate('t','p',lambda p:(1,{}),lambda v:[])
+  self.assertEqual(v,1)
+ def test_global_budget_still_binds_inside_topic(self):
+  r.CALLS=12;r.begin_topic()
+  with self.assertRaises(r.StageRejected) as cm:r.generate('t','p',lambda p:(1,{}),lambda v:[])
+  self.assertIn('Global12',str(cm.exception))
+ def test_no_topic_cap_without_begin(self):
+  with self.assertRaises(r.StageRejected):r.generate('t','p',lambda p:(0,{}),lambda v:['bad'])
+  self.assertEqual(r.CALLS,4)

@@ -1,10 +1,21 @@
 """Bounded output repair only. Provider/network/voice failures are never retries here."""
-import json
+import json,os
 from pathlib import Path
 class StageRejected(Exception):pass
 MAX_REPAIRS=3
 MAX_TOTAL_CALLS=12
+TOPIC_CALL_BUDGET=int(os.environ.get('TOPIC_CALL_BUDGET','3'))
 CALLS=0
+_TOPIC_START=None
+
+def begin_topic():
+ # Per-topic allowance, set before a topic's first model stage (GLM consult, pk go 2026-12-02):
+ # one bad topic can never eat the run's budget; hitting the cap skips the topic.
+ global _TOPIC_START
+ _TOPIC_START=CALLS
+
+def topic_calls():
+ return 0 if _TOPIC_START is None else CALLS-_TOPIC_START
 
 def generate(stage,prompt,request,validate,normalize=lambda x:x,log_path=None,max_repairs=MAX_REPAIRS):
  global CALLS
@@ -16,6 +27,8 @@ def generate(stage,prompt,request,validate,normalize=lambda x:x,log_path=None,ma
  for attempt in range(max_repairs+1):
   if CALLS>=MAX_TOTAL_CALLS:
    record();raise StageRejected('Global12 text-generation-call budget exhausted')
+  if _TOPIC_START is not None and topic_calls()>=TOPIC_CALL_BUDGET:
+   record();raise StageRejected('Topic'+str(TOPIC_CALL_BUDGET)+' text-generation-call budget exhausted; topic skipped so later topics keep their allowance')
   revised=prompt
   if feedback:revised+='\nREPAIR ATTEMPT '+str(attempt)+': Previous output was rejected for these exact checks. Fix only the output, never relax checks or add unsupported facts. Return the original JSON schema.\n'+json.dumps(feedback)[:900]
   CALLS+=1

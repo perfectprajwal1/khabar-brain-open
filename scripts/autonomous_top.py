@@ -55,7 +55,7 @@ def check(f):
  (out/('evidence-'+f['id']+'.json')).write_text(json.dumps(report,indent=2))
  return dict(ok=report['ok'],reasons=[r for c in report['claims'] for r in c['reasons']],semantic_status=report['semantic_status'])
 from bounded_repair import StageRejected
-import shutil
+import bounded_repair,shutil
 result=[];selected=None;model_topics=0
 log.extend(skipped_facts)
 for topic_index,(score,fid) in enumerate(ranked,1):
@@ -65,6 +65,12 @@ for topic_index,(score,fid) in enumerate(ranked,1):
  if not report['ok']:
   failure_log.record(out,fid,'evidence','C02','; '.join(str(r.get('reason',r)) if isinstance(r,dict) else str(r) for r in report['reasons']) or 'pre-model gate failed')
   continue
+ if bounded_repair.CALLS>=bounded_repair.MAX_TOTAL_CALLS:
+  log.append({'topic':fid,'status':'cooldown','reasons':['run text-generation budget already spent by earlier topics; skipped without spending calls']})
+  result.append({'topic':fid,'status':'cooldown','reason':'run budget spent by earlier topics'})
+  (out/'topic_attempts.json').write_text(json.dumps(log,indent=2))
+  continue
+ bounded_repair.begin_topic()
  model_topics+=1
  attempt=out/('attempt-'+str(topic_index)+'-'+fid);attempt.mkdir(exist_ok=True)
  sys.argv=['brain.py',str(attempt),'--fact',fid,'--lang','en','--min-seconds','30']
@@ -73,7 +79,8 @@ for topic_index,(score,fid) in enumerate(ranked,1):
  except StageRejected as exc:
   import llm
   llm.save_log(attempt/'llm_log.json')
-  result.append({'topic':fid,'status':'output-rejected','reason':str(exc)[:400]})
+  status='cooldown' if str(exc).startswith('Topic') else 'output-rejected'
+  result.append({'topic':fid,'status':status,'reason':str(exc)[:400]})
   failure_log.record(out,fid,'write','M01',str(exc))
   (out/'recovery-summary.json').write_text(json.dumps(result,indent=2))
   continue
