@@ -9,7 +9,7 @@ CALLS=0
 _TOPIC_START=None
 
 def begin_topic():
- # Per-topic allowance, set before a topic's first model stage (GLM consult, pk go relayed by main 2026-12-02):
+ # Per-topic allowance, set before a topic's first model stage (GLM consult, applied on main's instruction 2026-12-02 within existing authority):
  # one bad topic can never eat the run's budget; hitting the cap skips the topic.
  global _TOPIC_START
  _TOPIC_START=CALLS

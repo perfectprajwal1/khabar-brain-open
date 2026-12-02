@@ -4139,7 +4139,37 @@
     "that the new figure excludes snow - it includes the snow cap",
     "that Everest grows by a fixed amount every year"
    ],
-   "note": "Added 2026-12-02 to grow the topic pool. Every source page fetched live and every quote verified verbatim at addition time; same pack audit and live evidence rules as all pack facts."
+   "note": "Added 2026-12-02 to grow the topic pool. Every source page fetched live and every quote verified verbatim at addition time; same pack audit and live evidence rules as all pack facts.",
+   "visual": {
+    "template": "beats",
+    "title": "Everest is officially [[taller]]",
+    "tag_icon": "info",
+    "kicker": "Earth fact",
+    "stamp": "NEW HEIGHT",
+    "rows": [
+     {
+      "icon": "info",
+      "left": "Highest",
+      "right": "on Earth above sea level",
+      "badge": "",
+      "badge_icon": "lightning"
+     },
+     {
+      "icon": "info",
+      "left": "Joint survey",
+      "right": "Nepal and China",
+      "badge": "",
+      "badge_icon": "lightning"
+     },
+     {
+      "icon": "info",
+      "left": "Old dispute",
+      "right": "count the snow?",
+      "badge": "",
+      "badge_icon": "lightning"
+     }
+    ]
+   }
   },
   {
    "id": "giant-panda-china",
@@ -4228,7 +4258,37 @@
     "that pandas live wild in other countries",
     "that pandas cannot digest any bamboo"
    ],
-   "note": "Added 2026-12-02 to grow the topic pool. Every source page fetched live and every quote verified verbatim at addition time; same pack audit and live evidence rules as all pack facts."
+   "note": "Added 2026-12-02 to grow the topic pool. Every source page fetched live and every quote verified verbatim at addition time; same pack audit and live evidence rules as all pack facts.",
+   "visual": {
+    "template": "beats",
+    "title": "Wild pandas live only in [[China]]",
+    "tag_icon": "info",
+    "kicker": "China fact",
+    "stamp": "ONLY CHINA",
+    "rows": [
+     {
+      "icon": "info",
+      "left": "Gut",
+      "right": "built like a carnivore",
+      "badge": "",
+      "badge_icon": "lightning"
+     },
+     {
+      "icon": "info",
+      "left": "Eats",
+      "right": "bamboo",
+      "badge": "",
+      "badge_icon": "lightning"
+     },
+     {
+      "icon": "info",
+      "left": "Wrist bone",
+      "right": "works like a thumb",
+      "badge": "",
+      "badge_icon": "lightning"
+     }
+    ]
+   }
   },
   {
    "id": "kumari-living-goddess",
@@ -4297,7 +4357,30 @@
     "that the girl keeps the role for life - it ends at puberty",
     "that this is a new practice - it is centuries old"
    ],
-   "note": "Added 2026-12-02 to grow the topic pool. Every source page fetched live and every quote verified verbatim at addition time; same pack audit and live evidence rules as all pack facts."
+   "note": "Added 2026-12-02 to grow the topic pool. Every source page fetched live and every quote verified verbatim at addition time; same pack audit and live evidence rules as all pack facts.",
+   "visual": {
+    "template": "beats",
+    "title": "Nepal has a [[living goddess]]",
+    "tag_icon": "info",
+    "kicker": "Nepal fact",
+    "stamp": "LIVING GODDESS",
+    "rows": [
+     {
+      "icon": "info",
+      "left": "Represents",
+      "right": "the goddess Taleju",
+      "badge": "",
+      "badge_icon": "lightning"
+     },
+     {
+      "icon": "info",
+      "left": "New Kumari",
+      "right": "chosen at puberty",
+      "badge": "",
+      "badge_icon": "lightning"
+     }
+    ]
+   }
   },
   {
    "id": "lumbini-buddha-birthplace",
@@ -4346,7 +4429,23 @@
     "the exact year of the Buddha's birth - sources differ (623 B.C. vs c. 563 BCE)",
     "that Lumbini is in India"
    ],
-   "note": "Added 2026-12-02 to grow the topic pool. Every source page fetched live and every quote verified verbatim at addition time; same pack audit and live evidence rules as all pack facts."
+   "note": "Added 2026-12-02 to grow the topic pool. Every source page fetched live and every quote verified verbatim at addition time; same pack audit and live evidence rules as all pack facts.",
+   "visual": {
+    "template": "beats",
+    "title": "Buddha was born in [[Nepal]]",
+    "tag_icon": "info",
+    "kicker": "Nepal fact",
+    "stamp": "UNESCO SITE",
+    "rows": [
+     {
+      "icon": "info",
+      "left": "Lumbini",
+      "right": "World Heritage Site",
+      "badge": "",
+      "badge_icon": "lightning"
+     }
+    ]
+   }
   },
   {
    "id": "nepal-flag-unique",
@@ -4415,7 +4514,30 @@
     "that the flag shape has no historical precedent - pennon flags were common in South Asia",
     "that it was always this shape - the faces were removed in 1962"
    ],
-   "note": "Added 2026-12-02 to grow the topic pool. Every source page fetched live and every quote verified verbatim at addition time; same pack audit and live evidence rules as all pack facts."
+   "note": "Added 2026-12-02 to grow the topic pool. Every source page fetched live and every quote verified verbatim at addition time; same pack audit and live evidence rules as all pack facts.",
+   "visual": {
+    "template": "beats",
+    "title": "This flag breaks the [[rectangle]] rule",
+    "tag_icon": "info",
+    "kicker": "Nepal fact",
+    "stamp": "NO RECTANGLE",
+    "rows": [
+     {
+      "icon": "info",
+      "left": "Shape",
+      "right": "double-pennon",
+      "badge": "",
+      "badge_icon": "lightning"
+     },
+     {
+      "icon": "info",
+      "left": "Sun and moon",
+      "right": "once had faces",
+      "badge": "",
+      "badge_icon": "lightning"
+     }
+    ]
+   }
   },
   {
    "id": "yangtze-longest-china",
@@ -4484,7 +4606,30 @@
     "that the Yangtze is the world's longest river - it is third",
     "that it crosses several countries - it stays in China"
    ],
-   "note": "Added 2026-12-02 to grow the topic pool. Every source page fetched live and every quote verified verbatim at addition time; same pack audit and live evidence rules as all pack facts."
+   "note": "Added 2026-12-02 to grow the topic pool. Every source page fetched live and every quote verified verbatim at addition time; same pack audit and live evidence rules as all pack facts.",
+   "visual": {
+    "template": "beats",
+    "title": "The longest single-country [[river]]",
+    "tag_icon": "info",
+    "kicker": "China fact",
+    "stamp": "ONE COUNTRY",
+    "rows": [
+     {
+      "icon": "info",
+      "left": "Rises in",
+      "right": "Tanggula Mountains",
+      "badge": "",
+      "badge_icon": "lightning"
+     },
+     {
+      "icon": "info",
+      "left": "Stays inside",
+      "right": "one country",
+      "badge": "",
+      "badge_icon": "lightning"
+     }
+    ]
+   }
   },
   {
    "id": "bhutan-unclimbed-mountain",
@@ -4559,7 +4704,30 @@
    "do_not_state": [
     "that nobody ever tried to climb it - four expeditions failed in 1985 and 1986 before the ban",
     "the exact elevation beyond the official figure - maps disagree"
-   ]
+   ],
+   "visual": {
+    "template": "beats",
+    "title": "The highest [[unclimbed]] mountain",
+    "tag_icon": "info",
+    "kicker": "Bhutan fact",
+    "stamp": "CLIMBING BANNED",
+    "rows": [
+     {
+      "icon": "info",
+      "left": "Name honors",
+      "right": "three spirit brothers",
+      "badge": "",
+      "badge_icon": "lightning"
+     },
+     {
+      "icon": "info",
+      "left": "All climbing",
+      "right": "outlawed in Bhutan",
+      "badge": "",
+      "badge_icon": "lightning"
+     }
+    ]
+   }
   },
   {
    "id": "india-plate-collision",
@@ -4620,6 +4788,36 @@
      "In just 50 million years, peaks such as Mt. Everest have risen to heights of more than 9 km.",
      "The impinging of the two landmasses has yet to end."
     ]
+   },
+   "visual": {
+    "template": "beats",
+    "title": "India rammed into [[Asia]]",
+    "tag_icon": "info",
+    "kicker": "Earth fact",
+    "stamp": "STILL RISING",
+    "rows": [
+     {
+      "icon": "info",
+      "left": "Crash slowed",
+      "right": "advance by half",
+      "badge": "",
+      "badge_icon": "lightning"
+     },
+     {
+      "icon": "info",
+      "left": "Himalayas rise",
+      "right": "1 cm a year",
+      "badge": "",
+      "badge_icon": "lightning"
+     },
+     {
+      "icon": "info",
+      "left": "Peaks rose",
+      "right": "more than 9 km",
+      "badge": "",
+      "badge_icon": "lightning"
+     }
+    ]
    }
   },
   {
@@ -4675,7 +4873,30 @@
    "do_not_state": [
     "exact current population figures - surveys differ and dates vary",
     "that Bengal tigers live only in India - they also range across Nepal, Bhutan, Bangladesh and southwest China"
-   ]
+   ],
+   "visual": {
+    "template": "beats",
+    "title": "Bengal tigers are in [[trouble]]",
+    "tag_icon": "info",
+    "kicker": "India fact",
+    "stamp": "FEW LEFT",
+    "rows": [
+     {
+      "icon": "info",
+      "left": "Threat",
+      "right": "hunting",
+      "badge": "",
+      "badge_icon": "lightning"
+     },
+     {
+      "icon": "info",
+      "left": "Threat",
+      "right": "forest destruction",
+      "badge": "",
+      "badge_icon": "lightning"
+     }
+    ]
+   }
   }
  ],
  "lang": "en"

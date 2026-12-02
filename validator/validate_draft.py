@@ -97,7 +97,11 @@ def validate(research, lines, hook, plan, styles, icons, pages=None, lang='ne', 
             used.add(cid)
             if cid not in ids:
                 E.append(f"line {l['n']} cites unknown claim {cid}")
-        if lang == 'en' and not l['claims'] and l['n'] not in (1, n):
+        # The composer's mid-reel re-hook (role 'rehook', sheet 4.3) is uncited BY DESIGN and
+        # carries no fact; viral_rules.uncited_errors still vets its content (short, no digits).
+        # Without this exemption the two validators disagree and every composed reel with 3+ body
+        # claims dies here on its own designed line (india-plate-collision run 46819679309).
+        if lang == 'en' and not l['claims'] and l['n'] not in (1, n) and l.get('role') != 'rehook':
             E.append(f"line {l['n']} has no claim ids but is not the hook or the closing line (unsupported extra statement)")
         if l.get('role') == 'body' and not l['claims']:
             E.append(f"body line {l['n']} has no claim ids (unsupported factual line)")
