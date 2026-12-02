@@ -3779,8 +3779,8 @@
   },
   {
    "id": "water-planet",
-   "topic": "About 71 percent of the Earth's surface is water-covered",
-   "claim": "About 71 percent of the Earth's surface is water-covered, and the oceans hold about 96.5 percent of all Earth's water.",
+   "topic": "About 71 percent of the Earth surface is water-covered",
+   "claim": "About 71 percent of the Earth surface is water-covered, and the oceans hold about 96.5 percent of all Earth's water.",
    "category": "earth",
    "visual_template": "compare_bars",
    "sources": [
@@ -3788,7 +3788,7 @@
      "org": "USGS",
      "url": "https://www.usgs.gov/water-science-school/science/how-much-water-there-earth",
      "quotes": [
-      "About 71 percent of the Earth's surface is water-covered, and the oceans hold about 96.5 percent of all Earth's water."
+      "About 71 percent of the Earth surface is water-covered, and the oceans hold about 96.5 percent of all Earth's water."
      ]
     }
    ],
@@ -3872,13 +3872,13 @@
    "claims": [
     {
      "id": "c1",
-     "text": "About 71 percent of the Earth's surface is water-covered, and the oceans hold about 96.5 percent of all Earth's water.",
+     "text": "About 71 percent of the Earth surface is water-covered, and the oceans hold about 96.5 percent of all Earth's water.",
      "sources": [
       {
        "org": "USGS",
        "url": "https://www.usgs.gov/water-science-school/science/how-much-water-there-earth",
        "quotes": [
-        "About 71 percent of the Earth's surface is water-covered, and the oceans hold about 96.5 percent of all Earth's water."
+        "About 71 percent of the Earth surface is water-covered, and the oceans hold about 96.5 percent of all Earth's water."
        ]
       }
      ]
@@ -3914,7 +3914,7 @@
     "publisher": "USGS",
     "url": "https://www.usgs.gov/water-science-school/science/how-much-water-there-earth",
     "quotes": [
-     "About 71 percent of the Earth's surface is water-covered, and the oceans hold about 96.5 percent of all Earth's water.",
+     "About 71 percent of the Earth surface is water-covered, and the oceans hold about 96.5 percent of all Earth's water.",
      "The vast majority of water on the Earth's surface, over 96 percent, is saline water in the oceans.",
      "Even though you may only notice water on the Earth's surface, there is much more freshwater stored in the ground than there is in liquid form on the surface."
     ],
@@ -4350,7 +4350,7 @@
   },
   {
    "id": "nepal-flag-unique",
-   "topic": "Nepal's flag breaks the rectangle rule",
+   "topic": "Nepal flag breaks the rectangle rule",
    "claim": "Nepal's flag is the only national flag in the world that is not rectangular.",
    "category": "earth",
    "sources": [
@@ -4419,7 +4419,7 @@
   },
   {
    "id": "yangtze-longest-china",
-   "topic": "Asia's longest river is all in one country",
+   "topic": "Asia longest river is all in one country",
    "claim": "The Yangtze is the longest river in China and the third-longest in the world.",
    "category": "earth",
    "sources": [
@@ -4488,7 +4488,7 @@
   },
   {
    "id": "bhutan-unclimbed-mountain",
-   "topic": "the world's highest unclimbed mountain",
+   "topic": "the world highest unclimbed mountain",
    "claim": "The highest unclimbed mountain on Earth stands in Bhutan.",
    "category": "earth",
    "sources": [
@@ -4563,7 +4563,7 @@
   },
   {
    "id": "india-plate-collision",
-   "topic": "India's collision with Asia",
+   "topic": "India collision with Asia",
    "claim": "The Himalayas rose when India rammed into Asia.",
    "category": "earth",
    "sources": [
