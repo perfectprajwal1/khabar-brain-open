@@ -4201,6 +4201,26 @@
        ]
       }
      ]
+    },
+    {
+     "id": "c4",
+     "text": "Its thick, woolly coat keeps it warm in cool mountain forests.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Giant%20panda",
+       "quotes": [
+        "The black ears may be used to display aggression, while the eye patches might facilitate them identifying one another. The giant panda's thick, woolly coat keeps it warm in the cool forests of its habitat."
+       ]
+      },
+      {
+       "org": "Smithsonian's National Zoo",
+       "url": "https://nationalzoo.si.edu/animals/giant-panda",
+       "quotes": [
+        "The panda's thick, wooly coat keeps it warm in the cool forests of its habitat. Giant pandas have large molar teeth and strong jaw muscles for crushing tough bamboo."
+       ]
+      }
+     ]
     }
    ],
    "do_not_state": [
@@ -4484,6 +4504,13 @@
      "quotes": [
       "At 7,570 m (24,835 ft), Kangkar Pünzum in Bhutan is ranked as the world's 40th highest peak, and the highest mountain yet to be climbed."
      ]
+    },
+    {
+     "org": "MyBhutan",
+     "url": "https://www.mybhutan.com/explorer/attractions/gangkhar-puensum",
+     "quotes": [
+      "At 7,570 meters (24,836 feet), Gangkhar Puensum is the highest mountain in Bhutan and the highest unclimbed mountain in the world."
+     ]
     }
    ],
    "claims": [
@@ -4599,6 +4626,13 @@
      "url": "https://www.nationalgeographic.com/animals/mammals/facts/bengal-tiger",
      "quotes": [
       "Tigers are the largest members of the cat family and are renowned for their power and strength."
+     ]
+    },
+    {
+     "org": "Live Science",
+     "url": "https://www.livescience.com/27441-tigers.html",
+     "quotes": [
+      "Tigers are the largest members of the cat family and are instantly recognizable thanks to their striking orange and black stripes."
      ]
     }
    ],
