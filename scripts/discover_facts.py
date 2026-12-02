@@ -36,7 +36,7 @@ BAD_WORDS = re.compile(r'\b(election|minister|political|parliament|cricket|footb
 PROPOSE_PROMPT = """You are the research desk of a science-facts reel channel. Propose EXACTLY {n} NEW evergreen science, animal, earth, space, body or plant facts that make people say "I did not know that". Rules:
 - Do NOT repeat or rephrase these covered topics: {covered}.
 - No politics, news, celebrities, sports, deaths, war, religion or health advice. Evergreen science only.
-- Sources: for every fact give (a) the exact Wikipedia article title about it (field wiki_title) and (b) 1-2 OTHER strong source pages as real URLs you are confident exist TODAY (safest: britannica.com - its URLs follow britannica.com/science/<topic> and britannica.com/animal/<name>; also livescience.com, smithsonianmag.com, scientificamerican.com, nasa.gov, usgs.gov, noaa.gov). A URL that does not really exist gets the whole fact rejected, so only give URLs you are sure of. Pick pages whose text directly states the fact.
+- Sources: for every fact give (a) the exact Wikipedia article title about it (field wiki_title) and (b) 1-2 OTHER strong source pages as real URLs you are confident exist TODAY Give 3-4 DIFFERENT external URLs from livescience.com, smithsonianmag.com, scientificamerican.com, nationalgeographic.com, bbc.com, nature.com, science.org, nasa.gov, noaa.gov. Do NOT use britannica.com (bot-blocked). A URL that does not really exist gets the whole fact rejected, so only give URLs you are sure exist - prefer articles you know well over plausible-looking paths. Pick pages whose text directly states the fact.
 - The claim is one plain sentence, no numbers unless every source states the same number.
 - claims: REQUIRED, at least 3 short sub-claims the reel can speak (ids c1, c2, c3, ...), each naming the URLs of 2 independent sources from your source list that support it. A candidate with fewer than 3 sub-claims is a failed proposal.
 - do_not_state: things the sources do NOT support that a script might be tempted to say.
@@ -270,6 +270,12 @@ def discover(outdir, maxn=6, apply=False):
                 if m:
                     s['url'] = wiki_url(urllib.parse.unquote(m.group(1)).replace('_', ' '))
         pages = fetch_pages(cand)
+        ok_ext = [u for u, pg in pages.items() if pg['status'] == 'ok' and len(pg['text']) > 400 and 'wikipedia.org' not in u]
+        for c in cand.get('claims', []):
+            have = {s.get('url') for s in c.get('sources', [])}
+            for u in ok_ext:
+                if u not in have:
+                    c.setdefault('sources', []).append({'org': '', 'url': u})
         P = extract_quotes(cand, pages)
         if P:
             rejected.append({'id': cand.get('id'), 'stage': 'extraction', 'reasons': P})
