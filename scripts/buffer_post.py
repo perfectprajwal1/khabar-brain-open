@@ -17,6 +17,9 @@ import subprocess
 import sys
 import urllib.request
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import post_slots
+
 API = 'https://api.buffer.com'
 TZ = datetime.timezone(datetime.timedelta(hours=5, minutes=45))
 MUTATION = ('mutation CreatePost($input: CreatePostInput!) { createPost(input: $input) { '
@@ -39,10 +42,15 @@ def pick_tiktok(channels):
     return ok[0]['id'] if len(ok) == 1 else None
 
 
-def build_input(channel_id, caption, video_url):
-    return {'text': caption, 'channelId': channel_id, 'schedulingType': 'automatic', 'mode': 'shareNow',
-            'aiAssisted': False, 'assets': [{'video': {'url': video_url}}],
-            'metadata': {'tiktok': {'isAiGenerated': False}}}
+def build_input(channel_id, caption, video_url, due_at=None):
+    """due_at (aware UTC datetime) schedules the post for that slot; None keeps shareNow."""
+    inp = {'text': caption, 'channelId': channel_id, 'schedulingType': 'automatic',
+           'mode': 'customScheduled' if due_at else 'shareNow',
+           'aiAssisted': False, 'assets': [{'video': {'url': video_url}}],
+           'metadata': {'tiktok': {'isAiGenerated': False}}}
+    if due_at:
+        inp['dueAt'] = post_slots.iso(due_at)
+    return inp
 
 
 def check_url(url, local_path):
@@ -119,16 +127,21 @@ def main():
         if not commit_ledger('Ledger: attempting Buffer post for run %s' % run):
             print('buffer_post: NOT POSTED: could not record the attempt first (fail closed)')
             return 1
-    res = gql(key, MUTATION, {'input': build_input(channel, caption, url)})
+    due = None if dry else post_slots.next_slot(datetime.datetime.now(datetime.timezone.utc),
+                                                cfg.get('post_slots'))
+    res = gql(key, MUTATION, {'input': build_input(channel, caption, url, due)})
     data = ((res.get('data') or {}).get('createPost')) or {}
     print('buffer_post result: ' + json.dumps({k: v for k, v in res.items() if k != 'extensions'})[:600])
     if dry:
         return 0 if (data.get('message') or res.get('errors')) else 3   # a bogus channel must be refused
     if data.get('post'):
+        print('buffer_post: accepted' + ('; scheduled for %s' % post_slots.iso(due) if due else '; posting now'))
         ledger = json.load(open('assets/posted_ledger.json'))
         for p in ledger['posts']:
             if str(p.get('source_run')) == str(run):
                 p.update(status='posted', post_id=data['post'].get('id'))
+                if due:
+                    p['scheduled_for'] = post_slots.iso(due)
         json.dump(ledger, open('assets/posted_ledger.json', 'w'), indent=2)
         if not commit_ledger('Ledger: posted run %s to Buffer' % run):
             print('::warning::posted, but the final ledger commit failed; the attempting entry still blocks a repeat')
