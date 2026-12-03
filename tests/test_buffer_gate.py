@@ -3,7 +3,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'scripts'))
 import buffer_gate as g
 
 V = {'width': 1080, 'height': 1920, 'pix_fmt': 'yuv420p', 'duration': 29.5, 'bytes': 8_000_000}
-CFG = {'enabled': True, 'max_posts_per_day': 3, 'caption': 'cap', 'ai_label': 'off', 'channels': ['tiktok']}
+CFG = {'enabled': True, 'max_posts_per_day': 3, 'caption': 'cap', 'ai_label': 'off', 'channels': ['tiktok'],
+       'post_slots': ['07:30', '16:00', '20:00']}
 NOW = datetime.datetime(2026, 11, 30, 10, 0, tzinfo=datetime.timezone.utc)
 OK = dict(mode='auto', cfg=CFG, ledger={'posts': []}, now=NOW, source_run='123', source_conclusion='success',
           caption='cap', ai_label='off', channels='tiktok', video=V, have_key=True)
@@ -16,6 +17,12 @@ def run(**kw):
 
 def test_all_conditions_allow():
     assert run() == (True, [])
+
+
+def test_missing_or_invalid_slots_block():
+    assert not run(cfg=dict(CFG, post_slots=[]))[0]
+    assert not run(cfg=dict(CFG, post_slots=['junk']))[0]
+    assert not run(cfg={k: v for k, v in CFG.items() if k != 'post_slots'})[0]
 
 
 def test_preview_and_switch_off_block():
