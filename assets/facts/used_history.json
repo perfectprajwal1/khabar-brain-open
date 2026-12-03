@@ -24,15 +24,20 @@
   "last_icon": null,
   "note": "History seeded from completed private previews through run45286934018. earthquake added 2026-11-29 (joined reel delivered to pk, run 46229311948). Now updated automatically at the end of each successful new-story-top run by scripts/mark_used_fact.py; the picker excludes completed_preview_topics.",
   "gate_blocked_topics": [
-    "bones",
-    "sunlight",
-    "otter",
-    "wombat",
-    "crow",
-    "flamingo",
     "axolotl",
+    "bengal-tiger-india",
+    "bhutan-unclimbed-mountain",
+    "bones",
+    "crow",
+    "everest-new-height",
+    "flamingo",
+    "mars",
     "mercury",
-    "mars"
+    "nepal-flag-unique",
+    "otter",
+    "sunlight",
+    "wombat",
+    "yangtze-longest-china"
   ],
-  "gate_blocked_note": "2026-11-27: these failed the strict gate in 3+ runs (new-story runs 45884315546, 45885382292, 45886508354, 45887667894). Skipped so the 12-call budget goes to untried topics. Remove a topic from this list after fixing its sources. flamingo and axolotl are paused (not failed for good): pk picked the space niche on 2026-11-27, so the call budget goes to space topics. 2026-11-29 6:12 PM NPT: niche flipped - pk said 'Planet is boring' and picked Earth/USGS; planet stories are wrong picks now, so mercury and mars are paused (uranus/venus already excluded). Remove after pk reopens the space niche."
+  "gate_blocked_note": "2026-11-27: these failed the strict gate in 3+ runs (new-story runs 45884315546, 45885382292, 45886508354, 45887667894). Skipped so the 12-call budget goes to untried topics. Remove a topic from this list after fixing its sources. flamingo and axolotl are paused (not failed for good): pk picked the space niche on 2026-11-27, so the call budget goes to space topics. 2026-11-29 6:12 PM NPT: niche flipped - pk said 'Planet is boring' and picked Earth/USGS; planet stories are wrong picks now, so mercury and mars are paused (uranus/venus already excluded). Remove after pk reopens the space niche. 2026-12-04: everest-new-height, nepal-flag-unique, bhutan-unclimbed-mountain and yangtze-longest-china failed the evidence gate in 4 runs (47059256137, 47088179221, 47099110042, 47216793110); bengal-tiger-india hit the same deterministic pre-model skip in 2 runs (47099110042, 47216793110) - its fixed sources share no verbatim span, so it can never pass as-is. With all five blocked the pack has no unused admitted fact left ('lightning' stays hard-excluded), so discovery now picks new topics. Remove a topic after fixing its sources."
 }
