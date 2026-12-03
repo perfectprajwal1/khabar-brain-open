@@ -1,11 +1,16 @@
 {
   "enabled": true,
   "max_posts_per_day": 3,
-  "caption": "AI voiceover • fictional dialogue",
+  "caption": "AI voiceover \u2022 fictional dialogue",
   "ai_label": "off",
   "channels": [
     "tiktok"
   ],
   "note": "RE-ENABLED 2026-12-01: fixed tsunami reel verified (volcano-style opening, clean hook, gates pass, join run 46642802547). Pause commit dd1c176 held reel 2 per pk via main.",
-  "max_story_attempts_per_day": 4
+  "max_story_attempts_per_day": 4,
+  "post_slots": [
+    "07:30",
+    "16:00",
+    "20:00"
+  ]
 }
