@@ -4,6 +4,7 @@ import {
   AbsoluteFill, OffthreadVideo, staticFile, Easing, Sequence, interpolate, useCurrentFrame, useVideoConfig,
 } from 'remotion';
 import {Lottie, type LottieAnimationData} from '@remotion/lottie';
+import {headlineFontSize} from './headline-fit';
 
 export type WordTime = {text: string; start_s: number; end_s: number};
 export type Scene = {
@@ -219,7 +220,8 @@ function SceneLayer({scene, startFrame, endFrame, words, icons, index}: {
   // No stock clip: the exact spoken line pops in word by word instead of a static card.
   if (scene.pop_text && !scene.stock_video) return centred(scene.pop_text, scene.eyebrow ?? '', false);
 
-  const size = scene.title.length > 84 ? 56 : scene.title.length > 66 ? 64 : 77;
+  // Shrink long titles so the stock visual below never covers the text (headline-fit.ts).
+  const size = headlineFontSize(scene.title);
   const showDetail = scene.detail && scene.detail !== scene.title && !['source', 'metric', 'orbit', 'diagram'].includes(scene.kind);
   // The outer clip keeps sliding text out of the header band; the visual sits below the measured headline.
   return <AbsoluteFill style={{clipPath: 'inset(102px 0px 0px 0px)'}}>
