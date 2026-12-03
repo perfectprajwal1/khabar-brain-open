@@ -124,12 +124,19 @@ def main():
         # Resolve the slot BEFORE recording the attempt: a slot refusal must not strand an
         # 'attempting' entry that blocks this reel and counts toward the cap.
         try:
-            due = post_slots.resolve_due(cfg, ledger, datetime.datetime.now(datetime.timezone.utc))
+            # KB_SHARE_NOW=1 (workflow input share_now=yes, one-off per pk approval, e.g.
+            # pk 2026-12-03 6:06 PM 'no make it post fast' for the Lumbini reel): skip the
+            # slot and post immediately. Gates, cap and disclosure are unchanged; the slot
+            # config is not touched.
+            due = None if a.get('KB_SHARE_NOW') == '1' else post_slots.resolve_due(cfg, ledger, datetime.datetime.now(datetime.timezone.utc))
         except post_slots.SlotError as exc:
             print('buffer_post: NOT POSTED: %s' % (exc,))
             return 1
-        ledger.setdefault('posts', []).append({'source_run': str(run), 'at': datetime.datetime.now(datetime.timezone.utc).astimezone(TZ).isoformat(),
-                                               'status': 'attempting', 'video_url': url, 'scheduled_for': post_slots.iso(due)})
+        entry = {'source_run': str(run), 'at': datetime.datetime.now(datetime.timezone.utc).astimezone(TZ).isoformat(),
+                 'status': 'attempting', 'video_url': url}
+        if due:
+            entry['scheduled_for'] = post_slots.iso(due)
+        ledger.setdefault('posts', []).append(entry)
         json.dump(ledger, open('assets/posted_ledger.json', 'w'), indent=2)
         if not commit_ledger('Ledger: attempting Buffer post for run %s' % run):
             print('buffer_post: NOT POSTED: could not record the attempt first (fail closed)')
