@@ -40,7 +40,10 @@ def get(url, _retried=False):
     except urllib.error.HTTPError as e:
         if e.code == 429 and not _retried and any(d in url for d in _WIKIMEDIA):
             try:
-                wait = min(float(e.headers.get('Retry-After') or 5), 30)
+                v = float(e.headers.get('Retry-After') or 5)
+                # clamp: a negative or NaN Retry-After would make time.sleep raise
+                # ValueError, crashing the run with the wrong exception type (GLM review)
+                wait = max(0.0, min(v, 30)) if v == v else 5
             except (TypeError, ValueError):
                 wait = 5
             time.sleep(wait)

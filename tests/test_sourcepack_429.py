@@ -93,6 +93,25 @@ def test_retry_after_capped_at_30(monkeypatch):
     assert sleeps == [30.0]
 
 
+def test_negative_or_nan_retry_after_never_crashes_sleep(monkeypatch):
+    for bad in ('-5', 'nan'):
+        sleeps = []
+        calls = []
+
+        def limited(req, timeout=30, _bad=bad):
+            calls.append(1)
+            raise _err(429, retry_after=_bad)
+
+        monkeypatch.setattr(sourcepack.urllib.request, 'urlopen', limited)
+        monkeypatch.setattr(sourcepack.time, 'sleep', sleeps.append)
+        try:
+            sourcepack.get(WIKI)
+            assert False, 'expected HTTPError'
+        except urllib.error.HTTPError as e:
+            assert e.code == 429  # still the source-limit error, never a sleep ValueError
+        assert sleeps and 0.0 <= sleeps[0] <= 30.0
+
+
 def test_user_agent_is_descriptive_with_contact():
     ua = sourcepack.UA['User-Agent']
     assert 'KhabarBrain' in ua
