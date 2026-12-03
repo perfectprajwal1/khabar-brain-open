@@ -11,7 +11,7 @@ from pick_fact import pick
 from evidence_gate import evaluate
 from request_checkpoint import Checkpoints
 import sourcepack
-sourcepack.UA={'User-Agent':'KhabarBrain/1.0'}
+sourcepack.UA={'User-Agent':'KhabarBrain/1.0 (https://github.com/perfectprajwal1/khabar-brain-open; contact via repo issues)'}
 out=Path('new-story');out.mkdir(exist_ok=True)
 from trend_hooks import prepare as prepare_trends
 import os
