@@ -11,6 +11,11 @@ name: Khabar Brain Buffer upload (automatic, gated)
         type: string
         required: true
         default: 'preview'
+      share_now:
+        description: 'yes posts immediately instead of the next approved slot. One-off per post, only with pk approval for that post; slot config on main is untouched.'
+        type: string
+        required: false
+        default: 'no'
 permissions:
   contents: write   # only the posted ledger (assets/posted_ledger.json) is committed
   actions: read
@@ -65,4 +70,5 @@ jobs:
           VIDEO_URL: ${{ steps.host.outputs.url }}
           SOURCE_RUN: ${{ inputs.source_run }}
           CAPTION_FILE: reel/caption_post.txt
+          KB_SHARE_NOW: ${{ inputs.share_now == 'yes' && '1' || '' }}
         run: python scripts/buffer_post.py
