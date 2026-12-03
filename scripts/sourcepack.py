@@ -1,10 +1,15 @@
 """Fetch the public pages of one source-pack topic as plain text. No Gemini, no key.
 fetch_topic(entry) -> [{publisher, url, text}]. Wikipedia uses the REST summary API (JSON extract)."""
-import json, re, urllib.request
+import json, re, time, urllib.error, urllib.request
 from html.parser import HTMLParser
 
-UA = {'User-Agent': 'Mozilla/5.0 (khabar-brain source pack)'}
+# Wikimedia policy: a descriptive agent with a contact route gets normal treatment;
+# bare agents and browsers-on-CI-IPs get throttled first (run 47094857145 died on a
+# Wikipedia 429). One polite Retry-After retry, Wikimedia domains only, then raise
+# unchanged so the stop-on-source-limit rule still fires.
+UA = {'User-Agent': 'KhabarBrain/1.0 (https://github.com/perfectprajwal1/khabar-brain-open; contact via repo issues)'}
 MAXC = 7000
+_WIKIMEDIA = ('wikipedia.org', 'wikimedia.org', 'wikidata.org')
 
 
 class T(HTMLParser):
@@ -28,9 +33,22 @@ def norm(s):
     return re.sub(r'\s+', ' ', s).strip()
 
 
-def get(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
-        return r.read().decode('utf-8', 'replace')
+def get(url, _retried=False):
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
+            return r.read().decode('utf-8', 'replace')
+    except urllib.error.HTTPError as e:
+        if e.code == 429 and not _retried and any(d in url for d in _WIKIMEDIA):
+            try:
+                v = float(e.headers.get('Retry-After') or 5)
+                # clamp: a negative or NaN Retry-After would make time.sleep raise
+                # ValueError, crashing the run with the wrong exception type (GLM review)
+                wait = max(0.0, min(v, 30)) if v == v else 5
+            except (TypeError, ValueError):
+                wait = 5
+            time.sleep(wait)
+            return get(url, _retried=True)
+        raise
 
 
 def page_text_from_raw(url, raw, min_line=25):
