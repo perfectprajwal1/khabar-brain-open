@@ -159,10 +159,28 @@ if MIN_SECONDS and LANG=='en':
     if not anchors:print('WARNING: no verbatim cross-source spans in the quote bank; evidence stage has no word-for-word anchors',flush=True)
     _NL=(F.get('official_ledger') or F.get('nasa_ledger')) if FACT_ID and F else None
     _pub=_NL.get('publisher','NASA') if _NL else 'NASA'
-    _gen=(lambda *a,**k:({'topic':F['topic'],'claims':[{'id':'c%d'%(i+1),'text':q,'sources':[{'publisher':_pub,'url':_NL['url'],'quote':q}]} for i,q in enumerate(_NL['quotes'])],'do_not_state':[]},{'provider':'fact-pack','role':'evidence','note':_pub+'-only ledger from the fact pack, no model request'})) if _NL else generate
-    expanded,meta=_gen('evidence',ledger_prompt(research['topic'],pages,research.get('do_not_state',[]),bank,anchors),
-        lambda prompt:llm.run('research',prompt,temperature=0.2),
-        lambda value:validate_ledger(value,pages)+(['Insufficient distinct evidence'] if value.get('insufficient_evidence') else []),normalize=lambda value:resolve(value,bank),log_path=out/'repair-log.json',max_repairs=2)
+    # pk 2026-12-03 'We need unlimited topic': claim-from-quote first. When the fact's
+    # verified quotes already share a verbatim span across 2+ sources, build the ledger
+    # from those spans deterministically (0 model calls, passes full_quote_support by
+    # construction). When nothing is shared, skip BEFORE any model call: the model
+    # cannot honestly build supported claims there, and repairing only burns budget
+    # (2026-12-03: 4 topics x 3 calls, 0 stories, run 47088179221).
+    _det=None
+    if FACT_ID and F and not _NL:
+        from claim_from_quote import build_ledger
+        _det=build_ledger(F,pages,extra_quotes=bank.values())
+        save('claim-from-quote-ledger.json',_det or {'claims':[],'note':'no verbatim cross-source span in the verified quotes'})
+    _detok=_det and len(_det['claims'])>=2
+    if not _NL and not _detok and not anchors:
+        from bounded_repair import StageRejected as _Skip
+        raise _Skip('Topic skipped before model calls: fetched sources share no verbatim cross-source span, so no claim can pass the 2-source verbatim gate here')
+    if _detok:
+        expanded,meta=_det,{'provider':'deterministic','role':'evidence','note':'claim-from-quote: claim text is a verbatim span shared by quotes of 2+ sources; no model request'}
+    else:
+        _gen=(lambda *a,**k:({'topic':F['topic'],'claims':[{'id':'c%d'%(i+1),'text':q,'sources':[{'publisher':_pub,'url':_NL['url'],'quote':q}]} for i,q in enumerate(_NL['quotes'])],'do_not_state':[]},{'provider':'fact-pack','role':'evidence','note':_pub+'-only ledger from the fact pack, no model request'})) if _NL else generate
+        expanded,meta=_gen('evidence',ledger_prompt(research['topic'],pages,research.get('do_not_state',[]),bank,anchors),
+            lambda prompt:llm.run('research',prompt,temperature=0.2),
+            lambda value:validate_ledger(value,pages)+(['Insufficient distinct evidence'] if value.get('insufficient_evidence') else []),normalize=lambda value:resolve(value,bank),log_path=out/'repair-log.json',max_repairs=2)
     errors=validate_ledger(expanded,pages)
     if expanded.get('insufficient_evidence'):errors.append('Model reports insufficient distinct evidence')
     save('expanded-ledger.json',{'ledger':expanded,'errors':errors,'_llm':meta,'semantic_status':'unreviewed'})
