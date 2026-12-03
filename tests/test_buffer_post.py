@@ -1,3 +1,4 @@
+from unittest import mock
 import json, os, sys, tempfile, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'scripts'))
 import buffer_post as b
@@ -41,3 +42,61 @@ class T(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ScheduledMainT(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        os.makedirs(os.path.join(self.dir, 'assets'))
+        self.cwd = os.getcwd()
+        os.chdir(self.dir)
+        open('video.mp4', 'wb').write(b'\x00' * 64)
+        open('cap.txt', 'w').write('hook\nAI voiceover • fictional dialogue\n#khabarminute')
+        self.env = mock.patch.dict(os.environ, {
+            'BUFFER_API_KEY': 'k', 'VIDEO': 'video.mp4', 'VIDEO_URL': 'https://x/y.mp4',
+            'SOURCE_RUN': '555', 'CAPTION_FILE': 'cap.txt'}, clear=True)
+        self.env.start()
+        self.gql_calls = []
+
+    def tearDown(self):
+        self.env.stop()
+        os.chdir(self.cwd)
+
+    def write_cfg(self, cfg):
+        import json as j
+        j.dump(cfg, open('assets/auto_post.json', 'w'))
+        j.dump({'posts': []}, open('assets/posted_ledger.json', 'w'))
+
+    def fake_gql(self, key, query, variables=None):
+        self.gql_calls.append(query)
+        if 'organizations' in query:
+            return {'data': {'account': {'organizations': [{'id': 'o1'}]}}}
+        if 'channels' in query:
+            return {'data': {'channels': [{'id': 'c1', 'service': 'tiktok'}]}}
+        return {'data': {'createPost': {'post': {'id': 'p9', 'status': 'scheduled'}}}}
+
+    def test_acceptance_is_recorded_scheduled_not_posted(self):
+        import json as j
+        self.write_cfg({'enabled': True, 'max_posts_per_day': 3, 'caption': 'AI voiceover • fictional dialogue',
+                        'ai_label': 'off', 'channels': ['tiktok'], 'post_slots': ['07:30', '16:00', '20:00']})
+        with mock.patch.object(b, 'check_url', lambda u, v: ''), \
+             mock.patch.object(b, 'gql', self.fake_gql), \
+             mock.patch.object(b, 'commit_ledger', lambda m: True):
+            self.assertEqual(b.main(), 0)
+        entry = j.load(open('assets/posted_ledger.json'))['posts'][0]
+        self.assertEqual(entry['status'], 'scheduled')
+        due = entry['scheduled_for']
+        self.assertTrue(due.endswith('.000Z'))
+        import datetime
+        self.assertGreater(datetime.datetime.fromisoformat(due.replace('Z', '+00:00')),
+                           datetime.datetime.now(datetime.timezone.utc))
+
+    def test_missing_slots_refuses_before_any_network(self):
+        import json as j
+        self.write_cfg({'enabled': True, 'max_posts_per_day': 3, 'caption': 'AI voiceover • fictional dialogue',
+                        'ai_label': 'off', 'channels': ['tiktok']})
+        with mock.patch.object(b, 'check_url', lambda u, v: ''), \
+             mock.patch.object(b, 'gql', self.fake_gql), \
+             mock.patch.object(b, 'commit_ledger', lambda m: True):
+            self.assertEqual(b.main(), 1)
+        self.assertEqual(j.load(open('assets/posted_ledger.json'))['posts'], [])  # nothing recorded, nothing sent

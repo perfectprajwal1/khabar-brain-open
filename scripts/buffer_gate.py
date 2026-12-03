@@ -20,6 +20,10 @@ import datetime
 import json
 import os
 import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import post_slots
 
 MAX_BYTES = 250 * 1024 * 1024
 TZ = datetime.timezone(datetime.timedelta(hours=5, minutes=45))
@@ -73,6 +77,8 @@ def decide(mode, cfg, ledger, now, source_run, source_conclusion, caption, ai_la
             why.append('video is too large')
     else:
         why.append('no video found')
+    if not post_slots.parse(cfg.get('post_slots')):
+        why.append('post_slots missing or invalid in auto_post.json (posting outside the approved slots is not allowed)')
     cap = int(cfg.get('max_posts_per_day', 3))
     if len(posts_today(ledger, now)) >= cap:
         why.append('daily cap of %d posts reached' % cap)

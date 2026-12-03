@@ -121,27 +121,36 @@ def main():
             print('buffer_post: NOT POSTED: need exactly one connected unlocked TikTok channel')
             return 1
         ledger = json.load(open('assets/posted_ledger.json'))
+        # Resolve the slot BEFORE recording the attempt: a slot refusal must not strand an
+        # 'attempting' entry that blocks this reel and counts toward the cap.
+        try:
+            due = post_slots.resolve_due(cfg, ledger, datetime.datetime.now(datetime.timezone.utc))
+        except post_slots.SlotError as exc:
+            print('buffer_post: NOT POSTED: %s' % (exc,))
+            return 1
         ledger.setdefault('posts', []).append({'source_run': str(run), 'at': datetime.datetime.now(datetime.timezone.utc).astimezone(TZ).isoformat(),
-                                               'status': 'attempting', 'video_url': url})
+                                               'status': 'attempting', 'video_url': url, 'scheduled_for': post_slots.iso(due)})
         json.dump(ledger, open('assets/posted_ledger.json', 'w'), indent=2)
         if not commit_ledger('Ledger: attempting Buffer post for run %s' % run):
             print('buffer_post: NOT POSTED: could not record the attempt first (fail closed)')
             return 1
-    due = None if dry else post_slots.next_slot(datetime.datetime.now(datetime.timezone.utc),
-                                                cfg.get('post_slots'))
+    if dry:
+        due = None
     res = gql(key, MUTATION, {'input': build_input(channel, caption, url, due)})
     data = ((res.get('data') or {}).get('createPost')) or {}
     print('buffer_post result: ' + json.dumps({k: v for k, v in res.items() if k != 'extensions'})[:600])
     if dry:
         return 0 if (data.get('message') or res.get('errors')) else 3   # a bogus channel must be refused
     if data.get('post'):
-        print('buffer_post: accepted' + ('; scheduled for %s' % post_slots.iso(due) if due else '; posting now'))
+        # With a due time the reel is SCHEDULED, not live: it is reported 'scheduled' until
+        # TikTok shows it after dueAt (checked by the chain watch), never claimed as posted.
         ledger = json.load(open('assets/posted_ledger.json'))
         for p in ledger['posts']:
             if str(p.get('source_run')) == str(run):
-                p.update(status='posted', post_id=data['post'].get('id'))
+                p.update(status='scheduled' if due else 'posted', post_id=data['post'].get('id'))
                 if due:
                     p['scheduled_for'] = post_slots.iso(due)
+        print('buffer_post: accepted' + ('; scheduled for %s' % post_slots.iso(due) if due else '; posting now'))
         json.dump(ledger, open('assets/posted_ledger.json', 'w'), indent=2)
         if not commit_ledger('Ledger: posted run %s to Buffer' % run):
             print('::warning::posted, but the final ledger commit failed; the attempting entry still blocks a repeat')

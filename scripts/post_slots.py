@@ -39,3 +39,38 @@ def next_slot(now, slots):
 
 def iso(dt):
     return dt.strftime('%Y-%m-%dT%H:%M:%S.000Z')
+
+
+class SlotError(Exception):
+    pass
+
+
+def booked(ledger):
+    """Slot ISO strings already taken by a live booking (accepted/scheduled/attempting)."""
+    out = set()
+    for p in (ledger or {}).get('posts', []):
+        if p.get('status') == 'refused':
+            continue
+        if p.get('scheduled_for'):
+            out.add(p['scheduled_for'])
+    return out
+
+
+def next_free_slot(now, slots, ledger):
+    """The next slot after now that no ledger booking already holds."""
+    cand = next_slot(now, slots)
+    if cand is None:
+        return None
+    taken = booked(ledger)
+    while iso(cand) in taken:
+        cand = next_slot(cand + GRACE, slots)
+    return cand
+
+
+def resolve_due(cfg, ledger, now):
+    """The due datetime for a new post, or SlotError. Fail closed: pk's 2026-12-03 slots are
+    the approved posting behavior, so missing/invalid config must never fall back to shareNow."""
+    slots = (cfg or {}).get('post_slots')
+    if not parse(slots):
+        raise SlotError('post_slots missing or invalid in auto_post.json; refusing to post outside the approved slots')
+    return next_free_slot(now, slots, ledger)
