@@ -20,7 +20,7 @@ concurrency:
 jobs:
   buffer:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -66,3 +66,15 @@ jobs:
           SOURCE_RUN: ${{ inputs.source_run }}
           CAPTION_FILE: reel/caption_post.txt
         run: python scripts/buffer_post.py
+      - name: Post to Meta - Facebook Page, Instagram, Threads (only after the gate allowed it and the reel is hosted)
+        if: steps.gate.outputs.allowed == 'true' && steps.host.outputs.url != ''
+        continue-on-error: true   # a Meta problem must never mask the TikTok result; the step still shows red
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          VIDEO: reel/draft_reel.mp4
+          VIDEO_URL: ${{ steps.host.outputs.url }}
+          SOURCE_RUN: ${{ inputs.source_run }}
+          CAPTION_FILE: reel/caption_post.txt
+        run: python scripts/meta_post.py
