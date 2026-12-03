@@ -1,12 +1,12 @@
 {
-  "enabled": true,
+  "enabled": false,
   "max_posts_per_day": 3,
   "caption": "AI voiceover \u2022 fictional dialogue",
   "ai_label": "off",
   "channels": [
     "tiktok"
   ],
-  "note": "RE-ENABLED 2026-12-01: fixed tsunami reel verified (volcano-style opening, clean hook, gates pass, join run 46642802547). Pause commit dd1c176 held reel 2 per pk via main.",
+  "note": "TEMP 2026-12-04 ~3:50 AM: disabled so the Lumbini join re-run does not auto-schedule a duplicate Buffer post; the one-off share_now post is dispatched by hand (pk 3:47 AM). Re-enabled right after the join succeeds.",
   "max_story_attempts_per_day": 4,
   "post_slots": [
     "07:30",
