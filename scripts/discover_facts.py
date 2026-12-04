@@ -281,12 +281,17 @@ def extract_quotes(cand, pages):
     claims_block = '\n'.join('- %s (id %s), sources: %s' % (c.get('text', ''), c.get('id', '?'), ', '.join(s['url'] for s in c.get('sources', [])))
                              for c in cand.get('claims', []))
     claim_texts = [cand.get('claim', '')] + [c.get('text', '') for c in cand.get('claims', [])]
-    def _page_block(u, t):
-        hints = _candidate_quotes(t, claim_texts)
+    # Rank pages by claim-relevant sentence count so the MAX_PAGES_PER_CAND slots go to the
+    # pages most likely to hold the claim, not to whatever order the URLs were appended in
+    # (2026-12-04 replay: enriched reference pages landed past slot 6, never reached the
+    # prompt, got no quote, and the audit rejected the candidate for a quoteless source).
+    hinted = [(u, t, _candidate_quotes(t, claim_texts)) for u, t in ok_pages]
+    hinted.sort(key=lambda x: -len(x[2]))
+    def _page_block(u, t, hints):
         hint_text = ('VERBATIM CANDIDATE QUOTES FROM THIS PAGE:\n' +
                      '\n'.join('%d. "%s"' % (i + 1, h) for i, h in enumerate(hints))) if hints else 'VERBATIM CANDIDATE QUOTES FROM THIS PAGE: (none found by overlap; quote any sentence from the excerpt)'
         return 'URL: %s\n"""%s"""\n%s' % (u, t[:EXCERPT_CHARS], hint_text)
-    pages_block = '\n\n'.join(_page_block(u, t) for u, t in ok_pages[:MAX_PAGES_PER_CAND])
+    pages_block = '\n\n'.join(_page_block(u, t, h) for u, t, h in hinted[:MAX_PAGES_PER_CAND])
     prompt = EXTRACT_PROMPT.format(topic=cand['topic'], claim=cand['claim'], claims_block=claims_block or '(none)', pages_block=pages_block)
     reply, meta = llm.run('research', prompt, temperature=0.3,
                           shape='{"sources":[{"url":"","quotes":[""]}],"claims":[{"id":"","drop":false,"sources":[{"url":"","quotes":[""]}]}]}')
@@ -294,8 +299,11 @@ def extract_quotes(cand, pages):
         return ['quote extraction returned nothing']
     by_url = {s.get('url'): [q for q in s.get('quotes', []) if isinstance(q, str) and 20 <= len(q) <= 220]
               for s in reply.get('sources', [])}
-    cand['sources'] = [{'org': s.get('org', ''), 'url': s['url'], 'quotes': by_url.get(s['url'], [])}
-                       for s in cand.get('sources', []) if s.get('url') in ok_urls]
+    # Keep only sources that carry at least one verbatim quote. A listed source without a
+    # quote is unverified support and the pack audit rejects the whole fact for it; pruning
+    # it changes no gate - every claim still needs 2+ distinct quote-carrying sources.
+    cand['sources'] = [{'org': s.get('org', ''), 'url': s['url'], 'quotes': by_url[s['url']]}
+                       for s in cand.get('sources', []) if s.get('url') in ok_urls and by_url.get(s['url'])]
     claims_out = []
     ex_claims = {c.get('id'): c for c in reply.get('claims', [])}
     for c in cand.get('claims', []):
@@ -308,8 +316,8 @@ def extract_quotes(cand, pages):
         # it omitted this claim - the verbatim/scope/number gates still decide support
         for u, qs in by_url.items():
             ex_by_url.setdefault(u, qs)
-        srcs = [{'org': s.get('org', ''), 'url': s['url'], 'quotes': ex_by_url.get(s['url'], [])}
-                for s in c.get('sources', []) if s.get('url') in ok_urls]
+        srcs = [{'org': s.get('org', ''), 'url': s['url'], 'quotes': ex_by_url[s['url']]}
+                for s in c.get('sources', []) if s.get('url') in ok_urls and ex_by_url.get(s['url'])]
         claims_out.append({'id': c.get('id'), 'text': c['text'], 'sources': srcs})
     cand['claims'] = claims_out
     for group in [cand.get('sources', [])] + [c.get('sources', []) for c in cand.get('claims', [])]:
