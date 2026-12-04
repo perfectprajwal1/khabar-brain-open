@@ -61,6 +61,12 @@ EXCERPT_CHARS = 3500
 EXT_DOMAINS = ('livescience.com', 'smithsonianmag.com', 'scientificamerican.com', 'nationalgeographic.com',
                'bbc.com', 'bbc.co.uk', 'nature.com', 'science.org', 'nasa.gov', 'noaa.gov', 'usgs.gov',
                'sciencedaily.com', 'phys.org', 'earthsky.org')
+# never used even as a fallback: bot-blocked, paywalled, non-article, or demonstrably
+# unquotable here (web.archive.org snapshots fail the supporting-quote audit every run)
+EXT_BLOCKLIST = ('wikipedia.org', 'wikimedia.org', 'wikidata.org', 'britannica.com', 'doi.org', 'jstor.org',
+                 'sciencedirect.com', 'link.springer.com', 'onlinelibrary.wiley.com', 'tandfonline.com',
+                 'researchgate.net', 'web.archive.org', 'youtube.com', 'facebook.com', 'instagram.com',
+                 'twitter.com', 'x.com')
 _RESOLVED = {}
 
 
@@ -93,9 +99,10 @@ def _wiki_extract(title):
     return text
 
 
-def wiki_extlinks(title):
-    """Real external reference URLs of the resolved Wikipedia article, filtered to strong
-    bot-friendly domains. Unlike model-invented URLs, these exist by construction."""
+def wiki_extlinks(title, domains=EXT_DOMAINS, limit=4):
+    """Real external reference URLs of the resolved Wikipedia article. Unlike model-invented
+    URLs, these exist by construction. `domains` restricts to the preferred bot-friendly
+    list; domains=None accepts any https reference minus EXT_BLOCKLIST (fallback only)."""
     title = _RESOLVED.get(title, title)
     url = ('https://en.wikipedia.org/w/api.php?action=query&prop=extlinks&ellimit=200&format=json&titles='
            + urllib.parse.quote(title))
@@ -107,9 +114,38 @@ def wiki_extlinks(title):
     for pg in d.get('query', {}).get('pages', {}).values():
         for l in pg.get('extlinks', []):
             u = l.get('*', '')
-            if u.startswith('https://') and any(dom in u for dom in EXT_DOMAINS):
+            if not u.startswith('https://') or any(b in u for b in EXT_BLOCKLIST):
+                continue
+            if domains is None or any(dom in u for dom in domains):
                 out.append(u)
-    return list(dict.fromkeys(out))[:4]
+    return list(dict.fromkeys(out))[:limit]
+
+
+def _append_ok_sources(cand, pages):
+    """Fold every live fetched non-wiki page into the candidate's source lists (idempotent)."""
+    ok_refs = [u for u in pages if 'wikipedia.org' not in u and pages[u]['status'] == 'ok' and len(pages[u]['text']) > 400]
+    for u in ok_refs:
+        if all(s2.get('url') != u for s2 in cand.get('sources', [])):
+            cand.setdefault('sources', []).append({'org': urllib.parse.urlparse(u).netloc.replace('www.', ''), 'url': u})
+    for c in cand.get('claims', []):
+        have = {s.get('url') for s in c.get('sources', [])}
+        for u in ok_refs:
+            if u not in have:
+                c.setdefault('sources', []).append({'org': urllib.parse.urlparse(u).netloc.replace('www.', ''), 'url': u})
+
+
+def enrich_from_wiki(cand, pages, wt, domains=EXT_DOMAINS, limit=4):
+    """Fetch real reference links from the candidate's Wikipedia article and fold the live
+    ones into the candidate's source lists. A model-invented URL that 404s is replaced by a
+    page that exists by construction; every later gate (offline audit, live evidence,
+    writable) judges the substituted pages exactly as before."""
+    for u in wiki_extlinks(wt, domains=domains, limit=limit):
+        if u not in pages:
+            try:
+                pages[u] = {'status': 'ok', 'text': fetch(u)}
+            except Exception as exc:
+                pages[u] = {'status': type(exc).__name__ + ': ' + str(exc)[:80], 'text': ''}
+    _append_ok_sources(cand, pages)
 
 
 def fetch(url):
@@ -326,22 +362,16 @@ def discover(outdir, maxn=6, apply=False):
         pages = fetch_pages(cand)
         wt = (cand.get('wiki_title') or '').strip()
         if wt:
-            for u in wiki_extlinks(wt):
-                if u not in pages:
-                    try:
-                        pages[u] = {'status': 'ok', 'text': fetch(u)}
-                    except Exception as exc:
-                        pages[u] = {'status': type(exc).__name__ + ': ' + str(exc)[:80], 'text': ''}
-            ok_refs = [u for u in pages if 'wikipedia.org' not in u and pages[u]['status'] == 'ok' and len(pages[u]['text']) > 400]
-            for u in ok_refs:
-                if all(s2.get('url') != u for s2 in cand.get('sources', [])):
-                    cand.setdefault('sources', []).append({'org': urllib.parse.urlparse(u).netloc.replace('www.', ''), 'url': u})
-        ok_ext = [u for u, pg in pages.items() if pg['status'] == 'ok' and len(pg['text']) > 400 and 'wikipedia.org' not in u]
-        for c in cand.get('claims', []):
-            have = {s.get('url') for s in c.get('sources', [])}
-            for u in ok_ext:
-                if u not in have:
-                    c.setdefault('sources', []).append({'org': urllib.parse.urlparse(u).netloc.replace('www.', ''), 'url': u})
+            enrich_from_wiki(cand, pages, wt)
+            if sum(1 for p in pages.values() if p['status'] == 'ok' and len(p['text']) > 400) < 2:
+                # pk 2026-12-04: model-invented URLs 404 (6 candidates lost across runs
+                # 47240115450/47245807419). Fall back to the article's remaining real
+                # reference links outside the preferred domains; gates judge them as usual.
+                before = set(pages)
+                enrich_from_wiki(cand, pages, wt, domains=None, limit=8)
+                cand['url_fallback'] = [u for u in pages
+                                        if u not in before and pages[u]['status'] == 'ok' and len(pages[u]['text']) > 400]
+        _append_ok_sources(cand, pages)  # also runs when there is no wiki_title (existing behavior)
         P = extract_quotes(cand, pages)
         if P:
             rejected.append({'id': cand.get('id'), 'stage': 'extraction', 'reasons': P})
