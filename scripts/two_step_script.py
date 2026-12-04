@@ -5,7 +5,11 @@ sys.path.insert(0,str(Path(__file__).resolve().parent.parent/'validator'))
 from fact_rules import check_fact,required_sources,single_nasa
 from strict_evidence import full_quote_support
 
-def validate_ledger(ledger,pages):
+def validate_ledger(ledger,pages,paraphrase=False):
+ # paraphrase=True (discovered-fact path only, pk 2026-12-04 'Yes lose' via main):
+ # full_quote_support_paraphrase replaces the contiguous verbatim run inside each
+ # source's quote with an ordered token match; negation/numbers/units stay strict.
+ # Everything else - check_fact per claim, source counts, preview split - unchanged.
  errors=[];claims=ledger.get('claims',[])
  if not 2<=len(claims)<=8:errors.append('Need2-8 distinct supported claims; never pad facts')
  ids=[c.get('id') for c in claims]
@@ -18,7 +22,9 @@ def validate_ledger(ledger,pages):
   sources=c.get('sources',[])
   if any(s.get('url') not in pg for s in sources):errors.append('New URL outside fetched source pages')
   e,_=check_fact({'topic':ledger.get('topic',''),'claim':c.get('text',''),'sources':[{'org':s.get('publisher',''),'url':s.get('url',''),'quotes':[s.get('quote','')]} for s in sources]},pg)
-  e+=full_quote_support(c.get('text',''),[s.get('quote','') for s in sources],min_quotes=(1 if single_nasa(sources) else required_sources(c.get('text',''))))
+  from strict_evidence import full_quote_support,full_quote_support_paraphrase
+  support=full_quote_support_paraphrase if paraphrase else full_quote_support
+  e+=support(c.get('text',''),[s.get('quote','') for s in sources],min_quotes=(1 if single_nasa(sources) else required_sources(c.get('text',''))))
   from preview_policy import split
   from fact_rules import numbers
   e,w=split(e,numeric=bool(numbers(c.get('text',''))),context='evidence')

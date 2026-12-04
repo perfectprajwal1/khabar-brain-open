@@ -42,6 +42,31 @@ def proposition_tokens(text):
  text=re.sub(r'(?i)an? enzyme called ([a-z-]+) is released (?:when|by) cutting (?:an? )?onions?',r'cut onion release enzyme called \1',text)
  return [FORMS.get(t,t) for t in canonical_tokens(text) if t not in FUNCTION]
 
+def _ordered_subsequence(wanted,got):
+ it=iter(got)
+ return all(any(t==g for g in it) for t in wanted)
+
+def full_quote_support_paraphrase(claim,quotes,min_quotes=2):
+ """Controlled paraphrase acceptance for discovered facts (pk 2026-12-04 'Yes lose',
+ relayed by main). Each source must still support the claim with ALL of the claim's
+ content tokens IN ORDER after the same lexical normalization, negation check and
+ number/unit conversion checks as full_quote_support - but the tokens need not form
+ one contiguous run, so a source that states the fact in its own words still counts.
+ Token-set overlap without order is never acceptance. Pack and NASA-ledger facts keep
+ full_quote_support; this variant is used only on the discovered-fact path."""
+ errors=[];wanted=proposition_tokens(claim);cq=quantities(claim)
+ if not wanted:return ['Empty claim']
+ for i,quote in enumerate(quotes):
+  got=proposition_tokens(quote)
+  neg=lambda ts:any(t in {'not','no','never','without',"doesn't","cannot","can't"} for t in ts)
+  if neg(wanted)!=neg(got):errors.append(f'source{i+1}: negation mismatch')
+  canonical_quantities=lambda ts:{tuple(ts[j:j+2]) for j in range(len(ts)-1) if ts[j+1] in {'time_s','mass_mg','volume_ml'}}
+  convertible=canonical_quantities(wanted)<=canonical_quantities(got)
+  if cq-quantities(quote) and not convertible:errors.append(f'source{i+1}: number-unit pair missing or mismatched')
+  if not _ordered_subsequence(wanted,got):errors.append(f'source{i+1}: ordered proposition tokens missing (controlled paraphrase)')
+ if len(quotes)<min_quotes:errors.append(f'{min_quotes} full-proposition supporting quotes required')
+ return errors
+
 def full_quote_support(claim,quotes,min_quotes=2):
  """Controlled paraphrase acceptance, not general semantic entailment.
  Require the entire ordered proposition in each source after reviewed lexical

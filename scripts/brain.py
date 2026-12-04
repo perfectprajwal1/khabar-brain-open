@@ -159,6 +159,12 @@ if MIN_SECONDS and LANG=='en':
     if not anchors:print('WARNING: no verbatim cross-source spans in the quote bank; evidence stage has no word-for-word anchors',flush=True)
     _NL=(F.get('official_ledger') or F.get('nasa_ledger')) if FACT_ID and F else None
     _pub=_NL.get('publisher','NASA') if _NL else 'NASA'
+    # pk 2026-12-04 'Yes lose' (read as 'loosen it') via main: for DISCOVERED facts only,
+    # evidence acceptance uses controlled paraphrase (validate_ledger paraphrase=True):
+    # each source's quote must carry all of the claim's content tokens IN ORDER - one
+    # contiguous verbatim run is no longer required. Negation, numbers and units stay
+    # strictly checked; pack facts and the NASA-ledger path keep full_quote_support.
+    _PARA=bool(FACT_ID and F and F.get('discovered') and not _NL)
     # pk 2026-12-03 'We need unlimited topic': claim-from-quote first. When the fact's
     # verified quotes already share a verbatim span across 2+ sources, build the ledger
     # from those spans deterministically (0 model calls, passes full_quote_support by
@@ -191,8 +197,8 @@ if MIN_SECONDS and LANG=='en':
         _gen=(lambda *a,**k:({'topic':F['topic'],'claims':[{'id':'c%d'%(i+1),'text':q,'sources':[{'publisher':_pub,'url':_NL['url'],'quote':q}]} for i,q in enumerate(_NL['quotes'])],'do_not_state':[]},{'provider':'fact-pack','role':'evidence','note':_pub+'-only ledger from the fact pack, no model request'})) if _NL else generate
         expanded,meta=_gen('evidence',ledger_prompt(research['topic'],pages,research.get('do_not_state',[]),bank,anchors),
             lambda prompt:llm.run('research',prompt,temperature=0.2),
-            lambda value:validate_ledger(value,pages)+(['Insufficient distinct evidence'] if value.get('insufficient_evidence') else []),normalize=lambda value:resolve(value,bank),log_path=out/'repair-log.json',max_repairs=2)
-    errors=validate_ledger(expanded,pages)
+            lambda value:validate_ledger(value,pages,paraphrase=_PARA)+(['Insufficient distinct evidence'] if value.get('insufficient_evidence') else []),normalize=lambda value:resolve(value,bank),log_path=out/'repair-log.json',max_repairs=2)
+    errors=validate_ledger(expanded,pages,paraphrase=_PARA)
     if expanded.get('insufficient_evidence'):errors.append('Model reports insufficient distinct evidence')
     save('expanded-ledger.json',{'ledger':expanded,'errors':errors,'_llm':meta,'semantic_status':'unreviewed'})
     if errors:raise SystemExit('Expanded source ledger rejected before script: '+'; '.join(errors))
