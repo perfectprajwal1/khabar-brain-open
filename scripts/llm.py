@@ -3,11 +3,14 @@ Roles: writer roles (research, script, humanizer) run on WRITER provider; review
 REVIEWER provider, a different model family so the writer does not grade its own work.
 Default: writer = Gemini, reviewer = Groq (Qwen). Models are fixed for the whole run, never mixed mid-run.
 Rules:
-- Opt-in KB_TEXT_GROQ_FALLBACK allows ONE Gemini-text to Groq fallback on
-  explicit429/5xx or timeout. A timeout remains unknown upstream; the user
-  accepts that the fallback can duplicate text work. Never replay Gemini.
+- The approved chain (pk 2026-11-26, made the always-on default pk 2026-12-04 after a reserve refill died on a
+  Gemini 503 'no fallback'): Gemini -> NVIDIA ultra -> NVIDIA lightning -> Groq. Advances on explicit 429/5xx,
+  timeout, or empty output (no text / null text); one attempt per provider, never backward,
+  same prompt and constraints. A timeout remains unknown upstream; the user accepts that the fallback can
+  duplicate text work. Never replay a provider. KB_TEXT_GROQ_FALLBACK=0 disables deliberately.
 - All other provider failures stop. Voice always stays Gemini.
-- Bad JSON: exactly one bounded repair request (temperature 0, content unchanged) on whichever provider served, fallback included; a second bad answer stops.
+- Bad JSON: exactly one bounded repair request (temperature 0, content unchanged) on whichever provider served,
+  fallback included; a second bad answer stops (the decision's repair rule).
 - Every artifact records provider, model and role in draft/llm_log.json.
 Keys come from env (GEMINI_API_KEY, GROQ_API_KEY), never printed or stored.
 """
@@ -20,9 +23,11 @@ GEMINI_MODEL = os.environ.get('GEMINI_TEXT_MODEL', 'gemini-3.8-flash')
 GROQ_SPACING_S = int(os.environ.get('GROQ_SPACING_S', '70'))
 GROQ_MODEL = os.environ.get('GROQ_MODEL', 'qwen/qwen3.8-27b')   # name verified against Groq's models list 2026-11-23 (qwen3-32b is not offered)
 NVIDIA_MODEL = os.environ.get('NVIDIA_MODEL', 'nvidia/nemotron-3-ultra-550b-a55b')   # strongest chat model in the live catalog 2026-11-26; tested on his new key: valid reel-shaped JSON, 7s, thinking disabled
+NVIDIA_BACKUP_MODEL = os.environ.get('NVIDIA_BACKUP_MODEL', 'nvidia/nemotron-3.5-lightning')   # the decision's NVIDIA backup link (memory: khabar-brain-model-chain)
 NVIDIA_URL = 'https://integrate.api.nvidia.com/v1/chat/completions'
-# Text fallback chain, pk 2026-11-26: Gemini, then NVIDIA Nemotron (his free key), then Groq.
-# Advances only on a definite refusal (429/5xx) or timeout; never backward; one attempt per provider; voice stays Gemini.
+# Text fallback chain, pk 2026-11-26, always-on since pk 2026-12-04: Gemini, then NVIDIA Nemotron
+# (ultra, then lightning backup), then Groq. Advances on a definite refusal (429/5xx), timeout, or empty
+# output; never backward; one attempt per provider; voice stays Gemini.
 TEXT_CHAIN = ['gemini', 'nvidia', 'groq']
 PROVIDER_KEY_ENV = {'gemini': 'GEMINI_API_KEY', 'nvidia': 'NVIDIA_API_KEY', 'groq': 'GROQ_API_KEY'}
 WRITER = os.environ.get('BRAIN_WRITER', 'gemini')
@@ -33,7 +38,7 @@ TEXT_FAIL = [False]   # set when a text provider answered 429/5xx or did not ans
 UNKNOWN = [False]     # set when a text request got no answer (timeout, connection): outcome unknown, no automatic replay
 FAILOVER_FROM = os.environ.get('BRAIN_FAILOVER_FROM', '')
 _last = {}
-AUTO_GROQ = os.environ.get('KB_TEXT_GROQ_FALLBACK') == '1'
+AUTO_GROQ = os.environ.get('KB_TEXT_GROQ_FALLBACK', '1') == '1'   # pk 2026-12-04: the approved chain is the default on EVERY text path; set '0' only to disable deliberately
 FALLBACK_USED = [False]
 ACTIVE_TEXT_PROVIDER = [None]
 
@@ -86,7 +91,7 @@ def _groq(prompt, temperature):
     return re.sub(r'<think>.*?</think>', '', t, flags=re.S)
 
 
-def _nvidia(prompt, temperature):
+def _nvidia_call(model, prompt, temperature):
     key = os.environ.get('NVIDIA_API_KEY', '')
     if not key:
         raise Stop('NVIDIA_API_KEY is not set.')
@@ -95,7 +100,7 @@ def _nvidia(prompt, temperature):
         time.sleep(wait)
     # Thinking mode burns the token budget on hidden reasoning and returns null content (seen live 2026-11-26);
     # enable_thinking=false makes Nemotron answer directly. 4000 leaves room for long script JSON.
-    body = {'model': NVIDIA_MODEL, 'messages': [{'role': 'user', 'content': prompt}], 'temperature': temperature, 'max_tokens': 4000,
+    body = {'model': model, 'messages': [{'role': 'user', 'content': prompt}], 'temperature': temperature, 'max_tokens': 4000,
             'chat_template_kwargs': {'enable_thinking': False}}
     req = urllib.request.Request(NVIDIA_URL, data=json.dumps(body).encode(),
                                  headers={'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key,
@@ -120,6 +125,17 @@ def _nvidia(prompt, temperature):
     return re.sub(r'<think>.*?</think>', '', t, flags=re.S)
 
 
+def _nvidia(prompt, temperature):
+    # The approved chain's NVIDIA link is ultra -> lightning (memory: khabar-brain-model-chain):
+    # one attempt on the backup model when the primary definitely refuses or returns empty output.
+    try:
+        return _nvidia_call(NVIDIA_MODEL, prompt, temperature)
+    except Stop as e:
+        if NVIDIA_BACKUP_MODEL and NVIDIA_BACKUP_MODEL != NVIDIA_MODEL and re.search(r'429|HTTP 5\d\d|no text|null text', str(e)):
+            return _nvidia_call(NVIDIA_BACKUP_MODEL, prompt, temperature)
+        raise
+
+
 CALL = {'gemini': (_gemini, lambda: GEMINI_MODEL), 'nvidia': (_nvidia, lambda: NVIDIA_MODEL), 'groq': (_groq, lambda: GROQ_MODEL)}
 
 
@@ -142,58 +158,65 @@ def _parse(t):
 
 
 def run(role, prompt, temperature=0.6, shape=''):
-    prov = ACTIVE_TEXT_PROVIDER[0] or provider_for(role)
-    if prov not in CALL:
-        raise Stop('Unknown provider ' + prov)
-    fn, model = CALL[prov]
-    def request(fn,prompt,temperature):
-        directory=os.environ.get('KB_REQUEST_STATE_DIR')
-        if not directory:return fn(prompt,temperature)
-        from request_checkpoint import Checkpoints
-        import hashlib
-        key=prov+':'+role+':'+hashlib.sha256(prompt.encode()).hexdigest()
-        return Checkpoints(directory).run(key,lambda:fn(prompt,temperature))
-    chain = [p for p in TEXT_CHAIN if p in CALL and (p == prov or os.environ.get(PROVIDER_KEY_ENV.get(p, '')))]
+    start = ACTIVE_TEXT_PROVIDER[0] or provider_for(role)
+    if start not in CALL:
+        raise Stop('Unknown provider ' + start)
+    chain = [p for p in TEXT_CHAIN if p in CALL and (p == start or os.environ.get(PROVIDER_KEY_ENV.get(p, '')))]
+    idx0 = chain.index(start) if start in chain else -1
+    providers = chain[idx0:] if idx0 >= 0 else [start]
     import quota_state
-    while True:
+    last = None
+    for attempt, prov in enumerate(providers):
+        if attempt:
+            # Advancing the approved chain: same prompt and constraints, one attempt per provider, never backward.
+            if not os.environ.get(PROVIDER_KEY_ENV[prov]):
+                raise Stop(prov + ' fallback requested but repository secret unavailable; stopped.')
+            FALLBACK_USED[0] = True
+            ACTIVE_TEXT_PROVIDER[0] = prov
+        fn, model = CALL[prov]
+        def request(fn, prompt, temperature, prov=prov):
+            directory = os.environ.get('KB_REQUEST_STATE_DIR')
+            if not directory:
+                return fn(prompt, temperature)
+            from request_checkpoint import Checkpoints
+            import hashlib
+            key = prov + ':' + role + ':' + hashlib.sha256(prompt.encode()).hexdigest()
+            return Checkpoints(directory).run(key, lambda: fn(prompt, temperature))
         try:
             blocked = quota_state.is_blocked(prov)
             if blocked:  # earlier 429: skip without spending a call (pk: never stop, but never burn quota)
                 raise Stop('%s 429 (free-tier limit): marked blocked until %s; no call spent.' % (prov, blocked))
-            raw = request(fn,prompt,temperature)
-            break
+            raw = request(fn, prompt, temperature)
         except Stop as e:
+            last = e
             known = bool(re.search(r'429|HTTP 5\d\d', str(e)))
             if known and '429' in str(e) and 'marked blocked' not in str(e):
                 quota_state.mark(prov)
             if known:TEXT_FAIL[0] = True
-            elif re.search(r'request failed',str(e)):UNKNOWN[0] = True
-            timed_out = bool(re.search(r'TimeoutError|timed out',str(e),re.I))
+            elif re.search(r'request failed', str(e)):UNKNOWN[0] = True
+            timed_out = bool(re.search(r'TimeoutError|timed out', str(e), re.I))
             local_budget = 'LOCAL_BUDGET' in str(e)   # stopped before any request: nothing was sent, so advancing is policy-safe
-            idx = chain.index(prov) if prov in chain else -1
-            eligible = bool(AUTO_GROQ and 0 <= idx < len(chain) - 1 and (known or timed_out or local_budget))
-            LOG.append({'role':role,'provider':prov,'model':model(),'status':'failed','known_refusal':known,'unknown_outcome':not known,'timed_out':timed_out,'local_budget':local_budget,'fallback_eligible':eligible})
+            empty = bool(re.search(r'returned no text|returned null text', str(e)))   # pk 2026-12-04: empty output advances the chain too
+            eligible = bool(AUTO_GROQ and attempt < len(providers) - 1 and (known or timed_out or local_budget or empty))
+            LOG.append({'role': role, 'provider': prov, 'model': model(), 'status': 'failed', 'known_refusal': known, 'unknown_outcome': not known, 'timed_out': timed_out, 'local_budget': local_budget, 'empty_output': empty, 'fallback_eligible': eligible})
             if not eligible:raise
-            prov = chain[idx + 1]
-            if not os.environ.get(PROVIDER_KEY_ENV[prov]):raise Stop(prov + ' fallback requested but repository secret unavailable; stopped.')
-            FALLBACK_USED[0]=True;ACTIVE_TEXT_PROVIDER[0]=prov
-            fn,model=CALL[prov]
-            # Same prompt and constraints. Authorised timeout fallback may duplicate upstream work;
-            # preserve the prior provider's unknown-outcome checkpoint and never replay it.
-            # One role attempt per fallback provider; the single bounded JSON repair below still applies.
-    repaired = False
-    try:
-        obj = _parse(raw)
-    except Exception:
-        repaired = True      # exactly one repair request, same provider (fallback included)
-        raw2 = fn('The text below was supposed to be ONE valid JSON object' + (' shaped like: ' + shape if shape else '') +
-                  '. Return ONLY the corrected JSON, change no content.\n\n' + raw[:12000], 0.0)
+            # Authorised timeout fallback may duplicate upstream work; preserve the prior provider's
+            # unknown-outcome checkpoint and never replay it (checkpoint key carries the provider).
+            continue
+        repaired = False
         try:
-            obj = _parse(raw2)
+            obj = _parse(raw)
         except Exception:
-            raise Stop(f'{prov} returned invalid JSON twice for role {role}. Stopped.')
-    LOG.append({'role': role, 'provider': prov, 'model': model(), 'json_repaired': repaired, 'at': time.strftime('%H:%M:%S')})
-    return obj, {'provider': prov, 'model': model(), 'role': role}
+            repaired = True      # exactly one repair request, same provider (fallback included)
+            raw2 = fn('The text below was supposed to be ONE valid JSON object' + (' shaped like: ' + shape if shape else '') +
+                      '. Return ONLY the corrected JSON, change no content.\n\n' + raw[:12000], 0.0)
+            try:
+                obj = _parse(raw2)
+            except Exception:
+                raise Stop(f'{prov} returned invalid JSON twice for role {role}. Stopped.')
+        LOG.append({'role': role, 'provider': prov, 'model': model(), 'json_repaired': repaired, 'at': time.strftime('%H:%M:%S')})
+        return obj, {'provider': prov, 'model': model(), 'role': role}
+    raise last or Stop('text chain exhausted for role ' + role)
 
 
 def save_log(path):
@@ -201,7 +224,7 @@ def save_log(path):
     pathlib.Path(path).write_text(json.dumps({'writer': WRITER, 'reviewer': REVIEWER, 'failover_from': FAILOVER_FROM or None,
                                               'reviewer_independent': WRITER != REVIEWER, 'calls': LOG,
                                               'auto_groq_enabled':AUTO_GROQ,'fallback_used':FALLBACK_USED[0],'active_text_provider':ACTIVE_TEXT_PROVIDER[0],
-                                              'note':'Opt-in: text fallback chain Gemini -> NVIDIA Nemotron -> Groq on explicit 429/5xx or timeout; one attempt per provider, subsequent text stays on the new provider. Timeout leaves the prior outcome unknown and may duplicate upstream work. No fallback on other network errors/auth/validation. Voice remains Gemini. Successful and failed roles are recorded; not an independent review after fallback.'}, indent=2))
+                                              'note':'Always-on (pk 2026-12-04): text fallback chain Gemini -> NVIDIA ultra -> NVIDIA lightning -> Groq on explicit 429/5xx, timeout or empty output; one attempt per provider, subsequent text stays on the new provider. Timeout leaves the prior outcome unknown and may duplicate upstream work. No fallback on other network errors/auth/validation; bad JSON gets one repair on the same provider, a second bad answer stops. Voice remains Gemini. Successful and failed roles are recorded; not an independent review after fallback.'}, indent=2))
 
 
 def preflight(need_tts=True):

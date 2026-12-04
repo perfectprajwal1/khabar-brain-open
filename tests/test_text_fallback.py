@@ -232,3 +232,96 @@ class FallbackRepairTest(unittest.TestCase):
     def test_parse_tolerates_trailing_text(self):
         self.assertEqual(llm._parse('reasoning text {"a": 1} trailing note'), {'a': 1})
         self.assertEqual(llm._parse('prefix [1, 2] suffix'), [1, 2])
+
+
+class ChainAlwaysOnTest(unittest.TestCase):
+    """pk 2026-12-04: the approved Gemini -> NVIDIA ultra -> lightning -> Groq chain is the default on
+    every text path (reserve refill died on a Gemini 503 'no fallback'). Advances on 429/5xx, timeout,
+    or empty output; one attempt per provider; never backward."""
+
+    def setUp(self):
+        self.old = (llm.CALL, llm.AUTO_GROQ)
+        llm.AUTO_GROQ = True
+        llm.FALLBACK_USED[0] = False
+        llm.ACTIVE_TEXT_PROVIDER[0] = None
+        llm.LOG.clear()
+        os.environ['NVIDIA_API_KEY'] = 'nvmock'
+        os.environ['GROQ_API_KEY'] = 'mock'
+        os.environ.pop('KB_REQUEST_STATE_DIR', None)
+        self.w = llm.WRITER
+        llm.WRITER = 'gemini'
+
+    def tearDown(self):
+        llm.CALL, llm.AUTO_GROQ = self.old
+        llm.WRITER = self.w
+        llm.FALLBACK_USED[0] = False
+        llm.ACTIVE_TEXT_PROVIDER[0] = None
+
+    def test_default_is_on(self):
+        import importlib, subprocess
+        out = subprocess.run([sys.executable, '-c',
+                              "import sys;sys.path.insert(0,'scripts');import llm;print(llm.AUTO_GROQ)"],
+                             capture_output=True, text=True, cwd=str(Path(__file__).resolve().parent.parent))
+        self.assertEqual(out.stdout.strip(), 'True')
+
+    def test_empty_output_advances(self):
+        calls = []
+        def g(p, t): calls.append('gemini'); raise Stop('Gemini returned no text: {}')
+        def q(p, t): calls.append('groq'); return '{}'
+        llm.CALL = {'gemini': (g, lambda: 'g'), 'groq': (q, lambda: 'q')}
+        obj, meta = llm.run('script', 'prompt')
+        self.assertEqual(calls, ['gemini', 'groq'])
+        self.assertEqual(meta['provider'], 'groq')
+        self.assertTrue(llm.LOG[0]['empty_output'])
+        self.assertTrue(llm.LOG[0]['fallback_eligible'])
+
+    def test_full_chain_gemini_nvidia_groq(self):
+        calls = []
+        def g(p, t): calls.append('gemini'); raise Stop('Gemini HTTP 503. Outcome not allowlisted; no fallback or retry.')
+        def n(p, t): calls.append('nvidia'); raise Stop('NVIDIA HTTP 503. Stopped, no retry.')
+        def q(p, t): calls.append('groq'); return '{"ok":1}'
+        llm.CALL = {'gemini': (g, lambda: 'g'), 'nvidia': (n, lambda: 'n'), 'groq': (q, lambda: 'q')}
+        obj, meta = llm.run('research', 'prompt')
+        self.assertEqual(calls, ['gemini', 'nvidia', 'groq'])
+        self.assertEqual(meta['provider'], 'groq')
+
+    def test_all_fail_stops_and_reports(self):
+        def fail(msg):
+            def f(p, t): raise Stop(msg)
+            return f
+        llm.CALL = {'gemini': (fail('Gemini HTTP 503'), lambda: 'g'),
+                    'nvidia': (fail('NVIDIA HTTP 503. Stopped, no retry.'), lambda: 'n'),
+                    'groq': (fail('Groq HTTP 503. Stopped, no retry. '), lambda: 'q')}
+        with self.assertRaises(Stop) as ctx:
+            llm.run('script', 'prompt')
+        self.assertIn('Groq HTTP 503', str(ctx.exception))
+
+    def test_nvidia_backup_model_tried_once(self):
+        seen = []
+        def fake_call(model, prompt, temperature):
+            seen.append(model)
+            if model == llm.NVIDIA_MODEL:
+                raise Stop('NVIDIA HTTP 503. Stopped, no retry.')
+            return '{"ok":1}'
+        old = llm._nvidia_call
+        llm._nvidia_call = fake_call
+        try:
+            out = llm._nvidia('x', 0.2)
+        finally:
+            llm._nvidia_call = old
+        self.assertEqual(seen, [llm.NVIDIA_MODEL, llm.NVIDIA_BACKUP_MODEL])
+        self.assertEqual(out, '{"ok":1}')
+
+    def test_nvidia_backup_not_tried_on_unknown(self):
+        seen = []
+        def fake_call(model, prompt, temperature):
+            seen.append(model)
+            raise Stop('NVIDIA request failed (ConnectionResetError). Stopped, no retry.')
+        old = llm._nvidia_call
+        llm._nvidia_call = fake_call
+        try:
+            with self.assertRaises(Stop):
+                llm._nvidia('x', 0.2)
+        finally:
+            llm._nvidia_call = old
+        self.assertEqual(seen, [llm.NVIDIA_MODEL])
