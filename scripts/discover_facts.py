@@ -347,34 +347,17 @@ def live_problems(cand, pages):
 
 
 def writable_problems(cand, pages):
-    """The exact condition the write stage's pre-model skip uses (brain.py): when the
-    fetched sources share no verbatim cross-source span and claim-from-quote cannot
-    build 2+ claims, the story build skips the topic AFTER admission and the run ends
-    with no video (2026-12-04 run 47226906976: glass-sponge-fiber-optics admitted by
-    every discovery gate, then M01-skipped, 0 other candidates tried). Rejecting the
-    candidate HERE lets discovery try the next one in the same run. Deterministic,
-    no model calls, gates unchanged - admission now requires what the write stage needs."""
-    from verbatim_support import common_spans, filter_by_quotes
-    from fetched_quote_bank import quote_bank
-    from claim_from_quote import build_ledger
-    # Judge only the fact's listed sources: the write stage (brain.py) fetches exactly
-    # F['sources'], so a span that lives on an enriched page that extraction pruned away
-    # does NOT make the topic writable (run 47254888848: 3 admitted topics M01-skipped
-    # for exactly this mismatch). Same rule, same inputs as the write stage - tightened
-    # to predict it faithfully, not loosened.
-    keep = {s.get('url') for s in cand.get('sources', [])}
-    plist = [{'url': u, 'publisher': urllib.parse.urlparse(u).netloc.replace('www.', ''), 'text': pg['text']}
-             for u, pg in pages.items() if u in keep and pg.get('status') == 'ok' and len(pg.get('text', '')) > 400]
-    if len(plist) < 2:
-        return ['fewer than 2 fetched source pages carry text, so no 2-source verbatim span is possible']
-    bank = quote_bank(plist)
-    if filter_by_quotes(common_spans(plist), [v['quote'] for v in bank.values()]):
-        return []
-    det = build_ledger(cand, plist, extra_quotes=bank.values())
-    if det and len(det['claims']) >= 2:
-        return []
-    return ['fetched sources share no verbatim cross-source span, so no claim can pass the 2-source '
-            'verbatim gate here (the write stage would skip this topic before model calls)']
+    """pk 2026-12-04 'Fix km brain': the write stage accepts a fact when 2 independent
+    sources each carry their own verbatim quote for it; shared wording across sources is
+    NOT required. write_gate.fact_writable is the very function brain.py calls, so an
+    admitted candidate is one the write stage accepts - no separate rule here to drift
+    out of sync (runs 47254888848 and 47264443374 both died to that drift)."""
+    import write_gate
+    okp = {u: pg for u, pg in pages.items() if pg.get('status') == 'ok' and len(pg.get('text', '')) > 400}
+    if len(okp) < 2:
+        return ['fewer than 2 fetched source pages carry text, so no claim can have 2 quote-bearing sources']
+    wp = write_gate.fact_writable(cand, okp)
+    return [wp] if wp else []
 
 
 def discover(outdir, maxn=6, apply=False):

@@ -173,7 +173,18 @@ if MIN_SECONDS and LANG=='en':
     _detok=_det and len(_det['claims'])>=2
     if not _NL and not _detok and not anchors:
         from bounded_repair import StageRejected as _Skip
-        raise _Skip('Topic skipped before model calls: fetched sources share no verbatim cross-source span, so no claim can pass the 2-source verbatim gate here')
+        if FACT_ID and F:
+            # pk 2026-12-04 'Fix km brain': a FACT is accepted when 2 independent sources
+            # each carry their own verbatim quote for it - shared wording across sources
+            # is NOT required. The model evidence stage below then runs, and every other
+            # gate (validate_ledger, drift, numbers, PG, banned words) stays exactly as
+            # strict. write_gate is the same module discovery uses, so admission and the
+            # write stage judge the same thing by construction.
+            import write_gate
+            _wp=write_gate.fact_writable(F,pg)
+            if _wp:raise _Skip('Topic skipped before model calls: '+_wp)
+        else:
+            raise _Skip('Topic skipped before model calls: fetched sources share no verbatim cross-source span, so no claim can pass the 2-source verbatim gate here')
     if _detok:
         expanded,meta=_det,{'provider':'deterministic','role':'evidence','note':'claim-from-quote: claim text is a verbatim span shared by quotes of 2+ sources; no model request'}
     else:

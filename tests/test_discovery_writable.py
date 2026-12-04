@@ -1,7 +1,8 @@
 """discover_facts.writable_problems: admission must require what the write stage needs.
-A candidate whose fetched sources share no verbatim cross-source span is rejected at
-discovery time (stage 'writable') instead of being admitted and M01-skipped later,
-which burned the whole run's story slot (run 47226906976, glass-sponge-fiber-optics).
+pk 2026-12-04 'Fix km brain': the rule is now 2 independent sources each carrying
+their OWN verbatim quote - shared wording across sources is NOT required. Candidates
+whose sources lack independent verbatim quotes are still rejected at discovery time
+(stage 'writable') instead of being admitted and skipped later by the write stage.
 Synthetic pages only - no network, no model."""
 import sys, unittest
 from pathlib import Path
@@ -37,11 +38,21 @@ class WritableProblems(unittest.TestCase):
         p = pages({'https://a.example/1': PAGE_A, 'https://b.example/1': PAGE_B})
         self.assertEqual(discover_facts.writable_problems(cand_with_quote(SHARED), p), [])
 
-    def test_disjoint_sources_rejected(self):
+    def test_disjoint_sources_with_own_verbatim_quotes_now_pass(self):
+        # pk 2026-12-04 rule change: no shared wording needed when each source has its own quote
+        qc = 'Bees visit flowers during warm mornings in the forest understory regularly.'
+        qd = 'Icebergs float northward while currents shift seasonally across the basin.'
+        cand = cand_with_quote(qc)
+        cand['sources'][1]['quotes'] = [qd]
+        cand['claims'][0]['sources'][1]['quotes'] = [qd]
         p = pages({'https://a.example/1': DISJOINT_C, 'https://b.example/1': DISJOINT_D})
-        W = discover_facts.writable_problems(cand_with_quote('No shared span anywhere in this claim text.'), p)
+        self.assertEqual(discover_facts.writable_problems(cand, p), [])
+
+    def test_non_verbatim_quotes_rejected(self):
+        p = pages({'https://a.example/1': DISJOINT_C, 'https://b.example/1': DISJOINT_D})
+        W = discover_facts.writable_problems(cand_with_quote('No such sentence anywhere on these pages.'), p)
         self.assertTrue(W)
-        self.assertIn('no verbatim cross-source span', W[0])
+        self.assertIn('independent', W[0])
 
     def test_single_usable_page_rejected(self):
         p = pages({'https://a.example/1': PAGE_A, 'https://b.example/1': 'short'})
