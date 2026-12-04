@@ -30,7 +30,8 @@ def generate(stage,prompt,request,validate,normalize=lambda x:x,log_path=None,ma
   if _TOPIC_START is not None and topic_calls()>=TOPIC_CALL_BUDGET:
    record();raise StageRejected('Topic'+str(TOPIC_CALL_BUDGET)+' text-generation-call budget exhausted; topic skipped so later topics keep their allowance')
   revised=prompt
-  if feedback:revised+='\nREPAIR ATTEMPT '+str(attempt)+': Previous output was rejected for these exact checks. Fix only the output, never relax checks or add unsupported facts. Return the original JSON schema.\n'+json.dumps(feedback)[:900]
+  # GLM 2026-12-05: cap raised 900->3500 so every rejected word reaches the model (short error strings already name them; the cap was the only thing hiding them)
+  if feedback:revised+='\nREPAIR ATTEMPT '+str(attempt)+': Previous output was rejected for these exact checks. Fix only the output, never relax checks or add unsupported facts. Return the original JSON schema.\n'+json.dumps(feedback)[:3500]
   CALLS+=1
   # request errors deliberately propagate. Never replay a provider limit or unknown call.
   try:value,meta=request(revised)
