@@ -1,13 +1,13 @@
 {
   "enabled": true,
   "max_posts_per_day": 3,
-  "caption": "AI voiceover \u2022 fictional dialogue",
+  "caption": "AI voiceover • fictional dialogue",
   "ai_label": "off",
   "channels": [
     "tiktok"
   ],
   "note": "RE-ENABLED 2026-12-04 ~4:01 AM after the Lumbini join re-run succeeded (the temporary disable prevented a duplicate scheduled post; the share_now one-off is dispatched by hand).",
-  "max_story_attempts_per_day": 4,
+  "max_story_attempts_per_day": 8,
   "post_slots": [
     "07:30",
     "16:00",
