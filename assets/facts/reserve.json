@@ -1,4 +1,211 @@
 {
- "facts": [],
+ "facts": [
+  {
+   "id": "earth-core-rotation",
+   "topic": "Earth inner core rotates independently",
+   "claim": "Earth's solid inner core can rotate at a different speed than the rest of the planet, sometimes speeding up and sometimes slowing down relative to the mantle.",
+   "category": "earth",
+   "wiki_title": "Earth's inner core",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Earth%27s%20inner%20core",
+     "quotes": [
+      "Because the inner core is not rigidly connected to the Earth's solid mantle, the possibility that it rotates slightly more quickly or slowly than the rest of Earth has long been considered.",
+      "Richards estimated this \"super-rotation\" of the inner core relative to the mantle as about one degree per year."
+     ]
+    },
+    {
+     "org": "nationalgeographic.com",
+     "url": "https://nationalgeographic.com/science/article/earths-interior",
+     "quotes": [
+      "Instead, scientists map the interior by watching how seismic waves from earthquakes are bent, reflected, sped up, or delayed by the various layers."
+     ]
+    },
+    {
+     "org": "nature.com",
+     "url": "https://www.nature.com/articles/s41561-025-01642-2",
+     "quotes": [
+      "The inner core has been inferred to change its rotation rate or shape over years to decades since the discovery of temporal variability in seismic waves from repeating earthquakes that travelled through the inner core.",
+      "Recent work confirmed that the inner core rotated faster and then slower than the rest of Earth in the last few decades"
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "Earth's solid inner core rotates differentially relative to the mantle.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Earth%27s%20inner%20core",
+       "quotes": [
+        "Because the inner core is not rigidly connected to the Earth's solid mantle, the possibility that it rotates slightly more quickly or slowly than the rest of Earth has long been considered."
+       ]
+      },
+      {
+       "org": "nationalgeographic.com",
+       "url": "https://nationalgeographic.com/science/article/earths-interior",
+       "quotes": [
+        "Instead, scientists map the interior by watching how seismic waves from earthquakes are bent, reflected, sped up, or delayed by the various layers."
+       ]
+      },
+      {
+       "org": "nature.com",
+       "url": "https://www.nature.com/articles/s41561-025-01642-2",
+       "quotes": [
+        "Recent work confirmed that the inner core rotated faster and then slower than the rest of Earth in the last few decades"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "The inner core rotation rate varies over decades, sometimes faster and sometimes slower than the surface.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Earth%27s%20inner%20core",
+       "quotes": [
+        "Richards estimated this \"super-rotation\" of the inner core relative to the mantle as about one degree per year."
+       ]
+      },
+      {
+       "org": "nationalgeographic.com",
+       "url": "https://nationalgeographic.com/science/article/earths-interior",
+       "quotes": [
+        "Instead, scientists map the interior by watching how seismic waves from earthquakes are bent, reflected, sped up, or delayed by the various layers."
+       ]
+      },
+      {
+       "org": "nature.com",
+       "url": "https://www.nature.com/articles/s41561-025-01642-2",
+       "quotes": [
+        "The inner core has been inferred to change its rotation rate or shape over years to decades since the discovery of temporal variability in seismic waves from repeating earthquakes that travelled through the inner core."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "This differential rotation is detected by analyzing seismic waves from repeating earthquakes.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Earth%27s%20inner%20core",
+       "quotes": [
+        "Because the inner core is not rigidly connected to the Earth's solid mantle, the possibility that it rotates slightly more quickly or slowly than the rest of Earth has long been considered."
+       ]
+      },
+      {
+       "org": "nationalgeographic.com",
+       "url": "https://nationalgeographic.com/science/article/earths-interior",
+       "quotes": [
+        "Instead, scientists map the interior by watching how seismic waves from earthquakes are bent, reflected, sped up, or delayed by the various layers."
+       ]
+      },
+      {
+       "org": "nature.com",
+       "url": "https://www.nature.com/articles/s41561-025-01642-2",
+       "quotes": [
+        "The inner core has been inferred to change its rotation rate or shape over years to decades since the discovery of temporal variability in seismic waves from repeating earthquakes that travelled through the inner core."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "The core spins backwards",
+    "The core stopped spinning in 2023",
+    "This causes magnetic pole reversals"
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-04 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-04",
+   "expires": "2027-01-03"
+  },
+  {
+   "id": "mantis-shrimp-polarized-vision",
+   "topic": "Mantis shrimp see polarized light",
+   "claim": "NOAA documents unique polarization vision in mantis shrimp eyes.",
+   "category": "animal",
+   "wiki_title": "Mantis shrimp",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Mantis%20shrimp",
+     "quotes": [
+      "Mantis shrimp are thought to have the most complex eyes in the animal kingdom and the most complex front-end for any visual system ever discovered.",
+      "Six species of mantis shrimp have been reported to be able to detect circularly polarised light, which has not been documented in any other animal.",
+      "Compared with the four types of photoreceptor cell that humans possess in their eyes, the eyes of a mantis shrimp have between 12 and 16 types of photoreceptor cells."
+     ]
+    },
+    {
+     "org": "blogs.scientificamerican.com",
+     "url": "https://blogs.scientificamerican.com/illusion-chasers/parallels-between-shrimp-and-human-color-vision/",
+     "quotes": [
+      "They conclude that mantis shrimp color vision is fundamentally different from any documented system.",
+      "By employing 12 color-tuned cones at the front end of the visual system, the shrimp eye provides rapid color identification because the identification process is hard-wired."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "Mantis shrimp possess photoreceptors sensitive to the orientation of light waves, detecting linear and circular polarization.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Mantis%20shrimp",
+       "quotes": [
+        "Six species of mantis shrimp have been reported to be able to detect circularly polarised light, which has not been documented in any other animal.",
+        "Mantis shrimp are thought to have the most complex eyes in the animal kingdom and the most complex front-end for any visual system ever discovered."
+       ]
+      },
+      {
+       "org": "blogs.scientificamerican.com",
+       "url": "https://blogs.scientificamerican.com/illusion-chasers/parallels-between-shrimp-and-human-color-vision/",
+       "quotes": [
+        "They conclude that mantis shrimp color vision is fundamentally different from any documented system.",
+        "By employing 12 color-tuned cones at the front end of the visual system, the shrimp eye provides rapid color identification because the identification process is hard-wired."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Circular polarization detection is a visual capability unknown in any other animal group.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Mantis%20shrimp",
+       "quotes": [
+        "Six species of mantis shrimp have been reported to be able to detect circularly polarised light, which has not been documented in any other animal."
+       ]
+      },
+      {
+       "org": "blogs.scientificamerican.com",
+       "url": "https://blogs.scientificamerican.com/illusion-chasers/parallels-between-shrimp-and-human-color-vision/",
+       "quotes": [
+        "They conclude that mantis shrimp color vision is fundamentally different from any documented system.",
+        "By employing 12 color-tuned cones at the front end of the visual system, the shrimp eye provides rapid color identification because the identification process is hard-wired."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "Mantis shrimp see more colors than humans because they have 16 color receptors.",
+    "Mantis shrimp can see cancer.",
+    "All shrimp species share this polarization vision."
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-04 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-04",
+   "expires": "2027-01-03"
+  }
+ ],
  "note": "Verified ahead of time by the same discovery gates as a hand-written pack fact (shape, extraction, offline audit, live evidence, writable). Merged into the pack by autonomous_top at run start; consumption is recorded in used_history."
 }
