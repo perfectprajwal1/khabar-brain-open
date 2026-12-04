@@ -1,7 +1,7 @@
 """Hook fan-out (GLM plan part 4, pk 2026-12-04 'fix'): candidate hooks BEFORE the writer runs.
 
 Input is the VERIFIED research ledger only; the model picks wording and mechanism, facts stay the
-ledger's. Code re-checks every candidate: the model's own drop flag, viral_rules.hook_errors, the
+ledger's. Code re-checks every candidate: the model's own drop flag, the writer's own drift rule (4+ letter words must appear in the claims or quotes), viral_rules.hook_errors, the
 Hook-book clone check, a hard digit rule (every number in a hook exists in the claims) and the
 unsupported-absolute check. Returns ranked hooks, or [] which means: writer runs as before.
 Never loosens a check: the chosen hook is still a script line under every writer check."""
@@ -31,7 +31,9 @@ def fanout(research, run, out_path=None, max_keep=3):
     claims = research.get('claims', [])
     if not claims:
         return []
-    blob = ' '.join(c.get('text', '') for c in claims).lower()
+    quotes = [q for c in claims for x in c.get('sources', []) for q in (x.get('quotes') or ([x['quote']] if x.get('quote') else []))]
+    blob = ' '.join([c.get('text', '') for c in claims] + quotes).lower()
+    blob_words = set(re.findall(r"[a-z']+", blob))
     claim_digits = set(re.findall(r'\d+(?:\.\d+)?', blob))
     p = PROMPT + json.dumps([{'id': c.get('id'), 'text': c.get('text')} for c in claims], ensure_ascii=False)
     try:
@@ -51,6 +53,8 @@ def fanout(research, run, out_path=None, max_keep=3):
         if set(re.findall(r'\d+(?:\.\d+)?', text)) - claim_digits:
             continue
         words = set(re.findall(r"[a-z']+", text.lower()))
+        if any(len(w) >= 4 and w not in blob_words and w.rstrip('s') not in blob_words and w + 's' not in blob_words for w in words):
+            continue   # same drift rule the writer faces: content words must come from the cited claims and quotes
         if any(w in words and not re.search(r'\b' + w + r'\b', blob) for w in SCOPE):
             continue   # scope word the claims do not say
         if unsupported_guarantees([{'text': text, 'claims': []}], claims):

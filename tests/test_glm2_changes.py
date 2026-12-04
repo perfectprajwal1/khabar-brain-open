@@ -52,12 +52,13 @@ def test_fanout_filters(tmp_path):
         {'text': 'Everest is always growing', 'drop': False},                 # unsupported absolute
         {'text': 'Only Everest is this tall', 'drop': False},                 # scope word not in claims
         {'text': 'Gives it away', 'drop': True},                              # model drop flag
-        {'text': 'How tall is Everest really?', 'drop': False},
-        {'text': 'Everest stands 8849 meters high', 'drop': False},
+        {'text': 'How tall is Mount Everest?', 'drop': False},
+        {'text': 'Everest is 8849 meters tall', 'drop': False},
+        {'text': 'Who climbed Everest first?', 'drop': False},               # words not in the claims (drift)
     ]
     out = hook_fanout.fanout(CL, fake(hooks), out_path=tmp_path / 'h.json')
-    assert [h['text'] for h in out] == ['How tall is Everest really?', 'Everest stands 8849 meters high']
-    assert json.loads((tmp_path / 'h.json').read_text())['raw_count'] == 7
+    assert [h['text'] for h in out] == ['How tall is Mount Everest?', 'Everest is 8849 meters tall']
+    assert json.loads((tmp_path / 'h.json').read_text())['raw_count'] == 8
 
 
 def test_fanout_failsafe():
