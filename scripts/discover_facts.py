@@ -52,7 +52,9 @@ SUB-CLAIMS:
 PAGE EXCERPTS:
 {pages_block}
 
-Your main job is the SUB-CLAIMS: for EVERY sub-claim, copy 1-2 VERBATIM quotes (20-220 characters each) from the excerpts of the URLs listed for it. Then do the same for the top CLAIM. A quote must be an exact character-for-character substring of that page's excerpt above - copy, never paraphrase. Search each excerpt thoroughly before giving up on a claim. If a listed URL's excerpt truly contains no usable quote for a claim, drop that URL from that claim; only mark a claim "drop": true when it ends up with fewer than 2 URLs with quotes.
+Under each URL, VERBATIM CANDIDATE QUOTES lists real sentences copied character-for-character from that page (some may come from beyond the excerpt window). PREFER copying from that list when a sentence supports a claim - copying one guarantees the quote is verbatim. You may still quote any other sentence visible in the excerpt.
+
+Your main job is the SUB-CLAIMS: for EVERY sub-claim, copy 1-2 VERBATIM quotes (20-220 characters each) from the excerpts of the URLs listed for it. Then do the same for the top CLAIM. A quote must be an exact character-for-character substring of that page - copy, never paraphrase, and never restate the claim in your own words (a paraphrase is ALWAYS rejected, which kills the whole fact). Search each excerpt thoroughly before giving up on a claim. If a listed URL's excerpt truly contains no usable quote for a claim, drop that URL from that claim; only mark a claim "drop": true when it ends up with fewer than 2 URLs with quotes.
 Reply ONLY JSON: {{"sources":[{{"url":"...","quotes":["..."]}}],"claims":[{{"id":"c1","drop":false,"sources":[{{"url":"...","quotes":["..."]}}]}}]}}"""
 
 MAX_PAGES_PER_CAND = 6
@@ -214,6 +216,33 @@ def fetch_pages(cand):
     return pages
 
 
+def _candidate_quotes(text, claim_texts, k=8):
+    """Real 20-220 char sentences sliced from the page, ranked by content-word overlap with
+    the claim texts. Every candidate is verbatim by construction, so a model that copies
+    from this list cannot paraphrase (observed 2026-12-04: extraction replies restated the
+    claim as the 'quote', e.g. wood-frog run 47246931325, and the fact died at the audit)."""
+    want = set()
+    for ct in claim_texts:
+        want |= (topic_words(ct) - GENERIC)
+    scored = []
+    for m in re.finditer(r'[^.!?\n]+[.!?]', text or ''):
+        s = m.group(0).strip()
+        if not (20 <= len(s) <= 220):
+            continue
+        overlap = len((topic_words(s) - GENERIC) & want)
+        if overlap:
+            scored.append((overlap, s))
+    scored.sort(key=lambda x: -x[0])
+    out, seen = [], set()
+    for _, s in scored:
+        if s.lower() not in seen:
+            seen.add(s.lower())
+            out.append(s)
+        if len(out) >= k:
+            break
+    return out
+
+
 def _flex_regex(q):
     out = []
     for ch in q:
@@ -251,7 +280,13 @@ def extract_quotes(cand, pages):
                ['%s -> %s' % (u, p['status']) for u, p in pages.items() if p['status'] != 'ok'][:4]
     claims_block = '\n'.join('- %s (id %s), sources: %s' % (c.get('text', ''), c.get('id', '?'), ', '.join(s['url'] for s in c.get('sources', [])))
                              for c in cand.get('claims', []))
-    pages_block = '\n\n'.join('URL: %s\n"""%s"""' % (u, t[:EXCERPT_CHARS]) for u, t in ok_pages[:MAX_PAGES_PER_CAND])
+    claim_texts = [cand.get('claim', '')] + [c.get('text', '') for c in cand.get('claims', [])]
+    def _page_block(u, t):
+        hints = _candidate_quotes(t, claim_texts)
+        hint_text = ('VERBATIM CANDIDATE QUOTES FROM THIS PAGE:\n' +
+                     '\n'.join('%d. "%s"' % (i + 1, h) for i, h in enumerate(hints))) if hints else 'VERBATIM CANDIDATE QUOTES FROM THIS PAGE: (none found by overlap; quote any sentence from the excerpt)'
+        return 'URL: %s\n"""%s"""\n%s' % (u, t[:EXCERPT_CHARS], hint_text)
+    pages_block = '\n\n'.join(_page_block(u, t) for u, t in ok_pages[:MAX_PAGES_PER_CAND])
     prompt = EXTRACT_PROMPT.format(topic=cand['topic'], claim=cand['claim'], claims_block=claims_block or '(none)', pages_block=pages_block)
     reply, meta = llm.run('research', prompt, temperature=0.3,
                           shape='{"sources":[{"url":"","quotes":[""]}],"claims":[{"id":"","drop":false,"sources":[{"url":"","quotes":[""]}]}]}')
