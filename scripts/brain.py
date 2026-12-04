@@ -318,14 +318,19 @@ else:
     if MIN_SECONDS and LANG=='en':
         from compact_story_prompts import humanizer as compact_humanizer
         p=compact_humanizer(script['lines'],research)
+        if _PARA:
+            # pk 2026-12-04 'Yes lose': on the discovered path a cited line is accepted when its content tokens come from one of the claim's quotes IN ORDER (controlled paraphrase). The humanizer must therefore build cited lines from the quote's own words - dropping words to shorten is fine (subsequence still passes), adding or replacing words is not. Uncited hook/closing lines stay free. Prompt-only constraint; the gate itself is unchanged.
+            p+='\nSTRICT WORD RULE for any line that cites claim ids: use only words that appear in that claim\'s quoted evidence, in the same order as the quote. You may DROP words to make the line shorter and speakable; never add, replace or reorder words. Lines with no claim ids are free.'
         def human_errors(value):
             errors=check(value['lines'],long_form=True)+unsupported_guarantees(value['lines'],research['claims'])+digit_drift(value['lines'],research['claims'])+_drift_errs(value['lines'],research['claims'])
-            from strict_evidence import full_quote_support   # fact-safety: every cited line must stay fully supported by at least one cited quote
+            from strict_evidence import full_quote_support,full_quote_support_paraphrase   # fact-safety: every cited line must stay fully supported by at least one cited quote
+            # pk 2026-12-04 'Yes lose': discovered facts use controlled paraphrase here too - the humanizer's spoken rewrite of an already-approved claim (IDs, numbers, drift all still locked above) cannot be one contiguous verbatim run of the source quote. Ordered tokens, negation, numbers and units stay strict. Pack/NASA paths keep full_quote_support.
+            _linesup=full_quote_support_paraphrase if _PARA else full_quote_support
             _byid={c['id']:c for c in research['claims']}
             for l in value['lines']:
                 for cid in l.get('claims',[]):
                     c=_byid.get(cid)
-                    if c: errors+=['line %s quote support: %s'%(l['n'],e) for e in full_quote_support(l['text'],[s.get('quote','') for s in c.get('sources',[])],min_quotes=1)]
+                    if c: errors+=['line %s quote support: %s'%(l['n'],e) for e in _linesup(l['text'],[s.get('quote','') for s in c.get('sources',[])],min_quotes=1)]
             if len(value['lines'])!=len(script['lines']):return errors+['Humanizer changed line count']
             for original,new in zip(script['lines'],value['lines']):
                 if original['claims']!=new['claims']:errors.append('Humanizer changed claim IDs')
