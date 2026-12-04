@@ -39,11 +39,24 @@ PROPOSE_PROMPT = """You are the research desk of a science-facts reel channel. P
 - Technology facts (category tech) cover computing and AI: how something works, or a surprising true story from its history, well documented on Wikipedia. Never product launches, company news, release dates, prices or people.
 - Sources: for every fact give (a) the exact Wikipedia article title about it (field wiki_title) and (b) 1-2 OTHER strong source pages as real URLs you are confident exist TODAY Give 3-4 DIFFERENT external URLs from livescience.com, smithsonianmag.com, scientificamerican.com, nationalgeographic.com, bbc.com, nature.com, science.org, nasa.gov, noaa.gov. Do NOT use britannica.com (bot-blocked). A URL that does not really exist gets the whole fact rejected, so only give URLs you are sure exist - prefer articles you know well over plausible-looking paths. Pick pages whose text directly states the fact.
 - The claim is one plain sentence, no numbers unless every source states the same number.
+- PREFER qualitative sub-claims (mechanisms, firsts, classifications, relationships, how something works) over statistics (pk 2026-12-04 pick 2, GLM): numbers, years and scope words are the checks that kill most proposals because two pages rarely state the same figure; a qualitative claim two pages state plainly passes far more often. Use a number only when both cited pages state the exact same number.
+- WHERE TO LOOK FIRST by topic (source-type anchor, pk 2026-12-04 pick 4, GLM): space -> nasa.gov, esa.int; earthquakes/volcanoes/earth -> usgs.gov; ocean/weather -> noaa.gov; body/health -> who.int, nih.gov; animals -> nationalzoo.si.edu, si.edu; plants -> government botany or agriculture pages; tech/AI -> official documentation or release notes plus one strong outlet; Nepal facts -> cbs.gov.np, ntb.gov.np or another .gov.np page. Prefer these over general news or blogs.
 - claims: REQUIRED, at least 3 short sub-claims the reel can speak (ids c1, c2, c3, ...), each naming the URLs of 2 independent sources from your source list that support it. A candidate with fewer than 3 sub-claims is a failed proposal.
 - SELF-CHECK every sub-claim before returning it (these are the checks that reject most proposals, pk 2026-12-04 pick 2): (a) the 2 cited sources must have DIFFERENT owners - a page that copies or syndicates Wikipedia counts as the same owner as Wikipedia; (b) never use a number, a year, or a scope word like only/most/first/never/every in a claim unless BOTH cited pages state that exact number or word; (c) write only sub-claims BOTH cited pages state directly in plain sentences; (d) prefer pages that state the fact in plain declarative sentences over listicles, videos or homepages.
 - do_not_state: things the sources do NOT support that a script might be tempted to say.
 - Do NOT write quotes. Quote extraction happens later from the fetched pages.
 Reply ONLY JSON: {{"candidates":[{{"id":"short-slug","topic":"5-9 word hook topic","claim":"one sentence","category":"animal|earth|space|body|plant|ocean|science|tech","wiki_title":"Exact Wikipedia article title","sources":[{{"org":"...","url":"..."}}],"claims":[{{"id":"c1","text":"...","sources":[{{"org":"...","url":"..."}}]}}],"do_not_state":["..."]}}]}}"""
+
+OFFICIAL_PROPOSE_PROMPT = """You are the research desk of a science-facts reel channel. Propose EXACTLY {n} NEW evergreen science, animal, earth, space, ocean, body or plant facts that make people say "I did not know that" and that are documented on OFFICIAL agency pages (pk 2026-12-04 Tier-B-first discovery, GLM+Nemotron advice via main). Rules:
+- Do NOT repeat or rephrase these covered topics: {covered}.
+- No politics, news, celebrities, sports, deaths, war, religion or health advice. Evergreen science only.
+- Sources: every sub-claim cites exactly ONE official page - nasa.gov, esa.int, who.int, un.org, noaa.gov, usgs.gov or another .gov page - as a real URL you are confident exists TODAY and whose text states the claim in a plain declarative sentence. Prefer deep article/fact-sheet URLs you know well over homepages or plausible-looking paths; a URL that does not really exist gets the whole fact rejected. You may add the matching Wikipedia article title (field wiki_title) when one exists - it then counts as a second independent source.
+- PREFER qualitative claims (mechanisms, firsts, classifications, relationships) over statistics. Use a number, a year, or a scope word like only/most/first/never/every ONLY when the cited page states that exact number or word in one sentence.
+- WHERE TO LOOK FIRST by topic (source-type anchor, pk 2026-12-04 pick 4, GLM): space -> nasa.gov, esa.int; earthquakes/volcanoes/earth -> usgs.gov; ocean/weather -> noaa.gov; body/health -> who.int, nih.gov; animals -> nationalzoo.si.edu; plants -> government botany or agriculture pages; Nepal facts -> cbs.gov.np, ntb.gov.np or another .gov.np page.
+- claims: REQUIRED, at least 3 short sub-claims the reel can speak (ids c1, c2, c3, ...), each with its one official source URL. A candidate with fewer than 3 sub-claims is a failed proposal. The script will speak each claim with attribution ("NASA says ..."), so write claims an agency can own.
+- do_not_state: things the source does NOT support that a script might be tempted to say.
+- Do NOT write quotes. Quote extraction happens later from the fetched pages.
+Reply ONLY JSON: {{"candidates":[{{"id":"short-slug","topic":"5-9 word hook topic","claim":"one sentence","category":"animal|earth|space|body|plant|ocean|science","wiki_title":"Exact Wikipedia article title or empty","sources":[{{"org":"...","url":"..."}}],"claims":[{{"id":"c1","text":"...","sources":[{{"org":"...","url":"..."}}]}}],"do_not_state":["..."]}}]}}"""
 
 EXTRACT_PROMPT = """Below are excerpts fetched live from web pages about this fact:
 TOPIC: {topic}
@@ -56,7 +69,7 @@ PAGE EXCERPTS:
 
 Under each URL, VERBATIM CANDIDATE QUOTES lists real sentences copied character-for-character from that page (some may come from beyond the excerpt window). PREFER copying from that list when a sentence supports a claim - copying one guarantees the quote is verbatim. You may still quote any other sentence visible in the excerpt.
 
-Your main job is the SUB-CLAIMS: for EVERY sub-claim, copy 1-2 VERBATIM quotes (20-220 characters each) from the excerpts of the URLs listed for it. Then do the same for the top CLAIM. A quote must be an exact character-for-character substring of that page - copy, never paraphrase, and never restate the claim in your own words (a paraphrase is ALWAYS rejected, which kills the whole fact). Search each excerpt thoroughly before giving up on a claim. If a listed URL's excerpt truly contains no usable quote for a claim, drop that URL from that claim; only mark a claim "drop": true when it ends up with fewer than 2 URLs with quotes.
+Your main job is the SUB-CLAIMS: for EVERY sub-claim, copy 1-2 VERBATIM quotes (20-220 characters each) from the excerpts of the URLs listed for it. Then do the same for the top CLAIM. A quote must be an exact character-for-character substring of that page - copy, never paraphrase, and never restate the claim in your own words (a paraphrase is ALWAYS rejected, which kills the whole fact). Search each excerpt thoroughly before giving up on a claim. If a listed URL's excerpt truly contains no usable quote for a claim, drop that URL from that claim; only mark a claim "drop": true when it ends up with fewer URLs with quotes than it needs - 2 normally, or 1 when the claim cites a single official agency page (nasa.gov, esa.int, who.int, un.org, noaa.gov, usgs.gov or another .gov page).
 Reply ONLY JSON: {{"sources":[{{"url":"...","quotes":["..."]}}],"claims":[{{"id":"c1","drop":false,"sources":[{{"url":"...","quotes":["..."]}}]}}]}}"""
 
 MAX_PAGES_PER_CAND = 6
@@ -192,12 +205,12 @@ def shape_problems(cand, existing_ids, existing_topics):
     if not cand.get('claims'):
         P.append('no sub-claims')  # same minimum as the pack audit
     urls = [s.get('url', '') for s in cand.get('sources', [])]
-    if len(urls) + (1 if has_wiki else 0) < 2:
+    if len(urls) + (1 if has_wiki else 0) < 2 and not fact_rules.single_official(cand.get('sources', [])):
         P.append('fewer than 2 source URLs on the top claim')
     for c in cand.get('claims', []):
         if not c.get('text'):
             P.append('claim %s: missing text' % c.get('id'))
-        if len([s.get('url', '') for s in c.get('sources', [])]) + (1 if has_wiki else 0) < 2:
+        if len([s.get('url', '') for s in c.get('sources', [])]) + (1 if has_wiki else 0) < 2 and not fact_rules.single_official(c.get('sources', [])):
             P.append('claim %s: fewer than 2 source URLs' % c.get('id'))
     return P
 
@@ -277,7 +290,11 @@ def extract_quotes(cand, pages):
     orig_claims = json.loads(json.dumps(cand.get('claims', [])))
     ok_pages = [(u, p['text']) for u, p in pages.items() if p['status'] == 'ok' and len(p['text']) > 400]
     ok_urls = {u for u, _ in ok_pages}
-    if len(ok_urls) < 2:
+    # Tier B (pk 2026-12-04): a candidate whose claims stand on ONE official whitelisted page
+    # needs only that page fetched; everyone else still needs 2 pages.
+    tier_b = fact_rules.single_official(cand.get('sources', [])) or \
+             (cand.get('claims') and all(fact_rules.single_official(c.get('sources', [])) for c in cand['claims']))
+    if len(ok_urls) < (1 if tier_b else 2):
         return ['fewer than 2 source pages fetched successfully: ' + '; '.join('%s=%s' % (u, p['status']) for u, p in pages.items())][:1] + \
                ['%s -> %s' % (u, p['status']) for u, p in pages.items() if p['status'] != 'ok'][:4]
     claims_block = '\n'.join('- %s (id %s), sources: %s' % (c.get('text', ''), c.get('id', '?'), ', '.join(s['url'] for s in c.get('sources', [])))
@@ -355,8 +372,8 @@ def writable_problems(cand, pages):
     out of sync (runs 47254888848 and 47264443374 both died to that drift)."""
     import write_gate
     okp = {u: pg for u, pg in pages.items() if pg.get('status') == 'ok' and len(pg.get('text', '')) > 400}
-    if len(okp) < 2:
-        return ['fewer than 2 fetched source pages carry text, so no claim can have 2 quote-bearing sources']
+    # the old 'fewer than 2 fetched pages' pre-check is gone: write_gate itself is Tier B aware
+    # (one official quote-bearing page admits a claim), so a pre-check here would drift from it.
     wp = write_gate.fact_writable(cand, okp)
     return [wp] if wp else []
 
@@ -369,15 +386,26 @@ def discover(outdir, maxn=6, apply=False):
     existing_topics = [f['topic'] for f in pack['facts']]
     hist = json.loads((ROOT / 'assets/facts/used_history.json').read_text())
     covered = existing_topics + [t.replace('-', ' ') for t in hist.get('gate_blocked_topics', [])]
-    prompt = PROPOSE_PROMPT.format(n=maxn, covered='; '.join(covered))
-    reply, meta = llm.run('research', prompt, temperature=0.7,
-                          shape='{"candidates":[{"id":"","topic":"","claim":"","category":"","sources":[{"org":"","url":""}],"claims":[{"id":"c1","text":"","sources":[{"org":"","url":""}]}],"do_not_state":[""]}]}')
-    cands = (reply or {}).get('candidates') or []
+    # pk 2026-12-04 go for picks 1+2 (GLM's answer, relayed by main): official-source-first
+    # pass (Tier B: one official page may carry a claim, spoken with attribution), then the
+    # general pass. Both passes propose maxn each (verify-first wide sweep, GLM 6:26 PM via pk):
+    # every proposed candidate is judged, the reel is whatever survives. Same gates for both.
+    cands, metas = [], []
+    for tmpl, note in ((OFFICIAL_PROPOSE_PROMPT, 'B'), (PROPOSE_PROMPT, None)):
+        reply, meta = llm.run('research', tmpl.format(n=maxn, covered='; '.join(covered)), temperature=0.7,
+                              shape='{"candidates":[{"id":"","topic":"","claim":"","category":"","sources":[{"org":"","url":""}],"claims":[{"id":"c1","text":"","sources":[{"org":"","url":""}]}],"do_not_state":[""]}]}')
+        for c in (reply or {}).get('candidates') or []:
+            if note:
+                c['tier'] = note
+            cands.append(c)
+        metas.append(meta)
+    meta = metas[0] if metas else None
     if not cands:
         raise SystemExit('discovery: provider returned no candidates')
     accepted, rejected = [], []
-    for cand in cands[:maxn]:
+    for cand in cands:
         P = shape_problems(cand, existing_ids, existing_topics)
+        existing_ids.add(cand.get('id', ''))  # within-batch dedupe: the two passes can propose the same fact
         if P:
             rejected.append({'id': cand.get('id'), 'stage': 'shape', 'reasons': P})
             continue
@@ -423,7 +451,11 @@ def discover(outdir, maxn=6, apply=False):
             rejected.append({'id': cand.get('id'), 'stage': 'writable', 'reasons': W})
             continue
         cand['category'] = cand.get('category') or 'science'
+        # Tier logged per topic (pk 2026-12-04 ladder): B when any claim stands on one official page
+        cand['tier'] = 'B' if (fact_rules.single_official(cand.get('sources', [])) or
+                               any(fact_rules.single_official(c.get('sources', [])) for c in cand.get('claims', []))) else 'A'
         cand['discovered'] = True
+        existing_topics.append(cand.get('topic', ''))  # accepted topics block later candidates in this run
         cand['note'] = ('Discovered automatically %s (pk 2026-12-01 "it should pick automatically any topic"). '
                         'Quotes extracted verbatim from live-fetched pages and verified by the same gates as a '
                         'hand-written pack fact. Provider: %s.'

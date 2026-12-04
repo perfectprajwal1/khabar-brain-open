@@ -63,7 +63,7 @@ log.extend(_log)
 if not any(fid in admitted_ids for _,fid in ranked):
  try:
   import discover_facts
-  new=discover_facts.discover(out,maxn=int(os.environ.get('KB_DISCOVERY_MAX','6')),apply=True)
+  new=discover_facts.discover(out,maxn=int(os.environ.get('KB_DISCOVERY_MAX','8')),apply=True)
   if new:
    facts={f['id']:f for f in json.loads((ROOT/'assets/facts/fact_pack.json').read_text())['facts']}
    admit_new,_=audit_admitted([f for f in facts.values() if f['id'] in {c['id'] for c in new}])

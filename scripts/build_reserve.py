@@ -45,7 +45,7 @@ def _expired(f, today):
         return True
 
 
-def refill(outdir, target=12, rounds=3, maxn=6, discover=None, today=None):
+def refill(outdir, target=30, rounds=5, maxn=6, discover=None, today=None):
     discover = discover or discover_facts.discover
     today = today or datetime.datetime.utcnow().date()
     pack = _load(PACK, {'facts': []})
@@ -91,6 +91,6 @@ def refill(outdir, target=12, rounds=3, maxn=6, discover=None, today=None):
 
 if __name__ == '__main__':
     outdir = Path(sys.argv[sys.argv.index('--out') + 1]) if '--out' in sys.argv else Path('reserve-run')
-    target = int(sys.argv[sys.argv.index('--target') + 1]) if '--target' in sys.argv else 12
-    rounds = int(sys.argv[sys.argv.index('--rounds') + 1]) if '--rounds' in sys.argv else 3
+    target = int(sys.argv[sys.argv.index('--target') + 1]) if '--target' in sys.argv else 30
+    rounds = int(sys.argv[sys.argv.index('--rounds') + 1]) if '--rounds' in sys.argv else 5
     refill(outdir, target=target, rounds=rounds)
