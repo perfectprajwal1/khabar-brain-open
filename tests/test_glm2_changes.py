@@ -89,3 +89,10 @@ def test_refill_keeps_accepted_facts_after_provider_stop(tmp_path, monkeypatch):
     added = build_reserve.refill(tmp_path, target=30, rounds=5, discover=disc)
     assert added == ['alpha-fact'] and len(calls) == 2
     assert json.loads((tmp_path / 'reserve.json').read_text())['facts'][0]['id'] == 'alpha-fact'
+
+
+def test_fanout_no_stemming():
+    cl = {'claims': [{'id': 'c1', 'text': 'The inner core can change its rotation over years.'}]}
+    out = hook_fanout.fanout(cl, fake([{'text': 'Inner core rotation changes', 'drop': False},
+                                        {'text': 'Inner core rotation can change', 'drop': False}]))
+    assert [h['text'] for h in out] == ['Inner core rotation can change']

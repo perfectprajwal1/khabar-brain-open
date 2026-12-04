@@ -53,7 +53,7 @@ def fanout(research, run, out_path=None, max_keep=3):
         if set(re.findall(r'\d+(?:\.\d+)?', text)) - claim_digits:
             continue
         words = set(re.findall(r"[a-z']+", text.lower()))
-        if any(len(w) >= 4 and w not in blob_words and w.rstrip('s') not in blob_words and w + 's' not in blob_words for w in words):
+        if any(len(w) >= 4 and w not in blob_words for w in words):   # EXACT word match: the writer's drift check has no stemming (live run 2026-12-04: 'changes' vs 'change' burned the topic's call budget)
             continue   # same drift rule the writer faces: content words must come from the cited claims and quotes
         if any(w in words and not re.search(r'\b' + w + r'\b', blob) for w in SCOPE):
             continue   # scope word the claims do not say
