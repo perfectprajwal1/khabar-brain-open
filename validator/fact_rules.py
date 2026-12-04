@@ -74,10 +74,27 @@ def check_fact(fact, pages):
     claim = fact.get('claim', '')
     needed=required_sources(claim)
     if len(srcs)<needed and not single_nasa(srcs):E.append(f'needs {needed} or more sources')
-    if needed==1 and not any(strong_source(s.get('url','')) for s in srcs):E.append('plain fact needs an approved strong source')
+    if needed==1 and not single_official(srcs) and not any(strong_source(s.get('url','')) for s in srcs):E.append('plain fact needs an approved strong source')
     owners = [owner(s['url']) for s in srcs]
     if len(set(owners)) < len(owners):
         E.append(f'sources share an owner group: {owners}')
+    # GLM via pk 2026-12-04: two "independent" pages can both descend from one wire story or
+    # press release. Bylines/credit lines sit at the top of an article, so when the same wire
+    # credit appears near the top of two fetched pages, count them as one source (stricter,
+    # never looser). Generic wire names only, no story-specific words.
+    WIRES = ('associated press', 'reuters', 'agence france-presse', 'afp', 'xinhua', 'pa media', 'press trust of india', 'ani', 'pti')
+    credited = {}
+    for s in srcs:
+        pg = pages.get(s['url'])
+        if not pg or pg.get('status') != 'ok':
+            continue
+        head = norm(pg.get('text', ''))[:1200]
+        for w in WIRES:
+            if re.search(r'\b' + re.escape(w) + r'\b', head):
+                credited.setdefault(w, []).append(host(s['url']))
+    for w, hosts in credited.items():
+        if len(hosts) > 1:
+            E.append(f'sources may descend from the same wire story: {hosts} all credit {w} near the top')
     if len({s.get('org', '').strip().lower() for s in srcs}) < len(srcs):
         E.append('sources name the same organisation')
     claim = fact.get('claim', '')

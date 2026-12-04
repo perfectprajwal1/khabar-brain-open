@@ -43,15 +43,19 @@ def _independent(srcs):
 
 
 def fact_writable(F, pages, min_sources=2):
-    """None when the fact satisfies the write-stage admission rule, else the problem."""
+    """None when the fact satisfies the write-stage admission rule, else the problem.
+    Tier B (pk 2026-12-04 fallback ladder): a claim whose quote-bearing support is ONE
+    official whitelisted page (fact_rules.single_official) stands on that page alone;
+    the writer speaks it with attribution ('NASA says ...')."""
     if not F:
         return 'no fact supplied'
     claims = F.get('claims') or []
     probes = [{'id': F.get('id', '?'), 'sources': F.get('sources', [])}]
     probes += [{'id': c.get('id', '?'), 'sources': c.get('sources', [])} for c in claims]
     for p in probes:
-        owners = _independent(_quoted_sources(p, pages))
-        if len(owners) < min_sources:
+        quoted = _quoted_sources(p, pages)
+        owners = _independent(quoted)
+        if len(owners) < min_sources and not fact_rules.single_official(quoted):
             return ('%s: fewer than %d independent sources carry their own verbatim quote '
                     '(found %d)' % (p['id'], min_sources, len(owners)))
     return None
