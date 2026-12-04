@@ -53,7 +53,7 @@ SUB-CLAIMS:
 PAGE EXCERPTS:
 {pages_block}
 
-Under each URL, VERBATIM CANDIDATE QUOTES lists real sentences copied character-for-character from that page (some may come from beyond the excerpt window). PREFER copying from that list when a sentence supports a claim - copying one guarantees the quote is verbatim. You may still quote any other sentence visible in the excerpt.
+Under each URL, VERBATIM CANDIDATE QUOTES lists real sentences copied character-for-character from that page (some may come from beyond the excerpt window). PREFER copying from that list when a sentence supports a claim - copying one guarantees the quote is verbatim. SHARED-SPAN SENTENCES lists sentences whose wording also appears word-for-word in another source's page: when one of them supports a claim, copy it for BOTH sources, because the evidence stage needs wording two sources share. You may still quote any other sentence visible in the excerpt.
 
 Your main job is the SUB-CLAIMS: for EVERY sub-claim, copy 1-2 VERBATIM quotes (20-220 characters each) from the excerpts of the URLs listed for it. Then do the same for the top CLAIM. A quote must be an exact character-for-character substring of that page - copy, never paraphrase, and never restate the claim in your own words (a paraphrase is ALWAYS rejected, which kills the whole fact). Search each excerpt thoroughly before giving up on a claim. If a listed URL's excerpt truly contains no usable quote for a claim, drop that URL from that claim; only mark a claim "drop": true when it ends up with fewer than 2 URLs with quotes.
 Reply ONLY JSON: {{"sources":[{{"url":"...","quotes":["..."]}}],"claims":[{{"id":"c1","drop":false,"sources":[{{"url":"...","quotes":["..."]}}]}}]}}"""
@@ -244,6 +244,34 @@ def _candidate_quotes(text, claim_texts, k=8):
     return out
 
 
+def _shared_span_sentences(shown, min_tokens=8, k=4):
+    """Sentences of each shown page that share an 8+ token verbatim run with another
+    shown page. The write stage admits a discovered fact only when 2+ sources carry the
+    same wording (brain.py M01), so extraction should know which sentences can anchor
+    that. Deterministic, no model: every listed sentence is a real substring of its page.
+    """
+    from verbatim_support import _pair_spans, tokens
+    out = {u: [] for u, _, _ in shown}
+    toks = [(u, t, tokens(t)) for u, t, _ in shown]
+    for x in range(len(shown)):
+        for y in range(x + 1, len(shown)):
+            for sp in sorted(_pair_spans(toks[x][2], toks[y][2], min_tokens), key=len, reverse=True):
+                win = sp[:min_tokens]
+                for u, t, tk in (toks[x], toks[y]):
+                    if len(out[u]) >= k:
+                        continue
+                    for m in re.finditer(r'[^.!?\n]+[.!?]', t or ''):
+                        s = m.group(0).strip()
+                        if not (20 <= len(s) <= 220):
+                            continue
+                        st = tokens(s)
+                        if any(st[i:i + min_tokens] == win for i in range(len(st) - min_tokens + 1)):
+                            if s not in out[u]:
+                                out[u].append(s)
+                            break
+    return out
+
+
 def _flex_regex(q):
     out = []
     for ch in q:
@@ -288,11 +316,16 @@ def extract_quotes(cand, pages):
     # prompt, got no quote, and the audit rejected the candidate for a quoteless source).
     hinted = [(u, t, _candidate_quotes(t, claim_texts)) for u, t in ok_pages]
     hinted.sort(key=lambda x: -len(x[2]))
+    shown = hinted[:MAX_PAGES_PER_CAND]
+    shared = _shared_span_sentences(shown)
     def _page_block(u, t, hints):
         hint_text = ('VERBATIM CANDIDATE QUOTES FROM THIS PAGE:\n' +
                      '\n'.join('%d. "%s"' % (i + 1, h) for i, h in enumerate(hints))) if hints else 'VERBATIM CANDIDATE QUOTES FROM THIS PAGE: (none found by overlap; quote any sentence from the excerpt)'
-        return 'URL: %s\n"""%s"""\n%s' % (u, t[:EXCERPT_CHARS], hint_text)
-    pages_block = '\n\n'.join(_page_block(u, t, h) for u, t, h in hinted[:MAX_PAGES_PER_CAND])
+        ss = shared.get(u) or []
+        shared_text = ('SHARED-SPAN SENTENCES (this wording also appears word-for-word in another source):\n' +
+                       '\n'.join('%d. "%s"' % (i + 1, s) for i, s in enumerate(ss))) if ss else 'SHARED-SPAN SENTENCES: (none shared with another shown page)'
+        return 'URL: %s\n"""%s"""\n%s\n%s' % (u, t[:EXCERPT_CHARS], hint_text, shared_text)
+    pages_block = '\n\n'.join(_page_block(u, t, h) for u, t, h in shown)
     prompt = EXTRACT_PROMPT.format(topic=cand['topic'], claim=cand['claim'], claims_block=claims_block or '(none)', pages_block=pages_block)
     reply, meta = llm.run('research', prompt, temperature=0.3,
                           shape='{"sources":[{"url":"","quotes":[""]}],"claims":[{"id":"","drop":false,"sources":[{"url":"","quotes":[""]}]}]}')
