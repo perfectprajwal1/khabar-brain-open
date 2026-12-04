@@ -23,7 +23,7 @@ GEMINI_MODEL = os.environ.get('GEMINI_TEXT_MODEL', 'gemini-3.8-flash')
 GROQ_SPACING_S = int(os.environ.get('GROQ_SPACING_S', '70'))
 GROQ_MODEL = os.environ.get('GROQ_MODEL', 'qwen/qwen3.8-27b')   # name verified against Groq's models list 2026-11-23 (qwen3-32b is not offered)
 NVIDIA_MODEL = os.environ.get('NVIDIA_MODEL', 'nvidia/nemotron-3-ultra-550b-a55b')   # strongest chat model in the live catalog 2026-11-26; tested on his new key: valid reel-shaped JSON, 7s, thinking disabled
-NVIDIA_BACKUP_MODEL = os.environ.get('NVIDIA_BACKUP_MODEL', 'nvidia/nemotron-3.5-lightning')   # the decision's NVIDIA backup link (memory: khabar-brain-model-chain)
+NVIDIA_BACKUP_MODEL = os.environ.get('NVIDIA_BACKUP_MODEL', 'nvidia/nemotron-3.5-lightning-30b-a3b')   # live catalog id 2026-12-05 (the bare 'nemotron-3.5-lightning' id now 404s); the decision's NVIDIA backup link (memory: khabar-brain-model-chain)
 NVIDIA_URL = 'https://integrate.api.nvidia.com/v1/chat/completions'
 # Text fallback chain, pk 2026-11-26, always-on since pk 2026-12-04: Gemini, then NVIDIA Nemotron
 # (ultra, then lightning backup), then Groq. Advances on a definite refusal (429/5xx), timeout, or empty
@@ -101,6 +101,7 @@ def _nvidia_call(model, prompt, temperature):
     # Thinking mode burns the token budget on hidden reasoning and returns null content (seen live 2026-11-26);
     # enable_thinking=false makes Nemotron answer directly. 4000 leaves room for long script JSON.
     body = {'model': model, 'messages': [{'role': 'user', 'content': prompt}], 'temperature': temperature, 'max_tokens': 4000,
+            'response_format': {'type': 'json_object'},   # live-tested on ultra + lightning-30b 2026-12-05: accepted, clean JSON back; kills the malformed-JSON repair class on NVIDIA
             'chat_template_kwargs': {'enable_thinking': False}}
     req = urllib.request.Request(NVIDIA_URL, data=json.dumps(body).encode(),
                                  headers={'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key,
@@ -164,6 +165,12 @@ def run(role, prompt, temperature=0.6, shape=''):
     chain = [p for p in TEXT_CHAIN if p in CALL and (p == start or os.environ.get(PROVIDER_KEY_ENV.get(p, '')))]
     idx0 = chain.index(start) if start in chain else -1
     providers = chain[idx0:] if idx0 >= 0 else [start]
+    # pk 2026-12-05 ('do best'): reviewer steps (hook/director/factcheck) fail over down the
+    # chain when Groq refuses, times out, is marked blocked or returns empty - never to the
+    # writer's own family, so the second opinion stays independent of the writer. Role-local:
+    # a reviewer failover never drags the writer off its provider (ACTIVE_TEXT_PROVIDER below).
+    if ROLE_SIDE.get(role) == 'reviewer' and idx0 > 0:
+        providers = [start] + [p for p in reversed(chain[:idx0]) if p != WRITER]
     import quota_state
     last = None
     for attempt, prov in enumerate(providers):
@@ -172,7 +179,8 @@ def run(role, prompt, temperature=0.6, shape=''):
             if not os.environ.get(PROVIDER_KEY_ENV[prov]):
                 raise Stop(prov + ' fallback requested but repository secret unavailable; stopped.')
             FALLBACK_USED[0] = True
-            ACTIVE_TEXT_PROVIDER[0] = prov
+            if ROLE_SIDE.get(role) != 'reviewer':
+                ACTIVE_TEXT_PROVIDER[0] = prov   # reviewer failover stays role-local (pk 2026-12-05)
         fn, model = CALL[prov]
         def request(fn, prompt, temperature, prov=prov):
             directory = os.environ.get('KB_REQUEST_STATE_DIR')
