@@ -32,6 +32,39 @@ def validate_ledger(ledger,pages,paraphrase=False):
   errors.extend(str(c.get('id'))+': '+x for x in e)
  return errors
 
+def _source_quotes(c):
+ # Claim sources carry either quote (string, evidence-ledger shape) or quotes (list,
+ # discovery/pack shape). Both are the claim's own verified evidence.
+ out=[]
+ for s in c.get('sources',[]):
+  if s.get('quote'):out.append(s['quote'])
+  else:out+=s.get('quotes') or []
+ return out
+
+def quote_support_errors(lines,claims,paraphrase=False):
+ # GLM 2026-12-05 (pk: "Ask glm how to fix it for any new reel in future"): the writer and
+ # the humanizer now face the SAME per-cited-claim quote-support check. paraphrase=True
+ # (discovered-fact path) uses quote_first.line_supported: strict on numbers, units, dates,
+ # names, negation, hedges and absolutes; relaxed on filler and word order. paraphrase=False
+ # (pack path) uses strict_evidence.full_quote_support(min_quotes=1): the near-verbatim
+ # ordered-proposition rule. Nothing is loosened: this is the humanizer's existing rule,
+ # applied at the writer too, so unsupported words are repaired while the topic still has
+ # call budget instead of killing the story at the humanizer fallback (2026-12-04 private
+ # run 47374278688 M01: writer-added 'only', 'first', 'about', 'Earth').
+ errs=[];byid={c['id']:c for c in claims}
+ for l in lines:
+  for cid in l.get('claims',[]):
+   c=byid.get(cid)
+   if not c:continue
+   quotes=_source_quotes(c)
+   if paraphrase:
+    import quote_first
+    errs+=['line %s quote support: %s'%(l.get('n','?'),e) for e in quote_first.line_supported(l['text'],quotes)]
+   else:
+    from strict_evidence import full_quote_support
+    errs+=['line %s quote support: %s'%(l.get('n','?'),e) for e in full_quote_support(l['text'],quotes,min_quotes=1)]
+ return errs
+
 def unsupported_guarantees(lines,claims):
  errors=[];byid={c['id']:c['text'].lower() for c in claims}
  for line in lines:

@@ -38,7 +38,10 @@ def test_role_and_review_prompt():
     assert 'answer_leak' in s and 'loop_closed' in s
 
 
-CL = {'claims': [{'id': 'c1', 'text': 'Mount Everest is 8849 meters tall.'}, {'id': 'c2', 'text': 'It sits on the Nepal China border.'}]}
+CL = {'claims': [{'id': 'c1', 'text': 'Mount Everest is 8849 meters tall.',
+                  'sources': [{'quote': 'Mount Everest is 8849 meters tall, the highest mountain.'}]},
+                 {'id': 'c2', 'text': 'It sits on the Nepal China border.',
+                  'sources': [{'quote': 'It sits on the Nepal China border.'}]}]}
 
 
 def fake(hooks):
@@ -53,11 +56,12 @@ def test_fanout_filters(tmp_path):
         {'text': 'Only Everest is this tall', 'drop': False},                 # scope word not in claims
         {'text': 'Gives it away', 'drop': True},                              # model drop flag
         {'text': 'How tall is Mount Everest?', 'drop': False},
-        {'text': 'Everest is 8849 meters tall', 'drop': False},
+        {'text': 'Everest is 8849 meters tall', 'drop': False},               # GLM 2026-12-05: digit hooks are ALWAYS dropped (spoken_contract bans digits in the opening; a digit hook can never survive the writer)
         {'text': 'Who climbed Everest first?', 'drop': False},               # words not in the claims (drift)
     ]
     out = hook_fanout.fanout(CL, fake(hooks), out_path=tmp_path / 'h.json')
-    assert [h['text'] for h in out] == ['How tall is Mount Everest?', 'Everest is 8849 meters tall']
+    assert [h['text'] for h in out] == ['How tall is Mount Everest?']
+    assert out[0]['claim'] == 'c1'   # GLM 2026-12-05: kept hooks carry the claim the writer must cite on line 1
     assert json.loads((tmp_path / 'h.json').read_text())['raw_count'] == 8
 
 
@@ -91,8 +95,13 @@ def test_refill_keeps_accepted_facts_after_provider_stop(tmp_path, monkeypatch):
     assert json.loads((tmp_path / 'reserve.json').read_text())['facts'][0]['id'] == 'alpha-fact'
 
 
-def test_fanout_no_stemming():
-    cl = {'claims': [{'id': 'c1', 'text': 'The inner core can change its rotation over years.'}]}
+def test_fanout_writer_word_rules():
+    # GLM 2026-12-05: the filter uses content_drift's own word rules, so it predicts the
+    # writer's drift check exactly - including its asymmetric stemmer ('changes' -> 'chang'
+    # still misses the quote's 'change'; run 47374278688 burned a topic's call budget on that).
+    cl = {'claims': [{'id': 'c1', 'text': 'The inner core can change its rotation over years.',
+                      'sources': [{'quote': 'The inner core can change its rotation over years.'}]}]}
     out = hook_fanout.fanout(cl, fake([{'text': 'Inner core rotation changes', 'drop': False},
-                                        {'text': 'Inner core rotation can change', 'drop': False}]))
-    assert [h['text'] for h in out] == ['Inner core rotation can change']
+                                        {'text': 'The inner core can change', 'drop': False}]))
+    assert [h['text'] for h in out] == ['The inner core can change']
+    assert out[0]['claim'] == 'c1'

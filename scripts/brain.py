@@ -284,13 +284,17 @@ else:
         p+='\nBRAND RULES (pk 2026-12-04; most are also hard-checked by code elsewhere): '+json.dumps(json.loads((HERE/'assets'/'brand_rules.json').read_text())['rules'],ensure_ascii=False)
         import os
         chosen_hook=None
+        _hook_hint=''
         if os.environ.get('KB_HOOK_FANOUT','1')=='1':
             # GLM plan part 4 (pk 2026-12-04 'fix'): candidate hooks first, code-filtered; none left = writer runs as before.
             from hook_fanout import fanout
             _fo=fanout(research,lambda pr:llm.run('hook_ideas',pr,temperature=0.7),out_path=str(out/'hook-fanout.json'))
-            chosen_hook=_fo[0]['text'] if _fo else None
+            chosen_hook=_fo[0] if _fo else None
         if chosen_hook:
-            p+='\nLINE 1 (hook): use this exact hook, word for word: "'+chosen_hook+'"'
+            # GLM 2026-12-05: the kept hook carries the claim it was built from; the writer must
+            # cite that claim on line 1, so drift and quote-support judge the right pool.
+            _hook_hint='\nLINE 1 (hook): use this exact hook, word for word: "'+chosen_hook['text']+'" and cite claim '+chosen_hook['claim']+' on line 1'
+            p+=_hook_hint
     if MIN_SECONDS and LANG=='en':
         import os
         from trend_hooks import prompt_hint
@@ -298,23 +302,49 @@ else:
         if report_path:
             p+='\nOptional trend-inspired structure, never a fact source: '+prompt_hint(json.loads(Path(report_path).read_text()))
     if MIN_SECONDS and LANG=='en':
-        from bounded_repair import generate
+        from bounded_repair import generate, StageRejected, topic_calls, TOPIC_CALL_BUDGET
         from strict_evidence import normalize_script
         from spoken_contract import check
-        from two_step_script import unsupported_guarantees,digit_drift
-        script,m=generate('writer',p,lambda prompt:llm.run('script',prompt),
-            lambda value:check(value['lines'],long_form=True)+unsupported_guarantees(value['lines'],research['claims'])+digit_drift(value['lines'],research['claims'])+_drift_errs(value['lines'],research['claims'])+_viral_writer_errors(value['lines'])+(['line 1: hook must be the chosen fan-out hook exactly'] if chosen_hook and value['lines'][0].get('text','').strip()!=chosen_hook else []),
-            normalize=normalize_script,log_path=out/'repair-log.json',max_repairs=6)
+        from two_step_script import unsupported_guarantees,digit_drift,quote_support_errors
+        def _wcheck(value,force_hook=True):
+            # GLM 2026-12-05 (pk: 'Ask glm how to fix it for any new reel in future'): the writer
+            # now faces the SAME per-cited-claim quote-support check the humanizer always applied
+            # (quote_support_errors, controlled paraphrase on the discovered path). Unsupported
+            # words are repaired here, while the topic still has call budget, instead of killing
+            # the story at the humanizer fallback (run 47374278688 M01: 'only','first','about','Earth').
+            errs=check(value['lines'],long_form=True)+unsupported_guarantees(value['lines'],research['claims'])+digit_drift(value['lines'],research['claims'])+_drift_errs(value['lines'],research['claims'])+quote_support_errors(value['lines'],research['claims'],paraphrase=_PARA)+_viral_writer_errors(value['lines'])
+            if force_hook and chosen_hook and value['lines'] and value['lines'][0].get('text','').strip()!=chosen_hook['text']:
+                errs+=['line 1: hook must be the chosen fan-out hook exactly']
+            return errs
+        try:
+            # A forced hook gets one repair, reserving the topic's remaining calls for the
+            # hook-free escape below (TOPIC_CALL_BUDGET=3 default: 2 calls here, 1 there):
+            # when the forced hook itself cannot pass, more repairs on it are wasted calls.
+            script,m=generate('writer',p,lambda prompt:llm.run('script',prompt),
+                lambda value:_wcheck(value),
+                normalize=normalize_script,log_path=out/'repair-log.json',max_repairs=(1 if chosen_hook else 6))
+        except StageRejected:
+            # GLM 2026-12-05 hook escape: a forced hook that cannot pass must not cost the
+            # whole topic. One retry WITHOUT the forced hook, only while topic calls remain.
+            # Nothing is loosened: the writer's own hook then faces every check above
+            # (run 47374278688: forced hook 'changes' vs quote 'change' burned the topic's
+            # whole call budget).
+            if not chosen_hook or topic_calls()>=TOPIC_CALL_BUDGET:
+                raise
+            p=p.replace(_hook_hint,'')
+            script,m=generate('writer',p,lambda prompt:llm.run('script',prompt),
+                lambda value:_wcheck(value,force_hook=False),
+                normalize=normalize_script,log_path=out/'repair-log.json',max_repairs=min(2,TOPIC_CALL_BUDGET-topic_calls()-1))
     else:
         script, m = llm.run('script', p, shape='{"lines":[{"n":1,"text":"","claims":[],"emotion":"","role":""}],"pronunciations":{}}')
 from strict_evidence import normalize_script
 script=normalize_script(script)
 if MIN_SECONDS and LANG=='en':
     from spoken_contract import check
-    from two_step_script import unsupported_guarantees,digit_drift
+    from two_step_script import unsupported_guarantees,digit_drift,quote_support_errors
     errors=check(script['lines'],long_form=True)+unsupported_guarantees(script['lines'],research['claims'])+digit_drift(script['lines'],research['claims'])+_drift_errs(script['lines'],research['claims'])
     if COMPOSED: errors+=_viral_composed_errors(script['lines'])
-    elif not PINNED: errors+=_viral_writer_errors(script['lines'])
+    elif not PINNED: errors+=_viral_writer_errors(script['lines'])+quote_support_errors(script['lines'],research['claims'],paraphrase=_PARA)  # GLM 2026-12-05: writer-path scripts only; PINNED stays pk-approved, COMPOSED is verbatim by construction
     save('writer-check.json',{'ok':not errors,'errors':errors})
     if errors:raise SystemExit('Writer rejected before humanizer/voice: '+'; '.join(errors))
 script['_llm'] = m
@@ -352,25 +382,16 @@ else:
     if MIN_SECONDS and LANG=='en':
         from compact_story_prompts import humanizer as compact_humanizer
         p=compact_humanizer(script['lines'],research)
-        if _PARA:
-            # pk 2026-12-04 'Yes lose': on the discovered path a cited line is accepted when its content tokens come from one of the claim's quotes IN ORDER (controlled paraphrase). The humanizer must therefore build cited lines from the quote's own words - dropping words to shorten is fine (subsequence still passes), adding or replacing words is not. Uncited hook/closing lines stay free. Prompt-only constraint; the gate itself is unchanged.
-            p+='\nSTRICT WORD RULE for any line that cites claim ids: use only words that appear in that claim\'s quoted evidence, in the same order as the quote. You may DROP words to make the line shorter and speakable; never add, replace or reorder words. Lines with no claim ids are free.'
+        # pk 2026-12-04 'Yes lose' STRICT WORD RULE moved into compact_story_prompts.humanizer
+        # (GLM 2026-12-05 fix 4): the drop-only word rule is now in the prompt on ALL paths.
         def human_errors(value):
-            errors=check(value['lines'],long_form=True)+unsupported_guarantees(value['lines'],research['claims'])+digit_drift(value['lines'],research['claims'])+_drift_errs(value['lines'],research['claims'])
-            from strict_evidence import full_quote_support   # fact-safety: every cited line must stay fully supported by at least one cited quote
-            _byid={c['id']:c for c in research['claims']}
-            for l in value['lines']:
-                for cid in l.get('claims',[]):
-                    c=_byid.get(cid)
-                    if not c: continue
-                    if _PARA:
-                        # pk 2026-12-04 'do that' (quote-first checker): strict on numbers
-                        # (normalized), units, dates, names, negation, hedges, absolutes;
-                        # relaxed on filler and word order.
-                        import quote_first
-                        errors+=['line %s quote support: %s'%(l['n'],e) for e in quote_first.line_supported(l['text'],[s.get('quote','') for s in c.get('sources',[])])]
-                    else:
-                        errors+=['line %s quote support: %s'%(l['n'],e) for e in full_quote_support(l['text'],[s.get('quote','') for s in c.get('sources',[])],min_quotes=1)]
+            # GLM 2026-12-05: the shared quote_support_errors (identical semantics to the inline
+            # loop it replaces: strict on numbers/units/dates/names/negation/hedges/absolutes on
+            # the discovered path, full_quote_support(min_quotes=1) elsewhere). One source of
+            # truth with the writer's checker, so a writer-passed script always passes the
+            # un-humanized fallback below.
+            from two_step_script import quote_support_errors
+            errors=check(value['lines'],long_form=True)+unsupported_guarantees(value['lines'],research['claims'])+digit_drift(value['lines'],research['claims'])+_drift_errs(value['lines'],research['claims'])+quote_support_errors(value['lines'],research['claims'],paraphrase=_PARA)
             if len(value['lines'])!=len(script['lines']):return errors+['Humanizer changed line count']
             for original,new in zip(script['lines'],value['lines']):
                 if original['claims']!=new['claims']:errors.append('Humanizer changed claim IDs')
