@@ -42,6 +42,25 @@ def dark_start(path):
  out=subprocess.run(['ffmpeg','-nostats','-v','info','-ss','1','-i',str(path),'-frames:v','1','-vf','signalstats,metadata=mode=print','-f','null','-'],capture_output=True,text=True)
  m=re.search(r'YAVG=([\d.]+)',out.stdout+out.stderr)
  return bool(m) and float(m.group(1))<20.0
+def chroma_screen(path):
+ # Chroma-key footage (a subject shot against a green screen for keying) is never a scene
+ # visual. The band reads decoded yuv420p pixels: keying green lands near (0,175,63), so
+ # g>140 with g clearly dominant catches it; grass and forest sit far darker ((44,77,21)
+ # decoded) and stay outside. Blue screens are NOT checked on purpose: any band that catches
+ # keying blue also catches saturated mountain sky, and losing good sky footage is worse.
+ # Sampled frames that fail to extract are skipped, so a short clip is judged on what it has.
+ import tempfile
+ from PIL import Image
+ with tempfile.TemporaryDirectory() as d:
+  for i,seek in enumerate(('1','3','5')):
+   frame=Path(d)/('f%d.png'%i)
+   subprocess.run(['ffmpeg','-nostats','-v','error','-ss',seek,'-i',str(path),'-frames:v','1',str(frame)],capture_output=True)
+   if not frame.exists():continue
+   px=list(Image.open(frame).convert('RGB').resize((160,90)).getdata())
+   n=len(px)
+   green=sum(1 for r,g,b in px if g>140 and g>r+70 and g>b+70)/n
+   if green>0.35:return True
+ return False
 TAGS={}
 def main(tl_path):
  tl_path=Path(tl_path);t=json.loads(tl_path.read_text())
@@ -95,6 +114,8 @@ def main(tl_path):
     except Exception as e:print('scene',s.get('id'),'download failed:',type(e).__name__);banned.add(str(h['id']));continue
    if dark_start(dest):
     dest.unlink(missing_ok=True);banned.add(str(h['id']));print('scene',s.get('id'),'clip starts dark, skipped:',h['id']);continue
+   if chroma_screen(dest):
+    banned.add(str(h['id']));print('scene',s.get('id'),'clip is chroma-key footage, skipped:',h['id']);continue  # banned, not deleted: the cache is per-run anyway
    used.add(str(h['id']));anchor_count[tok]+=1
    prev_fam=family({norm(x) for x in h.get('tags','').lower().replace(',',' ').split()})
    TAGS[dest.name]={norm(x.strip()) for x in h.get('tags','').lower().split(',')[:8]}
