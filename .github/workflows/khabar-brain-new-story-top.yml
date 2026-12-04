@@ -55,6 +55,7 @@ jobs:
       - name: Align words to the real voice (scene cuts must follow the audio, not the char-count estimate)
         run: |
           python scripts/align_words.py new-story/voice.mp3 new-story/words.json new-story/words_aligned.json || cp new-story/words.json new-story/words_aligned.json
+          python scripts/trim_voice_lead.py new-story
           python scripts/retime_icons.py new-story/words.json new-story/words_aligned.json new-story/icons.json
       - name: Prepare exact script timeline
         run: python scripts/new_story_top_prepare.py
