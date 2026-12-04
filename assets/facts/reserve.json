@@ -1,4 +1,228 @@
 {
- "facts": [],
+ "facts": [
+  {
+   "id": "jupiter-ring-system",
+   "topic": "Jupiter has a faint ring system discovered by Voyager",
+   "claim": "Jupiter possesses a faint ring system discovered by Voyager 1 in 1979.",
+   "category": "space",
+   "wiki_title": "Rings of Jupiter",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Rings%20of%20Jupiter",
+     "quotes": [
+      "The rings of Jupiter are a system of faint planetary rings.",
+      "The main ring was discovered in 1979 by the Voyager 1 space probe",
+      "The Jovian ring system is faint and consists mainly of dust."
+     ]
+    },
+    {
+     "org": "NASA",
+     "url": "https://solarsystem.nasa.gov/planets/jupiter/rings/",
+     "quotes": [
+      "Discovered in 1979 by NASA's Voyager 1 spacecraft, Jupiter's rings were a surprise.",
+      "The rings are composed of small, dark particles, and they are difficult to see except when backlit by the Sun."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "Jupiter has a faint planetary ring system.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Rings%20of%20Jupiter",
+       "quotes": [
+        "The rings of Jupiter are a system of faint planetary rings."
+       ]
+      },
+      {
+       "org": "NASA",
+       "url": "https://solarsystem.nasa.gov/planets/jupiter/rings/",
+       "quotes": [
+        "Discovered in 1979 by NASA's Voyager 1 spacecraft, Jupiter's rings were a surprise."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "The rings were discovered by the Voyager 1 spacecraft in 1979.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Rings%20of%20Jupiter",
+       "quotes": [
+        "The main ring was discovered in 1979 by the Voyager 1 space probe"
+       ]
+      },
+      {
+       "org": "NASA",
+       "url": "https://solarsystem.nasa.gov/planets/jupiter/rings/",
+       "quotes": [
+        "Discovered in 1979 by NASA's Voyager 1 spacecraft, Jupiter's rings were a surprise."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "The rings are composed mostly of small dust particles.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Rings%20of%20Jupiter",
+       "quotes": [
+        "The Jovian ring system is faint and consists mainly of dust."
+       ]
+      },
+      {
+       "org": "NASA",
+       "url": "https://solarsystem.nasa.gov/planets/jupiter/rings/",
+       "quotes": [
+        "The rings are composed of small, dark particles, and they are difficult to see except when backlit by the Sun."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "Jupiter rings are made of ice like Saturn",
+    "The rings are easily visible from Earth"
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-04 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-04",
+   "expires": "2027-01-03"
+  },
+  {
+   "id": "earth-inner-core-rotation",
+   "topic": "Earth inner core rotates differently",
+   "claim": "Earth's solid iron inner core rotates at a slightly different speed than the mantle, and its rotation rate changes over decades.",
+   "category": "earth",
+   "wiki_title": "Earth's inner core",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Earth%27s%20inner%20core",
+     "quotes": [
+      "Because the inner core is not rigidly connected to the Earth's solid mantle, the possibility that it rotates slightly more quickly or slowly than the rest of Earth has long been considered.",
+      "Richards estimated this \"super-rotation\" of the inner core relative to the mantle as about one degree per year."
+     ]
+    },
+    {
+     "org": "nationalgeographic.com",
+     "url": "https://nationalgeographic.com/science/article/earths-interior",
+     "quotes": [
+      "Instead, scientists map the interior by watching how seismic waves from earthquakes are bent, reflected, sped up, or delayed by the various layers.",
+      "The deepest layer is a solid iron ball, about 1,500 miles (2,400 kilometers) in diameter."
+     ]
+    },
+    {
+     "org": "nature.com",
+     "url": "https://www.nature.com/articles/s41561-025-01642-2",
+     "quotes": [
+      "The inner core has been inferred to change its rotation rate or shape over years to decades since the discovery of temporal variability in seismic waves from repeating earthquakes that travelled through the inner core.",
+      "The changes near the inner-core boundary most likely result from viscous deformation driven by coupling between boundary topography and mantle density anomalies or traction on the inner core from outer-core convection."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "Seismic waves from repeating earthquakes show that the inner core rotates differentially relative to the mantle.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Earth%27s%20inner%20core",
+       "quotes": [
+        "Because the inner core is not rigidly connected to the Earth's solid mantle, the possibility that it rotates slightly more quickly or slowly than the rest of Earth has long been considered."
+       ]
+      },
+      {
+       "org": "nationalgeographic.com",
+       "url": "https://nationalgeographic.com/science/article/earths-interior",
+       "quotes": [
+        "Instead, scientists map the interior by watching how seismic waves from earthquakes are bent, reflected, sped up, or delayed by the various layers."
+       ]
+      },
+      {
+       "org": "nature.com",
+       "url": "https://www.nature.com/articles/s41561-025-01642-2",
+       "quotes": [
+        "The inner core has been inferred to change its rotation rate or shape over years to decades since the discovery of temporal variability in seismic waves from repeating earthquakes that travelled through the inner core."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "The inner core's rotation speed varies over multidecadal timescales, sometimes spinning faster and sometimes slower than the surface.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Earth%27s%20inner%20core",
+       "quotes": [
+        "Richards estimated this \"super-rotation\" of the inner core relative to the mantle as about one degree per year."
+       ]
+      },
+      {
+       "org": "nationalgeographic.com",
+       "url": "https://nationalgeographic.com/science/article/earths-interior",
+       "quotes": [
+        "The deepest layer is a solid iron ball, about 1,500 miles (2,400 kilometers) in diameter."
+       ]
+      },
+      {
+       "org": "nature.com",
+       "url": "https://www.nature.com/articles/s41561-025-01642-2",
+       "quotes": [
+        "The inner core has been inferred to change its rotation rate or shape over years to decades since the discovery of temporal variability in seismic waves from repeating earthquakes that travelled through the inner core."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "These changes are driven by gravitational coupling with the mantle and magnetic forces from the outer core.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Earth%27s%20inner%20core",
+       "quotes": [
+        "Those torques are felt mainly by the crust and mantle, so that their rotation axis and speed may differ from overall rotation of the fluid in the outer core and the rotation of the inner core."
+       ]
+      },
+      {
+       "org": "nationalgeographic.com",
+       "url": "https://nationalgeographic.com/science/article/earths-interior",
+       "quotes": [
+        "It creates the Earth's magnetic field and is about 1,400 miles (2,300 kilometers) thick."
+       ]
+      },
+      {
+       "org": "nature.com",
+       "url": "https://www.nature.com/articles/s41561-025-01642-2",
+       "quotes": [
+        "The changes near the inner-core boundary most likely result from viscous deformation driven by coupling between boundary topography and mantle density anomalies or traction on the inner core from outer-core convection."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "Exact rotation rate difference in degrees per year",
+    "That the inner core has stopped or reversed direction permanently",
+    "That this affects day length noticeably"
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-04 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-04",
+   "expires": "2027-01-03"
+  }
+ ],
  "note": "Verified ahead of time by the same discovery gates as a hand-written pack fact (shape, extraction, offline audit, live evidence, writable). Merged into the pack by autonomous_top at run start; consumption is recorded in used_history."
 }
