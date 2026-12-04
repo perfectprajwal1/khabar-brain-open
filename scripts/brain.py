@@ -391,7 +391,12 @@ else:
             # truth with the writer's checker, so a writer-passed script always passes the
             # un-humanized fallback below.
             from two_step_script import quote_support_errors
-            errors=check(value['lines'],long_form=True)+unsupported_guarantees(value['lines'],research['claims'])+digit_drift(value['lines'],research['claims'])+_drift_errs(value['lines'],research['claims'])+quote_support_errors(value['lines'],research['claims'],paraphrase=_PARA)
+            # live run 47381877146 (2026-12-04): the humanizer rewrote line 1 into a 'did'
+            # opener and stretched an uncited line to 13 words; its checker never faced
+            # _viral_writer_errors, so the introductions died at the post-humanizer contract
+            # block (M02) with no repair loop left. Same fix-1 principle: the stage that can
+            # still repair faces the check; the post-humanizer gate is unchanged.
+            errors=check(value['lines'],long_form=True)+unsupported_guarantees(value['lines'],research['claims'])+digit_drift(value['lines'],research['claims'])+_drift_errs(value['lines'],research['claims'])+quote_support_errors(value['lines'],research['claims'],paraphrase=_PARA)+_viral_writer_errors(value['lines'])
             if len(value['lines'])!=len(script['lines']):return errors+['Humanizer changed line count']
             for original,new in zip(script['lines'],value['lines']):
                 if original['claims']!=new['claims']:errors.append('Humanizer changed claim IDs')
