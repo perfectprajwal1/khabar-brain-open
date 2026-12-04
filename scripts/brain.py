@@ -172,7 +172,19 @@ if MIN_SECONDS and LANG=='en':
     # cannot honestly build supported claims there, and repairing only burns budget
     # (2026-12-03: 4 topics x 3 calls, 0 stories, run 47088179221).
     _det=None
-    if FACT_ID and F and not _NL:
+    _qf_built=False
+    if FACT_ID and F and not _NL and _PARA:
+        # pk 2026-12-04 'do that' (quote-first): claims ARE the picked source sentences, so
+        # they are verbatim-backed by construction. When the two sources' picked sentences
+        # disagree on numbers, dates or negation, the FACT is dropped, not the story.
+        import quote_first
+        _det,_qfn=quote_first.build_ledger(F,pages)
+        save('quote-first-ledger.json',_det or {'claims':[],'note':_qfn})
+        if _det is None and _qfn=='disagree':
+            from bounded_repair import StageRejected
+            raise StageRejected('Topic dropped by quote-first: the two sources picked sentences disagree on numbers, dates or negation (pk 2026-12-04); the chain tries the next story')
+        _qf_built=_det is not None
+    if _det is None and FACT_ID and F and not _NL:
         from claim_from_quote import build_ledger
         _det=build_ledger(F,pages,extra_quotes=bank.values())
         save('claim-from-quote-ledger.json',_det or {'claims':[],'note':'no verbatim cross-source span in the verified quotes'})
@@ -198,7 +210,7 @@ if MIN_SECONDS and LANG=='en':
         expanded,meta=_gen('evidence',ledger_prompt(research['topic'],pages,research.get('do_not_state',[]),bank,anchors),
             lambda prompt:llm.run('research',prompt,temperature=0.2),
             lambda value:validate_ledger(value,pages,paraphrase=_PARA)+(['Insufficient distinct evidence'] if value.get('insufficient_evidence') else []),normalize=lambda value:resolve(value,bank),log_path=out/'repair-log.json',max_repairs=2)
-    errors=validate_ledger(expanded,pages,paraphrase=_PARA)
+    errors=quote_first.validate_ledger(expanded,pages) if _qf_built else validate_ledger(expanded,pages,paraphrase=_PARA)
     if expanded.get('insufficient_evidence'):errors.append('Model reports insufficient distinct evidence')
     save('expanded-ledger.json',{'ledger':expanded,'errors':errors,'_llm':meta,'semantic_status':'unreviewed'})
     if errors:raise SystemExit('Expanded source ledger rejected before script: '+'; '.join(errors))
@@ -255,6 +267,10 @@ else:
     if MIN_SECONDS and LANG=='en':
         from compact_story_prompts import writer as compact_writer
         p=compact_writer(research,list(STYLES))
+        if any(len(c.get('sources',[]))==1 for c in research['claims']):
+            # Tier B (pk 2026-12-04 'do that'): a claim backed by one official whitelisted
+            # source is spoken with attribution.
+            p+='\nIf a claim cites one official source, speak that line with attribution naming the source (for example "NASA says ...").'
         import viral_rules
         p+='\n'+viral_rules.VIRAL_BRIEF
     if MIN_SECONDS and LANG=='en':
@@ -323,21 +339,34 @@ else:
             p+='\nSTRICT WORD RULE for any line that cites claim ids: use only words that appear in that claim\'s quoted evidence, in the same order as the quote. You may DROP words to make the line shorter and speakable; never add, replace or reorder words. Lines with no claim ids are free.'
         def human_errors(value):
             errors=check(value['lines'],long_form=True)+unsupported_guarantees(value['lines'],research['claims'])+digit_drift(value['lines'],research['claims'])+_drift_errs(value['lines'],research['claims'])
-            from strict_evidence import full_quote_support,full_quote_support_paraphrase   # fact-safety: every cited line must stay fully supported by at least one cited quote
-            # pk 2026-12-04 'Yes lose': discovered facts use controlled paraphrase here too - the humanizer's spoken rewrite of an already-approved claim (IDs, numbers, drift all still locked above) cannot be one contiguous verbatim run of the source quote. Ordered tokens, negation, numbers and units stay strict. Pack/NASA paths keep full_quote_support.
-            _linesup=full_quote_support_paraphrase if _PARA else full_quote_support
+            from strict_evidence import full_quote_support   # fact-safety: every cited line must stay fully supported by at least one cited quote
             _byid={c['id']:c for c in research['claims']}
             for l in value['lines']:
                 for cid in l.get('claims',[]):
                     c=_byid.get(cid)
-                    if c: errors+=['line %s quote support: %s'%(l['n'],e) for e in _linesup(l['text'],[s.get('quote','') for s in c.get('sources',[])],min_quotes=1)]
+                    if not c: continue
+                    if _PARA:
+                        # pk 2026-12-04 'do that' (quote-first checker): strict on numbers
+                        # (normalized), units, dates, names, negation, hedges, absolutes;
+                        # relaxed on filler and word order.
+                        import quote_first
+                        errors+=['line %s quote support: %s'%(l['n'],e) for e in quote_first.line_supported(l['text'],[s.get('quote','') for s in c.get('sources',[])])]
+                    else:
+                        errors+=['line %s quote support: %s'%(l['n'],e) for e in full_quote_support(l['text'],[s.get('quote','') for s in c.get('sources',[])],min_quotes=1)]
             if len(value['lines'])!=len(script['lines']):return errors+['Humanizer changed line count']
             for original,new in zip(script['lines'],value['lines']):
                 if original['claims']!=new['claims']:errors.append('Humanizer changed claim IDs')
                 if re.findall(r'\d+(?:\.\d+)?',original['text'])!=re.findall(r'\d+(?:\.\d+)?',new['text']):errors.append('Humanizer changed numbers')
             return errors
-        human,m=generate('humanizer',p,lambda prompt:llm.run('humanizer',prompt,temperature=0.5),human_errors,max_repairs=5,
-            normalize=normalize_script,log_path=out/'repair-log.json')
+        try:
+            from bounded_repair import StageRejected as _SR
+            human,m=generate('humanizer',p,lambda prompt:llm.run('humanizer',prompt,temperature=0.5),human_errors,max_repairs=5,
+                normalize=normalize_script,log_path=out/'repair-log.json')
+        except _SR as _he:
+            # pk 2026-12-04 'do that': humanizer failure falls back to the un-humanized lines.
+            _fb=human_errors(script)
+            if _fb: raise _SR('humanizer rejected and the un-humanized fallback also fails quote support: '+'; '.join(_fb[:4]))
+            human,m=script,{'provider':'fallback','role':'humanizer','note':'humanizer rejected; using the un-humanized script lines (pk 2026-12-04): '+str(_he)[:120]}
     else:
         from bounded_repair import generate
         def human_errors_default(value):

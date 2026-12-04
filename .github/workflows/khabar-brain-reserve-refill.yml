@@ -1,0 +1,39 @@
+name: Khabar Brain reserve refill
+# pk 2026-12-04 'so it never fails' (pick 1 via main): keep the verified reserve stocked so the
+# daily chain always has stories that already passed every gate. Free text chain only
+# (Gemini -> NVIDIA -> Groq, same as discovery); no GPU, no paid calls.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 */6 * * *'   # every 6h, off the :00/:30 rush
+permissions:
+  contents: write
+concurrency:
+  group: reserve-refill
+  cancel-in-progress: false
+jobs:
+  refill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Refill the verified reserve
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: python scripts/build_reserve.py --out reserve-run --target 12 --rounds 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reserve-run
+          path: reserve-run/
+          if-no-files-found: ignore
+      - name: Commit the reserve (only assets/facts/reserve.json; quota_state.json is never committed)
+        run: |
+          git config user.name 'khabar-brain-bot'
+          git config user.email 'khabar-brain-bot@users.noreply.github.com'
+          git add assets/facts/reserve.json
+          git diff --cached --quiet && echo 'reserve unchanged' || { git commit -m 'Reserve refill (auto): verified discovery facts restocked'; git push || { git pull --rebase origin main && git push; } || echo 'reserve push failed, not blocking'; }

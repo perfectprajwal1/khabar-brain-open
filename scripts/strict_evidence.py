@@ -11,7 +11,13 @@ UNIT_ALIASES={
  'days':'day','weeks':'week','months':'month','years':'year',
  'milligrams':'mg','grams':'g','kilograms':'kg','milliliters':'ml','millilitres':'ml',
  'liters':'litre','litres':'litre','meters':'metre','metres':'metre','miles':'mile',
- 'percent':'percent','percentage':'percent','celsius':'celsius','fahrenheit':'fahrenheit'}
+ 'percent':'percent','percentage':'percent','celsius':'celsius','fahrenheit':'fahrenheit',
+ # length / mass / speed beyond the original table (pk 2026-12-04 quote-first: strict on
+ # numbers AND units - these make quantities() see common science units at all)
+ 'kilometers':'kilometre','kilometres':'kilometre','centimeters':'centimetre','centimetres':'centimetre',
+ 'millimeters':'millimetre','millimetres':'millimetre','feet':'foot','inches':'inch',
+ 'yards':'yard','tons':'ton','tonnes':'tonne','pounds':'pound','lbs':'pound','ounces':'ounce','oz':'ounce',
+ 'watts':'watt','kilowatts':'kilowatt','megawatts':'megawatt','volts':'volt','parsecs':'parsec','degrees':'degree'}
 
 def quantities(text):
  ts=tokens(text.replace('%',' percent'));out=[]

@@ -19,6 +19,34 @@ trend=prepare_trends(out,os.environ.get('YOUTUBE_TRENDS_API_KEY'))
 os.environ['KB_TREND_REPORT']=str((out/'trend-selection.json').resolve())
 history=json.loads((ROOT/'assets/facts/used_history.json').read_text())
 excluded={'venus','ice','lightning','cleft','thunder'}|set(history['completed_preview_topics'])|set(history.get('gate_blocked_topics',[]))
+# pk 2026-12-04 'so it never fails' (pick 1 via main): merge the verified reserve into the
+# pack FIRST (runner-local write, like discovery's apply; consumption lands in used_history),
+# so a daily run with reserve stock never depends on same-day live discovery luck.
+_log=[]
+_reserve_ids=set()
+try:
+ _resp=ROOT/'assets/facts/reserve.json'
+ if _resp.exists():
+  _res=json.loads(_resp.read_text()).get('facts',[])
+  _pack=json.loads((ROOT/'assets/facts/fact_pack.json').read_text())
+  _have={f['id'] for f in _pack['facts']}
+  import datetime as _dt
+  _today=_dt.datetime.utcnow().date()
+  def _live(f):
+   exp=f.get('expires')
+   if not exp:return True
+   try:return _dt.date.fromisoformat(exp)>=_today
+   except ValueError:return False
+  _fresh=[f for f in _res if f.get('id') not in _have and f.get('id') not in excluded and _live(f)]
+  if _fresh:
+   _pack['facts']+=_fresh
+   (ROOT/'assets/facts/fact_pack.json').write_text(json.dumps(_pack,indent=1,ensure_ascii=False))
+   _log.append({'topic':'reserve','status':'ok','tier':'C','merged':[f['id'] for f in _fresh]})
+   _reserve_ids={f['id'] for f in _fresh}
+  else:_reserve_ids=set()
+except Exception as _exc:
+ _reserve_ids=set()
+ _log.append({'topic':'reserve','status':'error','reasons':[str(_exc)[:150]]})
 ranked=[(score,fid) for score,fid in pick(excluded) if fid not in excluded]
 only=os.environ.get('KB_ONLY_FACT')
 if only:ranked=[(score,fid) for score,fid in pick(set()) if fid==only]
@@ -29,6 +57,7 @@ admit_ok,admit_bad=audit_admitted(list(facts.values()))
 admitted_ids={f['id'] for f in admit_ok}
 skipped_facts=[{'topic':fid,'status':'pack-audit-skipped','reasons':problems} for fid,problems in admit_bad if fid in dict(ranked)]
 log=[]
+log.extend(_log)
 # pk 2026-12-01 'it should pick automatically any topic': when every approved fact is used,
 # discover new ones FIRST (model proposes, live sources decide, same gates), then rank again.
 if not any(fid in admitted_ids for _,fid in ranked):
@@ -54,13 +83,23 @@ def check(f):
  report=evaluate(f,fetch)
  (out/('evidence-'+f['id']+'.json')).write_text(json.dumps(report,indent=2))
  return dict(ok=report['ok'],reasons=[r for c in report['claims'] for r in c['reasons']],semantic_status=report['semantic_status'])
+# Fallback ladder tiers (pk 2026-12-04 'do that'): A = 2 independent sources, B = one official
+# whitelisted source, C = verified reserve-bank fact. Logged per topic so a post (or a death)
+# always names the tier that carried it.
+def _tier(f):
+ try:
+  from fact_rules import single_official
+ except ImportError:
+  sys.path.insert(0,str(ROOT/'validator'));from fact_rules import single_official
+ t='B' if any(single_official(c.get('sources',[])) for c in f.get('claims',[])) else 'A'
+ return t+('-C' if f.get('id') in _reserve_ids else '')
 from bounded_repair import StageRejected
 import bounded_repair,shutil
 result=[];selected=None;model_topics=0
 log.extend(skipped_facts)
 for topic_index,(score,fid) in enumerate(ranked,1):
  if fid not in admitted_ids:continue
- report=check(facts[fid]);log.append({'topic':fid,**report})
+ report=check(facts[fid]);log.append({'topic':fid,'tier':_tier(facts[fid]),**report})
  (out/'topic_attempts.json').write_text(json.dumps(log,indent=2))
  if not report['ok']:
   failure_log.record(out,fid,'evidence','C02','; '.join(str(r.get('reason',r)) if isinstance(r,dict) else str(r) for r in report['reasons']) or 'pre-model gate failed')

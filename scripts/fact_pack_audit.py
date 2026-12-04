@@ -6,9 +6,11 @@ never pass the writer-stage evidence check, so the picker must not rank them.
 Live fetchability and quote alignment are checked later by the evidence gate and the
 writer stage; this audit is deterministic, offline, no model, no network.
 """
-import json
+import json, sys
 from urllib.parse import urlparse
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'validator'))
+from fact_rules import single_official  # Tier B whitelist incl. .gov (pk 2026-12-04)
 
 PACK = Path(__file__).resolve().parent.parent / 'assets/facts/fact_pack.json'
 
@@ -22,8 +24,7 @@ def audit_fact(f):
     for c in claims:
         sources = c.get('sources', [])
         urls = {s.get('url') for s in sources if s.get('url')}
-        host = (urlparse(sources[0].get('url', '')).hostname or '') if len(sources) == 1 else ''
-        official = any(host == d or host.endswith('.' + d) for d in ('nasa.gov', 'usgs.gov', 'noaa.gov'))
+        official = single_official(sources)
         if len(urls) < 2 and not official:
             problems.append('%s: needs 2 or more distinct sources' % c.get('id'))
         for s in sources:

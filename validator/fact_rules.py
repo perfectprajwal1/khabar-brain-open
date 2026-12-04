@@ -50,14 +50,17 @@ STRONG_HOSTS={'wikipedia.org','nasa.gov','esa.int','noaa.gov','usgs.gov','nih.go
 def strong_source(url):
     h=host(url)
     return any(h==d or h.endswith('.'+d) for d in STRONG_HOSTS) or h.endswith('.edu') or h.endswith('.gov')
-OFFICIAL_SINGLE_HOSTS=('nasa.gov','usgs.gov','noaa.gov','whc.unesco.org','ntb.gov.np','nationalzoo.si.edu')
+OFFICIAL_SINGLE_HOSTS=('nasa.gov','usgs.gov','noaa.gov','whc.unesco.org','ntb.gov.np','nationalzoo.si.edu','esa.int','who.int','un.org')
 # whc.unesco.org (heritage niche), ntb.gov.np (Nepal tourism) and nationalzoo.si.edu (animals):
 # pk approved all three 2026-12-02 under the same one-official-page rule as USGS (relayed by main).
+# esa.int, who.int, un.org and any .gov host: pk 2026-12-04 'do that' (fallback ladder Tier B,
+# relayed by main): one official whitelisted source - NASA, ESA, WHO, UN, NOAA, USGS or a govt
+# page - may carry a claim alone; the script speaks it with attribution ('NASA says ...').
 def single_official(srcs):
-    """A claim whose ONLY source is one official .gov page may stand on that one page: nasa.gov (space niche, pk 2026-11-27) and usgs.gov (earth niche, pk picked it 2026-11-28 under the same one-official-page rule). Quote verbatim, number and scope checks still apply."""
+    """A claim whose ONLY source is one official whitelisted page may stand on that one page: nasa.gov (space niche, pk 2026-11-27), usgs.gov (earth niche, pk picked it 2026-11-28 under the same one-official-page rule), and the Tier B hosts above plus .gov (pk 2026-12-04). Quote verbatim, number and scope checks still apply."""
     if len(srcs)!=1:return False
     h=host(srcs[0].get('url',''))
-    return any(h==d or h.endswith('.'+d) for d in OFFICIAL_SINGLE_HOSTS)
+    return any(h==d or h.endswith('.'+d) for d in OFFICIAL_SINGLE_HOSTS) or h.endswith('.gov')
 def single_nasa(srcs):
     """Back-compat name; see single_official."""
     return single_official(srcs)
