@@ -1,0 +1,4 @@
+{
+ "facts": [],
+ "note": "Verified ahead of time by the same discovery gates as a hand-written pack fact (shape, extraction, offline audit, live evidence, writable). Merged into the pack by autonomous_top at run start; consumption is recorded in used_history."
+}
