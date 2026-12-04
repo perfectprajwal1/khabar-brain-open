@@ -266,6 +266,31 @@ def live_problems(cand, pages):
     return E
 
 
+def writable_problems(cand, pages):
+    """The exact condition the write stage's pre-model skip uses (brain.py): when the
+    fetched sources share no verbatim cross-source span and claim-from-quote cannot
+    build 2+ claims, the story build skips the topic AFTER admission and the run ends
+    with no video (2026-12-04 run 47226906976: glass-sponge-fiber-optics admitted by
+    every discovery gate, then M01-skipped, 0 other candidates tried). Rejecting the
+    candidate HERE lets discovery try the next one in the same run. Deterministic,
+    no model calls, gates unchanged - admission now requires what the write stage needs."""
+    from verbatim_support import common_spans, filter_by_quotes
+    from fetched_quote_bank import quote_bank
+    from claim_from_quote import build_ledger
+    plist = [{'url': u, 'publisher': urllib.parse.urlparse(u).netloc.replace('www.', ''), 'text': pg['text']}
+             for u, pg in pages.items() if pg.get('status') == 'ok' and len(pg.get('text', '')) > 400]
+    if len(plist) < 2:
+        return ['fewer than 2 fetched source pages carry text, so no 2-source verbatim span is possible']
+    bank = quote_bank(plist)
+    if filter_by_quotes(common_spans(plist), [v['quote'] for v in bank.values()]):
+        return []
+    det = build_ledger(cand, plist, extra_quotes=bank.values())
+    if det and len(det['claims']) >= 2:
+        return []
+    return ['fetched sources share no verbatim cross-source span, so no claim can pass the 2-source '
+            'verbatim gate here (the write stage would skip this topic before model calls)']
+
+
 def discover(outdir, maxn=6, apply=False):
     import llm
     outdir = Path(outdir); outdir.mkdir(exist_ok=True)
@@ -329,6 +354,10 @@ def discover(outdir, maxn=6, apply=False):
         if E:
             rejected.append({'id': cand.get('id'), 'stage': 'live-evidence', 'reasons': E[:8]})
             continue
+        W = writable_problems(cand, pages)
+        if W:
+            rejected.append({'id': cand.get('id'), 'stage': 'writable', 'reasons': W})
+            continue
         cand['category'] = cand.get('category') or 'science'
         cand['discovered'] = True
         cand['note'] = ('Discovered automatically %s (pk 2026-12-01 "it should pick automatically any topic"). '
@@ -339,7 +368,7 @@ def discover(outdir, maxn=6, apply=False):
     llm.save_log(outdir / 'discovery_llm_log.json')
     report = {'accepted': accepted, 'rejected': rejected, 'provider': (meta or {}).get('provider'),
               'model': (meta or {}).get('model'), 'capped_at': maxn,
-              'note': 'Model proposes, live sources decide: every accepted fact passed the offline pack audit and the live evidence rules, zero errors.'}
+              'note': 'Model proposes, live sources decide: every accepted fact passed the offline pack audit, the live evidence rules and the writable check (the same verbatim-span requirement the write stage applies), zero errors.'}
     (outdir / 'discovery.json').write_text(json.dumps(report, indent=2, ensure_ascii=False))
     print('discovery: %d accepted, %d rejected -> %s' % (len(accepted), len(rejected), outdir / 'discovery.json'))
     if apply and accepted:
