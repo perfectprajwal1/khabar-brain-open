@@ -34,6 +34,22 @@ def reg(d):
     return '.'.join(p[-3:]) if len(p) >= 3 and p[-2] in ('co', 'com', 'org', 'gov', 'ac') else '.'.join(p[-2:])
 
 
+def review_gate_errors(hook, long_form=False):
+    """GLM plan G2+G3 (pk 2026-12-04 'fix'): the reviewer also says whether the opening gives the final
+    answer away (answer_leak) and whether the script closes the loop it opens (loop_closed). Booleans
+    only (Groq's token limit). WARNING FIRST: the flags are recorded in hook.json and block only when
+    KB_REVIEW_GATE_HARD=1. A missing field never blocks."""
+    import os
+    if os.environ.get('KB_REVIEW_GATE_HARD') != '1':
+        return []
+    e = []
+    if hook.get('answer_leak') is True:
+        e.append('hook gives the answer away before the payoff (reviewer answer_leak)')
+    if long_form and hook.get('loop_closed') is False:
+        e.append('the script opens a question it never answers before the sign-off (reviewer loop_closed)')
+    return e
+
+
 def validate(research, lines, hook, plan, styles, icons, pages=None, lang='ne', long_form=False):
     E, W = [], []
     claims = research.get('claims', [])
@@ -109,6 +125,7 @@ def validate(research, lines, hook, plan, styles, icons, pages=None, lang='ne', 
         W.append(f'claim {c} is not used in the script')
     if not used:
         E.append('script uses no sourced claim')
+    E.extend(review_gate_errors(hook, long_form))
     if hook.get('misleading'):
         E.append('hook marked misleading: ' + str(hook.get('misleading_reason', '')))
     if hook.get('total', 0) < 7:

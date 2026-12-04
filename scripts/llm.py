@@ -32,7 +32,7 @@ TEXT_CHAIN = ['gemini', 'nvidia', 'groq']
 PROVIDER_KEY_ENV = {'gemini': 'GEMINI_API_KEY', 'nvidia': 'NVIDIA_API_KEY', 'groq': 'GROQ_API_KEY'}
 WRITER = os.environ.get('BRAIN_WRITER', 'gemini')
 REVIEWER = os.environ.get('BRAIN_REVIEWER', 'groq' if WRITER == 'gemini' else 'gemini')
-ROLE_SIDE = {'research': 'writer', 'script': 'writer', 'humanizer': 'writer', 'hook': 'reviewer', 'director': 'reviewer', 'factcheck': 'reviewer'}
+ROLE_SIDE = {'research': 'writer', 'script': 'writer', 'humanizer': 'writer', 'hook': 'reviewer', 'director': 'reviewer', 'factcheck': 'reviewer', 'hook_ideas': 'writer'}
 LOG = []
 TEXT_FAIL = [False]   # set when a text provider answered 429/5xx or did not answer: the only case the workflow may fail over on
 UNKNOWN = [False]     # set when a text request got no answer (timeout, connection): outcome unknown, no automatic replay

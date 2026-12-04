@@ -281,6 +281,16 @@ else:
             p+='\nIf a claim cites one official source, speak that line with attribution naming the source (for example "NASA says ...").'
         import viral_rules
         p+='\n'+viral_rules.VIRAL_BRIEF
+        p+='\nBRAND RULES (pk 2026-12-04; most are also hard-checked by code elsewhere): '+json.dumps(json.loads((HERE/'assets'/'brand_rules.json').read_text())['rules'],ensure_ascii=False)
+        import os
+        chosen_hook=None
+        if os.environ.get('KB_HOOK_FANOUT','1')=='1':
+            # GLM plan part 4 (pk 2026-12-04 'fix'): candidate hooks first, code-filtered; none left = writer runs as before.
+            from hook_fanout import fanout
+            _fo=fanout(research,lambda pr:llm.run('hook_ideas',pr,temperature=0.7),out_path=str(out/'hook-fanout.json'))
+            chosen_hook=_fo[0]['text'] if _fo else None
+        if chosen_hook:
+            p+='\nLINE 1 (hook): use this exact hook, word for word: "'+chosen_hook+'"'
     if MIN_SECONDS and LANG=='en':
         import os
         from trend_hooks import prompt_hint
@@ -293,7 +303,7 @@ else:
         from spoken_contract import check
         from two_step_script import unsupported_guarantees,digit_drift
         script,m=generate('writer',p,lambda prompt:llm.run('script',prompt),
-            lambda value:check(value['lines'],long_form=True)+unsupported_guarantees(value['lines'],research['claims'])+digit_drift(value['lines'],research['claims'])+_drift_errs(value['lines'],research['claims'])+_viral_writer_errors(value['lines']),
+            lambda value:check(value['lines'],long_form=True)+unsupported_guarantees(value['lines'],research['claims'])+digit_drift(value['lines'],research['claims'])+_drift_errs(value['lines'],research['claims'])+_viral_writer_errors(value['lines'])+(['line 1: hook must be the chosen fan-out hook exactly'] if chosen_hook and value['lines'][0].get('text','').strip()!=chosen_hook else []),
             normalize=normalize_script,log_path=out/'repair-log.json',max_repairs=6)
     else:
         script, m = llm.run('script', p, shape='{"lines":[{"n":1,"text":"","claims":[],"emotion":"","role":""}],"pronunciations":{}}')

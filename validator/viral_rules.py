@@ -117,8 +117,25 @@ def signoff_errors(lines):
     return []
 
 
+def rehook_position_errors(lines):
+    """GLM plan beat map (pk 2026-12-04 'fix'): the fixed re-hook is the attention reset and works only
+    in the middle band of the script. The composer places it at line 4, which is 33% of a 10-line
+    script, so the band starts at 30%. A script with no re-hook is not blocked."""
+    e = []
+    n = len(lines)
+    if n < 4:
+        return e
+    for i, l in enumerate(lines, 1):
+        if l.get('role') == 'rehook':
+            frac = (i - 1) / max(1, n - 1)
+            if not 0.30 <= frac <= 0.70:
+                e.append('Re-hook is line %d of %d (%.0f%% through the script); keep it between 30 and 70 percent' % (i, n, 100 * frac))
+            break
+    return e
+
+
 def script_errors(lines):
     """Every viral check that applies to a finished writer or composed script."""
     if not lines:
         return ['No script lines']
-    return hook_errors(lines[0].get('text', '')) + uncited_errors(lines) + signoff_errors(lines)
+    return hook_errors(lines[0].get('text', '')) + uncited_errors(lines) + rehook_position_errors(lines) + signoff_errors(lines)

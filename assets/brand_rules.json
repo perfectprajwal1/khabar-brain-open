@@ -1,0 +1,15 @@
+{
+  "note": "pk 2026-12-04: no manual niche. The lane is fixed and discovery picks topics automatically from it.",
+  "rules": [
+    "Lane: true, source-backed stories for Nepali viewers, told in English. Topics are picked automatically by discovery, never by hand.",
+    "One reel, one story, one idea.",
+    "Every factual line cites claim ids; uncited lines are questions or reactions only.",
+    "Numbers stay digits exactly as the sources write them.",
+    "The hook opens a curiosity gap and never gives the payoff away.",
+    "The script answers its own hook question before the last line.",
+    "PG only: no gore, no graphic scene words, no adult content.",
+    "No engagement bait and no follow or subscribe begging; the sign-off stays the fixed line.",
+    "Never state anything in do_not_state.",
+    "If the evidence cannot support the story, the story is skipped, never softened."
+  ]
+}

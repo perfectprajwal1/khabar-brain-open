@@ -69,7 +69,8 @@ def refill(outdir, target=30, rounds=5, maxn=6, discover=None, today=None):
             break
         try:
             new = discover(outdir, maxn=maxn, apply=False)
-        except SystemExit:
+        except (SystemExit, Exception) as e:   # pk 2026-12-04 GLM audit: a provider Stop in round N used to throw away facts accepted in rounds 1..N-1
+            print('refill: round stopped (%s: %s); keeping the %d facts already accepted' % (type(e).__name__, str(e)[:160], len(added)))
             break
         for f in new or []:
             if len(reserve['facts']) >= target:
