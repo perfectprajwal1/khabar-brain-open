@@ -1,0 +1,100 @@
+﻿2026-12-04T02:54:43.4508633Z ##[group]Run mkdir -p nb && kaggle kernels pull prajwalkarkipk/fish-selfimp-voice -p nb -m
+2026-12-04T02:54:43.4511393Z [36;1mmkdir -p nb && kaggle kernels pull prajwalkarkipk/fish-selfimp-voice -p nb -m[0m
+2026-12-04T02:54:43.4513382Z [36;1mpython3 - <<'PY'[0m
+2026-12-04T02:54:43.4514517Z [36;1mimport re,glob[0m
+2026-12-04T02:54:43.4515748Z [36;1mt=open(glob.glob('nb/*.py')[0]).read()[0m
+2026-12-04T02:54:43.4517515Z [36;1mt=re.sub(r"REF_B64='[A-Za-z0-9+/=]{200,}'","REF_B64='<...>'",t)[0m
+2026-12-04T02:54:43.4519282Z [36;1mprint(t)[0m
+2026-12-04T02:54:43.4520266Z [36;1mPY[0m
+2026-12-04T02:54:43.4552676Z shell: /usr/bin/bash -e {0}
+2026-12-04T02:54:43.4553809Z env:
+2026-12-04T02:54:43.4555012Z   KAGGLE_API_TOKEN: ***
+2026-12-04T02:54:43.4556063Z ##[endgroup]
+2026-12-04T02:54:44.2514312Z Source code and metadata downloaded to nb
+2026-12-04T02:54:44.3320005Z import os,sys,json,time,pathlib,traceback,subprocess,shutil
+2026-12-04T02:54:44.3320898Z os.chdir('/kaggle/working')
+2026-12-04T02:54:44.3321878Z os.environ['USE_TF']='0';os.environ['USE_FLAX']='0';os.environ['TOKENIZERS_PARALLELISM']='false'
+2026-12-04T02:54:44.3322853Z t0=time.time();work=pathlib.Path.cwd()
+2026-12-04T02:54:44.3323483Z REF_B64='<...>'
+2026-12-04T02:54:44.3325037Z REF_TEXT='My previous role, I have worked as a civil engineer and I have involved in multiple projects which required great communication, teamwork and coordination. I have worked with super intelligent people'
+2026-12-04T02:54:44.3329682Z LINES={'take1': "Okay, real talk. You're not lazy. You're just scared to start, and honestly, we all are. You keep saying, yeah, I'll start tomorrow. And then tomorrow turns into next week. Right? ... So here's what you do. Just two minutes. That's it. Two minutes of studying. Two minutes of cleaning up. Two minutes of that workout you keep skipping. Because the hardest part is just starting. Once you're in, you'll usually keep going. So don't wait till you feel ready. You won't. ... Just start. Now tell me, what are you putting off today? Comment below."}
+2026-12-04T02:54:44.3335153Z R={'status':'starting','lines':{},'method':'Fish Audio S2-Pro FP8 (drbaph mirror, Fish Audio Research License, non-commercial) zero-shot voice clone from pk Nov26 14.2s English reference (his chosen 53s sample, cleanest span between natural pauses, 16kHz)','weights':'drbaph/s2-pro-fp8'}
+2026-12-04T02:54:44.3337154Z def save():
+2026-12-04T02:54:44.3337735Z     R['elapsed_seconds']=round(time.time()-t0,2)
+2026-12-04T02:54:44.3338984Z     pathlib.Path('result.json').write_text(json.dumps(R,ensure_ascii=False,indent=2),encoding='utf-8')
+2026-12-04T02:54:44.3339988Z def run(cmd,cwd,to=2400):
+2026-12-04T02:54:44.3340631Z     print('+',' '.join(str(c) for c in cmd),flush=True)
+2026-12-04T02:54:44.3341465Z     subprocess.run([str(c) for c in cmd],cwd=cwd,check=True,timeout=to)
+2026-12-04T02:54:44.3342240Z save()
+2026-12-04T02:54:44.3342620Z try:
+2026-12-04T02:54:44.3343021Z     import base64
+2026-12-04T02:54:44.3343669Z     (work/'reference.wav').write_bytes(base64.b64decode(REF_B64))
+2026-12-04T02:54:44.3344452Z     repo=work/'fish-speech'
+2026-12-04T02:54:44.3345676Z     run(['git','clone','https://github.com/fishaudio/fish-speech.git',repo],work,600);run(['git','checkout','0f8a12e8a651062fdee9c33a894bdccd3a8513f1'],repo,300)
+2026-12-04T02:54:44.3347374Z     R['commit']=subprocess.run(['git','rev-parse','HEAD'],cwd=repo,capture_output=True,text=True).stdout.strip()
+2026-12-04T02:54:44.3349816Z     run([sys.executable,'-m','pip','install','-q','-e','.', '--no-deps'],repo,600)
+2026-12-04T02:54:44.3352865Z     deps=['hydra-core>=1.3.2','natsort>=8.4.0','einops>=0.7.0','librosa>=0.10.1','kui>=1.6.0','uvicorn>=0.30.0','loguru>=0.6.0','pyrootutils>=1.0.4','resampy>=0.4.3','einx[torch]==0.2.2','pydub','modelscope==1.17.1','opencc-python-reimplemented==0.1.7','silero-vad','ormsgpack','tiktoken>=0.8.0','pydantic==2.9.2','cachetools','descript-audio-codec','safetensors','transformers==5.19.0','tokenizers==0.23.2','soundfile>=0.12.1']
+2026-12-04T02:54:44.3355607Z     run([sys.executable,'-m','pip','install','-q']+deps,work,2400)
+2026-12-04T02:54:44.3356647Z     ck=work/'checkpoints'/'s2-pro-fp8'
+2026-12-04T02:54:44.3357370Z     run(['hf','download','drbaph/s2-pro-fp8','--local-dir',ck],work,2400)
+2026-12-04T02:54:44.3358415Z     R['checkpoint_files']=sorted(p.name for p in ck.iterdir())
+2026-12-04T02:54:44.3359076Z     save()
+2026-12-04T02:54:44.3359537Z     # step 1: VQ tokens from reference
+2026-12-04T02:54:44.3360397Z     # dequantize FP8 -> bf16: stock loader ignores .weight.scale keys, so raw fp8 values were used unscaled (garbage)
+2026-12-04T02:54:44.3360992Z     import torch
+2026-12-04T02:54:44.3361298Z     from safetensors import safe_open
+2026-12-04T02:54:44.3361727Z     from safetensors.torch import save_file
+2026-12-04T02:54:44.3362267Z     dq=work/'checkpoints'/'s2-pro-dequant';dq.mkdir(parents=True,exist_ok=True)
+2026-12-04T02:54:44.3362968Z     src=ck/'model.safetensors'
+2026-12-04T02:54:44.3363566Z     f=safe_open(str(src),framework='pt')
+2026-12-04T02:54:44.3364146Z     keys=set(f.keys())
+2026-12-04T02:54:44.3364647Z     (ck/'model.safetensors').unlink()
+2026-12-04T02:54:44.3365191Z     new={}
+2026-12-04T02:54:44.3365597Z     for k in keys:
+2026-12-04T02:54:44.3366066Z         if k.endswith('.weight.scale'): continue
+2026-12-04T02:54:44.3366638Z         t=f.get_tensor(k)
+2026-12-04T02:54:44.3367043Z         sc=k+'.scale'
+2026-12-04T02:54:44.3367331Z         if sc in keys:
+2026-12-04T02:54:44.3367629Z             sc_t=f.get_tensor(sc)
+2026-12-04T02:54:44.3368295Z             t=(t.to(torch.float32)*sc_t.to(torch.float32)).to(torch.bfloat16)
+2026-12-04T02:54:44.3368752Z         new[k]=t
+2026-12-04T02:54:44.3369280Z     save_file(new,str(dq/'model.safetensors'))
+2026-12-04T02:54:44.3369646Z     del new,f
+2026-12-04T02:54:44.3369940Z     cfg=json.load(open(ck/'config.json'))
+2026-12-04T02:54:44.3370371Z     cfg={a:b for a,b in cfg.items() if 'quant' not in a.lower()}
+2026-12-04T02:54:44.3370822Z     json.dump(cfg,open(dq/'config.json','w'))
+2026-12-04T02:54:44.3371448Z     for extra in ['tokenizer.json','tokenizer_config.json','special_tokens_map.json','chat_template.jinja','codec.pth']:
+2026-12-04T02:54:44.3372054Z         q=ck/extra
+2026-12-04T02:54:44.3372369Z         if q.exists(): shutil.copy(q,dq/extra)
+2026-12-04T02:54:44.3372718Z     ck=dq
+2026-12-04T02:54:44.3373082Z     R['checkpoint_files']=sorted(p.name for p in ck.iterdir());save()
+2026-12-04T02:54:44.3373838Z     run([sys.executable,'fish_speech/models/dac/inference.py','-i',work/'reference.wav','--checkpoint-path',ck/'codec.pth'],repo,900)
+2026-12-04T02:54:44.3374645Z     shutil.move(work/'reference.wav' if False else repo/'fake.npy', work/'ref_tokens.npy')
+2026-12-04T02:54:44.3375178Z     import numpy as np, soundfile as sf
+2026-12-04T02:54:44.3375561Z     pathlib.Path('raw').mkdir(exist_ok=True)
+2026-12-04T02:54:44.3375970Z     outdir=repo/'output';outdir.mkdir(exist_ok=True)
+2026-12-04T02:54:44.3376362Z     for key,text in LINES.items():
+2026-12-04T02:54:44.3376704Z         for temp in ['0.7']:
+2026-12-04T02:54:44.3377030Z             k=f'{key}';t=time.time()
+2026-12-04T02:54:44.3377354Z             try:
+2026-12-04T02:54:44.3377682Z                 for f in outdir.glob('codes_*.npy'): f.unlink()
+2026-12-04T02:54:44.3378978Z                 run([sys.executable,'fish_speech/models/text2semantic/inference.py','--text',text,'--prompt-text',REF_TEXT,'--prompt-tokens',work/'ref_tokens.npy','--checkpoint-path',ck,'--max-new-tokens','2200','--temperature',temp],repo,900)
+2026-12-04T02:54:44.3380106Z                 codes=sorted(outdir.glob('codes_*.npy'))
+2026-12-04T02:54:44.3380531Z                 assert codes,'no codes produced in output/'
+2026-12-04T02:54:44.3381204Z                 run([sys.executable,'fish_speech/models/dac/inference.py','-i',codes[0],'--checkpoint-path',ck/'codec.pth'],repo,600)
+2026-12-04T02:54:44.3381917Z                 x,sr=sf.read(repo/'fake.wav');x=np.asarray(x,dtype=np.float64)
+2026-12-04T02:54:44.3382365Z                 if x.ndim>1:x=x.mean(1)
+2026-12-04T02:54:44.3382887Z                 n=max(1,int(.02*sr));rms=np.array([np.sqrt(np.mean(x[i:i+n]**2)) for i in range(0,len(x),n)])
+2026-12-04T02:54:44.3383683Z                 active=rms>max(rms.max()*.08,1e-5);a=np.sqrt(np.mean(rms[active]**2))
+2026-12-04T02:54:44.3384249Z                 g=min(10**(-20.929/20)/max(a,1e-8),10**(-1.5/20)/max(np.max(np.abs(x)),1e-8))
+2026-12-04T02:54:44.3384730Z                 y=np.r_[x*g,np.zeros(int(.22*sr))]
+2026-12-04T02:54:44.3385166Z                 sf.write(work/'raw'/f'{k}.wav',y,sr,subtype='PCM_24')
+2026-12-04T02:54:44.3385884Z                 R['lines'][k]={'text':text,'temperature':temp,'seconds':round(time.time()-t,2),'audio_seconds':round(len(y)/sr,3),'sr':sr,'status':'ok'}
+2026-12-04T02:54:44.3386542Z             except Exception:
+2026-12-04T02:54:44.3387074Z                 R['lines'][k]={'text':text,'temperature':temp,'status':'error','traceback':traceback.format_exc()[-1000:]}
+2026-12-04T02:54:44.3387677Z             save();print(k,R['lines'][k]['status'],flush=True)
+2026-12-04T02:54:44.3388386Z     R['status']='ok' if all(v['status']=='ok' for v in R['lines'].values()) else 'partial'
+2026-12-04T02:54:44.3388882Z except Exception:
+2026-12-04T02:54:44.3389255Z     R['status']='error';R['traceback']=traceback.format_exc()[-3000:]
+2026-12-04T02:54:44.3389764Z save();print(json.dumps(R,ensure_ascii=False,indent=2),flush=True)
+2026-12-04T02:54:44.3390083Z 

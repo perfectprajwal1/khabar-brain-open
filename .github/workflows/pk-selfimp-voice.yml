@@ -1,0 +1,48 @@
+name: pk aifacts voice
+'on':
+  push:
+    branches: ['pk-selfimp-voice']
+    paths: ['pk_lines.json', '.github/workflows/pk-selfimp-voice.yml']
+permissions:
+  contents: read
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q kaggle
+      - name: build and push kernel
+        run: |
+          mkdir -p nb push
+          kaggle kernels pull prajwalkarkipk/fish-selfimp-voice -p nb -m
+          python3 - <<'PY'
+          import json,re,glob
+          src=open(glob.glob('nb/*.py')[0]).read()
+          lines=json.load(open('pk_lines.json'))
+          new='LINES='+json.dumps(lines,ensure_ascii=False)
+          src2=re.sub(r"(?m)^LINES=.*$",lambda m:new,src,count=1)
+          assert src2!=src
+          open('push/fish-aifacts-voice.py','w').write(src2)
+          m=json.load(open('nb/kernel-metadata.json'))
+          m['id']='prajwalkarkipk/fish-aifacts-voice';m['title']='fish-aifacts-voice';m['code_file']='fish-aifacts-voice.py'
+          json.dump(m,open('push/kernel-metadata.json','w'),indent=1)
+          print(len(src2))
+          PY
+          kaggle kernels push -p push
+      - name: wait and download
+        run: |
+          for i in $(seq 1 110); do
+            s=$(kaggle kernels status prajwalkarkipk/fish-aifacts-voice 2>&1 | tail -1); echo "$(date +%T) $s"
+            case "$s" in *COMPLETE*|*ERROR*|*CANCEL*) break;; esac
+            sleep 60
+          done
+          mkdir -p out && kaggle kernels output prajwalkarkipk/fish-aifacts-voice -p out || true
+          ls -laR out | head -30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aifacts-voice
+          path: out
