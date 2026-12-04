@@ -28,6 +28,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'scripts')); sys.path.insert(0, str(ROOT / 'validator'))
 import sourcepack
+import google_trends
 import fact_rules
 from fact_pack_audit import audit_fact
 
@@ -300,6 +301,15 @@ def discover(outdir, maxn=6, apply=False):
     hist = json.loads((ROOT / 'assets/facts/used_history.json').read_text())
     covered = existing_topics + [t.replace('-', ' ') for t in hist.get('gate_blocked_topics', [])]
     prompt = PROPOSE_PROMPT.format(n=maxn, covered='; '.join(covered))
+    # pk 2026-12-04 "Can't it post from Google trend": seed the prompt with today's trending
+    # searches (free RSS, no key). Inspiration only - the unchanged gates decide, and a
+    # sports/celebrity trend dies at the same banned-word shape reject as anything else.
+    trends = google_trends.fetch_trending()
+    if trends:
+        prompt = prompt.replace('Reply ONLY JSON:',
+                                '- Trending searches right now (Nepal + global): %s. If (and ONLY if) one maps '
+                                'cleanly to an evergreen science fact under the rules above, prefer proposing it; '
+                                'otherwise ignore this list entirely.\nReply ONLY JSON:' % '; '.join(trends))
     reply, meta = llm.run('research', prompt, temperature=0.7,
                           shape='{"candidates":[{"id":"","topic":"","claim":"","category":"","sources":[{"org":"","url":""}],"claims":[{"id":"c1","text":"","sources":[{"org":"","url":""}]}],"do_not_state":[""]}]}')
     cands = (reply or {}).get('candidates') or []
@@ -367,7 +377,7 @@ def discover(outdir, maxn=6, apply=False):
         accepted.append(cand)
     llm.save_log(outdir / 'discovery_llm_log.json')
     report = {'accepted': accepted, 'rejected': rejected, 'provider': (meta or {}).get('provider'),
-              'model': (meta or {}).get('model'), 'capped_at': maxn,
+              'model': (meta or {}).get('model'), 'capped_at': maxn, 'trends_seeded': trends,
               'note': 'Model proposes, live sources decide: every accepted fact passed the offline pack audit, the live evidence rules and the writable check (the same verbatim-span requirement the write stage applies), zero errors.'}
     (outdir / 'discovery.json').write_text(json.dumps(report, indent=2, ensure_ascii=False))
     print('discovery: %d accepted, %d rejected -> %s' % (len(accepted), len(rejected), outdir / 'discovery.json'))
