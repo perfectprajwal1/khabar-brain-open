@@ -52,7 +52,8 @@ def refill(outdir, target=30, rounds=5, maxn=6, discover=None, today=None):
     hist = _load(HIST, {})
     reserve = _load(RESERVE, {'facts': []})
     used_ids = set(hist.get('completed_preview_topics', []))
-    blocked = [t.replace('-', ' ') for t in hist.get('gate_blocked_topics', [])]
+    import blocked_topics
+    blocked = [t.replace('-', ' ') for t in blocked_topics.active_blocked(hist)]
     before = len(reserve['facts'])
     reserve['facts'] = [f for f in reserve['facts']
                         if f.get('id') not in used_ids

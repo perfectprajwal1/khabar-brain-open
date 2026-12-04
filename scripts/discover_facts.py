@@ -385,7 +385,8 @@ def discover(outdir, maxn=6, apply=False):
     existing_ids = {f['id'] for f in pack['facts']}
     existing_topics = [f['topic'] for f in pack['facts']]
     hist = json.loads((ROOT / 'assets/facts/used_history.json').read_text())
-    covered = existing_topics + [t.replace('-', ' ') for t in hist.get('gate_blocked_topics', [])]
+    import blocked_topics
+    covered = existing_topics + [t.replace('-', ' ') for t in blocked_topics.active_blocked(hist)]
     # pk 2026-12-04 go for picks 1+2 (GLM's answer, relayed by main): official-source-first
     # pass (Tier B: one official page may carry a claim, spoken with attribution), then the
     # general pass. Both passes propose maxn each (verify-first wide sweep, GLM 6:26 PM via pk):

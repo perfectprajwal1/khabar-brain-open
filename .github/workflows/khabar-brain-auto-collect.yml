@@ -25,11 +25,17 @@ jobs:
           python3 -c "import json,sys;sys.exit(0 if json.load(open('assets/auto_post.json')).get('enabled') is True else 1)" || exit 0
           busy=$(gh run list --repo "$REPO" --workflow khabar-brain-buffer-upload.yml --status in_progress --status queued --json databaseId -q 'length' || echo 1)
           [ "$busy" = "0" ] || { echo "a Buffer run is active"; exit 0; }
-          row=$(gh run list --repo "$REPO" --workflow khabar-brain-join-test.yml --branch main --limit 1 --json databaseId,status,conclusion,updatedAt -q '.[0]|select(.status=="completed" and .conclusion=="success" and ((.updatedAt|fromdateiso8601) > (now - 14400)))|"\(.databaseId) \(.updatedAt)"')
+          row=$(gh run list --repo "$REPO" --workflow khabar-brain-join-test.yml --branch main --limit 1 --json databaseId,status,conclusion,updatedAt -q '.[0]|select(.status=="completed" and .conclusion=="success" and ((.updatedAt|fromdateiso8601) > (now - 43200)))|"\(.databaseId) \(.updatedAt)"')
           [ -n "$row" ] || { echo "no fresh finished join"; exit 0; }
           jid=${row% *}; jat=${row#* }
-          later=$(gh run list --repo "$REPO" --workflow khabar-brain-buffer-upload.yml --limit 5 --json createdAt -q "[.[] | select((.createdAt|fromdateiso8601) > ($(date -d "$jat" +%s) - 60))] | length")
-          [ "$later" = "0" ] || { echo "a Buffer run already came after join $jid"; exit 0; }
+          # Buffer upload retry (pk 2026-12-04 GLM audit fix via main): before, ANY buffer run
+          # after the join - even a FAILED one - suppressed re-triggering and the reel was lost.
+          # Now: a successful buffer run after the join skips; failed runs retry, capped at 2.
+          after=$(gh run list --repo "$REPO" --workflow khabar-brain-buffer-upload.yml --limit 10 --json createdAt,conclusion -q "[.[] | select((.createdAt|fromdateiso8601) > ($(date -d "$jat" +%s) - 60))]")
+          succeeded=$(printf '%s' "$after" | python3 -c "import json,sys;print(sum(1 for r in json.load(sys.stdin) if r.get('conclusion')=='success'))")
+          attempts=$(printf '%s' "$after" | python3 -c "import json,sys;print(len(json.load(sys.stdin)))")
+          [ "$succeeded" = "0" ] || { echo "a Buffer run already posted join $jid"; exit 0; }
+          [ "$attempts" -lt 2 ] || { echo "Buffer already failed twice for join $jid; not retrying again"; exit 0; }
           mkdir -p chk && gh run download "$jid" --repo "$REPO" -n join-test -D chk || true
           [ -s chk/draft_reel.mp4 ] || { echo "join $jid has no reel yet"; exit 0; }
           python3 -c "import json,sys;sys.exit(1 if any(str(p.get('source_run'))=='$jid' for p in json.load(open('assets/posted_ledger.json')).get('posts',[])) else 0)" || { echo "already in the ledger"; exit 0; }
@@ -41,7 +47,7 @@ jobs:
           busy=$(gh run list --repo "$REPO" --workflow khabar-brain-join-test.yml --status in_progress --status queued --json databaseId -q 'length' || echo 0)
           [ "$busy" = "0" ] || { echo "a join run is active, skipping"; exit 0; }
           mkdir -p metas
-          for id in $(gh run list --repo "$REPO" --workflow khabar-brain-join-test.yml --branch main --limit 6 --json databaseId,createdAt,status -q '[.[] | select(.status=="completed" and ((.createdAt|fromdateiso8601) > (now - 14400)))] | .[].databaseId'); do
+          for id in $(gh run list --repo "$REPO" --workflow khabar-brain-join-test.yml --branch main --limit 6 --json databaseId,createdAt,status -q '[.[] | select(.status=="completed" and ((.createdAt|fromdateiso8601) > (now - 43200)))] | .[].databaseId'); do
             mkdir -p metas/$id
             gh run download "$id" --repo "$REPO" -n join-test -D metas/$id || true
           done

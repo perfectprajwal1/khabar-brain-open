@@ -18,7 +18,8 @@ import os
 trend=prepare_trends(out,os.environ.get('YOUTUBE_TRENDS_API_KEY'))
 os.environ['KB_TREND_REPORT']=str((out/'trend-selection.json').resolve())
 history=json.loads((ROOT/'assets/facts/used_history.json').read_text())
-excluded={'venus','ice','lightning','cleft','thunder'}|set(history['completed_preview_topics'])|set(history.get('gate_blocked_topics',[]))
+import blocked_topics
+excluded={'venus','ice','lightning','cleft','thunder'}|set(history['completed_preview_topics'])|set(blocked_topics.active_blocked(history))
 # pk 2026-12-04 'so it never fails' (pick 1 via main): merge the verified reserve into the
 # pack FIRST (runner-local write, like discovery's apply; consumption lands in used_history),
 # so a daily run with reserve stock never depends on same-day live discovery luck.

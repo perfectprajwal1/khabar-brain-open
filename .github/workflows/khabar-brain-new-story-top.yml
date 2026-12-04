@@ -10,6 +10,7 @@ on:
 permissions:
   contents: write  # write is only for the used-facts ledger commit at the end (mark_used_fact.py)
   actions: write   # only to start the next stage (join) itself, because workflow_run does not fire for runs the system started
+  issues: write    # tell-a-human issue when the chain stops with no story (pk 2026-12-04 GLM audit fix)
 concurrency:
   group: new-story-cpu-preview
   cancel-in-progress: false
@@ -137,3 +138,12 @@ jobs:
           busy=$(gh run list --repo ${{ github.repository }} --workflow khabar-brain-join-test.yml --status in_progress --status queued --json databaseId -q 'length')
           [ "$busy" = "0" ] || { echo "a join run is already active, not starting a second GPU job"; exit 0; }
           gh workflow run khabar-brain-join-test.yml --repo ${{ github.repository }} --ref main -f source_run="${{ github.run_id }}" -f push=push
+      - name: Tell a human when the run stops with no story
+        if: failure() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="khabar-brain: no reel $(date -u +%Y-%m-%d) (run ${{ github.run_id }})"
+          open=$(gh issue list --repo ${{ github.repository }} --state open --search "no reel" --json number -q 'length' || echo 1)
+          [ "$open" = "0" ] || { echo "an open issue already covers this"; exit 0; }
+          gh issue create --repo ${{ github.repository }} --title "$title" --body "The autonomous chain stopped with no story. Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} - see failure-log.json, recovery-summary.json and grow-queue.json in the run artifacts."

@@ -30,7 +30,7 @@ jobs:
           done
           [ "$busy" = "0" ] || { echo "a chain run is active ($busy), not starting" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
           mkdir -p metas
-          for id in $(gh run list --repo "$REPO" --workflow khabar-brain-join-test.yml --branch main --limit 6 --json databaseId,createdAt,status -q '[.[] | select(.status=="completed" and ((.createdAt|fromdateiso8601) > (now - 14400)))] | .[].databaseId'); do
+          for id in $(gh run list --repo "$REPO" --workflow khabar-brain-join-test.yml --branch main --limit 6 --json databaseId,createdAt,status -q '[.[] | select(.status=="completed" and ((.createdAt|fromdateiso8601) > (now - 43200)))] | .[].databaseId'); do
             mkdir -p metas/$id
             gh run download "$id" --repo "$REPO" -n join-test -D metas/$id || true
           done
