@@ -7,12 +7,17 @@ from agnes_visuals import prepare
 class PrivatePreview(unittest.TestCase):
  def test_off_keeps_rules(self):
   with patch.dict(os.environ,{'KB_PRIVATE_PREVIEW':'0'}):self.assertEqual(split(['wrong words'])[0],['wrong words'])
- def test_numbers_retained_owner_warning(self):
+ def test_evidence_always_hard_even_in_preview(self):
+  # pk's rule (a failed check never uploads) after GLM's 2026-12-04 audit found the
+  # auto-post chain running with preview downgrades: evidence errors never downgrade.
   with patch.dict(os.environ,{'KB_PRIVATE_PREVIEW':'1'}):
-   e,w=split(['claim number missing','sources share an owner group'],numeric=True,context='evidence');self.assertEqual(e,['claim number missing']);self.assertEqual(len(w),1)
- def test_nonnumber_semantics_warning_but_no_fabricated_quote(self):
+   e,w=split(['claim number missing','sources share an owner group'],numeric=True,context='evidence');self.assertEqual(e,['claim number missing','sources share an owner group']);self.assertEqual(w,[])
+ def test_nonnumber_evidence_also_hard_in_preview(self):
   with patch.dict(os.environ,{'KB_PRIVATE_PREVIEW':'1'}):
-   e,w=split(['full ordered action unsupported','quote not found'],context='evidence');self.assertEqual(e,['quote not found']);self.assertEqual(len(w),1)
+   e,w=split(['full ordered action unsupported','quote not found'],context='evidence');self.assertEqual(e,['full ordered action unsupported','quote not found']);self.assertEqual(w,[])
+ def test_format_still_advisory_in_preview(self):
+  with patch.dict(os.environ,{'KB_PRIVATE_PREVIEW':'1'}):
+   e,w=split(['hook score below threshold']);self.assertEqual(e,[]);self.assertEqual(len(w),1)
  def test_agnes_creates_once_and_resumes(self):
   with tempfile.TemporaryDirectory() as d:
    p=Path(d);(p/'timeline.json').write_text(json.dumps({'topic_label':'Venus'}));calls=[]
