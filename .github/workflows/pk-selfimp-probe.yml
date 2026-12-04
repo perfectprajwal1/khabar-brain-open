@@ -1,0 +1,32 @@
+name: pk selfimp probe
+'on':
+  push:
+    branches: ['pk-selfimp-voice']
+    paths: ['.github/workflows/pk-selfimp-probe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+    steps:
+      - run: pip install -q kaggle && kaggle --version
+      - name: list kernels and datasets
+        run: |
+          kaggle kernels list --mine --page-size 50 | head -60 || true
+          kaggle datasets list --mine | head -30 || true
+      - name: pull fish notebook
+        run: |
+          mkdir -p nb && kaggle kernels pull prajwalkarkipk/fish-s2-clone -p nb -m || true
+          ls -la nb; cat nb/kernel-metadata.json || true
+          python3 - <<'PY'
+          import json,glob
+          for f in glob.glob('nb/*.ipynb'):
+              nb=json.load(open(f))
+              for i,c in enumerate(nb['cells']):
+                  print('--- cell',i,c['cell_type']); print(''.join(c['source'])[:3500])
+          for f in glob.glob('nb/*.py'):
+              print(open(f).read()[:8000])
+          PY
