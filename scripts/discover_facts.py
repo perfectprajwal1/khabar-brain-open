@@ -33,15 +33,16 @@ from fact_pack_audit import audit_fact
 
 PACK = ROOT / 'assets/facts/fact_pack.json'
 BAD_WORDS = re.compile(r'\b(election|minister|political|parliament|cricket|football|breaking news|celebrity|death|killed|war|shoot)\b', re.I)
-PROPOSE_PROMPT = """You are the research desk of a science-facts reel channel. Propose EXACTLY {n} NEW evergreen science, animal, earth, space, body or plant facts that make people say "I did not know that". Rules:
+PROPOSE_PROMPT = """You are the research desk of a science-facts reel channel. Propose EXACTLY {n} NEW evergreen science, animal, earth, space, body, plant or technology facts that make people say "I did not know that". Rules:
 - Do NOT repeat or rephrase these covered topics: {covered}.
 - No politics, news, celebrities, sports, deaths, war, religion or health advice. Evergreen science only.
+- Technology facts (category tech) cover computing and AI: how something works, or a surprising true story from its history, well documented on Wikipedia. Never product launches, company news, release dates, prices or people.
 - Sources: for every fact give (a) the exact Wikipedia article title about it (field wiki_title) and (b) 1-2 OTHER strong source pages as real URLs you are confident exist TODAY Give 3-4 DIFFERENT external URLs from livescience.com, smithsonianmag.com, scientificamerican.com, nationalgeographic.com, bbc.com, nature.com, science.org, nasa.gov, noaa.gov. Do NOT use britannica.com (bot-blocked). A URL that does not really exist gets the whole fact rejected, so only give URLs you are sure exist - prefer articles you know well over plausible-looking paths. Pick pages whose text directly states the fact.
 - The claim is one plain sentence, no numbers unless every source states the same number.
 - claims: REQUIRED, at least 3 short sub-claims the reel can speak (ids c1, c2, c3, ...), each naming the URLs of 2 independent sources from your source list that support it. A candidate with fewer than 3 sub-claims is a failed proposal.
 - do_not_state: things the sources do NOT support that a script might be tempted to say.
 - Do NOT write quotes. Quote extraction happens later from the fetched pages.
-Reply ONLY JSON: {{"candidates":[{{"id":"short-slug","topic":"5-9 word hook topic","claim":"one sentence","category":"animal|earth|space|body|plant|ocean|science","wiki_title":"Exact Wikipedia article title","sources":[{{"org":"...","url":"..."}}],"claims":[{{"id":"c1","text":"...","sources":[{{"org":"...","url":"..."}}]}}],"do_not_state":["..."]}}]}}"""
+Reply ONLY JSON: {{"candidates":[{{"id":"short-slug","topic":"5-9 word hook topic","claim":"one sentence","category":"animal|earth|space|body|plant|ocean|science|tech","wiki_title":"Exact Wikipedia article title","sources":[{{"org":"...","url":"..."}}],"claims":[{{"id":"c1","text":"...","sources":[{{"org":"...","url":"..."}}]}}],"do_not_state":["..."]}}]}}"""
 
 EXTRACT_PROMPT = """Below are excerpts fetched live from web pages about this fact:
 TOPIC: {topic}
@@ -356,8 +357,14 @@ def writable_problems(cand, pages):
     from verbatim_support import common_spans, filter_by_quotes
     from fetched_quote_bank import quote_bank
     from claim_from_quote import build_ledger
+    # Judge only the fact's listed sources: the write stage (brain.py) fetches exactly
+    # F['sources'], so a span that lives on an enriched page that extraction pruned away
+    # does NOT make the topic writable (run 47254888848: 3 admitted topics M01-skipped
+    # for exactly this mismatch). Same rule, same inputs as the write stage - tightened
+    # to predict it faithfully, not loosened.
+    keep = {s.get('url') for s in cand.get('sources', [])}
     plist = [{'url': u, 'publisher': urllib.parse.urlparse(u).netloc.replace('www.', ''), 'text': pg['text']}
-             for u, pg in pages.items() if pg.get('status') == 'ok' and len(pg.get('text', '')) > 400]
+             for u, pg in pages.items() if u in keep and pg.get('status') == 'ok' and len(pg.get('text', '')) > 400]
     if len(plist) < 2:
         return ['fewer than 2 fetched source pages carry text, so no 2-source verbatim span is possible']
     bank = quote_bank(plist)
