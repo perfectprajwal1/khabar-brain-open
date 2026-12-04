@@ -19,7 +19,7 @@ def topic_calls():
 
 def generate(stage,prompt,request,validate,normalize=lambda x:x,log_path=None,max_repairs=MAX_REPAIRS):
  global CALLS
- feedback=[];history=[];seen=[]
+ feedback=[];history=[];seen=[];value=None
  def record():
   if log_path:
    p=Path(log_path);existing=json.loads(p.read_text()) if p.exists() else []
@@ -47,4 +47,30 @@ def generate(stage,prompt,request,validate,normalize=lambda x:x,log_path=None,ma
    e=str(e)
    if e not in seen:seen.append(e)
   feedback=list(seen);history.append({'attempt':attempt,'status':'rejected','reasons':[str(e) for e in errors]})
- record();raise StageRejected(stage+' rejected after initial attempt plus'+str(max_repairs)+' repairs: '+'; '.join(feedback))
+ record()
+ _e=StageRejected(stage+' rejected after initial attempt plus'+str(max_repairs)+' repairs: '+'; '.join(feedback))
+ _e.value=value   # the last rejected output, for per-line salvage (pk 2026-12-05 'do best')
+ raise _e
+
+
+def salvage(original_lines, last_value, validate):
+ # Per-line rescue for a rejected stage (pk 2026-12-05 'do best', GLM per-line fallback):
+ # a candidate line is kept only when the WHOLE mix still passes the stage's own validator;
+ # failing lines revert to the original. No model calls; nothing the validator rejects survives.
+ if not isinstance(last_value, dict):
+  return None, 0
+ cand = last_value.get('lines')
+ if not isinstance(cand, list) or len(cand) != len(original_lines):
+  return None, 0
+ mix = [dict(l) for l in original_lines]; kept = 0
+ for i, line in enumerate(cand):
+  if not isinstance(line, dict):
+   continue
+  trial = list(mix); trial[i] = dict(line)
+  try:
+   bad = validate({'lines': trial})
+  except Exception:
+   bad = ['validator error']
+  if not bad:
+   mix = trial; kept += 1
+ return ({'lines': mix}, kept) if kept else (None, 0)

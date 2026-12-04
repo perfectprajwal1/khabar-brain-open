@@ -316,6 +316,7 @@ else:
             if force_hook and chosen_hook and value['lines'] and value['lines'][0].get('text','').strip()!=chosen_hook['text']:
                 errs+=['line 1: hook must be the chosen fan-out hook exactly']
             return errs
+        script,m=None,None;_werr=None
         try:
             # A forced hook gets one repair, reserving the topic's remaining calls for the
             # hook-free escape below (TOPIC_CALL_BUDGET=3 default: 2 calls here, 1 there):
@@ -323,18 +324,29 @@ else:
             script,m=generate('writer',p,lambda prompt:llm.run('script',prompt),
                 lambda value:_wcheck(value),
                 normalize=normalize_script,log_path=out/'repair-log.json',max_repairs=(1 if chosen_hook else 6))
-        except StageRejected:
+        except StageRejected as _we:
             # GLM 2026-12-05 hook escape: a forced hook that cannot pass must not cost the
             # whole topic. One retry WITHOUT the forced hook, only while topic calls remain.
             # Nothing is loosened: the writer's own hook then faces every check above
             # (run 47374278688: forced hook 'changes' vs quote 'change' burned the topic's
             # whole call budget).
-            if not chosen_hook or topic_calls()>=TOPIC_CALL_BUDGET:
-                raise
-            p=p.replace(_hook_hint,'')
-            script,m=generate('writer',p,lambda prompt:llm.run('script',prompt),
-                lambda value:_wcheck(value,force_hook=False),
-                normalize=normalize_script,log_path=out/'repair-log.json',max_repairs=min(2,TOPIC_CALL_BUDGET-topic_calls()-1))
+            _werr=_we
+            if chosen_hook and topic_calls()<TOPIC_CALL_BUDGET:
+                p=p.replace(_hook_hint,'')
+                try:
+                    script,m=generate('writer',p,lambda prompt:llm.run('script',prompt),
+                        lambda value:_wcheck(value,force_hook=False),
+                        normalize=normalize_script,log_path=out/'repair-log.json',max_repairs=min(2,TOPIC_CALL_BUDGET-topic_calls()-1))
+                except StageRejected as _we2:_werr=_we2
+        if script is None:
+            # pk 2026-12-05 'do best': the model writer failed on an ADMITTED fact (its ledger
+            # already passed the evidence gate). Build the script from the ledger's source
+            # sentences with code - the composed path pk approved 2026-11-29 - instead of
+            # skipping the story. Hooks/closers stay code-picked; talking_pass and every
+            # downstream gate (writer-check, contract, validator, buffer) apply unchanged.
+            import fact_composer
+            script,m=fact_composer.compose(research),{'provider':'composer','model':'none','role':'script','note':'writer-failure fallback: deterministic from ledger quotes, no model request (pk 2026-12-05): '+str(_werr)[:160]}
+            COMPOSED=True
     else:
         script, m = llm.run('script', p, shape='{"lines":[{"n":1,"text":"","claims":[],"emotion":"","role":""}],"pronunciations":{}}')
 from strict_evidence import normalize_script
@@ -411,6 +423,16 @@ else:
             _fb=human_errors(script)
             if _fb: raise _SR('humanizer rejected and the un-humanized fallback also fails quote support: '+'; '.join(_fb[:4]))
             human,m=script,{'provider':'fallback','role':'humanizer','note':'humanizer rejected; using the un-humanized script lines (pk 2026-12-04): '+str(_he)[:120]}
+            # pk 2026-12-05 ('do best', GLM per-line fallback): before the wholesale fallback,
+            # rescue each humanized line that passes EVERY check as part of the mix; failing
+            # lines revert to the writer's line. Zero extra calls; the mix is re-validated
+            # after every accepted swap, so the result passes exactly what the fallback passed.
+            from bounded_repair import salvage as _salvage
+            try:_last=normalize_script(json.loads(json.dumps(getattr(_he,'value',None))))
+            except Exception:_last=None
+            _mixed,_kept=_salvage(script['lines'],_last,human_errors)
+            if _mixed and _kept:
+                human,m=_mixed,{'provider':'fallback','role':'humanizer','note':'humanizer rejected; per-line salvage kept %d line(s) passing every check, the rest stay the un-humanized writer lines (pk 2026-12-05): %s'%(_kept,str(_he)[:100])}
     else:
         from bounded_repair import generate
         def human_errors_default(value):
