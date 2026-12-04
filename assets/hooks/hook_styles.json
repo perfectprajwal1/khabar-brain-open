@@ -1,0 +1,90 @@
+{
+ "source": "pk's Hook book doc (50 hooks in 5 styles), style anchors only - never copy verbatim",
+ "styles": [
+  {
+   "id": "curiosity",
+   "name": "Curiosity",
+   "goal": "make them need the answer",
+   "anchors": [
+    "Nobody talks about this part of [topic]",
+    "I wish someone had told me this sooner",
+    "This completely changed how I see [topic]",
+    "Here is what they do not show you",
+    "The real reason your [thing] is not working",
+    "I tested this so you do not have to",
+    "Wait until you see number 3",
+    "This took me 2 years to figure out",
+    "Most people get this completely wrong",
+    "Here is the step everyone skips"
+   ]
+  },
+  {
+   "id": "bold",
+   "name": "Bold & contrarian",
+   "goal": "challenge what they believe",
+   "anchors": [
+    "Unpopular opinion: [opinion]",
+    "Stop doing [habit] right now",
+    "[Popular thing] is overrated. Here is why.",
+    "I am probably going to get hate for this",
+    "Everything you know about [topic] is outdated",
+    "You do not need [thing] to [result]",
+    "This advice is quietly ruining your [goal]",
+    "Hot take: [take]",
+    "Nobody will tell you this, so I will",
+    "The rule you should break today"
+   ]
+  },
+  {
+   "id": "story",
+   "name": "Story",
+   "goal": "pull them into a moment",
+   "anchors": [
+    "I almost quit, until this happened",
+    "Last year I was [before]. Today I am [after].",
+    "This one mistake cost me [amount]",
+    "The day everything changed was...",
+    "I tried [thing] for 30 days. Here is what happened.",
+    "My client did this and [result]",
+    "I was wrong about [topic]",
+    "How I went from 0 to [number]",
+    "I did not think this would work, but...",
+    "POV: you finally figured out [problem]"
+   ]
+  },
+  {
+   "id": "value",
+   "name": "Value & list",
+   "goal": "promise something useful",
+   "anchors": [
+    "3 things I would do if I started from zero today",
+    "Save this before you [action] again",
+    "Steal my exact [process]",
+    "Do this before you post your next video",
+    "The 5-minute fix for [problem]",
+    "If you remember one thing about [topic], make it this",
+    "This shortcut saves me hours every week",
+    "7 free tools I cannot believe are free",
+    "The simple framework behind every [result]",
+    "Copy this [template] word for word"
+   ]
+  },
+  {
+   "id": "question",
+   "name": "Question & direct",
+   "goal": "speak straight to them",
+   "anchors": [
+    "Are you making this mistake with [topic]?",
+    "If you are a [audience], listen to this",
+    "Why does nobody talk about [topic]?",
+    "What would you do if [scenario]?",
+    "Quick question: have you ever [situation]?",
+    "This is your sign to [action]",
+    "Read this if you feel stuck with [goal]",
+    "Can I tell you a secret about [topic]?",
+    "You are one [thing] away from [result]",
+    "Stuck on [problem]? Try this instead."
+   ]
+  }
+ ]
+}

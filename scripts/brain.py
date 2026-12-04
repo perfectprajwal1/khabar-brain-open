@@ -128,6 +128,13 @@ def _viral_writer_errors(lines):
     # The fixed sign-off is a composed-reel rule; the legacy writer path keeps its topic-question closing.
     import viral_rules
     errs = viral_rules.hook_errors(lines[0]['text'] if lines else '') + viral_rules.uncited_errors(lines)
+    if lines:
+        # pk 2026-12-04 'make a skill and add this': the hook picks one Hook-book style and is
+        # ORIGINAL - a line that copies one of the 50 anchors is rejected and repaired.
+        import hook_styles
+        clone = hook_styles.clone_of_template(lines[0].get('text', ''))
+        if clone:
+            errs.append('line 1: hook copies the Hook-book anchor %r; write an original hook in the chosen style' % clone[:60])
     for l in lines:
         hits = viral_rules.style_hits(l.get('text', ''))
         if hits:
@@ -238,6 +245,7 @@ if LANG == 'en':
 {sk('talking-script')}
 {sk('animation-selection')}
 {sk('hook-rules')}
+{sk('hook-styles')}
 {sk('reel-quality')}
 {sk('script-rules')}
 {sk('card-recipes')}
@@ -251,7 +259,7 @@ Every factual line, including a factual hook or closing, must list its supportin
 Voice direction: choose one emotion per line from the list below. Style strings are short English directions. The line text is read verbatim.
 For each line YOU choose the emotion that fits its meaning, from this list of names with their delivery: {json.dumps(STYLES, ensure_ascii=False)}. Design an arc and vary the emotions, never flat.
 Also design the top card for this reel as the "card" object (schema in the card recipes above): only icons from the allowed list, every number, row and the stamp cite claim ids and use only words and numbers from those claims.
-Reply ONLY JSON: {{"lines":[{{"n":1,"text":"...","claims":["c1"],"emotion":"curious","role":"hook|body|takeaway"}}],"card":{{"template":"beats","title":"...[[word]]...","tag_icon":"heart","kicker":"Science fact","number":3,"number_label":"","number_sub":"","number_claims":["c1"],"rows":[{{"icon":"heart","left":"","right":"","badge":"","badge_icon":"lightning","claims":["c1"]}}],"stamp":"","stamp_claims":["c1"]}},"pronunciations":{{}},"flags":["lines whose meaning was hard to keep"]}}"""
+Reply ONLY JSON: {{"lines":[{{"n":1,"text":"...","claims":["c1"],"emotion":"curious","role":"hook|body|takeaway"}}],"hook_style":"curiosity|bold|story|value|question","card":{{"template":"beats","title":"...[[word]]...","tag_icon":"heart","kicker":"Science fact","number":3,"number_label":"","number_sub":"","number_claims":["c1"],"rows":[{{"icon":"heart","left":"","right":"","badge":"","badge_icon":"lightning","claims":["c1"]}}],"stamp":"","stamp_claims":["c1"]}},"pronunciations":{{}},"flags":["lines whose meaning was hard to keep"]}}"""
 PINNED = F.get('pinned_script') if FACT_ID else None
 COMPOSED = bool(FACT_ID and F and (F.get('official_ledger') or F.get('nasa_ledger')) and LANG == 'en' and not PINNED)
 if PINNED:      # reviewed script of this approved fact (words, claim ids, emotions, card): no writer request, the validator still checks everything
@@ -426,6 +434,7 @@ if MIN_SECONDS and LANG=='en':
     p=compact_review(lines,research)
 hook, m = llm.run('hook', p, temperature=0.2, shape='{"scores":{},"reasons":{},"misleading":false}')
 hook['_llm'] = m
+hook['style'] = script.get('hook_style')   # pk 2026-12-04 Hook book: which of the 5 styles the writer picked
 hook['total'] = sum(hook['scores'].values())
 save('hook.json', hook)
 if MIN_SECONDS:
