@@ -19,15 +19,10 @@ jobs:
           true
       - name: pull fish notebook
         run: |
-          mkdir -p nb && kaggle kernels pull prajwalkarkipk/fish-selfimp-voice -p nb -m || true
-          ls -la nb; cat nb/kernel-metadata.json || true
+          mkdir -p nb && kaggle kernels pull prajwalkarkipk/fish-selfimp-voice -p nb -m
           python3 - <<'PY'
-          import json,glob
-          for f in glob.glob('nb/*.ipynb'):
-              nb=json.load(open(f))
-              for i,c in enumerate(nb['cells']):
-                  print('--- cell',i,c['cell_type']); print(''.join(c['source'])[:9000])
-          for f in glob.glob('nb/*.py'):
-              print(open(f).read()[:8000])
+          import re,glob
+          t=open(glob.glob('nb/*.py')[0]).read()
+          t=re.sub(r"REF_B64='[A-Za-z0-9+/=]{200,}'","REF_B64='<...>'",t)
+          print(t)
           PY
-# r2
