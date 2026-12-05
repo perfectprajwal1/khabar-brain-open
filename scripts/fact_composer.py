@@ -260,6 +260,26 @@ def _wh_hooks(text):
         for t2 in ed:
             if t1.lower() != t2.lower():
                 out.add('Which %s %s %s?' % (t1, 'are' if _plural(t1) else 'is', t2))
+    # WHY-Investigator (hook-master-skill 'Investigator' format, MIT, pk 'yes hook master'
+    # 2026-12-05 1:06 PM via main): 'Why {is/are} {subj} {rest}?' reusing the claim's own aux,
+    # subject and predicate tokens in their own order. GLM's glm10 caution (a why-question
+    # implies a causal claim the quotes may not state) is honored: the candidate exists ONLY
+    # when the claim itself carries a causal marker (because / so that), so the answer sits in
+    # a cited body line and the PAYOFF anchor is checkable.
+    low = [w.lower() for w in toks]
+    causal = [j for j, w in enumerate(low) if w == 'because' or (w == 'so' and j + 1 < len(low) and low[j + 1] == 'that')]
+    if causal:
+        j = causal[0]
+        for i, w in enumerate(low):
+            if w in ('is', 'are') and 0 < i < j:
+                subj = toks[max(0, i - 4):i]
+                while subj and subj[0].lower() in stop:
+                    subj = subj[1:]
+                rest = toks[i + 1:j][:6]
+                while rest and rest[-1].lower() in stop:
+                    rest = rest[:-1]
+                if subj and rest and any(len(x) >= 4 for x in subj) and any(len(x) >= 4 for x in rest):
+                    out.add('Why %s %s %s?' % (w, ' '.join(subj), ' '.join(rest)))
     return sorted(h for h in out if _keep(h))
 
 

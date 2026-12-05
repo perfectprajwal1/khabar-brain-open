@@ -769,6 +769,31 @@ if dur < nwords * 0.28:    # Gemini TTS answered with cut-off audio (venus run: 
     print(f'VOICE TRUNCATED: {dur:.1f}s of audio for {nwords} words. Stopping before video and GPU. The TTS request was answered, not replayed.', file=sys.stderr)
     sys.exit(7)
 
+# GLM glm11 capability map + pk 'follow everything glm is telling' 2026-12-05 1:06 PM (via main):
+# a script that passed every content gate but reads under the seconds floor gets ONE re-read at a
+# measured, slower delivery on the SAME route (free tier, one extra request). Same words, delivery
+# only - the contract binds the writer, not the TTS pace; no ffmpeg tempo, so whisper alignment
+# stays honest. Runs BEFORE the coverage check so whisper transcribes the take we keep.
+if MIN_SECONDS and dur < MIN_SECONDS and dur >= nwords * 0.28 and (MIN_SECONDS - dur) <= 6.0:
+    _used = json.loads((out / 'tts-route.json').read_text())['used'] if (out / 'tts-route.json').exists() else _primary
+    print(f'VOICE UNDER FLOOR: {dur:.1f}s < {MIN_SECONDS}s for {nwords} words; one slower-delivery re-read on {_used} (same words).', flush=True)
+    _dur0, _wav0 = dur, wav
+    try:
+        if _used == 'km':
+            wav, rate = gemini.speech_km(turns, lang=LANG, pace='slow')
+        else:
+            wav, rate = gemini.speech_styled([{'text': t['text'], 'style': ((t.get('style') or '') + ', measured and unhurried, a little slower').strip(', ')} for t in turns], voice=voice_name)
+        dur = _finish_voice()
+        if dur < _dur0:                      # the 'slower' read came back shorter; keep the first take
+            wav = _wav0
+            dur = _finish_voice()
+        save('tts-pace-retry.json', {'first_s': round(_dur0, 2), 'retry_s': round(dur, 2), 'route': _used, 'floor': MIN_SECONDS,
+                                     'kept': 'retry' if dur > _dur0 else 'first', 'clears_floor': dur >= MIN_SECONDS})
+        print(f'TTS pace retry: {_dur0:.1f}s -> {dur:.1f}s', flush=True)
+    except Exception as exc:
+        wav, dur = _wav0, _dur0
+        print(f'TTS slower-delivery retry failed (keeping the first take): {repr(exc)[:250]}', flush=True)
+
 # Content completeness gate (2026-11-29 earthquake reel: the km route returned audio for
 # only 4 of 7 turns; 39 s passed every duration check while cards outpaced the voice).
 # Transcribe the finished voice and require most content words of EVERY line to be heard;
