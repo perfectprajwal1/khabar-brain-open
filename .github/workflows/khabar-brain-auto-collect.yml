@@ -20,6 +20,25 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+      - name: Safety net, a fresh successful main top run with no join yet gets its ONE Kaggle GPU join
+        # 2026-12-05 (via main): the auto-chain's join-dispatch step has been inert since the
+        # public copy (false &&) AND workflow_run never fires for auto-start's GITHUB_TOKEN
+        # dispatches - verified in run history: automatic main top runs 47468690064 /
+        # 47438829523 / 47269510719 were followed by zero auto-chain runs, and every recorded
+        # post came from a hand-dispatched join. The collector is the reliable mover: it starts
+        # the join for a fresh green top run, at most one join per top run, never while a join
+        # is active (concurrency group kaggle-lipsync is the second lock).
+        run: |
+          python3 -c "import json,sys;sys.exit(0 if json.load(open('assets/auto_post.json')).get('enabled') is True else 1)" || exit 0
+          busy=$(gh run list --repo "$REPO" --workflow khabar-brain-join-test.yml --status in_progress --status queued --json databaseId -q 'length' || echo 1)
+          [ "$busy" = "0" ] || { echo "a join run is active"; exit 0; }
+          row=$(gh run list --repo "$REPO" --workflow khabar-brain-new-story-top.yml --branch main --limit 1 --json databaseId,status,conclusion,updatedAt -q '.[0]|select(.status=="completed" and .conclusion=="success" and ((.updatedAt|fromdateiso8601) > (now - 43200)))|"\(.databaseId) \(.updatedAt)"')
+          [ -n "$row" ] || { echo "no fresh successful top run"; exit 0; }
+          tid=${row% *}; tat=${row# *}
+          joins=$(gh run list --repo "$REPO" --workflow khabar-brain-join-test.yml --limit 10 --json createdAt -q "[.[] | select((.createdAt|fromdateiso8601) > ($(date -d "$tat" +%s) - 60))] | length")
+          [ "$joins" = "0" ] || { echo "a join already exists after top $tid"; exit 0; }
+          gh workflow run khabar-brain-join-test.yml --repo "$REPO" --ref main -f source_run="$tid" -f push=push
+          echo "Join started for top run $tid (ONE Kaggle GPU session)." | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Safety net, a finished join with a reel but no Buffer gate run yet gets its gate run (the chain trigger can miss it)
         run: |
           python3 -c "import json,sys;sys.exit(0 if json.load(open('assets/auto_post.json')).get('enabled') is True else 1)" || exit 0
@@ -51,7 +70,7 @@ jobs:
             mkdir -p metas/$id
             gh run download "$id" --repo "$REPO" -n join-test -D metas/$id || true
           done
-          python3 scripts/pending_kaggle.py metas > pending.txt || true
+          python3 scripts/pending_kaggle.py metas assets/dropped_joins.json > pending.txt || true
           cat pending.txt
           top=$(head -1 pending.txt)
           [ -n "$top" ] || { echo "nothing pending"; exit 0; }

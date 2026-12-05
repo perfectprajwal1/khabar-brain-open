@@ -85,3 +85,11 @@ def test_pk_voice_approval_is_one_off_for_that_reel():
     assert run(voice=fb, voice_ok=True)[0]
     # the next reel from the same fallback route is blocked again
     assert not run(voice=fb, voice_ok=False, source_run='124')[0]
+
+
+def test_repo_state_voice_approval_allows_that_reel_only():
+    fb = {'used': 'interactions', 'primary': 'km', 'fell_back': True}
+    assert not run(voice=fb, voice_approved=False)[0]
+    assert run(voice=fb, voice_approved=True)[0]
+    # approval never rescues other unmet conditions
+    assert not run(voice=fb, voice_approved=True, video=None)[0]

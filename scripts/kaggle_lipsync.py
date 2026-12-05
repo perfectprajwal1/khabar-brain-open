@@ -9,9 +9,14 @@ error. Never retries a push.
 Cancel-safe: a wait timeout or a cancel/SIGTERM exits cleanly (exit 0 / 3), says in the
 job summary that the Kaggle session may still be queued and is NOT lost, and
 `--collect` (or the collect workflow) can fetch its result later without a new push.
-Exit codes: 0 done or still pending (see output done=true/false), 1 failed, 3 cancelled.
+Provenance: the kernel writes lipsync-source.txt with the sha256 of the voice it was
+pushed with; collect refuses a lipsync.mp4 whose marker is missing or different
+(a stale session from a dropped reel) with exit 4 - the kernel is then free and ONE
+fresh push for the current voice is needed.
+Exit codes: 0 done or still pending (see output done=true/false), 1 failed, 3 cancelled,
+4 stale session output (older voice), needs one fresh push.
 """
-import base64, json, os, shutil, signal, subprocess, sys, tempfile, time
+import base64, hashlib, json, os, shutil, signal, subprocess, sys, tempfile, time
 from pathlib import Path
 
 SLUG = 'prajwalkarkipk/khabar-brain-lipsync'
@@ -27,7 +32,7 @@ def kg(*args, check=True):
     return out
 
 
-def kernel_code(tpl, photo, audio):
+def kernel_code(tpl, photo, audio, sha):
     """Inline photo+audio base64 into the template. Kaggle caps kernel source
     at ~1MB (SaveKernel answers 400 above it), so a long voice is re-encoded
     to mono mp3 at lower bitrates until it fits. This copy only drives the
@@ -38,7 +43,7 @@ def kernel_code(tpl, photo, audio):
     raw = Path(audio).read_bytes()
     b64 = base64.b64encode(raw).decode()
     if fixed + len(b64) <= limit:
-        return tpl.replace('@@PHOTO@@', photo64).replace('@@AUDIO@@', b64)
+        return tpl.replace('@@PHOTO@@', photo64).replace('@@AUDIO@@', b64).replace('@@AUDIOSHA@@', sha)
     for kbps in (64, 48, 32, 24):
         tmp = Path(tempfile.mkdtemp()) / 'voice-small.mp3'
         subprocess.run(['ffmpeg', '-y', '-i', str(audio), '-ac', '1', '-ar', '16000',
@@ -46,7 +51,7 @@ def kernel_code(tpl, photo, audio):
         b64 = base64.b64encode(tmp.read_bytes()).decode()
         if fixed + len(b64) <= limit:
             print(f'voice re-encoded for the kernel only: {len(raw)} -> {len(tmp.read_bytes())} bytes at {kbps}k mono (final reel keeps the original voice)', flush=True)
-            return tpl.replace('@@PHOTO@@', photo64).replace('@@AUDIO@@', b64)
+            return tpl.replace('@@PHOTO@@', photo64).replace('@@AUDIO@@', b64).replace('@@AUDIOSHA@@', sha).replace('@@AUDIOSHA@@', sha)
     print('Voice too large for a Kaggle kernel even at 24k mono; refusing to push.')
     sys.exit(1)
 
@@ -78,13 +83,31 @@ def status():
     return 'NONE' if ('Cannot access kernel' in out or '404' in out or 'Not Found' in out) else 'UNKNOWN:' + out.strip()[-200:]
 
 
-def finish(outdir):
+def stale(outdir, sha):
+    # The voice is baked into the kernel source at push time, so a session started for an older
+    # (e.g. dropped) reel lipsyncs THAT voice. The kernel writes its source sha; a missing marker
+    # (pre-marker session) or a different one means this output is not for the current voice.
+    f = Path(outdir) / 'lipsync-source.txt'
+    if not f.exists():
+        return True
+    try:
+        return f.read_text().strip() != sha
+    except Exception:
+        return True
+
+
+def finish(outdir, sha):
     Path(outdir).mkdir(parents=True, exist_ok=True)
-    print(kg('kernels', 'output', SLUG, '-p', outdir, '--file-pattern', r'lipsync\.mp4$'), flush=True)
+    print(kg('kernels', 'output', SLUG, '-p', outdir, '--file-pattern', r'lipsync(-source)?\.(mp4|txt)$'), flush=True)
     mp4 = Path(outdir) / 'lipsync.mp4'
     if not mp4.exists() or mp4.stat().st_size < 10000:
         print('No lipsync.mp4 in output:', list(Path(outdir).iterdir()))
         sys.exit(1)
+    if stale(outdir, sha):
+        note('STALE session output: this lipsync was made from an OLDER voice (marker missing or different), '
+             'not the current one. The kernel is finished, so the GPU is free: dispatch ONE fresh join with '
+             'push=push for this top run. Nothing composed, nothing lost, no second job started.')
+        sys.exit(4)
     gh_out(True)
     print('OK', mp4, mp4.stat().st_size)
 
@@ -94,11 +117,12 @@ def main():
     signal.signal(signal.SIGINT, on_signal)
     gh_out(False)
     photo, audio, outdir = sys.argv[1:4]
+    audio_sha = hashlib.sha256(Path(audio).read_bytes()).hexdigest()
     if '--collect' in sys.argv:
         st = status()
         print('collect: kernel status', st, flush=True)
         if st == 'COMPLETE' or '--force' in sys.argv:   # --force: try the output download even if the status call lags (read-only)
-            finish(outdir)
+            finish(outdir, audio_sha)
             return
         if st in ('QUEUED', 'RUNNING'):
             note(f'Kaggle session `{SLUG}` is still {st}. Nothing downloaded yet. Run collect again later.')
@@ -111,8 +135,11 @@ def main():
     st = status()
     print('kernel status before push:', st, flush=True)
     if st in ('QUEUED', 'RUNNING'):
-        print('A lip-sync job is already active. Not starting a second one.')
-        sys.exit(1)
+        note(f'A lip-sync job is already {st.lower()} on the free Kaggle GPU (one job at a time). '
+             'This run did NOT push a second one and nothing is lost. The 20-minute collector retries; '
+             'if the active session turns out stale (older voice), collect says so and one fresh push '
+             'is needed once the kernel is free.')
+        return
     if st.startswith('UNKNOWN'):
         print('Could not read kernel status, stopping.')
         sys.exit(1)
@@ -144,7 +171,8 @@ def main():
             note(f'Stopped waiting after {max_wait} min, Kaggle status is still {st}. The session `{SLUG}` is NOT cancelled and is not lost: https://www.kaggle.com/code/{SLUG} . '
                  'Run the collect workflow later to download the result. Do not start a second job.')
             return
-    finish(outdir)
+    finish(outdir, audio_sha)
 
 
-main()
+if __name__ == '__main__':
+    main()

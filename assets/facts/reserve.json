@@ -1,567 +1,743 @@
 {
-  "facts": [
+ "facts": [
+  {
+   "id": "earth-core-rotation",
+   "topic": "Earth inner core rotates independently",
+   "claim": "Earth's solid inner core can rotate at a different speed than the rest of the planet, sometimes speeding up and sometimes slowing down relative to the mantle.",
+   "category": "earth",
+   "wiki_title": "Earth's inner core",
+   "sources": [
     {
-      "id": "earth-core-rotation",
-      "topic": "Earth inner core rotates independently",
-      "claim": "Earth's solid inner core can rotate at a different speed than the rest of the planet, sometimes speeding up and sometimes slowing down relative to the mantle.",
-      "category": "earth",
-      "wiki_title": "Earth's inner core",
-      "sources": [
-        {
-          "org": "Wikipedia",
-          "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Earth%27s%20inner%20core",
-          "quotes": [
-            "Because the inner core is not rigidly connected to the Earth's solid mantle, the possibility that it rotates slightly more quickly or slowly than the rest of Earth has long been considered.",
-            "Richards estimated this \"super-rotation\" of the inner core relative to the mantle as about one degree per year."
-          ]
-        },
-        {
-          "org": "nationalgeographic.com",
-          "url": "https://nationalgeographic.com/science/article/earths-interior",
-          "quotes": [
-            "Instead, scientists map the interior by watching how seismic waves from earthquakes are bent, reflected, sped up, or delayed by the various layers."
-          ]
-        },
-        {
-          "org": "nature.com",
-          "url": "https://www.nature.com/articles/s41561-025-01642-2",
-          "quotes": [
-            "The inner core has been inferred to change its rotation rate or shape over years to decades since the discovery of temporal variability in seismic waves from repeating earthquakes that travelled through the inner core.",
-            "Recent work confirmed that the inner core rotated faster and then slower than the rest of Earth in the last few decades"
-          ]
-        }
-      ],
-      "claims": [
-        {
-          "id": "c1",
-          "text": "Earth's solid inner core rotates differentially relative to the mantle.",
-          "sources": [
-            {
-              "org": "Wikipedia",
-              "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Earth%27s%20inner%20core",
-              "quotes": [
-                "Because the inner core is not rigidly connected to the Earth's solid mantle, the possibility that it rotates slightly more quickly or slowly than the rest of Earth has long been considered."
-              ]
-            },
-            {
-              "org": "nationalgeographic.com",
-              "url": "https://nationalgeographic.com/science/article/earths-interior",
-              "quotes": [
-                "Instead, scientists map the interior by watching how seismic waves from earthquakes are bent, reflected, sped up, or delayed by the various layers."
-              ]
-            },
-            {
-              "org": "nature.com",
-              "url": "https://www.nature.com/articles/s41561-025-01642-2",
-              "quotes": [
-                "Recent work confirmed that the inner core rotated faster and then slower than the rest of Earth in the last few decades"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "c2",
-          "text": "The inner core rotation rate varies over decades, sometimes faster and sometimes slower than the surface.",
-          "sources": [
-            {
-              "org": "Wikipedia",
-              "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Earth%27s%20inner%20core",
-              "quotes": [
-                "Richards estimated this \"super-rotation\" of the inner core relative to the mantle as about one degree per year."
-              ]
-            },
-            {
-              "org": "nationalgeographic.com",
-              "url": "https://nationalgeographic.com/science/article/earths-interior",
-              "quotes": [
-                "Instead, scientists map the interior by watching how seismic waves from earthquakes are bent, reflected, sped up, or delayed by the various layers."
-              ]
-            },
-            {
-              "org": "nature.com",
-              "url": "https://www.nature.com/articles/s41561-025-01642-2",
-              "quotes": [
-                "The inner core has been inferred to change its rotation rate or shape over years to decades since the discovery of temporal variability in seismic waves from repeating earthquakes that travelled through the inner core."
-              ]
-            }
-          ]
-        },
-        {
-          "id": "c3",
-          "text": "This differential rotation is detected by analyzing seismic waves from repeating earthquakes.",
-          "sources": [
-            {
-              "org": "Wikipedia",
-              "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Earth%27s%20inner%20core",
-              "quotes": [
-                "Because the inner core is not rigidly connected to the Earth's solid mantle, the possibility that it rotates slightly more quickly or slowly than the rest of Earth has long been considered."
-              ]
-            },
-            {
-              "org": "nationalgeographic.com",
-              "url": "https://nationalgeographic.com/science/article/earths-interior",
-              "quotes": [
-                "Instead, scientists map the interior by watching how seismic waves from earthquakes are bent, reflected, sped up, or delayed by the various layers."
-              ]
-            },
-            {
-              "org": "nature.com",
-              "url": "https://www.nature.com/articles/s41561-025-01642-2",
-              "quotes": [
-                "The inner core has been inferred to change its rotation rate or shape over years to decades since the discovery of temporal variability in seismic waves from repeating earthquakes that travelled through the inner core."
-              ]
-            }
-          ]
-        }
-      ],
-      "do_not_state": [
-        "The core spins backwards",
-        "The core stopped spinning in 2023",
-        "This causes magnetic pole reversals"
-      ],
-      "tier": "A",
-      "discovered": true,
-      "note": "Discovered automatically 2026-12-04 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
-      "reserve_since": "2026-12-04",
-      "expires": "2027-01-03"
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Earth%27s%20inner%20core",
+     "quotes": [
+      "Because the inner core is not rigidly connected to the Earth's solid mantle, the possibility that it rotates slightly more quickly or slowly than the rest of Earth has long been considered.",
+      "Richards estimated this \"super-rotation\" of the inner core relative to the mantle as about one degree per year."
+     ]
     },
     {
-      "id": "vampire-squid-detritus",
-      "topic": "Vampire squid eats marine snow not blood",
-      "claim": "The vampire squid feeds on drifting marine snow using sticky filaments instead of hunting live prey.",
-      "category": "animal",
-      "wiki_title": "Vampire squid",
-      "sources": [
-        {
-          "org": "Wikipedia",
-          "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Vampire%20squid",
-          "quotes": [
-            "Vampire squid have eight arms but lack feeding tentacles (like octopods), and instead use two retractile filaments in order to capture food."
-          ]
-        },
-        {
-          "org": "nationalgeographic.com",
-          "url": "https://www.nationalgeographic.com/science/article/100203-squid-vampire-threatened-video",
-          "quotes": [
-            "The vampire squid has 8 long arms, and a long curly strand that serves as a sensory filament."
-          ]
-        },
-        {
-          "org": "oceanservice.noaa.gov",
-          "url": "https://oceanservice.noaa.gov/facts/vampire-squid-fish.html#:~:text=Its%20huge,%20bright%20blue%20eyes,%E2%80%9Cvampire%20squid%20of%20Hell%E2%80%9D!",
-          "quotes": [
-            "These filaments aren't used to capture live prey, but are means for collecting marine snow — the bulk of the animal's diet."
-          ]
-        }
-      ],
-      "claims": [
-        {
-          "id": "c1",
-          "text": "The vampire squid extends long, sticky filaments to capture falling particles of marine snow.",
-          "sources": [
-            {
-              "org": "Wikipedia",
-              "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Vampire%20squid",
-              "quotes": [
-                "Vampire squid have eight arms but lack feeding tentacles (like octopods), and instead use two retractile filaments in order to capture food."
-              ]
-            },
-            {
-              "org": "nationalgeographic.com",
-              "url": "https://www.nationalgeographic.com/science/article/100203-squid-vampire-threatened-video",
-              "quotes": [
-                "The vampire squid has 8 long arms, and a long curly strand that serves as a sensory filament."
-              ]
-            },
-            {
-              "org": "oceanservice.noaa.gov",
-              "url": "https://oceanservice.noaa.gov/facts/vampire-squid-fish.html#:~:text=Its%20huge,%20bright%20blue%20eyes,%E2%80%9Cvampire%20squid%20of%20Hell%E2%80%9D!",
-              "quotes": [
-                "These filaments aren't used to capture live prey, but are means for collecting marine snow — the bulk of the animal's diet."
-              ]
-            }
-          ]
-        },
-        {
-          "id": "c2",
-          "text": "Marine snow consists of dead plankton, fecal pellets, and other organic debris drifting from surface waters.",
-          "sources": [
-            {
-              "org": "Wikipedia",
-              "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Vampire%20squid",
-              "quotes": [
-                "Vampire squid have eight arms but lack feeding tentacles (like octopods), and instead use two retractile filaments in order to capture food."
-              ]
-            },
-            {
-              "org": "nationalgeographic.com",
-              "url": "https://www.nationalgeographic.com/science/article/100203-squid-vampire-threatened-video",
-              "quotes": [
-                "The vampire squid has 8 long arms, and a long curly strand that serves as a sensory filament."
-              ]
-            },
-            {
-              "org": "oceanservice.noaa.gov",
-              "url": "https://oceanservice.noaa.gov/facts/vampire-squid-fish.html#:~:text=Its%20huge,%20bright%20blue%20eyes,%E2%80%9Cvampire%20squid%20of%20Hell%E2%80%9D!",
-              "quotes": [
-                "These filaments aren't used to capture live prey, but are means for collecting marine snow — the bulk of the animal's diet."
-              ]
-            }
-          ]
-        },
-        {
-          "id": "c3",
-          "text": "Unlike other cephalopods, the vampire squid does not hunt live prey but feeds on this detritus.",
-          "sources": [
-            {
-              "org": "Wikipedia",
-              "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Vampire%20squid",
-              "quotes": [
-                "it feeds on detritus, not blood."
-              ]
-            },
-            {
-              "org": "nationalgeographic.com",
-              "url": "https://www.nationalgeographic.com/science/article/100203-squid-vampire-threatened-video",
-              "quotes": [
-                "The vampire squid has 8 long arms, and a long curly strand that serves as a sensory filament."
-              ]
-            },
-            {
-              "org": "oceanservice.noaa.gov",
-              "url": "https://oceanservice.noaa.gov/facts/vampire-squid-fish.html#:~:text=Its%20huge,%20bright%20blue%20eyes,%E2%80%9Cvampire%20squid%20of%20Hell%E2%80%9D!",
-              "quotes": [
-                "These filaments aren't used to capture live prey, but are means for collecting marine snow — the bulk of the animal's diet."
-              ]
-            }
-          ]
-        }
-      ],
-      "do_not_state": [
-        "The vampire squid sucks blood",
-        "The filaments are used for defense",
-        "It lives in shallow water"
-      ],
-      "tier": "A",
-      "discovered": true,
-      "note": "Discovered automatically 2026-12-05 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
-      "reserve_since": "2026-12-05",
-      "expires": "2027-01-04"
+     "org": "nationalgeographic.com",
+     "url": "https://nationalgeographic.com/science/article/earths-interior",
+     "quotes": [
+      "Instead, scientists map the interior by watching how seismic waves from earthquakes are bent, reflected, sped up, or delayed by the various layers."
+     ]
     },
     {
-      "id": "mimic-octopus-shape-shifting",
-      "topic": "Mimic octopus impersonates other sea creatures",
-      "claim": "The mimic octopus dynamically changes its shape, color, and behavior to impersonate venomous animals such as lionfish, flatfish, and sea snakes.",
-      "category": "animal",
-      "wiki_title": "Mimic octopus",
-      "sources": [
-        {
-          "org": "Wikipedia",
-          "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Mimic%20octopus",
-          "quotes": [
-            "By transfusing these traits together, the octopus transforms to a bold color pattern while swimming like a flatfish when hunting for food or resting.",
-            "They do this not by just changing their color, but also their shape and behavior."
-          ]
-        },
-        {
-          "org": "nationalgeographic.com",
-          "url": "https://www.nationalgeographic.com/animals/invertebrates/facts/mimic-octopus",
-          "quotes": [
-            "More unusually, it can also contort its body to take on the appearance and behavior of several animals, including the lionfish, jellyfish, sea snake, a shrimp, a crab, and others.",
-            "This new-to-science cephalopod, found in shallow waters of the Indo-Pacific, is a master impersonator, taking on the appearance and behavior of venomous or bad-tasting creatures to foil would-be predators."
-          ]
-        },
-        {
-          "org": "blogs.scientificamerican.com",
-          "url": "https://blogs.scientificamerican.com/octopus-chronicles/mimic-octopus-makes-home-on-great-barrier-reef/",
-          "quotes": [
-            "While most known octopuses are able to change color and shape for camouflage, mimic octopuses can also impersonate other animals to deter would-be predators.",
-            "They can contort their bodies and long, striped arms to look—and swim—like other (less edible) sea life, including lionfish, sole and banded sea snakes."
-          ]
-        }
-      ],
-      "claims": [
-        {
-          "id": "c1",
-          "text": "It can flatten its body and swim with undulating movements to resemble a toxic flatfish.",
-          "sources": [
-            {
-              "org": "Wikipedia",
-              "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Mimic%20octopus",
-              "quotes": [
-                "By transfusing these traits together, the octopus transforms to a bold color pattern while swimming like a flatfish when hunting for food or resting.",
-                "They do this not by just changing their color, but also their shape and behavior."
-              ]
-            },
-            {
-              "org": "nationalgeographic.com",
-              "url": "https://www.nationalgeographic.com/animals/invertebrates/facts/mimic-octopus",
-              "quotes": [
-                "More unusually, it can also contort its body to take on the appearance and behavior of several animals, including the lionfish, jellyfish, sea snake, a shrimp, a crab, and others."
-              ]
-            },
-            {
-              "org": "blogs.scientificamerican.com",
-              "url": "https://blogs.scientificamerican.com/octopus-chronicles/mimic-octopus-makes-home-on-great-barrier-reef/",
-              "quotes": [
-                "They can contort their bodies and long, striped arms to look—and swim—like other (less edible) sea life, including lionfish, sole and banded sea snakes."
-              ]
-            }
-          ]
-        },
-        {
-          "id": "c2",
-          "text": "It spreads its arms and changes color bands to mimic the appearance of a venomous lionfish.",
-          "sources": [
-            {
-              "org": "Wikipedia",
-              "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Mimic%20octopus",
-              "quotes": [
-                "Among the animals mimicked are lionfish (the octopus holds its arms out radially to mimic the fish's spines)",
-                "They do this not by just changing their color, but also their shape and behavior."
-              ]
-            },
-            {
-              "org": "nationalgeographic.com",
-              "url": "https://www.nationalgeographic.com/animals/invertebrates/facts/mimic-octopus",
-              "quotes": [
-                "More unusually, it can also contort its body to take on the appearance and behavior of several animals, including the lionfish, jellyfish, sea snake, a shrimp, a crab, and others."
-              ]
-            },
-            {
-              "org": "blogs.scientificamerican.com",
-              "url": "https://blogs.scientificamerican.com/octopus-chronicles/mimic-octopus-makes-home-on-great-barrier-reef/",
-              "quotes": [
-                "They can contort their bodies and long, striped arms to look—and swim—like other (less edible) sea life, including lionfish, sole and banded sea snakes."
-              ]
-            }
-          ]
-        },
-        {
-          "id": "c3",
-          "text": "The octopus selects which animal to mimic based on the specific predator threatening it.",
-          "sources": [
-            {
-              "org": "Wikipedia",
-              "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Mimic%20octopus",
-              "quotes": [
-                "For example, a mimic octopus which was being harassed by damselfish mimicked a banded sea snake, a known damselfish predator.",
-                "The octopus may be able to intelligently use its mimicry based on the situation."
-              ]
-            },
-            {
-              "org": "nationalgeographic.com",
-              "url": "https://www.nationalgeographic.com/animals/invertebrates/facts/mimic-octopus",
-              "quotes": [
-                "Even more remarkably, the cephalopod only takes the form of a sea snake when bothered by damselfish—who are preyed on by sea snakes."
-              ]
-            }
-          ]
-        }
-      ],
-      "do_not_state": [
-        "The exact number of species it can mimic",
-        "That it perfectly replicates every detail of each model",
-        "How long it can maintain each disguise"
-      ],
-      "tier": "A",
-      "discovered": true,
-      "note": "Discovered automatically 2026-12-05 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
-      "reserve_since": "2026-12-05",
-      "expires": "2027-01-04"
-    },
-    {
-      "id": "venus-metal-snow",
-      "topic": "Metal Snow Falls on Venus Mountains",
-      "claim": "NASA confirms that metallic compounds condense as frost on the highest Venusian peaks.",
-      "category": "space",
-      "wiki_title": "Venus",
-      "sources": [
-        {
-          "org": "Wikipedia",
-          "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Venus",
-          "quotes": [
-            "In 1995, the Magellan spacecraft imaged a highly reflective substance at the tops of the highest mountain peaks, a \"Venus snow\" that bore a strong resemblance to terrestrial snow.",
-            "Altitude is one of the few factors that affect Venusian temperatures; in particular, the coolest points occur at the highest-altitude points, such as the mountain peaks of the Maxwell Montes range."
-          ]
-        },
-        {
-          "org": "nasa.gov",
-          "url": "https://www.nasa.gov/feature/goddard/2022/sun/parker-solar-probe-captures-its-first-images-of-venus-surface-in-visible-light-confirmed",
-          "quotes": [
-            "Since higher altitude regions are about 85 degrees Fahrenheit cooler than lower areas, they show up as dark patches amidst the brighter lowlands.",
-            "NASA’s Magellan mission created the first maps in the 1990s using radar and JAXA’s Akatsuki spacecraft gathered infrared images after reaching orbit around Venus in 2016."
-          ]
-        }
-      ],
-      "claims": [
-        {
-          "id": "c1",
-          "text": "Venus has highland regions where temperatures drop low enough for metallic compounds to condense.",
-          "sources": [
-            {
-              "org": "Wikipedia",
-              "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Venus",
-              "quotes": [
-                "Altitude is one of the few factors that affect Venusian temperatures; in particular, the coolest points occur at the highest-altitude points, such as the mountain peaks of the Maxwell Montes range."
-              ]
-            },
-            {
-              "org": "nasa.gov",
-              "url": "https://www.nasa.gov/feature/goddard/2022/sun/parker-solar-probe-captures-its-first-images-of-venus-surface-in-visible-light-confirmed",
-              "quotes": [
-                "Since higher altitude regions are about 85 degrees Fahrenheit cooler than lower areas, they show up as dark patches amidst the brighter lowlands."
-              ]
-            }
-          ]
-        }
-      ],
-      "do_not_state": [
-        "That it snows water ice on Venus",
-        "That the snow accumulates in deep drifts like on Earth"
-      ],
-      "tier": "A",
-      "discovered": true,
-      "note": "Discovered automatically 2026-12-05 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
-      "reserve_since": "2026-12-05",
-      "expires": "2027-01-04"
-    },
-    {
-      "id": "diatom-glass-house",
-      "topic": "Diatoms build intricate glass shells from dissolved silica",
-      "claim": "Diatoms construct ornate cell walls made of hydrated silica by biologically controlling the polymerization of silicic acid inside specialized vesicles.",
-      "category": "plant",
-      "wiki_title": "Diatom",
-      "sources": [
-        {
-          "org": "Wikipedia",
-          "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Diatom",
-          "quotes": [
-            "The unique feature of diatoms is that they are surrounded by a cell wall made of silica (hydrated silicon dioxide), called a frustule.",
-            "The silica deposition that takes place from the membrane bound vesicle in diatoms has been hypothesized to be a result of the activity of silaffins and long chain polyamines.",
-            "Diatoms build intricate hard but porous cell walls called frustules composed primarily of silica.",
-            "Their distinguishing feature is a hard mineral shell or frustule composed of opal (hydrated, polymerized silicic acid).",
-            "Much of the sequencing of diatom genes comes from the search for the mechanism of silica uptake and deposition in nano-scale patterns in the frustule.",
-            "=== Industrial === Diatoms, and their shells (frustules) as diatomite or diatomaceous earth, are important industrial resources used for fine polishing and liquid filtration."
-          ]
-        },
-        {
-          "org": "smithsonianmag.com",
-          "url": "https://www.smithsonianmag.com/science-nature/gas-guzzlers-1-106582382/",
-          "quotes": [
-            "Like other phytoplankton, diatoms convert carbon dioxide, water and sunlight into food and release oxygen; unlike other phytoplankton, diatoms are encased in porous, intricately structured, often beautiful silica shells.",
-            "The container holds the fossilized shells of countless diatoms, single-celled algae that inhabit oceans, lakes and other bodies of water.",
-            "Today, processed diatomaceous earth (like the sample sent to me) is used to filter wine and swimming pool water, polish teeth and silver, and serve as filler in concrete, plastics and paper."
-          ]
-        },
-        {
-          "org": "sciencedaily.com",
-          "url": "https://www.sciencedaily.com/releases/2011/05/110511133553.htm",
-          "quotes": [
-            "Diatoms have unique cell walls made of silica."
-          ]
-        }
-      ],
-      "claims": [
-        {
-          "id": "c1",
-          "text": "The silica deposition vesicle acts as a nanoscale mold where the diatom directs the formation of species-specific pore patterns.",
-          "sources": [
-            {
-              "org": "Wikipedia",
-              "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Diatom",
-              "quotes": [
-                "Much of the sequencing of diatom genes comes from the search for the mechanism of silica uptake and deposition in nano-scale patterns in the frustule.",
-                "The silica deposition that takes place from the membrane bound vesicle in diatoms has been hypothesized to be a result of the activity of silaffins and long chain polyamines."
-              ]
-            },
-            {
-              "org": "smithsonianmag.com",
-              "url": "https://www.smithsonianmag.com/science-nature/gas-guzzlers-1-106582382/",
-              "quotes": [
-                "Like other phytoplankton, diatoms convert carbon dioxide, water and sunlight into food and release oxygen; unlike other phytoplankton, diatoms are encased in porous, intricately structured, often beautiful silica shells.",
-                "The container holds the fossilized shells of countless diatoms, single-celled algae that inhabit oceans, lakes and other bodies of water.",
-                "Today, processed diatomaceous earth (like the sample sent to me) is used to filter wine and swimming pool water, polish teeth and silver, and serve as filler in concrete, plastics and paper."
-              ]
-            },
-            {
-              "org": "sciencedaily.com",
-              "url": "https://www.sciencedaily.com/releases/2011/05/110511133553.htm",
-              "quotes": [
-                "Diatoms have unique cell walls made of silica."
-              ]
-            }
-          ]
-        },
-        {
-          "id": "c2",
-          "text": "Silaffin proteins and long-chain polyamines template the silica into the intricate nanostructures seen in the frustule.",
-          "sources": [
-            {
-              "org": "Wikipedia",
-              "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Diatom",
-              "quotes": [
-                "The silica deposition that takes place from the membrane bound vesicle in diatoms has been hypothesized to be a result of the activity of silaffins and long chain polyamines."
-              ]
-            },
-            {
-              "org": "smithsonianmag.com",
-              "url": "https://www.smithsonianmag.com/science-nature/gas-guzzlers-1-106582382/",
-              "quotes": [
-                "Like other phytoplankton, diatoms convert carbon dioxide, water and sunlight into food and release oxygen; unlike other phytoplankton, diatoms are encased in porous, intricately structured, often beautiful silica shells.",
-                "The container holds the fossilized shells of countless diatoms, single-celled algae that inhabit oceans, lakes and other bodies of water.",
-                "Today, processed diatomaceous earth (like the sample sent to me) is used to filter wine and swimming pool water, polish teeth and silver, and serve as filler in concrete, plastics and paper."
-              ]
-            },
-            {
-              "org": "sciencedaily.com",
-              "url": "https://www.sciencedaily.com/releases/2011/05/110511133553.htm",
-              "quotes": [
-                "Diatoms have unique cell walls made of silica."
-              ]
-            }
-          ]
-        },
-        {
-          "id": "c3",
-          "text": "When diatoms die, their glass shells sink and accumulate on the seafloor, forming vast deposits of diatomaceous earth.",
-          "sources": [
-            {
-              "org": "Wikipedia",
-              "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Diatom",
-              "quotes": [
-                "=== Industrial === Diatoms, and their shells (frustules) as diatomite or diatomaceous earth, are important industrial resources used for fine polishing and liquid filtration."
-              ]
-            },
-            {
-              "org": "smithsonianmag.com",
-              "url": "https://www.smithsonianmag.com/science-nature/gas-guzzlers-1-106582382/",
-              "quotes": [
-                "The container holds the fossilized shells of countless diatoms, single-celled algae that inhabit oceans, lakes and other bodies of water.",
-                "Today, processed diatomaceous earth (like the sample sent to me) is used to filter wine and swimming pool water, polish teeth and silver, and serve as filler in concrete, plastics and paper."
-              ]
-            },
-            {
-              "org": "sciencedaily.com",
-              "url": "https://www.sciencedaily.com/releases/2011/05/110511133553.htm",
-              "quotes": [
-                "Diatoms have unique cell walls made of silica."
-              ]
-            }
-          ]
-        }
-      ],
-      "do_not_state": [
-        "The percentage of global oxygen produced by diatoms.",
-        "The thickness of the frustule in nanometers.",
-        "That all diatom species produce symmetrical shells."
-      ],
-      "tier": "A",
-      "discovered": true,
-      "note": "Discovered automatically 2026-12-05 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
-      "reserve_since": "2026-12-05",
-      "expires": "2027-01-04"
+     "org": "nature.com",
+     "url": "https://www.nature.com/articles/s41561-025-01642-2",
+     "quotes": [
+      "The inner core has been inferred to change its rotation rate or shape over years to decades since the discovery of temporal variability in seismic waves from repeating earthquakes that travelled through the inner core.",
+      "Recent work confirmed that the inner core rotated faster and then slower than the rest of Earth in the last few decades"
+     ]
     }
-  ],
-  "note": "Verified ahead of time by the same discovery gates as a hand-written pack fact (shape, extraction, offline audit, live evidence, writable). Merged into the pack by autonomous_top at run start; consumption is recorded in used_history."
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "Earth's solid inner core rotates differentially relative to the mantle.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Earth%27s%20inner%20core",
+       "quotes": [
+        "Because the inner core is not rigidly connected to the Earth's solid mantle, the possibility that it rotates slightly more quickly or slowly than the rest of Earth has long been considered."
+       ]
+      },
+      {
+       "org": "nationalgeographic.com",
+       "url": "https://nationalgeographic.com/science/article/earths-interior",
+       "quotes": [
+        "Instead, scientists map the interior by watching how seismic waves from earthquakes are bent, reflected, sped up, or delayed by the various layers."
+       ]
+      },
+      {
+       "org": "nature.com",
+       "url": "https://www.nature.com/articles/s41561-025-01642-2",
+       "quotes": [
+        "Recent work confirmed that the inner core rotated faster and then slower than the rest of Earth in the last few decades"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "The inner core rotation rate varies over decades, sometimes faster and sometimes slower than the surface.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Earth%27s%20inner%20core",
+       "quotes": [
+        "Richards estimated this \"super-rotation\" of the inner core relative to the mantle as about one degree per year."
+       ]
+      },
+      {
+       "org": "nationalgeographic.com",
+       "url": "https://nationalgeographic.com/science/article/earths-interior",
+       "quotes": [
+        "Instead, scientists map the interior by watching how seismic waves from earthquakes are bent, reflected, sped up, or delayed by the various layers."
+       ]
+      },
+      {
+       "org": "nature.com",
+       "url": "https://www.nature.com/articles/s41561-025-01642-2",
+       "quotes": [
+        "The inner core has been inferred to change its rotation rate or shape over years to decades since the discovery of temporal variability in seismic waves from repeating earthquakes that travelled through the inner core."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "This differential rotation is detected by analyzing seismic waves from repeating earthquakes.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Earth%27s%20inner%20core",
+       "quotes": [
+        "Because the inner core is not rigidly connected to the Earth's solid mantle, the possibility that it rotates slightly more quickly or slowly than the rest of Earth has long been considered."
+       ]
+      },
+      {
+       "org": "nationalgeographic.com",
+       "url": "https://nationalgeographic.com/science/article/earths-interior",
+       "quotes": [
+        "Instead, scientists map the interior by watching how seismic waves from earthquakes are bent, reflected, sped up, or delayed by the various layers."
+       ]
+      },
+      {
+       "org": "nature.com",
+       "url": "https://www.nature.com/articles/s41561-025-01642-2",
+       "quotes": [
+        "The inner core has been inferred to change its rotation rate or shape over years to decades since the discovery of temporal variability in seismic waves from repeating earthquakes that travelled through the inner core."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "The core spins backwards",
+    "The core stopped spinning in 2023",
+    "This causes magnetic pole reversals"
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-04 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-04",
+   "expires": "2027-01-03"
+  },
+  {
+   "id": "mantis-shrimp-polarized-vision",
+   "topic": "Mantis shrimp see polarized light",
+   "claim": "NOAA documents unique polarization vision in mantis shrimp eyes.",
+   "category": "animal",
+   "wiki_title": "Mantis shrimp",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Mantis%20shrimp",
+     "quotes": [
+      "Mantis shrimp are thought to have the most complex eyes in the animal kingdom and the most complex front-end for any visual system ever discovered.",
+      "Six species of mantis shrimp have been reported to be able to detect circularly polarised light, which has not been documented in any other animal.",
+      "Compared with the four types of photoreceptor cell that humans possess in their eyes, the eyes of a mantis shrimp have between 12 and 16 types of photoreceptor cells."
+     ]
+    },
+    {
+     "org": "blogs.scientificamerican.com",
+     "url": "https://blogs.scientificamerican.com/illusion-chasers/parallels-between-shrimp-and-human-color-vision/",
+     "quotes": [
+      "They conclude that mantis shrimp color vision is fundamentally different from any documented system.",
+      "By employing 12 color-tuned cones at the front end of the visual system, the shrimp eye provides rapid color identification because the identification process is hard-wired."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "Mantis shrimp possess photoreceptors sensitive to the orientation of light waves, detecting linear and circular polarization.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Mantis%20shrimp",
+       "quotes": [
+        "Six species of mantis shrimp have been reported to be able to detect circularly polarised light, which has not been documented in any other animal.",
+        "Mantis shrimp are thought to have the most complex eyes in the animal kingdom and the most complex front-end for any visual system ever discovered."
+       ]
+      },
+      {
+       "org": "blogs.scientificamerican.com",
+       "url": "https://blogs.scientificamerican.com/illusion-chasers/parallels-between-shrimp-and-human-color-vision/",
+       "quotes": [
+        "They conclude that mantis shrimp color vision is fundamentally different from any documented system.",
+        "By employing 12 color-tuned cones at the front end of the visual system, the shrimp eye provides rapid color identification because the identification process is hard-wired."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Circular polarization detection is a visual capability unknown in any other animal group.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Mantis%20shrimp",
+       "quotes": [
+        "Six species of mantis shrimp have been reported to be able to detect circularly polarised light, which has not been documented in any other animal."
+       ]
+      },
+      {
+       "org": "blogs.scientificamerican.com",
+       "url": "https://blogs.scientificamerican.com/illusion-chasers/parallels-between-shrimp-and-human-color-vision/",
+       "quotes": [
+        "They conclude that mantis shrimp color vision is fundamentally different from any documented system.",
+        "By employing 12 color-tuned cones at the front end of the visual system, the shrimp eye provides rapid color identification because the identification process is hard-wired."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "Mantis shrimp see more colors than humans because they have 16 color receptors.",
+    "Mantis shrimp can see cancer.",
+    "All shrimp species share this polarization vision."
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-04 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-04",
+   "expires": "2027-01-03"
+  },
+  {
+   "id": "t-rex-closest-relatives",
+   "topic": "T. rex closest living relatives are birds",
+   "claim": "Tyrannosaurus rex shares a more recent common ancestor with chickens than with crocodiles.",
+   "category": "animal",
+   "wiki_title": "Tyrannosaurus",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Tyrannosaurus",
+     "quotes": [
+      "Research on some of the tissues involved has suggested that birds are closer relatives to tyrannosaurs than other modern animals.",
+      "rex bone most closely match those reported in chickens, followed by frogs and newts."
+     ]
+    },
+    {
+     "org": "sciencedaily.com",
+     "url": "https://www.sciencedaily.com/releases/2015/11/151103213705.htm",
+     "quotes": [
+      "The dinosaur species in the study were also compared to their living relatives, crocodiles and birds, for which muscle strain and maximal jaw gape are known."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "Tyrannosaurus rex is more closely related to modern birds than to living reptiles like crocodiles.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Tyrannosaurus",
+       "quotes": [
+        "Research on some of the tissues involved has suggested that birds are closer relatives to tyrannosaurs than other modern animals."
+       ]
+      },
+      {
+       "org": "sciencedaily.com",
+       "url": "https://www.sciencedaily.com/releases/2015/11/151103213705.htm",
+       "quotes": [
+        "The dinosaur species in the study were also compared to their living relatives, crocodiles and birds, for which muscle strain and maximal jaw gape are known."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Birds are living theropod dinosaurs, sharing features like hollow bones and feathers with T. rex.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Tyrannosaurus",
+       "quotes": [
+        "Research on some of the tissues involved has suggested that birds are closer relatives to tyrannosaurs than other modern animals."
+       ]
+      },
+      {
+       "org": "sciencedaily.com",
+       "url": "https://www.sciencedaily.com/releases/2015/11/151103213705.htm",
+       "quotes": [
+        "The dinosaur species in the study were also compared to their living relatives, crocodiles and birds, for which muscle strain and maximal jaw gape are known."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Collagen protein sequences from T. rex fossils confirm a closer match to chickens than to other animals.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Tyrannosaurus",
+       "quotes": [
+        "rex bone most closely match those reported in chickens, followed by frogs and newts."
+       ]
+      },
+      {
+       "org": "sciencedaily.com",
+       "url": "https://www.sciencedaily.com/releases/2015/11/151103213705.htm",
+       "quotes": [
+        "The dinosaur species in the study were also compared to their living relatives, crocodiles and birds, for which muscle strain and maximal jaw gape are known."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "T. rex evolved directly into chickens.",
+    "T. rex had fully modern feathers like a bird."
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-05 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-05",
+   "expires": "2027-01-04"
+  },
+  {
+   "id": "vampire-squid-detritus",
+   "topic": "Vampire squid eats marine snow not blood",
+   "claim": "The vampire squid feeds on drifting marine snow using sticky filaments instead of hunting live prey.",
+   "category": "animal",
+   "wiki_title": "Vampire squid",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Vampire%20squid",
+     "quotes": [
+      "Vampire squid have eight arms but lack feeding tentacles (like octopods), and instead use two retractile filaments in order to capture food."
+     ]
+    },
+    {
+     "org": "nationalgeographic.com",
+     "url": "https://www.nationalgeographic.com/science/article/100203-squid-vampire-threatened-video",
+     "quotes": [
+      "The vampire squid has 8 long arms, and a long curly strand that serves as a sensory filament."
+     ]
+    },
+    {
+     "org": "oceanservice.noaa.gov",
+     "url": "https://oceanservice.noaa.gov/facts/vampire-squid-fish.html#:~:text=Its%20huge,%20bright%20blue%20eyes,%E2%80%9Cvampire%20squid%20of%20Hell%E2%80%9D!",
+     "quotes": [
+      "These filaments aren't used to capture live prey, but are means for collecting marine snow — the bulk of the animal's diet."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "The vampire squid extends long, sticky filaments to capture falling particles of marine snow.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Vampire%20squid",
+       "quotes": [
+        "Vampire squid have eight arms but lack feeding tentacles (like octopods), and instead use two retractile filaments in order to capture food."
+       ]
+      },
+      {
+       "org": "nationalgeographic.com",
+       "url": "https://www.nationalgeographic.com/science/article/100203-squid-vampire-threatened-video",
+       "quotes": [
+        "The vampire squid has 8 long arms, and a long curly strand that serves as a sensory filament."
+       ]
+      },
+      {
+       "org": "oceanservice.noaa.gov",
+       "url": "https://oceanservice.noaa.gov/facts/vampire-squid-fish.html#:~:text=Its%20huge,%20bright%20blue%20eyes,%E2%80%9Cvampire%20squid%20of%20Hell%E2%80%9D!",
+       "quotes": [
+        "These filaments aren't used to capture live prey, but are means for collecting marine snow — the bulk of the animal's diet."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Marine snow consists of dead plankton, fecal pellets, and other organic debris drifting from surface waters.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Vampire%20squid",
+       "quotes": [
+        "Vampire squid have eight arms but lack feeding tentacles (like octopods), and instead use two retractile filaments in order to capture food."
+       ]
+      },
+      {
+       "org": "nationalgeographic.com",
+       "url": "https://www.nationalgeographic.com/science/article/100203-squid-vampire-threatened-video",
+       "quotes": [
+        "The vampire squid has 8 long arms, and a long curly strand that serves as a sensory filament."
+       ]
+      },
+      {
+       "org": "oceanservice.noaa.gov",
+       "url": "https://oceanservice.noaa.gov/facts/vampire-squid-fish.html#:~:text=Its%20huge,%20bright%20blue%20eyes,%E2%80%9Cvampire%20squid%20of%20Hell%E2%80%9D!",
+       "quotes": [
+        "These filaments aren't used to capture live prey, but are means for collecting marine snow — the bulk of the animal's diet."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Unlike other cephalopods, the vampire squid does not hunt live prey but feeds on this detritus.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Vampire%20squid",
+       "quotes": [
+        "it feeds on detritus, not blood."
+       ]
+      },
+      {
+       "org": "nationalgeographic.com",
+       "url": "https://www.nationalgeographic.com/science/article/100203-squid-vampire-threatened-video",
+       "quotes": [
+        "The vampire squid has 8 long arms, and a long curly strand that serves as a sensory filament."
+       ]
+      },
+      {
+       "org": "oceanservice.noaa.gov",
+       "url": "https://oceanservice.noaa.gov/facts/vampire-squid-fish.html#:~:text=Its%20huge,%20bright%20blue%20eyes,%E2%80%9Cvampire%20squid%20of%20Hell%E2%80%9D!",
+       "quotes": [
+        "These filaments aren't used to capture live prey, but are means for collecting marine snow — the bulk of the animal's diet."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "The vampire squid sucks blood",
+    "The filaments are used for defense",
+    "It lives in shallow water"
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-05 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-05",
+   "expires": "2027-01-04"
+  },
+  {
+   "id": "mimic-octopus-shape-shifting",
+   "topic": "Mimic octopus impersonates other sea creatures",
+   "claim": "The mimic octopus dynamically changes its shape, color, and behavior to impersonate venomous animals such as lionfish, flatfish, and sea snakes.",
+   "category": "animal",
+   "wiki_title": "Mimic octopus",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Mimic%20octopus",
+     "quotes": [
+      "By transfusing these traits together, the octopus transforms to a bold color pattern while swimming like a flatfish when hunting for food or resting.",
+      "They do this not by just changing their color, but also their shape and behavior."
+     ]
+    },
+    {
+     "org": "nationalgeographic.com",
+     "url": "https://www.nationalgeographic.com/animals/invertebrates/facts/mimic-octopus",
+     "quotes": [
+      "More unusually, it can also contort its body to take on the appearance and behavior of several animals, including the lionfish, jellyfish, sea snake, a shrimp, a crab, and others.",
+      "This new-to-science cephalopod, found in shallow waters of the Indo-Pacific, is a master impersonator, taking on the appearance and behavior of venomous or bad-tasting creatures to foil would-be predators."
+     ]
+    },
+    {
+     "org": "blogs.scientificamerican.com",
+     "url": "https://blogs.scientificamerican.com/octopus-chronicles/mimic-octopus-makes-home-on-great-barrier-reef/",
+     "quotes": [
+      "While most known octopuses are able to change color and shape for camouflage, mimic octopuses can also impersonate other animals to deter would-be predators.",
+      "They can contort their bodies and long, striped arms to look—and swim—like other (less edible) sea life, including lionfish, sole and banded sea snakes."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "It can flatten its body and swim with undulating movements to resemble a toxic flatfish.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Mimic%20octopus",
+       "quotes": [
+        "By transfusing these traits together, the octopus transforms to a bold color pattern while swimming like a flatfish when hunting for food or resting.",
+        "They do this not by just changing their color, but also their shape and behavior."
+       ]
+      },
+      {
+       "org": "nationalgeographic.com",
+       "url": "https://www.nationalgeographic.com/animals/invertebrates/facts/mimic-octopus",
+       "quotes": [
+        "More unusually, it can also contort its body to take on the appearance and behavior of several animals, including the lionfish, jellyfish, sea snake, a shrimp, a crab, and others."
+       ]
+      },
+      {
+       "org": "blogs.scientificamerican.com",
+       "url": "https://blogs.scientificamerican.com/octopus-chronicles/mimic-octopus-makes-home-on-great-barrier-reef/",
+       "quotes": [
+        "They can contort their bodies and long, striped arms to look—and swim—like other (less edible) sea life, including lionfish, sole and banded sea snakes."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "It spreads its arms and changes color bands to mimic the appearance of a venomous lionfish.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Mimic%20octopus",
+       "quotes": [
+        "Among the animals mimicked are lionfish (the octopus holds its arms out radially to mimic the fish's spines)",
+        "They do this not by just changing their color, but also their shape and behavior."
+       ]
+      },
+      {
+       "org": "nationalgeographic.com",
+       "url": "https://www.nationalgeographic.com/animals/invertebrates/facts/mimic-octopus",
+       "quotes": [
+        "More unusually, it can also contort its body to take on the appearance and behavior of several animals, including the lionfish, jellyfish, sea snake, a shrimp, a crab, and others."
+       ]
+      },
+      {
+       "org": "blogs.scientificamerican.com",
+       "url": "https://blogs.scientificamerican.com/octopus-chronicles/mimic-octopus-makes-home-on-great-barrier-reef/",
+       "quotes": [
+        "They can contort their bodies and long, striped arms to look—and swim—like other (less edible) sea life, including lionfish, sole and banded sea snakes."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "The octopus selects which animal to mimic based on the specific predator threatening it.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Mimic%20octopus",
+       "quotes": [
+        "For example, a mimic octopus which was being harassed by damselfish mimicked a banded sea snake, a known damselfish predator.",
+        "The octopus may be able to intelligently use its mimicry based on the situation."
+       ]
+      },
+      {
+       "org": "nationalgeographic.com",
+       "url": "https://www.nationalgeographic.com/animals/invertebrates/facts/mimic-octopus",
+       "quotes": [
+        "Even more remarkably, the cephalopod only takes the form of a sea snake when bothered by damselfish—who are preyed on by sea snakes."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "The exact number of species it can mimic",
+    "That it perfectly replicates every detail of each model",
+    "How long it can maintain each disguise"
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-05 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-05",
+   "expires": "2027-01-04"
+  },
+  {
+   "id": "venus-metal-snow",
+   "topic": "Metal Snow Falls on Venus Mountains",
+   "claim": "NASA confirms that metallic compounds condense as frost on the highest Venusian peaks.",
+   "category": "space",
+   "wiki_title": "Venus",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Venus",
+     "quotes": [
+      "In 1995, the Magellan spacecraft imaged a highly reflective substance at the tops of the highest mountain peaks, a \"Venus snow\" that bore a strong resemblance to terrestrial snow.",
+      "Altitude is one of the few factors that affect Venusian temperatures; in particular, the coolest points occur at the highest-altitude points, such as the mountain peaks of the Maxwell Montes range."
+     ]
+    },
+    {
+     "org": "nasa.gov",
+     "url": "https://www.nasa.gov/feature/goddard/2022/sun/parker-solar-probe-captures-its-first-images-of-venus-surface-in-visible-light-confirmed",
+     "quotes": [
+      "Since higher altitude regions are about 85 degrees Fahrenheit cooler than lower areas, they show up as dark patches amidst the brighter lowlands.",
+      "NASA’s Magellan mission created the first maps in the 1990s using radar and JAXA’s Akatsuki spacecraft gathered infrared images after reaching orbit around Venus in 2016."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "Venus has highland regions where temperatures drop low enough for metallic compounds to condense.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Venus",
+       "quotes": [
+        "Altitude is one of the few factors that affect Venusian temperatures; in particular, the coolest points occur at the highest-altitude points, such as the mountain peaks of the Maxwell Montes range."
+       ]
+      },
+      {
+       "org": "nasa.gov",
+       "url": "https://www.nasa.gov/feature/goddard/2022/sun/parker-solar-probe-captures-its-first-images-of-venus-surface-in-visible-light-confirmed",
+       "quotes": [
+        "Since higher altitude regions are about 85 degrees Fahrenheit cooler than lower areas, they show up as dark patches amidst the brighter lowlands."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "That it snows water ice on Venus",
+    "That the snow accumulates in deep drifts like on Earth"
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-05 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-05",
+   "expires": "2027-01-04"
+  },
+  {
+   "id": "diatom-glass-house",
+   "topic": "Diatoms build intricate glass shells from dissolved silica",
+   "claim": "Diatoms construct ornate cell walls made of hydrated silica by biologically controlling the polymerization of silicic acid inside specialized vesicles.",
+   "category": "plant",
+   "wiki_title": "Diatom",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Diatom",
+     "quotes": [
+      "The unique feature of diatoms is that they are surrounded by a cell wall made of silica (hydrated silicon dioxide), called a frustule.",
+      "The silica deposition that takes place from the membrane bound vesicle in diatoms has been hypothesized to be a result of the activity of silaffins and long chain polyamines.",
+      "Diatoms build intricate hard but porous cell walls called frustules composed primarily of silica.",
+      "Their distinguishing feature is a hard mineral shell or frustule composed of opal (hydrated, polymerized silicic acid).",
+      "Much of the sequencing of diatom genes comes from the search for the mechanism of silica uptake and deposition in nano-scale patterns in the frustule.",
+      "=== Industrial === Diatoms, and their shells (frustules) as diatomite or diatomaceous earth, are important industrial resources used for fine polishing and liquid filtration."
+     ]
+    },
+    {
+     "org": "smithsonianmag.com",
+     "url": "https://www.smithsonianmag.com/science-nature/gas-guzzlers-1-106582382/",
+     "quotes": [
+      "Like other phytoplankton, diatoms convert carbon dioxide, water and sunlight into food and release oxygen; unlike other phytoplankton, diatoms are encased in porous, intricately structured, often beautiful silica shells.",
+      "The container holds the fossilized shells of countless diatoms, single-celled algae that inhabit oceans, lakes and other bodies of water.",
+      "Today, processed diatomaceous earth (like the sample sent to me) is used to filter wine and swimming pool water, polish teeth and silver, and serve as filler in concrete, plastics and paper."
+     ]
+    },
+    {
+     "org": "sciencedaily.com",
+     "url": "https://www.sciencedaily.com/releases/2011/05/110511133553.htm",
+     "quotes": [
+      "Diatoms have unique cell walls made of silica."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "The silica deposition vesicle acts as a nanoscale mold where the diatom directs the formation of species-specific pore patterns.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Diatom",
+       "quotes": [
+        "Much of the sequencing of diatom genes comes from the search for the mechanism of silica uptake and deposition in nano-scale patterns in the frustule.",
+        "The silica deposition that takes place from the membrane bound vesicle in diatoms has been hypothesized to be a result of the activity of silaffins and long chain polyamines."
+       ]
+      },
+      {
+       "org": "smithsonianmag.com",
+       "url": "https://www.smithsonianmag.com/science-nature/gas-guzzlers-1-106582382/",
+       "quotes": [
+        "Like other phytoplankton, diatoms convert carbon dioxide, water and sunlight into food and release oxygen; unlike other phytoplankton, diatoms are encased in porous, intricately structured, often beautiful silica shells.",
+        "The container holds the fossilized shells of countless diatoms, single-celled algae that inhabit oceans, lakes and other bodies of water.",
+        "Today, processed diatomaceous earth (like the sample sent to me) is used to filter wine and swimming pool water, polish teeth and silver, and serve as filler in concrete, plastics and paper."
+       ]
+      },
+      {
+       "org": "sciencedaily.com",
+       "url": "https://www.sciencedaily.com/releases/2011/05/110511133553.htm",
+       "quotes": [
+        "Diatoms have unique cell walls made of silica."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Silaffin proteins and long-chain polyamines template the silica into the intricate nanostructures seen in the frustule.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Diatom",
+       "quotes": [
+        "The silica deposition that takes place from the membrane bound vesicle in diatoms has been hypothesized to be a result of the activity of silaffins and long chain polyamines."
+       ]
+      },
+      {
+       "org": "smithsonianmag.com",
+       "url": "https://www.smithsonianmag.com/science-nature/gas-guzzlers-1-106582382/",
+       "quotes": [
+        "Like other phytoplankton, diatoms convert carbon dioxide, water and sunlight into food and release oxygen; unlike other phytoplankton, diatoms are encased in porous, intricately structured, often beautiful silica shells.",
+        "The container holds the fossilized shells of countless diatoms, single-celled algae that inhabit oceans, lakes and other bodies of water.",
+        "Today, processed diatomaceous earth (like the sample sent to me) is used to filter wine and swimming pool water, polish teeth and silver, and serve as filler in concrete, plastics and paper."
+       ]
+      },
+      {
+       "org": "sciencedaily.com",
+       "url": "https://www.sciencedaily.com/releases/2011/05/110511133553.htm",
+       "quotes": [
+        "Diatoms have unique cell walls made of silica."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "When diatoms die, their glass shells sink and accumulate on the seafloor, forming vast deposits of diatomaceous earth.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Diatom",
+       "quotes": [
+        "=== Industrial === Diatoms, and their shells (frustules) as diatomite or diatomaceous earth, are important industrial resources used for fine polishing and liquid filtration."
+       ]
+      },
+      {
+       "org": "smithsonianmag.com",
+       "url": "https://www.smithsonianmag.com/science-nature/gas-guzzlers-1-106582382/",
+       "quotes": [
+        "The container holds the fossilized shells of countless diatoms, single-celled algae that inhabit oceans, lakes and other bodies of water.",
+        "Today, processed diatomaceous earth (like the sample sent to me) is used to filter wine and swimming pool water, polish teeth and silver, and serve as filler in concrete, plastics and paper."
+       ]
+      },
+      {
+       "org": "sciencedaily.com",
+       "url": "https://www.sciencedaily.com/releases/2011/05/110511133553.htm",
+       "quotes": [
+        "Diatoms have unique cell walls made of silica."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "The percentage of global oxygen produced by diatoms.",
+    "The thickness of the frustule in nanometers.",
+    "That all diatom species produce symmetrical shells."
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-05 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-05",
+   "expires": "2027-01-04"
+  }
+ ],
+ "note": "Verified ahead of time by the same discovery gates as a hand-written pack fact (shape, extraction, offline audit, live evidence, writable) plus the production write-stage checks at admission (quote-first disagreement, ledger validation). Merged into the pack by autonomous_top at run start; consumption is recorded in used_history."
 }

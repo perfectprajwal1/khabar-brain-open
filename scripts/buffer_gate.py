@@ -10,7 +10,9 @@ with automatic upload. Every safety stays. A reel is uploaded only if ALL hold:
   - the voice is verified: the reel artifact carries the top run's tts-route.json, and the voice
     came from the approved primary TTS route. If the voice fell back to the other route, the reel
     sounds different from the approved voice, so it never auto-posts; pk can approve that one reel
-    (voice_ok=yes, like share_now) after listening (pk 2026-12-05: "you changed voice")
+    after listening (pk 2026-12-05: "you changed voice"), either per dispatch (voice_ok=yes, like
+    share_now) or as repo state (assets/voice_ok.json lists the top run id), so the workflow chain
+    itself can publish a one-off approved reel (pk 2026-12-05: "It should be publish")
   - the caption carries the agreed AI disclosure line verbatim (per-story text and hashtags around
     it are fine: pk 2026-12-01 "Captions should be different, hashtag add"), the TikTok AI label
     is 'off', the only channel is TikTok
@@ -49,7 +51,7 @@ def posts_today(ledger, now):
 
 
 def decide(mode, cfg, ledger, now, source_run, source_conclusion, caption, ai_label, channels, video, have_key,
-           voice=None, voice_ok=False):
+           voice=None, voice_ok=False, voice_approved=False):
     """Returns (allowed, reasons). reasons lists every unmet condition."""
     why = []
     if mode != 'auto':
@@ -93,6 +95,8 @@ def decide(mode, cfg, ledger, now, source_run, source_conclusion, caption, ai_la
         why.append('BUFFER_API_KEY secret is not set on this repo')
     if voice_ok:
         pass   # pk listened to THIS reel and approved its voice for THIS post (voice_ok=yes, one-off)
+    elif voice_approved:
+        pass   # pk's one-off approval recorded as repo state (assets/voice_ok.json lists THIS top run)
     elif voice is None:
         why.append('no voice-route record (tts-route.json) in the reel artifact; which engine made the voice is unverified')
     elif voice.get('fell_back') or voice.get('used') != voice.get('primary'):
@@ -122,10 +126,17 @@ def main():
             voice = json.load(open(vf))
         except Exception:
             voice = None   # fail closed: an unreadable route record is unverified provenance
+    voice_approved = False
+    try:
+        approved = {str(t) for t in json.load(open('assets/voice_ok.json')).get('top_runs', [])}
+        meta = json.load(open(a.get('JOIN_META_FILE', 'reel/join-meta.json')))
+        voice_approved = bool(approved) and str(meta.get('top_run', '')) in approved
+    except Exception:
+        voice_approved = False   # fail closed: no readable approval, no approval
     allowed, why = decide(a.get('MODE', 'preview'), cfg, ledger, datetime.datetime.now(datetime.timezone.utc),
                           a.get('SOURCE_RUN', ''), a.get('SOURCE_CONCLUSION', ''), caption,
                           a.get('AI_LABEL', cfg.get('ai_label')), a.get('CHANNELS', 'tiktok'), video, bool(a.get('HAVE_KEY')),
-                          voice=voice, voice_ok=a.get('VOICE_OK') == 'yes')
+                          voice=voice, voice_ok=a.get('VOICE_OK') == 'yes', voice_approved=voice_approved)
     lines = ['## Buffer upload %s' % ('ALLOWED' if allowed else 'NOT POSTED'),
              'source run: %s (conclusion: %s)' % (a.get('SOURCE_RUN', ''), a.get('SOURCE_CONCLUSION', '')),
              'video: %s' % json.dumps(video), 'caption: %s' % caption,

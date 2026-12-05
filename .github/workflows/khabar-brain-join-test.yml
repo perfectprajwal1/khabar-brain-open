@@ -59,14 +59,27 @@ jobs:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           python -m pip install --disable-pip-version-check kaggle==2.2.5 six
+          set +e
           python scripts/kaggle_lipsync.py assets/face/photo.jpg parts/voice.mp3 kaggle_out --collect --force
+          code=$?
+          set -e
+          echo "stale=$([ "$code" = "4" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          if [ "$code" != "0" ] && [ "$code" != "4" ]; then exit "$code"; fi
+      - name: Push ONE fresh session when the completed one was stale (older voice; the kernel is free)
+        id: kpush2
+        if: inputs.push == 'collect' && steps.kcollect.outputs.stale == 'true'
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          python -m pip install --disable-pip-version-check kaggle==2.2.5 six
+          python scripts/kaggle_lipsync.py assets/face/photo.jpg parts/voice.mp3 kaggle_out --max-wait-min 15
       - name: Kaggle session still pending (not an error, nothing lost)
-        if: (inputs.push == 'push' || inputs.push == 'collect') && !(steps.kpush.outputs.done == 'true' || steps.kcollect.outputs.done == 'true')
+        if: (inputs.push == 'push' || inputs.push == 'collect') && !(steps.kpush.outputs.done == 'true' || steps.kcollect.outputs.done == 'true' || steps.kpush2.outputs.done == 'true')
         run: |
           echo "::notice::Kaggle lipsync is not finished yet. The session is NOT cancelled. Run this workflow again with push=collect and source_run=${{ inputs.source_run }} (never push a second job)."
           echo "Kaggle pending. Re-run with push=collect, source_run=${{ inputs.source_run }}. No second GPU job." >> "$GITHUB_STEP_SUMMARY"
       - name: Join into 1080x1920
-        if: (inputs.push == 'push' || inputs.push == 'collect') && (steps.kpush.outputs.done == 'true' || steps.kcollect.outputs.done == 'true')
+        if: (inputs.push == 'push' || inputs.push == 'collect') && (steps.kpush.outputs.done == 'true' || steps.kcollect.outputs.done == 'true' || steps.kpush2.outputs.done == 'true')
         run: |
           python -m pip install --disable-pip-version-check pillow==12.3.0 faster-whisper==1.2.1 numpy==2.2.6 onnxruntime==1.23.2 av==17.1.0 tokenizers==0.23.3 ctranslate2==4.9.1
           sudo apt-get update && sudo apt-get install -y fonts-noto-color-emoji libraqm0
