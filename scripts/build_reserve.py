@@ -45,6 +45,37 @@ def _expired(f, today):
         return True
 
 
+def write_stage_errors(fact, fetch_pages=None):
+    """Production write-stage evidence checks, run at refill admission (main 2026-12-05):
+    the 4:15 AM chain dry-fired both banked facts - mantis-shrimp dropped by quote-first
+    (sources disagree) and earth-core rejected by the ledger's duplicate-claim check.
+    Both checks are deterministic, so the refill runs them BEFORE banking: quote-first's
+    disagreement drop, then whichever deterministic ledger builds (quote-first, else
+    claim-from-quote) through the same validate_ledger the write stage uses. When neither
+    deterministic path builds a ledger, the model evidence stage stays a write-time
+    decision and the fact banks as before. No gate loosened - the write stage's own
+    functions, run earlier. fetch_pages is injectable for offline tests."""
+    import discover_facts, quote_first
+    from two_step_script import validate_ledger
+    fetch_pages = fetch_pages or discover_facts.fetch_pages
+    pgs = fetch_pages(fact)
+    items = pgs.items() if isinstance(pgs, dict) else ((p.get('url'), p) for p in pgs)
+    pages = [{'url': u, 'status': (p or {}).get('status', ''), 'text': (p or {}).get('text', '')} for u, p in items]
+    ok = [pg for pg in pages if pg['status'] == 'ok' and pg['text']]
+    if len(ok) < 2:
+        return ['write-stage admission: fewer than 2 fetchable sources']
+    det, qfn = quote_first.build_ledger(fact, ok)
+    if det is None and qfn == 'disagree':
+        return ['quote-first: the two sources picked sentences disagree on numbers, dates or negation']
+    if det is not None:
+        return quote_first.validate_ledger(det, ok)
+    from claim_from_quote import build_ledger as cfq_build
+    det = cfq_build(fact, ok)
+    if det is None:
+        return []   # no deterministic ledger: the model evidence stage decides at write time
+    return validate_ledger(det, ok, paraphrase=True)   # discovered facts use controlled paraphrase (brain.py _PARA)
+
+
 def refill(outdir, target=30, rounds=5, maxn=6, discover=None, today=None):
     discover = discover or discover_facts.discover
     today = today or datetime.datetime.utcnow().date()
@@ -64,6 +95,7 @@ def refill(outdir, target=30, rounds=5, maxn=6, discover=None, today=None):
     known_topics = ([f.get('topic', '') for f in pack['facts']]
                     + [f.get('topic', '') for f in reserve['facts']] + blocked)
     added = []
+    write_checks = []
     for _ in range(rounds):
         if len(reserve['facts']) >= target:
             break
@@ -76,6 +108,10 @@ def refill(outdir, target=30, rounds=5, maxn=6, discover=None, today=None):
             if len(reserve['facts']) >= target:
                 break
             if fresh(f, known_ids, known_topics):
+                wse = write_stage_errors(f)
+                write_checks.append({'id': f.get('id'), 'ok': not wse, 'errors': wse[:3]})
+                if wse:
+                    continue   # would die at the write stage's own checks; do not bank it
                 f['reserve_since'] = today.strftime('%Y-%m-%d')
                 f['expires'] = (today + datetime.timedelta(days=30)).strftime('%Y-%m-%d')  # Tier C: evergreen bank entries expire (pk 2026-12-04)
                 reserve['facts'].append(f)
@@ -83,8 +119,17 @@ def refill(outdir, target=30, rounds=5, maxn=6, discover=None, today=None):
                 known_ids.add(f['id'])
                 known_topics.append(f.get('topic', ''))
     reserve['note'] = ('Verified ahead of time by the same discovery gates as a hand-written pack fact '
-                       '(shape, extraction, offline audit, live evidence, writable). Merged into the pack '
-                       'by autonomous_top at run start; consumption is recorded in used_history.')
+                       '(shape, extraction, offline audit, live evidence, writable) plus the production '
+                       'write-stage checks at admission (quote-first disagreement, ledger validation). '
+                       'Merged into the pack by autonomous_top at run start; consumption is recorded in used_history.')
+    try:
+        (Path(outdir) / 'reserve-write-checks.json').write_text(json.dumps(write_checks, indent=1))
+    except Exception:
+        pass
+    rejected = [c for c in write_checks if not c['ok']]
+    print('write-stage admission: %d passed, %d rejected (%s)'
+          % (len(write_checks) - len(rejected), len(rejected),
+             '; '.join('%s: %s' % (c['id'], c['errors'][0][:80]) for c in rejected[:5]) or '-'))
     RESERVE.write_text(json.dumps(reserve, indent=1, ensure_ascii=False))
     print('reserve: kept %d (dropped %d used/blocked), added %d -> %d total: %s'
           % (before - dropped, dropped, len(added), len(reserve['facts']), ', '.join(added) or '-'))

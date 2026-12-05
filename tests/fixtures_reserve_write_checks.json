@@ -1,0 +1,514 @@
+{
+ "mantis_fact": {
+  "id": "mantis-shrimp-polarized-vision",
+  "topic": "Mantis shrimp see polarized light",
+  "claim": "NOAA documents unique polarization vision in mantis shrimp eyes.",
+  "category": "animal",
+  "wiki_title": "Mantis shrimp",
+  "sources": [
+   {
+    "org": "Wikipedia",
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Mantis%20shrimp",
+    "quotes": [
+     "Mantis shrimp are thought to have the most complex eyes in the animal kingdom and the most complex front-end for any visual system ever discovered.",
+     "Six species of mantis shrimp have been reported to be able to detect circularly polarised light, which has not been documented in any other animal.",
+     "Compared with the four types of photoreceptor cell that humans possess in their eyes, the eyes of a mantis shrimp have between 12 and 16 types of photoreceptor cells."
+    ]
+   },
+   {
+    "org": "blogs.scientificamerican.com",
+    "url": "https://blogs.scientificamerican.com/illusion-chasers/parallels-between-shrimp-and-human-color-vision/",
+    "quotes": [
+     "They conclude that mantis shrimp color vision is fundamentally different from any documented system.",
+     "By employing 12 color-tuned cones at the front end of the visual system, the shrimp eye provides rapid color identification because the identification process is hard-wired."
+    ]
+   }
+  ],
+  "claims": [
+   {
+    "id": "c1",
+    "text": "Mantis shrimp possess photoreceptors sensitive to the orientation of light waves, detecting linear and circular polarization.",
+    "sources": [
+     {
+      "org": "Wikipedia",
+      "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Mantis%20shrimp",
+      "quotes": [
+       "Six species of mantis shrimp have been reported to be able to detect circularly polarised light, which has not been documented in any other animal.",
+       "Mantis shrimp are thought to have the most complex eyes in the animal kingdom and the most complex front-end for any visual system ever discovered."
+      ]
+     },
+     {
+      "org": "blogs.scientificamerican.com",
+      "url": "https://blogs.scientificamerican.com/illusion-chasers/parallels-between-shrimp-and-human-color-vision/",
+      "quotes": [
+       "They conclude that mantis shrimp color vision is fundamentally different from any documented system.",
+       "By employing 12 color-tuned cones at the front end of the visual system, the shrimp eye provides rapid color identification because the identification process is hard-wired."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "c3",
+    "text": "Circular polarization detection is a visual capability unknown in any other animal group.",
+    "sources": [
+     {
+      "org": "Wikipedia",
+      "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Mantis%20shrimp",
+      "quotes": [
+       "Six species of mantis shrimp have been reported to be able to detect circularly polarised light, which has not been documented in any other animal."
+      ]
+     },
+     {
+      "org": "blogs.scientificamerican.com",
+      "url": "https://blogs.scientificamerican.com/illusion-chasers/parallels-between-shrimp-and-human-color-vision/",
+      "quotes": [
+       "They conclude that mantis shrimp color vision is fundamentally different from any documented system.",
+       "By employing 12 color-tuned cones at the front end of the visual system, the shrimp eye provides rapid color identification because the identification process is hard-wired."
+      ]
+     }
+    ]
+   }
+  ],
+  "do_not_state": [
+   "Mantis shrimp see more colors than humans because they have 16 color receptors.",
+   "Mantis shrimp can see cancer.",
+   "All shrimp species share this polarization vision."
+  ],
+  "tier": "A",
+  "discovered": true,
+  "note": "Discovered automatically 2026-12-04 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+  "reserve_since": "2026-12-04",
+  "expires": "2027-01-03"
+ },
+ "mantis_pages": {
+  "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Mantis%20shrimp": [
+   "Mantis shrimp are carnivorous marine crustaceans of the order Stomatopoda (from Ancient Greek στόμα (stóma) 'mouth' and πούς (poús) 'foot').",
+   "Stomatopods branched off from other members of the class Malacostraca around 400 million years ago, with more than 520 extant species of mantis shrimp known.",
+   "All living species are in the suborder Unipeltata, which arose around 250 million years ago.",
+   "They are among the most important predators in many shallow, tropical and subtropical marine habitats.",
+   "Despite being common in their habitats, they are poorly understood, as many species spend most of their lives sheltering in burrows and holes.",
+   "== Description == Mantis shrimp typically grow to around 10 cm (3.",
+   "9 in) in length, while a few species such as the zebra mantis shrimp can reach up to 38 cm (15 in).",
+   "A mantis shrimp's carapace covers only the rear part of the head and the first four segments of the thorax.",
+   "Mantis shrimp widely range in colour, with some species mostly being shades of brown, while others have multiple contrasting, vivid colours.",
+   "=== Claws === The mantis shrimp's second pair of thoracic appendages is adapted for powerful close-range combat.",
+   "A considerable amount of damage can be inflicted after impact with these robust, hammer-like claws.",
+   "This club is further divided into three subregions: the impact region, the periodic region, and the striated region.",
+   "These raptorial appendages resemble those of mantises, hence the common name of these crustaceans.",
+   "This is the type found in most mantis shrimp.",
+   "Smashers possess a much more developed club and a more rudimentary spear (which is nevertheless quite sharp and still used in fights between their own kind); the club is used to bludgeon and smash their prey apart.",
+   "The inner aspect of the terminal portion of the appendage can also possess a sharp edge, used to cut prey while the mantis shrimp swims.",
+   "This is found in the families Gonodactylidae, Odontodactylidae, Protosquillidae, and Takuidae.",
+   "Spike smashers (hammers or primitive smashers): An unspecialized form, found only in the basal family Hemisquillidae.",
+   "The last segment lacks spines except at the tip, so it is not as effective at spearing but can also be used for smashing.",
+   "Hatchet: An unusual, highly derived appendage that only a few species have.",
+   "This body plan is largely unresearched.",
+   "Both types strike by rapidly unfolding and swinging their raptorial claws at the prey, and can inflict serious damage on victims significantly greater in size than themselves.",
+   "In Odontodactylus scyllarus, these two weapons are employed with blinding quickness, with an acceleration of 10,400 g (102,000 m/s2 or 335,000 ft/s2) and speeds of 23 m/s (83 km/h; 51 mph) from a standing start.",
+   "Because they strike so rapidly, they generate vapor-filled bubbles in the water between the appendage and the striking surface—known as cavitation bubbles.",
+   "Even if the initial strike misses the prey, the resulting shock wave can be enough to stun or kill.",
+   "The collapsing bubbles also produce light, which is termed sonoluminescence.",
+   "The species Gonodactylus smithii has the fastest strikes reported for any species of mantis shrimp species, with a speed of 30.",
+   "6 m/s (110 km/h; 68 mph) and an acceleration of 1.",
+   "scyllarus achieves an acceleration of 1×105 m/s2.",
+   "By comparison, a Beretta 92S with a 127 mm barrel, 9 mm caliber bullets and a muzzle speed of 335 m/s (1206 km/h; 749 mph) achieves an acceleration of 4.",
+   "Smashers use this ability to attack crabs, snails, rock oysters, and other molluscs, their blunt clubs enabling them to crack the shells of their prey into pieces.",
+   "Spearers, however, prefer the meat of softer animals, such as fish and cephalopods, which their barbed claws can more easily slice and snag.",
+   "The appendages are being studied as a microscale analogue for new macroscale material structures.",
+   "=== Eyes === The eyes of the mantis shrimp are mounted on mobile stalks and their eyes can move independently of each other.",
+   "The extreme mobility allows them to be rotated in all three dimensions, yet the position of their eyes has shown to have little effect on the perception of their surroundings.",
+   "Mantis shrimp are thought to have the most complex eyes in the animal kingdom and the most complex front-end for any visual system ever discovered.",
+   "Each compound eye is made up of tens of thousands of ommatidia, clusters of photoreceptor cells.",
+   "Each eye consists of two flattened hemispheres separated by parallel rows of specialised ommatidia, collectively called the midband.",
+   "The number of ommatidial rows in the midband ranges from two to six.",
+   "This divides the eye into three regions.",
+   "This configuration enables mantis shrimp to see objects that are near the mid-plane of an eye with three parts of the same eye (as can be seen in some photos showing three pseudopupils in one eye).",
+   "In other words, each eye possesses trinocular vision, and therefore depth perception, for objects near its mid-plane.",
+   "The upper and lower hemispheres are used primarily for recognition of form and motion, like the eyes of many other crustaceans.",
+   "Compared with the four types of photoreceptor cell that humans possess in their eyes, the eyes of a mantis shrimp have between 12 and 16 types of photoreceptor cells.",
+   "Furthermore, some of these stomatopods can tune the sensitivity of their long wavelength colour vision to adapt to their environment.",
+   "This phenomenon, called \"spectral tuning\", is species-specific.",
+   "did not observe spectral tuning in Neogonodactylus oerstedii, the species with the most monotonous natural photic environment.",
+   "wennerae, a species with much higher ecological/photic habitat diversity.",
+   "The diversity of spectral tuning in Stomatopoda is also hypothesised to be directly linked to mutations in the retinal binding pocket of the opsin.",
+   "The huge diversity seen in mantis shrimp photoreceptors likely comes from ancient gene duplication events.",
+   "One consequence of this duplication is the lack of correlation between opsin transcript number and physiologically expressed photoreceptors.",
+   "One species may have six different opsin genes, but only express one spectrally distinct photoreceptor.",
+   "Over the years, some mantis shrimp species have lost the ancestral phenotype, although some still maintain 16 distinct photoreceptors and four light filters.",
+   "Species that live in a variety of photic environments have high selective pressure for photoreceptor diversity, and maintain ancestral phenotypes better than species that live in murky waters or are primarily nocturnal.",
+   "Mantis shrimp can perceive wavelengths of light ranging from deep ultraviolet (300 nm) to far-red (720 nm) and polarised light.",
+   "In mantis shrimp in the superfamilies Gonodactyloidea, Lysiosquilloidea, and Hemisquilloidea, the midband is made up of six ommatidial rows.",
+   "Rows 1 to 4 process colours, while rows 5 and 6 detect circularly or linearly polarised light.",
+   "Twelve types of photoreceptor cells are in rows 1 to 4, four of which detect ultraviolet light.",
+   "Despite the impressive range of wavelengths that mantis shrimp have the ability to see, they do not have the ability to discriminate wavelengths less than 25 nm apart.",
+   "It is suggested that not discriminating between closely positioned wavelengths allows these organisms to make determinations of its surroundings with little processing delay.",
+   "Having little delay in evaluating surroundings is important for mantis shrimp, since they are territorial and frequently in combat.",
+   "However, some mantis shrimp have been found capable of distinguishing between high-saturation and low-saturation colors.",
+   "Their UV vision can detect five different frequency bands in the deep ultraviolet.",
+   "To do this, they use two photoreceptors in combination with four different colour filters.",
+   "They are currently believed to be insensitive to infrared light.",
+   "The three tiers in rows 2 and 3 are separated by colour filters (intrarhabdomal filters) that can be divided into four distinct classes, with two classes in each row.",
+   "Each consists of a tier, a colour filter of one class, another tier, a colour filter of another class, and then a last tier.",
+   "These colour filters allow the mantis shrimp to see with diverse colour vision.",
+   "Without the filters, the pigments themselves make up only a small segment of the visual spectrum, from about 490 to 550 nm.",
+   "Rows 5 and 6 are also segregated into different tiers, but have only one class of visual pigment, the ninth class, and are specialised for polarisation vision.",
+   "A tenth class of visual pigment is found in the upper and lower hemispheres of the eye.",
+   "By comparison, most humans have only four visual pigments, of which three are dedicated to seeing colour, and human lenses block ultraviolet light.",
+   "The visual information leaving the retina seems to be processed into numerous parallel data streams leading into the brain, greatly reducing the analytical requirements at higher levels.",
+   "The midband covers only about 5 to 10° of the visual field at any given instant, but like most crustaceans, mantis shrimps' eyes are mounted on stalks.",
+   "In mantis shrimp, the movement of the stalked eye is unusually free, and can be driven up to 70° in all possible axes of movement by eight eyecup muscles divided into six functional groups.",
+   "By using these muscles to scan the surroundings with the midband, they can add information about forms, shapes, and landscape, which cannot be detected by the upper and lower hemispheres of the eyes.",
+   "They can also track moving objects using large, rapid eye movements where the two eyes move independently.",
+   "==== Polarized light ==== Six species of mantis shrimp have been reported to be able to detect circularly polarised light, which has not been documented in any other animal.",
+   "They perform this feat by converting circularly polarized light into linearly polarized light via quarter-waveplates formed from stacks of microvilli.",
+   "It is thus believed to have optimal polarisation vision.",
+   "It is the only animal known to have dynamic polarisation vision.",
+   "This is achieved by rotational eye movements to maximise the polarisation contrast between the object in focus and its background.",
+   "Since each eye moves independently from the other, it creates two separate streams of visual information.",
+   "This mechanism could provide an evolutionary advantage; it only requires small changes to the cell in the eye and could easily lead to natural selection.",
+   "The eyes of mantis shrimp may enable them to recognise different types of coral, prey species (which are often transparent or semitransparent), or predators, such as barracuda, which have shimmering scales.",
+   "Alternatively, the manner in which they hunt (very rapid movements of the claws) may require very accurate ranging information, which would require accurate depth perception.",
+   "The capacity to see UV light may enable observation of otherwise hard-to-detect prey on coral reefs.",
+   "During mating rituals, mantis shrimp actively fluoresce, and the wavelength of this fluorescence matches the wavelengths detected by their eye pigments.",
+   "Females are fertile only during certain phases of the tidal cycle; the ability to perceive the phase of the moon may, therefore, help prevent wasted mating efforts.",
+   "It may also give these shrimps information about the size of the tide, which is important to species living in shallow water near the shore.",
+   "While the eyes themselves are complex and not yet fully understood, the principle of the system appears to be simple.",
+   "It has a similar set of sensitivities to the human visual system, but works in the opposite manner.",
+   "In the human brain, the inferior temporal cortex has a huge number of colour-specific neurons, which process visual impulses from the eyes to extract colour information.",
+   "Humans have fewer types of photoreceptors, but more colour-tuned neurons, while mantis shrimp appear to have fewer colour neurons and more classes of photoreceptors.",
+   "However, a study from 2022 failed to find unequivocal evidence for a solely \"barcode\"-like visual system as described above.",
+   "Stomatopods of the species Haptosquilla trispinosa were able to distinguish high and low-saturation colors from grey, contravening Thoen and colleagues.",
+   "It may be that some combination of color opponency and photoreceptor activation comparison/barcode analysis is present.",
+   "The shrimps use a form of reflector of polarised light not yet found elsewhere in nature or human technology.",
+   "It allows the manipulation of light across the structure rather than through its depth, the typical way polarisers work.",
+   "This allows the structure to be both small and microscopically thin, and still be able to produce big, bright, colourful polarised signals.",
+   "Many have developed complex social behaviours to defend their space from rivals.",
+   "Neogonodactylus oerstedii have been observed to perform a posture known as the meral spread, which seems to indicate fighting ability.",
+   "Mantis shrimp are typically solitary sea creatures that may aggressively defend their burrows, either rock formations or self-dug intricate burrows in the seabed.",
+   "They are rarely seen outside their homes except to feed and relocate.",
+   "They can learn and remember well, and are able to recognise neighbouring mantis shrimp with which they frequently interact.",
+   "They can recognise them by visual signs and even by individual smell.",
+   "Mantis shrimp can be diurnal, nocturnal, or crepuscular (active at twilight), depending on the species.",
+   "Unlike most crustaceans, they sometimes hunt, chase, and kill prey.",
+   "Although some live in temperate seas, most species live in tropical and subtropical waters in the Indian and Pacific Oceans, encompassing the seas between eastern Africa and Hawaii.",
+   "Mantis shrimp live in burrows where they spend the majority of their time.",
+   "The spearing species build their habitat in soft sediments and the smashing species make burrows in hard substrata, such as cavities in coral.",
+   "These two habitats are crucial for their ecology since they use burrows as sites for retreat and as locations for consuming their prey.",
+   "Burrows and coral cavities are also used as sites for mating and for keeping their eggs safe.",
+   "Stomatopod body size undergoes periodic growth which necessitates finding a new cavity or burrow that will fit the animal's new diameter.",
+   "Some spearing species can modify their pre-established habitat if the burrow is made of silt or mud, which can be expanded.",
+   "Stomatopods can have as many as 20 or 30 breeding episodes over their lifespan.",
+   "Depending on the species, the eggs are either laid and kept in a burrow, or are carried around under the female's tail until they hatch, as in a number of other crustaceans.",
+   "Also depending on the species, males and females may come together only to mate, or they may bond in monogamous, long-term relationships.",
+   "In the monogamous species, the mantis shrimp remain with the same partner up to 20 years.",
+   "They share the same burrow and may be able to coordinate their activities.",
+   "Both sexes often take care of the eggs (bi-parental care).",
+   "In Pullosquilla and some species in Nannosquilla, the female lays two clutches of eggs – one that the male tends and one that the female tends.",
+   "In other species, the female looks after the eggs while the male hunts for both of them.",
+   "After the eggs hatch, the offspring may spend up to three months as plankton.",
+   "The species lives in shallow, sandy areas.",
+   "decemspinosa is often stranded by its short rear legs, which are sufficient for movement when the body is supported by water, but not on dry land.",
+   "The mantis shrimp thus performs a forward flip in an attempt to roll towards the nearest tide pool.",
+   "has been observed to roll repeatedly for 2 m (6.",
+   "6 ft), but specimens typically travel less than 1 m (3.",
+   "== Systematics == === Evolutionary history === Although the Devonian Eopteridae have been suggested to be early stomatopods, their fragmentary known remains make the referral uncertain.",
+   "The oldest unambiguous stem-group mantis shrimp date to the Carboniferous (359–300 million years ago).",
+   "The oldest members of Unipeltata date to the Triassic.",
+   "Cladogram of fossil stomatopods after Smith et al.",
+   "Manning; the collection of stomatopods he amassed is the largest in the world, covering 90% of the known species whilst 10% are still unknown.",
+   "== Culinary uses == The mantis shrimp is eaten by a variety of cultures.",
+   "In Japanese cuisine, the mantis shrimp species Oratosquilla oratoria, called shako (蝦蛄), is eaten boiled as a sushi topping, and occasionally raw as sashimi.",
+   "Mantis shrimp are also abundant along Vietnam's coast, known in Vietnamese as bề bề, tôm tích or tôm tít.",
+   "In regions such as Nha Trang, they are called bàn chải, named for its resemblance to a scrub brush.",
+   "The shrimp can be steamed, boiled, grilled, or dried, used with pepper, salt and lime, fish sauce and tamarind, or fennel.",
+   "In Cantonese cuisine, the mantis shrimp is known as \"urinating shrimp\" (Chinese: 瀨尿蝦; pinyin: lài niào xiā; Jyutping: laai6 niu6 haa1) because of their tendency to shoot a jet of water when picked up.",
+   "After cooking, their flesh is closer to that of lobsters than that of shrimp, and like lobsters, their shells are quite hard and require some pressure to crack.",
+   "One common preparation is first deep-frying, then stir-frying with garlic and chili peppers.",
+   "They may also be boiled or steamed.",
+   "In the Mediterranean countries, the mantis shrimp Squilla mantis is a common seafood, especially on the Adriatic coasts (canocchia) and the Gulf of Cádiz (galera).",
+   "In the Philippines, the mantis shrimp is known as tatampal, hipong-dapa, pitik-pitik, pilantik, or alupihang-dagat, and is cooked and eaten like any other shrimp.",
+   "In Kiribati, mantis shrimp called te waro in Gilbertese are abundant and are eaten boiled.",
+   "In Hawaii, some mantis shrimp have grown unusually large in the contaminated water of the Grand Ala Wai Canal in Waikiki.",
+   "The dangers normally associated with consuming seafood caught in contaminated waters are present in these mantis shrimp.",
+   "== Aquaria == Some saltwater aquarists keep stomatopods in captivity.",
+   "The peacock mantis is especially colourful and desired in the trade.",
+   "While some aquarists value mantis shrimp, others consider them harmful pests, because they are voracious predators, eating other desirable inhabitants of the tank.",
+   "Additionally, some rock-burrowing species can do more damage to live rock than the fishkeeper would prefer.",
+   "The live rock with mantis shrimp burrows is considered useful by some in the marine aquarium trade and is often collected.",
+   "A piece of live rock not uncommonly conveys a live mantis shrimp into an aquarium.",
+   "Once inside the tank, it may feed on fish and other inhabitants, and is notoriously difficult to catch when established in a well-stocked tank.",
+   "While there are accounts of this shrimp breaking glass tanks, they are rare and are usually the result of the shrimp being kept in too small a tank.",
+   "While stomatopods do not eat coral, smashers can damage it if they try to make a home within it.",
+   "== See also == Alpheidae – Family of crustacean possessing asymmetrical snapping claws == References == == External links == Rayne, Elizabeth (February 22, 2025).",
+   "\"The seemingly indestructible fists of the mantis shrimp can take a punch\".",
+   "Retrieved 2025-02-23.",
+   "Archived from the original on September 30, 2011.",
+   "Retrieved October 21, 2006.",
+   "Caldwell Lab at the University of California, Berkeley Patek Lab at the University of Massachusetts, Amherst Myers, P.",
+   "\"The superior eyes of shrimp\".",
+   "Archived from the original on September 12, 2009.",
+   "Cressey, Daniel (May 14, 2008).",
+   "\"Shrimp's super sight\".",
+   "Archived from the original on September 22, 2020.",
+   "Retrieved May 13, 2020."
+  ],
+  "https://blogs.scientificamerican.com/illusion-chasers/parallels-between-shrimp-and-human-color-vision/": [
+   "Join Our Community of Science Lovers!",
+   "This article was published in Scientific American’s former blog network and reflects the views of the author, not necessarily those of Scientific American Mantis shrimp.",
+   "Photo credit: Roy Caldwell This is a guest post by vision scientists Qasim Zaidi, Graduate Center for Vision Research, State University of New York,and Bevil R.",
+   "Conway, of the Neuroscience Program, Wellesley College.",
+   "For correspondence, please email: qz@sunyopt.",
+   "edu What humans call light is the narrow band of wavelengths of the electromagnetic spectrum that we can see.",
+   "Newton showed how the colors we see in rainbows correspond directly to specific wavelengths of light.",
+   "Another great scientist, James Clerk Maxwell, showed that human color perception is the result of lights absorbed in three different cone photoreceptors in the retina, each sensitive to different wavelength bands.",
+   "Powerful neural circuits in the eye and brain enable us to perceive millions of different colors spanning the three-dimensional space created by comparing the activity in the three cone classes.",
+   "Consequently, we can distinguish more objects by their colors than most species of mammals that have two or fewer types of cones.",
+   "However, with just three types of cones, for every color we can see, there are millions of physically distinct stimuli that all appear the same color.",
+   "For example, yellow which is a single wavelength in the middle of the rainbow, can also be produced by combining red and green lights on a color TV.",
+   "On supporting science journalism If you're enjoying this article, consider supporting our award-winning journalism by subscribing.",
+   "By purchasing a subscription you are helping to ensure the future of impactful stories about the discoveries and ideas shaping our world today.",
+   "When it was discovered that mantis shrimp have 12 or more different colored cone types, the scientific imagination ran wild.",
+   "Could these shrimp see the two yellows as two different colors?",
+   "Might they have a 12-dimensional color space, and be capable of seeing colors we cannot even imagine?",
+   "To answer this question, Hanne H.",
+   "How, and Justin Marshall conducted behavioral experiments with mantis shrimp to see how good their color vision really is.",
+   "They report their findings in a recent article in the journal Science.",
+   "Simply put, mantis shrimp are shockingly poor at discriminating colors that humans see as distinct.",
+   "conclude that the cone types must work independently of each other to identify colors—rather than in conjunction, as they do in humans.",
+   "They conclude that mantis shrimp color vision is fundamentally different from any documented system.",
+   "Rhesus Macaque monkey.",
+   "In trichromatic macaque monkeys, whose color-vision system is virtually identical to that of humans, the physiology and anatomy of the brain circuits responsible for color perception have been very carefully examined.",
+   "This work has shown that the brain cells that are ultimately responsible for generating our experience of color are linked across several different brain regions.",
+   "In one region several steps downstream of the cones, called the inferior temporal cortex, the cells are remarkably color specific.",
+   "Some cells respond only to red, others to reddish blue, others to bluish red, or blue, or turquoise and so on.",
+   "The specificity of the color preferences of these cells is strikingly similar to the color specificity of the different cone types in the shrimp.",
+   "This analysis suggests that monkeys and humans ultimately use the same color identification strategy as mantis shrimp.",
+   "So why does the shrimp employ its peculiar color-processing strategy?",
+   "The answer may be the combination of high speed and a small brain.",
+   "By employing 12 color-tuned cones at the front end of the visual system, the shrimp eye provides rapid color identification because the identification process is hard-wired.",
+   "The primate eye is fundamentally different from the shrimp, like a digital camera it possesses a single focusing apparatus for a dense array of photoreceptors.",
+   "More classes of photoreceptors would better sample natural spectra, but would seriously compromise spatial resolution.",
+   "Subscribe to Support Independent Journalism Great science journalism requires human expertise, time, effort and creativity.",
+   "That’s why I and the journalists here at Scientific American hope you’ll join our community.",
+   "When you subscribe, you are supporting staff and freelance journalists who are passionate about telling science stories that are true, important and compelling.",
+   "Our editors and reporters are often experts in their fields, which means they understand the nuances of big discoveries and can untangle the breakthroughs from the hype.",
+   "With a subscription, you are also supporting rigorous fact-checking to ensure the words we publish are precise and accurate.",
+   "And you’re supporting original illustrations, graphics and photos that bring you closer to an advanced laboratory, an ice sheet in Antarctica or a space mission in orbit.",
+   "You’re helping us craft other types of high-quality journalism as well: Our newsletters are carefully written, edited and curated by staffers you have or will come to know and love.",
+   "Our Science Quickly podcast is based on original reporting, collaboration with editors and scientists and exacting production.",
+   "Subscriptions keep this engine running so we can continue to deliver thoughtful, rigorous and independent science journalism to you.",
+   "In an era of viral misinformation, this work is crucial."
+  ]
+ },
+ "earth_fact": {
+  "id": "earth-core-rotation",
+  "topic": "Earth inner core rotates independently",
+  "claim": "Earth's solid inner core can rotate at a different speed than the rest of the planet, sometimes speeding up and sometimes slowing down relative to the mantle.",
+  "category": "earth",
+  "wiki_title": "Earth's inner core",
+  "sources": [
+   {
+    "org": "Wikipedia",
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Earth%27s%20inner%20core",
+    "quotes": [
+     "Because the inner core is not rigidly connected to the Earth's solid mantle, the possibility that it rotates slightly more quickly or slowly than the rest of Earth has long been considered.",
+     "Richards estimated this \"super-rotation\" of the inner core relative to the mantle as about one degree per year."
+    ]
+   },
+   {
+    "org": "nationalgeographic.com",
+    "url": "https://nationalgeographic.com/science/article/earths-interior",
+    "quotes": [
+     "Instead, scientists map the interior by watching how seismic waves from earthquakes are bent, reflected, sped up, or delayed by the various layers."
+    ]
+   },
+   {
+    "org": "nature.com",
+    "url": "https://www.nature.com/articles/s41561-025-01642-2",
+    "quotes": [
+     "The inner core has been inferred to change its rotation rate or shape over years to decades since the discovery of temporal variability in seismic waves from repeating earthquakes that travelled through the inner core.",
+     "Recent work confirmed that the inner core rotated faster and then slower than the rest of Earth in the last few decades"
+    ]
+   }
+  ],
+  "claims": [
+   {
+    "id": "c1",
+    "text": "Earth's solid inner core rotates differentially relative to the mantle.",
+    "sources": [
+     {
+      "org": "Wikipedia",
+      "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Earth%27s%20inner%20core",
+      "quotes": [
+       "Because the inner core is not rigidly connected to the Earth's solid mantle, the possibility that it rotates slightly more quickly or slowly than the rest of Earth has long been considered."
+      ]
+     },
+     {
+      "org": "nationalgeographic.com",
+      "url": "https://nationalgeographic.com/science/article/earths-interior",
+      "quotes": [
+       "Instead, scientists map the interior by watching how seismic waves from earthquakes are bent, reflected, sped up, or delayed by the various layers."
+      ]
+     },
+     {
+      "org": "nature.com",
+      "url": "https://www.nature.com/articles/s41561-025-01642-2",
+      "quotes": [
+       "Recent work confirmed that the inner core rotated faster and then slower than the rest of Earth in the last few decades"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "c2",
+    "text": "The inner core rotation rate varies over decades, sometimes faster and sometimes slower than the surface.",
+    "sources": [
+     {
+      "org": "Wikipedia",
+      "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Earth%27s%20inner%20core",
+      "quotes": [
+       "Richards estimated this \"super-rotation\" of the inner core relative to the mantle as about one degree per year."
+      ]
+     },
+     {
+      "org": "nationalgeographic.com",
+      "url": "https://nationalgeographic.com/science/article/earths-interior",
+      "quotes": [
+       "Instead, scientists map the interior by watching how seismic waves from earthquakes are bent, reflected, sped up, or delayed by the various layers."
+      ]
+     },
+     {
+      "org": "nature.com",
+      "url": "https://www.nature.com/articles/s41561-025-01642-2",
+      "quotes": [
+       "The inner core has been inferred to change its rotation rate or shape over years to decades since the discovery of temporal variability in seismic waves from repeating earthquakes that travelled through the inner core."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "c3",
+    "text": "This differential rotation is detected by analyzing seismic waves from repeating earthquakes.",
+    "sources": [
+     {
+      "org": "Wikipedia",
+      "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Earth%27s%20inner%20core",
+      "quotes": [
+       "Because the inner core is not rigidly connected to the Earth's solid mantle, the possibility that it rotates slightly more quickly or slowly than the rest of Earth has long been considered."
+      ]
+     },
+     {
+      "org": "nationalgeographic.com",
+      "url": "https://nationalgeographic.com/science/article/earths-interior",
+      "quotes": [
+       "Instead, scientists map the interior by watching how seismic waves from earthquakes are bent, reflected, sped up, or delayed by the various layers."
+      ]
+     },
+     {
+      "org": "nature.com",
+      "url": "https://www.nature.com/articles/s41561-025-01642-2",
+      "quotes": [
+       "The inner core has been inferred to change its rotation rate or shape over years to decades since the discovery of temporal variability in seismic waves from repeating earthquakes that travelled through the inner core."
+      ]
+     }
+    ]
+   }
+  ],
+  "do_not_state": [
+   "The core spins backwards",
+   "The core stopped spinning in 2023",
+   "This causes magnetic pole reversals"
+  ],
+  "tier": "A",
+  "discovered": true,
+  "note": "Discovered automatically 2026-12-04 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+  "reserve_since": "2026-12-04",
+  "expires": "2027-01-03"
+ },
+ "earth_pages": {
+  "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Earth%27s%20inner%20core": [
+   "Because the inner core is not rigidly connected to the Earth's solid mantle, the possibility that it rotates slightly more quickly or slowly than the rest of Earth has long been considered.",
+   "Richards estimated this \"super-rotation\" of the inner core relative to the mantle as about one degree per year.",
+   "Because the inner core is not rigidly connected to the Earth's solid mantle, the possibility that it rotates slightly more quickly or slowly than the rest of Earth has long been considered."
+  ],
+  "https://nationalgeographic.com/science/article/earths-interior": [
+   "Instead, scientists map the interior by watching how seismic waves from earthquakes are bent, reflected, sped up, or delayed by the various layers.",
+   "Instead, scientists map the interior by watching how seismic waves from earthquakes are bent, reflected, sped up, or delayed by the various layers.",
+   "Instead, scientists map the interior by watching how seismic waves from earthquakes are bent, reflected, sped up, or delayed by the various layers."
+  ],
+  "https://www.nature.com/articles/s41561-025-01642-2": [
+   "Recent work confirmed that the inner core rotated faster and then slower than the rest of Earth in the last few decades",
+   "The inner core has been inferred to change its rotation rate or shape over years to decades since the discovery of temporal variability in seismic waves from repeating earthquakes that travelled through the inner core.",
+   "The inner core has been inferred to change its rotation rate or shape over years to decades since the discovery of temporal variability in seismic waves from repeating earthquakes that travelled through the inner core."
+  ]
+ },
+ "jupiter_fact": {
+  "id": "jupiter-ring-system",
+  "topic": "Jupiter has a faint ring system discovered by Voyager",
+  "discovered": true,
+  "sources": [],
+  "claims": [
+   {
+    "id": "c1",
+    "text": "The rings of Jupiter are a system of faint planetary rings.",
+    "sources": [
+     {
+      "publisher": "Wikipedia",
+      "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Rings%20of%20Jupiter",
+      "quote": "The rings of Jupiter are a system of faint planetary rings."
+     },
+     {
+      "publisher": "NASA",
+      "url": "https://solarsystem.nasa.gov/planets/jupiter/rings/",
+      "quote": "Discovered in 1979 by NASA's Voyager 1 spacecraft, Jupiter's rings were a surprise."
+     }
+    ]
+   },
+   {
+    "id": "c2",
+    "text": "The main ring was discovered in 1979 by the Voyager 1 space probe",
+    "sources": [
+     {
+      "publisher": "Wikipedia",
+      "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Rings%20of%20Jupiter",
+      "quote": "The main ring was discovered in 1979 by the Voyager 1 space probe"
+     },
+     {
+      "publisher": "NASA",
+      "url": "https://solarsystem.nasa.gov/planets/jupiter/rings/",
+      "quote": "Discovered in 1979 by NASA's Voyager 1 spacecraft, Jupiter's rings were a surprise."
+     }
+    ]
+   },
+   {
+    "id": "c3",
+    "text": "The Jovian ring system is faint and consists mainly of dust.",
+    "sources": [
+     {
+      "publisher": "Wikipedia",
+      "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Rings%20of%20Jupiter",
+      "quote": "The Jovian ring system is faint and consists mainly of dust."
+     },
+     {
+      "publisher": "NASA",
+      "url": "https://solarsystem.nasa.gov/planets/jupiter/rings/",
+      "quote": "The rings are composed of small, dark particles, and they are difficult to see except when backlit by the Sun."
+     }
+    ]
+   }
+  ],
+  "wiki_title": "Rings of Jupiter"
+ },
+ "jupiter_pages": {
+  "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Rings%20of%20Jupiter": [
+   "The rings of Jupiter are a system of faint planetary rings.",
+   "The main ring was discovered in 1979 by the Voyager 1 space probe",
+   "The Jovian ring system is faint and consists mainly of dust."
+  ],
+  "https://solarsystem.nasa.gov/planets/jupiter/rings/": [
+   "Discovered in 1979 by NASA's Voyager 1 spacecraft, Jupiter's rings were a surprise.",
+   "Discovered in 1979 by NASA's Voyager 1 spacecraft, Jupiter's rings were a surprise.",
+   "The rings are composed of small, dark particles, and they are difficult to see except when backlit by the Sun."
+  ]
+ }
+}
