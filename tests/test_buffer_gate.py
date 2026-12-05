@@ -6,8 +6,9 @@ V = {'width': 1080, 'height': 1920, 'pix_fmt': 'yuv420p', 'duration': 29.5, 'byt
 CFG = {'enabled': True, 'max_posts_per_day': 3, 'caption': 'cap', 'ai_label': 'off', 'channels': ['tiktok'],
        'post_slots': ['07:30', '16:00', '20:00']}
 NOW = datetime.datetime(2026, 11, 30, 10, 0, tzinfo=datetime.timezone.utc)
+VOICE_PRIMARY = {'used': 'km', 'primary': 'km', 'fell_back': False}
 OK = dict(mode='auto', cfg=CFG, ledger={'posts': []}, now=NOW, source_run='123', source_conclusion='success',
-          caption='cap', ai_label='off', channels='tiktok', video=V, have_key=True)
+          caption='cap', ai_label='off', channels='tiktok', video=V, have_key=True, voice=VOICE_PRIMARY, voice_ok=False)
 
 
 def run(**kw):
@@ -58,3 +59,29 @@ def test_daily_cap_counts_nepal_day_and_blocks_duplicates():
     other_day = [{'at': '2026-11-29T05:00:00+05:45', 'source_run': str(i)} for i in range(3)]
     assert run(ledger={'posts': other_day})[0]
     assert not run(ledger={'posts': [{'at': '2026-11-29T05:00:00+05:45', 'source_run': '123'}]})[0]
+
+
+def test_voice_from_approved_primary_route_allows():
+    assert run()[0]
+
+
+def test_missing_voice_record_blocks():
+    ok, why = run(voice=None)
+    assert not ok
+    assert any('voice' in w for w in why)
+
+
+def test_fallback_voice_never_auto_posts():
+    fb = {'used': 'interactions', 'primary': 'km', 'fell_back': True}
+    ok, why = run(voice=fb)
+    assert not ok
+    assert any('fell back' in w for w in why)
+    # same block when fell_back flag is absent but the routes differ
+    assert not run(voice={'used': 'interactions', 'primary': 'km'})[0]
+
+
+def test_pk_voice_approval_is_one_off_for_that_reel():
+    fb = {'used': 'interactions', 'primary': 'km', 'fell_back': True}
+    assert run(voice=fb, voice_ok=True)[0]
+    # the next reel from the same fallback route is blocked again
+    assert not run(voice=fb, voice_ok=False, source_run='124')[0]

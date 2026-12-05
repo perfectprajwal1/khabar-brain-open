@@ -91,6 +91,7 @@ jobs:
         run: |
           python3 -c "import json,os;json.dump({'top_run':'${{ inputs.source_run }}','mode':'${{ inputs.push }}','reel':os.path.exists('draft_reel.mp4')},open('join-meta.json','w'))"
           cp parts/caption_post.txt caption_post.txt 2>/dev/null || echo 'no caption_post.txt in the top artifact (old run); the gate falls back to the fixed disclosure caption'
+          cp parts/tts-route.json tts-route.json 2>/dev/null || echo 'no tts-route.json in the top artifact (old run); the Buffer gate then fails closed: voice provenance unverified'
           cp parts/selection.json selection.json 2>/dev/null || echo 'no selection.json in the top artifact (old run); the post step then cannot mark the fact used'
       - uses: actions/upload-artifact@v4
         if: always()
@@ -102,6 +103,7 @@ jobs:
             join-meta.json
             caption_post.txt
             selection.json
+            tts-route.json
             kaggle_out/
           retention-days: 7   # the joined reel stays available for the gated Buffer step
       - name: Start the Buffer gate when auto is on and a reel exists (the gate decides whether anything is posted)

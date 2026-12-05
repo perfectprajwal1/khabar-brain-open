@@ -7,6 +7,10 @@ with automatic upload. Every safety stays. A reel is uploaded only if ALL hold:
   - the join run that made the reel concluded success. Its steps include the render check and the
     quality gates, and the top run behind it passed the evidence, fact and drift gates, so a reel
     that failed any gate never reaches here
+  - the voice is verified: the reel artifact carries the top run's tts-route.json, and the voice
+    came from the approved primary TTS route. If the voice fell back to the other route, the reel
+    sounds different from the approved voice, so it never auto-posts; pk can approve that one reel
+    (voice_ok=yes, like share_now) after listening (pk 2026-12-05: "you changed voice")
   - the caption carries the agreed AI disclosure line verbatim (per-story text and hashtags around
     it are fine: pk 2026-12-01 "Captions should be different, hashtag add"), the TikTok AI label
     is 'off', the only channel is TikTok
@@ -44,7 +48,8 @@ def posts_today(ledger, now):
     return [p for p in ledger.get('posts', []) if str(p.get('at', ''))[:10] == day and p.get('status') != 'refused']
 
 
-def decide(mode, cfg, ledger, now, source_run, source_conclusion, caption, ai_label, channels, video, have_key):
+def decide(mode, cfg, ledger, now, source_run, source_conclusion, caption, ai_label, channels, video, have_key,
+           voice=None, voice_ok=False):
     """Returns (allowed, reasons). reasons lists every unmet condition."""
     why = []
     if mode != 'auto':
@@ -86,6 +91,12 @@ def decide(mode, cfg, ledger, now, source_run, source_conclusion, caption, ai_la
         why.append('this reel was already posted')
     if not have_key:
         why.append('BUFFER_API_KEY secret is not set on this repo')
+    if voice_ok:
+        pass   # pk listened to THIS reel and approved its voice for THIS post (voice_ok=yes, one-off)
+    elif voice is None:
+        why.append('no voice-route record (tts-route.json) in the reel artifact; which engine made the voice is unverified')
+    elif voice.get('fell_back') or voice.get('used') != voice.get('primary'):
+        why.append("the voice fell back from the approved primary route '%s' to '%s'; a fallback voice never posts without pk approving that reel" % (voice.get('primary'), voice.get('used')))
     return (not why), why
 
 
@@ -104,13 +115,22 @@ def main():
     caption = a.get('CAPTION', cfg.get('caption'))
     if cap_file and os.path.exists(cap_file) and os.path.getsize(cap_file) > 0:
         caption = open(cap_file).read().strip()   # per-story caption built by scripts/make_caption.py
+    voice = None
+    vf = a.get('VOICE_ROUTE_FILE', 'reel/tts-route.json')
+    if os.path.exists(vf):
+        try:
+            voice = json.load(open(vf))
+        except Exception:
+            voice = None   # fail closed: an unreadable route record is unverified provenance
     allowed, why = decide(a.get('MODE', 'preview'), cfg, ledger, datetime.datetime.now(datetime.timezone.utc),
                           a.get('SOURCE_RUN', ''), a.get('SOURCE_CONCLUSION', ''), caption,
-                          a.get('AI_LABEL', cfg.get('ai_label')), a.get('CHANNELS', 'tiktok'), video, bool(a.get('HAVE_KEY')))
+                          a.get('AI_LABEL', cfg.get('ai_label')), a.get('CHANNELS', 'tiktok'), video, bool(a.get('HAVE_KEY')),
+                          voice=voice, voice_ok=a.get('VOICE_OK') == 'yes')
     lines = ['## Buffer upload %s' % ('ALLOWED' if allowed else 'NOT POSTED'),
              'source run: %s (conclusion: %s)' % (a.get('SOURCE_RUN', ''), a.get('SOURCE_CONCLUSION', '')),
              'video: %s' % json.dumps(video), 'caption: %s' % caption,
-             'TikTok AI label: %s' % a.get('AI_LABEL', cfg.get('ai_label')), 'posts today: %d of %s' % (len(posts_today(ledger, datetime.datetime.now(datetime.timezone.utc))), cfg.get('max_posts_per_day'))]
+             'TikTok AI label: %s' % a.get('AI_LABEL', cfg.get('ai_label')), 'posts today: %d of %s' % (len(posts_today(ledger, datetime.datetime.now(datetime.timezone.utc))), cfg.get('max_posts_per_day')),
+             'voice route: %s' % json.dumps(voice)]
     lines += ['unmet: ' + w for w in why]
     text = '\n'.join(lines)
     print(text)
