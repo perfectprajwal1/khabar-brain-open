@@ -16,6 +16,11 @@ name: Khabar Brain Buffer upload (automatic, gated)
         type: string
         required: false
         default: 'no'
+      voice_ok:
+        description: "yes overrides the voice-fallback hold for THIS source_run only: use only when pk listened to this reel and approved its fallback voice. Default 'no' means a fallback voice never posts."
+        type: string
+        required: false
+        default: 'no'
 permissions:
   contents: write   # only the posted ledger (assets/posted_ledger.json) is committed
   actions: read
@@ -55,6 +60,7 @@ jobs:
           VIDEO: reel/draft_reel.mp4
           CAPTION_FILE: reel/caption_post.txt
           HAVE_KEY: ${{ secrets.BUFFER_API_KEY != '' && 'yes' || '' }}
+          VOICE_OK: ${{ inputs.voice_ok == 'yes' && 'yes' || 'no' }}
         run: python scripts/buffer_gate.py
       - name: Host the finished reel publicly (only after the gate allowed it; only draft_reel.mp4)
         id: host
