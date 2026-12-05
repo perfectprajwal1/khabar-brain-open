@@ -132,7 +132,7 @@ def refill(outdir, target=30, rounds=5, maxn=6, discover=None, today=None, write
                 if wse:
                     continue   # would die at the write stage's own checks; do not bank it
                 f['reserve_since'] = today.strftime('%Y-%m-%d')
-                f['expires'] = (today + datetime.timedelta(days=30)).strftime('%Y-%m-%d')  # Tier C: evergreen bank entries expire (pk 2026-12-04)
+                f['expires'] = (today + datetime.timedelta(days=90)).strftime('%Y-%m-%d')  # Tier C: evergreen bank entries expire (pk 2026-12-04: 30 days; GLM audit 2026-12-05: 90 so a healthy banked fact is not silently pruned while fixes land)
                 reserve['facts'].append(f)
                 added.append(f['id'])
                 known_ids.add(f['id'])
