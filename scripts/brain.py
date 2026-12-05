@@ -335,26 +335,36 @@ else:
                 errs+=['line 1: hook must be the chosen fan-out hook exactly']
             return errs
         script,m=None,None;_werr=None
+        # pk 2026-12-05 'yes 1': reserve ONE topic call for the talking pass. A writer that
+        # burns all TOPIC_CALL_BUDGET calls leaves talking_pass at 0 when the composed
+        # fallback takes over, and the reel ships fully verbatim (today's no-video runs).
+        # The writer now gets at most TOPIC_CALL_BUDGET-1 calls across both its stages.
+        _wreserve=1
         try:
             # A forced hook gets one repair, reserving the topic's remaining calls for the
             # hook-free escape below (TOPIC_CALL_BUDGET=3 default: 2 calls here, 1 there):
             # when the forced hook itself cannot pass, more repairs on it are wasted calls.
-            script,m=generate('writer',p,lambda prompt:llm.run('script',prompt),
-                lambda value:_wcheck(value),
-                normalize=normalize_script,log_path=out/'repair-log.json',max_repairs=(1 if chosen_hook else 6))
+            if topic_calls()<TOPIC_CALL_BUDGET-_wreserve:
+                script,m=generate('writer',p,lambda prompt:llm.run('script',prompt),
+                    lambda value:_wcheck(value),
+                    normalize=normalize_script,log_path=out/'repair-log.json',
+                    max_repairs=max(0,min(1 if chosen_hook else 6,TOPIC_CALL_BUDGET-topic_calls()-_wreserve-1)))
+            else:
+                raise StageRejected('writer skipped: the topic\'s last call is reserved for the talking pass (pk 2026-12-05)')
         except StageRejected as _we:
             # GLM 2026-12-05 hook escape: a forced hook that cannot pass must not cost the
-            # whole topic. One retry WITHOUT the forced hook, only while topic calls remain.
-            # Nothing is loosened: the writer's own hook then faces every check above
-            # (run 47374278688: forced hook 'changes' vs quote 'change' burned the topic's
-            # whole call budget).
+            # whole topic. One retry WITHOUT the forced hook, only while topic calls remain
+            # above the talking-pass reserve. Nothing is loosened: the writer's own hook
+            # then faces every check above (run 47374278688: forced hook 'changes' vs quote
+            # 'change' burned the topic's whole call budget).
             _werr=_we
-            if chosen_hook and topic_calls()<TOPIC_CALL_BUDGET:
+            if chosen_hook and topic_calls()<TOPIC_CALL_BUDGET-_wreserve:
                 p=p.replace(_hook_hint,'')
                 try:
                     script,m=generate('writer',p,lambda prompt:llm.run('script',prompt),
                         lambda value:_wcheck(value,force_hook=False),
-                        normalize=normalize_script,log_path=out/'repair-log.json',max_repairs=min(2,TOPIC_CALL_BUDGET-topic_calls()-1))
+                        normalize=normalize_script,log_path=out/'repair-log.json',
+                        max_repairs=max(0,min(2,TOPIC_CALL_BUDGET-topic_calls()-_wreserve-1)))
                 except StageRejected as _we2:_werr=_we2
         if script is None:
             # pk 2026-12-05 'do best': the model writer failed on an ADMITTED fact (its ledger
