@@ -144,7 +144,7 @@ def main():
         print('Could not read kernel status, stopping.')
         sys.exit(1)
     tpl = (HERE / 'kaggle' / 'lipsync_template.py').read_text()
-    code = kernel_code(tpl, photo, audio)
+    code = kernel_code(tpl, photo, audio, audio_sha)
     d = Path(tempfile.mkdtemp())
     (d / 'khabar-brain-lipsync.py').write_text(code)
     (d / 'kernel-metadata.json').write_text(json.dumps({
