@@ -186,140 +186,191 @@ def _hook_tail(hook_text, spoken):
     return rest if len(rest.split()) >= 4 else None
 
 
+def _card_spec(claims):
+    """Grounded beats card for composed reels (GLM 2026-12-05 gate prediction, pk 'ask glm').
+    The writer designs a card; the composer returned none, and validate_spec(None) is an error
+    that reaches the validator and kills the run AFTER every earlier gate has passed (the bank
+    entries carry no 'visual' to fall back to). Built from claim words only, no digits anywhere
+    (the validator allows only numbers the cited claims carry); card_spec.validate_spec still
+    checks every field, so nothing here is trusted blindly."""
+    def _clean(text):
+        return [w.strip('.,') for w in text.split()
+                if not re.search(r'\d', w) and not re.search(r'[();\u2014\u2013<>{}]', w) and len(w.strip('.,')) > 1]
+    hook_c = max(claims, key=_score)
+    tw = _clean(hook_c['text'])
+    if len(tw) < 2:
+        tw = [w for w in hook_c['text'].split() if w.strip('.,')][:2] or ['Science', 'reel']
+    tw = tw[:4]
+    mark = max(range(len(tw)), key=lambda i: len(tw[i]))   # red-mark the meatiest word
+    tw[mark] = '[[' + tw[mark] + ']]'
+    icons = ['magnifying-glass', 'star', 'check-circle']
+    rows = []
+    for i, c in enumerate(claims[:3]):
+        ws = _clean(c['text'])
+        if not ws:
+            continue
+        left = ' '.join(ws[:3])
+        right = ' '.join(ws[3:5])
+        while len(left) + len(right) > 33 and right:
+            right = ' '.join(right.split()[:-1])
+        while len(left) + len(right) > 33 and len(left.split()) > 1:
+            left = ' '.join(left.split()[:-1])
+        rows.append({'icon': icons[i % len(icons)], 'left': left, 'right': right,
+                     'badge': '', 'badge_icon': 'lightning', 'claims': [c['id']]})
+    return {'template': 'beats', 'title': ' '.join(tw), 'tag_icon': 'lightbulb',
+            'kicker': 'Science fact', 'rows': rows,
+            'stamp': 'Worth knowing', 'stamp_claims': [hook_c['id']]}
+
+
 def compose(research, max_body=5):
     claims = research['claims']
-    hook = max(claims, key=_score)  # first max wins ties: ledger order leads
-    num = _num_span(hook['text'])
-    body = [c for c in claims if c['id'] != hook['id']][:max_body]
-    short = _short(hook['text'])
-    short7 = _short(hook['text'], maxw=7)  # contract-max opening (2-7 words, one sentence)
-
     import content_drift
     import spoken_contract
-    # Candidates are (hook text, speak the hook claim in body too, the claim-derived words the
-    # hook line speaks) - the third lets the tuning step recover the unspoken tail verbatim.
-    candidates = []
-    nh = _number_hook(hook['text']) if num else None
-    if nh:
-        # NUMBER-FIRST hook: "About 1,350 potentially active volcanoes. How about that?"
-        # qualifier + number + the quote's own following words; nothing added but the glue.
-        candidates += [('%s. How about that?' % nh, False, nh), ('%s. How about that?' % nh, True, nh)]
-    elif num:
-        # number sits after its subject ("The largest recorded quake was a magnitude 9.5"): unit word + number, then
-        # the subject words before it, all verbatim. A subject that is only glue ("There are") falls back to the lead clause.
-        words = hook['text'].split()
-        idx = next(i for i, w in enumerate(words) if num in w)
-        subject = ' '.join(words[:idx])
-        while subject and subject.split()[-1].strip('.,()').lower() in _STOP_AFTER | {'about'}:
-            subject = ' '.join(subject.split()[:-1])
-        unit = ''
-        if idx >= 1:
-            prev = words[idx - 1].strip('.,()"\'')
-            if prev.isalpha() and len(prev) >= 4 and prev.lower() not in _STOP_AFTER | {q.split()[-1] for q in QUALIFIERS}:
-                unit = prev.capitalize() + ' '
-                if subject.split() and subject.split()[-1].strip('.,()"\'').lower() == prev.lower():
-                    subject = ' '.join(subject.split()[:-1])
-                    while subject and subject.split()[-1].strip('.,()').lower() in _STOP_AFTER:
+    # GLM 2026-12-05 prediction 2: the hook scorer must reach 7/10 and composed hooks skew dry,
+    # so try the two strongest claims as hook-claim instead of only the top one. The scorer's
+    # bar is unchanged; more raw material reaches it.
+    ordered = sorted(claims, key=_score, reverse=True)   # stable: ties keep ledger order
+
+    def _for_hook(hook):
+        num = _num_span(hook['text'])
+        body = [c for c in claims if c['id'] != hook['id']][:max_body]
+        short = _short(hook['text'])
+        short7 = _short(hook['text'], maxw=7)  # contract-max opening (2-7 words, one sentence)
+        # Candidates are (hook text, speak the hook claim in body too, the claim-derived words the
+        # hook line speaks) - the third lets the tuning step recover the unspoken tail verbatim.
+        candidates = []
+        nh = _number_hook(hook['text']) if num else None
+        if nh:
+            # NUMBER-FIRST hook: "About 1,350 potentially active volcanoes. How about that?"
+            # qualifier + number + the quote's own following words; nothing added but the glue.
+            candidates += [('%s. How about that?' % nh, False, nh), ('%s. How about that?' % nh, True, nh)]
+        elif num:
+            # number sits after its subject ("The largest recorded quake was a magnitude 9.5"): unit word + number, then
+            # the subject words before it, all verbatim. A subject that is only glue ("There are") falls back to the lead clause.
+            words = hook['text'].split()
+            idx = next(i for i, w in enumerate(words) if num in w)
+            subject = ' '.join(words[:idx])
+            while subject and subject.split()[-1].strip('.,()').lower() in _STOP_AFTER | {'about'}:
+                subject = ' '.join(subject.split()[:-1])
+            unit = ''
+            if idx >= 1:
+                prev = words[idx - 1].strip('.,()"\'')
+                if prev.isalpha() and len(prev) >= 4 and prev.lower() not in _STOP_AFTER | {q.split()[-1] for q in QUALIFIERS}:
+                    unit = prev.capitalize() + ' '
+                    if subject.split() and subject.split()[-1].strip('.,()"\'').lower() == prev.lower():
                         subject = ' '.join(subject.split()[:-1])
-        if len(subject.split()) < 2 or subject.split()[0].lower() in ('there', 'it', 'they', 'this', 'these'):
-            subject = short
-        legacy = '%s%s. %s. How about that?' % (unit, num, subject)
-        candidates += [(legacy, False, None), (legacy, True, None)]
-    # STATEMENT hook from the claim's own lead clause (pk 2026-12-05 GLM rank 1 build): the
-    # question form 'How about this? <clause>.' can never pass the spoken contract (2 sentences,
-    # usually over 7 words); the bare clause can. Quote words only, nothing added.
-    candidates += [('%s.' % short7, False, short7), ('%s.' % short7, True, short7)]
-    candidates += [('How about this? %s.' % short, False, short), ('How about this? %s.' % short, True, short)]   # QUESTION hook from stopwords + quote words only
-    ARC = ('thoughtful', 'surprised', 'curious', 'excited', 'warm')   # delivery arc: flat all-neutral body read like a document
+                        while subject and subject.split()[-1].strip('.,()').lower() in _STOP_AFTER:
+                            subject = ' '.join(subject.split()[:-1])
+            if len(subject.split()) < 2 or subject.split()[0].lower() in ('there', 'it', 'they', 'this', 'these'):
+                subject = short
+            legacy = '%s%s. %s. How about that?' % (unit, num, subject)
+            candidates += [(legacy, False, None), (legacy, True, None)]
+        # STATEMENT hook from the claim's own lead clause (pk 2026-12-05 GLM rank 1 build): the
+        # question form 'How about this? <clause>.' can never pass the spoken contract (2 sentences,
+        # usually over 7 words); the bare clause can. Quote words only, nothing added.
+        candidates += [('%s.' % short7, False, short7), ('%s.' % short7, True, short7)]
+        candidates += [('How about this? %s.' % short, False, short), ('How about this? %s.' % short, True, short)]   # QUESTION hook from stopwords + quote words only
+        ARC = ('thoughtful', 'surprised', 'curious', 'excited', 'warm')   # delivery arc: flat all-neutral body read like a document
 
-    def build(text, with_hook_claim=False):
-        ls = [{'n': 1, 'text': text, 'claims': [hook['id']], 'emotion': 'surprised' if num else 'curious', 'role': 'hook'}]
-        for i, c in enumerate([hook] + body if with_hook_claim else body):
-            ls.append({'n': 0, 'text': c['text'].rstrip('.') + '.',
-                       'claims': [c['id']], 'emotion': ARC[i % len(ARC)], 'role': 'body'})
-            if i == 1 and len(body) >= 3:
-                # Mid-reel re-hook (sheet 4.3): fixed, uncited, carries no fact by construction.
-                ls.append({'n': 0, 'text': REHOOK, 'claims': [], 'emotion': 'curious', 'role': 'rehook'})
-        return ls
-    # First hook candidate that keeps every topic word alive (a hook built from the claim that carries the
-    # topic words would otherwise take them out of the script).
-    def _hook_ok(text):
-        # Candidate must also pass the repo's own hook rules (viral_rules.hook_errors, the same
-        # check writer-check enforces later) AND the spoken contract's opening rules (2-7 words,
-        # one sentence, <=48 chars, no digits); otherwise the composer would knowingly pick a hook
-        # the run then rejects (india-plate-collision 2026-12-02: 16-word legacy hook, valid
-        # question hook sat unused; mimic-octopus 2026-12-05: 9-word 2-sentence question hook).
-        try:
-            import viral_rules
-            if viral_rules.hook_errors(text):
-                return False
-        except Exception:
-            pass   # validator unavailable: writer-check still enforces downstream
-        try:
-            if spoken_contract.check([{'n': 1, 'text': text, 'claims': [],
-                                       'emotion': 'curious', 'role': 'hook'}], long_form=False):
-                return False
-        except Exception:
-            pass
-        return True
+        def build(text, with_hook_claim=False):
+            ls = [{'n': 1, 'text': text, 'claims': [hook['id']], 'emotion': 'surprised' if num else 'curious', 'role': 'hook'}]
+            for i, c in enumerate([hook] + body if with_hook_claim else body):
+                ls.append({'n': 0, 'text': c['text'].rstrip('.') + '.',
+                           'claims': [c['id']], 'emotion': ARC[i % len(ARC)], 'role': 'body'})
+                if i == 1 and len(body) >= 3:
+                    # Mid-reel re-hook (sheet 4.3): fixed, uncited, carries no fact by construction.
+                    ls.append({'n': 0, 'text': REHOOK, 'claims': [], 'emotion': 'curious', 'role': 'rehook'})
+            return ls
+        # First hook candidate that keeps every topic word alive (a hook built from the claim that carries the
+        # topic words would otherwise take them out of the script).
+        def _hook_ok(text):
+            # Candidate must also pass the repo's own hook rules (viral_rules.hook_errors, the same
+            # check writer-check enforces later) AND the spoken contract's opening rules (2-7 words,
+            # one sentence, <=48 chars, no digits); otherwise the composer would knowingly pick a hook
+            # the run then rejects (india-plate-collision 2026-12-02: 16-word legacy hook, valid
+            # question hook sat unused; mimic-octopus 2026-12-05: 9-word 2-sentence question hook).
+            try:
+                import viral_rules
+                if viral_rules.hook_errors(text):
+                    return False
+            except Exception:
+                pass   # validator unavailable: writer-check still enforces downstream
+            try:
+                if spoken_contract.check([{'n': 1, 'text': text, 'claims': [],
+                                           'emotion': 'curious', 'role': 'hook'}], long_form=False):
+                    return False
+            except Exception:
+                pass
+            return True
 
-    def _tune(ls, also, spoken):
-        # GLM 2026-12-05 rank 1, pk 'yes 1': reach the long-form contract with OWNED verbatim
-        # words only. (i) recover the hook claim's unspoken tail as an extra cited body line;
-        # (ii) split long claim lines at clause boundaries (adds lines, never words); rehook
-        # once the body has 3+ spoken lines. Nothing here adds, reorders or rewrites a word.
-        ls = [dict(l, text=_strip_header(l['text'])) if l.get('role') == 'body' else l for l in ls]
-        if not also:
-            tail = _hook_tail(hook['text'], spoken)
-            if tail:
-                ls.insert(1, {'n': 0, 'text': tail, 'claims': [hook['id']],
-                              'emotion': 'surprised', 'role': 'body'})
-        bodies = [i for i, l in enumerate(ls) if l.get('role') == 'body']
-        if len(bodies) >= 3 and not any(l.get('role') == 'rehook' for l in ls):
-            ls.insert(bodies[2], {'n': 0, 'text': REHOOK, 'claims': [],
-                                  'emotion': 'curious', 'role': 'rehook'})
-        # The fixed signoff is appended by compose() after this step: aim for 7-9 lines here
-        # so the final script lands inside the contract's 8-10.
-        while len(ls) < 7 and len(ls) < 9:
-            cand_idx = [i for i, l in enumerate(ls)
-                        if l.get('role') == 'body' and len(l['text'].split()) > 13
-                        and len(_split_line(l['text'], max_frag=2)) > 1]
-            if not cand_idx:
-                break
-            i = max(cand_idx, key=lambda j: len(ls[j]['text'].split()))
-            frags = _split_line(ls[i]['text'], max_frag=2)
-            ls = ls[:i] + [dict(ls[i], text=f) for f in frags] + ls[i + 1:]
-        return ls
+        def _tune(ls, also, spoken):
+            # GLM 2026-12-05 rank 1, pk 'yes 1': reach the long-form contract with OWNED verbatim
+            # words only. (i) recover the hook claim's unspoken tail as an extra cited body line;
+            # (ii) split long claim lines at clause boundaries (adds lines, never words); rehook
+            # once the body has 3+ spoken lines. Nothing here adds, reorders or rewrites a word.
+            ls = [dict(l, text=_strip_header(l['text'])) if l.get('role') == 'body' else l for l in ls]
+            if not also:
+                tail = _hook_tail(hook['text'], spoken)
+                if tail:
+                    ls.insert(1, {'n': 0, 'text': tail, 'claims': [hook['id']],
+                                  'emotion': 'surprised', 'role': 'body'})
+            bodies = [i for i, l in enumerate(ls) if l.get('role') == 'body']
+            if len(bodies) >= 3 and not any(l.get('role') == 'rehook' for l in ls):
+                ls.insert(bodies[2], {'n': 0, 'text': REHOOK, 'claims': [],
+                                      'emotion': 'curious', 'role': 'rehook'})
+            # The fixed signoff is appended by compose() after this step: aim for 7-9 lines here
+            # so the final script lands inside the contract's 8-10.
+            while len(ls) < 7 and len(ls) < 9:
+                cand_idx = [i for i, l in enumerate(ls)
+                            if l.get('role') == 'body' and len(l['text'].split()) > 13
+                            and len(_split_line(l['text'], max_frag=2)) > 1]
+                if not cand_idx:
+                    break
+                i = max(cand_idx, key=lambda j: len(ls[j]['text'].split()))
+                frags = _split_line(ls[i]['text'], max_frag=2)
+                ls = ls[:i] + [dict(ls[i], text=f) for f in frags] + ls[i + 1:]
+            return ls
 
-    lines = None
-    topic_fit = None
-    passing = []
-    for cand, also, spoken in candidates:
-        ls = _tune(build(cand, also), also, spoken)
-        if [w for w in content_drift.check_topic(research.get('topic', ''), ls) if w not in SAFE_TOPIC_QUESTIONS]:
-            continue
-        if topic_fit is None:
-            topic_fit = ls
-        # Judge the contract on the FINAL shape: the fixed signoff is appended after selection.
-        final = ls + [{'n': 0, 'text': SIGNOFF, 'claims': [], 'emotion': 'curious', 'role': 'takeaway'}]
-        try:
-            import viral_rules
-            viral = viral_rules.script_errors(final)
-        except Exception:
-            viral = []
-        if _hook_ok(ls[0]['text'] if ls else '') and not spoken_contract.check(final, long_form=True) and not viral:
-            passing.append(ls)
-    if passing:
-        # The contract is checked AGAIN on the humanized lines, and the humanizer may legally
-        # trim a word or two per accepted rewrite (mimic-octopus 2026-12-05 run 47485552759:
-        # a script at exactly the 75-word floor died at 73 post-humanizer). Among the
-        # contract-passing candidates, take the one with the most words as slack. Words come
-        # only from claims, so more words never means looser evidence.
-        lines = max(passing, key=lambda ls: sum(len(l['text'].split()) for l in ls))
-    if lines is None:
+        passing = []
+        topic_fit = None
+        for cand, also, spoken in candidates:
+            ls = _tune(build(cand, also), also, spoken)
+            if [w for w in content_drift.check_topic(research.get('topic', ''), ls) if w not in SAFE_TOPIC_QUESTIONS]:
+                continue
+            if topic_fit is None:
+                topic_fit = ls
+            # Judge the contract on the FINAL shape: the fixed signoff is appended after selection.
+            final = ls + [{'n': 0, 'text': SIGNOFF, 'claims': [], 'emotion': 'curious', 'role': 'takeaway'}]
+            try:
+                import viral_rules
+                viral = viral_rules.script_errors(final)
+            except Exception:
+                viral = []
+            if _hook_ok(ls[0]['text'] if ls else '') and not spoken_contract.check(final, long_form=True) and not viral:
+                passing.append(ls)
         # No candidate passes every pre-voice check: keep today's best-effort behavior and let
         # the downstream contract check enforce, exactly as before this change.
-        lines = topic_fit if topic_fit is not None else _tune(build(*candidates[-1][:2]), candidates[-1][1], candidates[-1][2])
+        last_resort = topic_fit if topic_fit is not None else _tune(build(*candidates[-1][:2]), candidates[-1][1], candidates[-1][2])
+        return passing, last_resort
+
+    passing, last_resort = [], None
+    for hook in ordered[:2]:
+        p, lr = _for_hook(hook)
+        passing += p
+        if last_resort is None:
+            last_resort = lr
+    if passing:
+        words_of = lambda ls: sum(len(l['text'].split()) for l in ls)
+        inband = [ls for ls in passing if 82 <= words_of(ls) <= 92]
+        # The contract is checked AGAIN on the humanized lines, and the humanizer may legally
+        # trim a word or two per accepted rewrite (mimic-octopus 2026-12-05 run 47485552759: a
+        # script at exactly the 75-word floor died at 73 post-humanizer). GLM 2026-12-05
+        # prediction 4: prefer 82-92 words so the post-humanizer check and the 30s duration
+        # both keep margin; outside the band the wordiest passing candidate wins. Words come
+        # only from claims, so more words never means looser evidence.
+        lines = max(inband or passing, key=words_of)
+    else:
+        lines = last_resort
 
     # Topic coverage: the drift topic check requires every topic word somewhere in the
     # script. Words already covered by cited quote lines are fine. A word no quote
@@ -341,7 +392,7 @@ def compose(research, max_body=5):
     lines.append({'n': 0, 'text': SIGNOFF, 'claims': [], 'emotion': 'curious', 'role': 'takeaway'})
     for i, l in enumerate(lines, 1):
         l['n'] = i
-    return {'lines': lines, 'pronunciations': {}}
+    return {'lines': lines, 'pronunciations': {}, 'card': _card_spec(claims)}
 
 
 def _selftest():

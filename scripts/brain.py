@@ -412,7 +412,7 @@ elif COMPOSED:
     # composed verbatim lines, bounded, with per-line verbatim fallback. Never skips:
     # the talking rule must reach code-built scripts too.
     import talking_pass
-    human, m, _talk_report = talking_pass.talk(script, research['claims'], llm.run, topic=research['topic'], log_path=out / 'repair-log.json')
+    human, m, _talk_report = talking_pass.talk(script, research['claims'], llm.run, topic=research['topic'], log_path=out / 'repair-log.json', long_form=bool(MIN_SECONDS))
     save('talking-pass.json', {'report': _talk_report, '_llm': m})
 else:
     if LANG == 'en':

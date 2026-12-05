@@ -72,7 +72,7 @@ def _approx_missing(old, new):
     return out
 
 
-def talk(script, claims, run, topic='', log_path=None):
+def talk(script, claims, run, topic='', log_path=None, long_form=False):
     """script: composed {'lines': [...]}; claims: research['claims']; run: llm.run.
     Returns (human, meta, report). Never raises on model drift: bounded repair, then a
     semantic fact-preservation check, then per-line verbatim fallback."""
@@ -109,6 +109,20 @@ def talk(script, claims, run, topic='', log_path=None):
             if o['n'] == 1 and n['text'] != o['text']:
                 errs += ['hook: ' + e for e in viral_rules.hook_errors(t)]
         errs += unsupported_guarantees(lines, claims) + digit_drift(lines, claims)
+        if long_form:
+            # GLM 2026-12-05 prediction 3 (pk 'ask glm'): the 75-95 word band is enforced again
+            # AFTER this stage, where no repair is left (run 47485552759 died at 73 words).
+            # Face the band here, where a rejected attempt still falls back to verbatim lines.
+            words = sum(len(l.get('text', '').split()) for l in lines)
+            if not (75 <= words <= 95):
+                errs.append('Talking pass left the script outside the 75-95 word band (%d words)' % words)
+        if topic:
+            # Same shape: a rewrite that drops the line carrying a topic word fails the drift
+            # topic check after this stage; reject it here so the verbatim line stands.
+            import content_drift
+            missing = content_drift.check_topic(topic, lines)
+            if missing:
+                errs.append('Talking pass lost topic words: ' + ', '.join(missing))
         return errs
 
     prompt = TALKING_PROMPT + '\nLines:\n' + json.dumps(orig, ensure_ascii=False)
