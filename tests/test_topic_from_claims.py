@@ -60,6 +60,16 @@ class DeriveTopicTests(unittest.TestCase):
     def test_no_claims_returns_none(self):
         self.assertIsNone(topic_from_claims.derive_topic('anything', []))
 
+    def test_clip_never_dangles_a_parenthesis_or_connector(self):
+        # Live 2026-12-05 mimic proof: the 12-word clip ended '...holds its arms out' inside an
+        # open parenthesis; diatom's ended on the connector 'in'. Both must be trimmed clean.
+        claims = [claim('c1', 'Among the animals mimicked are lionfish (the octopus holds its arms out radially to mimic the spines)')]
+        t = topic_from_claims.derive_topic('Mimic octopus impersonates other sea creatures', claims)
+        self.assertEqual(t, 'Among the animals mimicked are lionfish')
+        claims2 = [claim('c1', 'The silica deposition that takes place from the membrane bound vesicle in diatoms has been hypothesized to be a result of silaffins.')]
+        t2 = topic_from_claims.derive_topic('Diatoms build glass shells from dissolved silica', claims2)
+        self.assertNotRegex(t2, r'\b(in|of|from|to|and|or)$')
+
 
 class AdmissionIntegrationTests(unittest.TestCase):
     def test_onion_fact_rejected_at_admission(self):

@@ -55,4 +55,14 @@ def derive_topic(discovery_topic, claims, max_body=5, max_words=12):
             if sep in cut:
                 cut = cut.split(sep)[0]
         label = cut.strip()
+    # Never end the label inside an open parenthesis or on a dangling connector: same
+    # trimming rules the composer's own _short uses; only ever drops words.
+    from fact_composer import _undangle
+    out, depth = [], 0
+    for w in label.split():
+        depth += w.count('(') - w.count(')')
+        if depth > 0:
+            break
+        out.append(w)
+    label = ' '.join(_undangle(out)) if out else label
     return label.rstrip('.,;:') or None
