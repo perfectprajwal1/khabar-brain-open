@@ -75,11 +75,14 @@ def build_ledger(fact, pages, min_tokens=MIN_SPAN_TOKENS, max_claims=MAX_CLAIMS,
 
     def add_claim(topic, text, pair):
         """pair: ((src_a, quote_a), (src_b, quote_b)) with src dicts carrying url+org/publisher."""
-        if text in seen or len(claims) >= max_claims:
+        # Dedupe on the same normalized key validate_ledger uses, not the raw span:
+        # case/punctuation variants of one span are one fact (2026-12-05 GLM option 4).
+        key = re.sub(r'\W+', ' ', text.lower()).strip()
+        if key in seen or len(claims) >= max_claims:
             return False
         if _claim_errors(topic, text, pair, pages_by_url):
             return False
-        seen.add(text)
+        seen.add(key)
         (sa, qa), (sb, qb) = pair
         claims.append({'id': 'c%d' % (len(claims) + 1), 'text': text, 'sources': [
             {'publisher': sa.get('org') or sa.get('publisher') or '', 'url': sa['url'], 'quote': qa},
