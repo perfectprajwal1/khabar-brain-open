@@ -33,12 +33,41 @@ def norm(s):
     return re.sub(r'\s+', ' ', s).strip()
 
 
+# Provenance trail for archived fetches: every Wayback rescue is appended here and the
+# caller logs it, so the evidence chain always names where the quoted text actually came from.
+FALLBACKS = []
+
+
+def _wayback(url):
+    """Latest good Wayback Machine snapshot of the same URL (free availability API, no key).
+    Returns (raw, timestamp, snapshot_url) or None. The quote checks then run verbatim against
+    the archived copy of the exact source URL; provenance is recorded in FALLBACKS."""
+    import urllib.parse
+    try:
+        api = 'https://archive.org/wayback/available?url=' + urllib.parse.quote(url, safe='')
+        with urllib.request.urlopen(urllib.request.Request(api, headers=UA), timeout=20) as r:
+            d = json.loads(r.read().decode('utf-8', 'replace'))
+        snap = (d.get('archived_snapshots') or {}).get('closest') or {}
+        if not (snap.get('available') and str(snap.get('status')) == '200' and snap.get('url')):
+            return None
+        with urllib.request.urlopen(urllib.request.Request(snap['url'], headers=UA), timeout=30) as r:
+            raw = r.read().decode('utf-8', 'replace')
+        FALLBACKS.append({'url': url, 'via': 'wayback', 'snapshot': snap['url'],
+                          'snapshot_ts': snap.get('timestamp', '')})
+        return raw
+    except Exception:
+        return None
+
+
 def get(url, _retried=False):
     try:
         with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
             return r.read().decode('utf-8', 'replace')
     except urllib.error.HTTPError as e:
-        if e.code == 429 and not _retried and any(d in url for d in _WIKIMEDIA):
+        if e.code in (429, 503) and not _retried and any(d in url for d in _WIKIMEDIA):
+            # Polite backoff stays Wikimedia-only (their policy invites descriptive agents;
+            # retrying throttles on arbitrary domains from CI IPs risks a runner-IP ban).
+            # Other domains' failures fall through to the Wayback snapshot below.
             try:
                 v = float(e.headers.get('Retry-After') or 5)
                 # clamp: a negative or NaN Retry-After would make time.sleep raise
@@ -48,6 +77,14 @@ def get(url, _retried=False):
                 wait = 5
             time.sleep(wait)
             return get(url, _retried=True)
+        archived = _wayback(url)
+        if archived is not None:
+            return archived
+        raise
+    except urllib.error.URLError:
+        archived = _wayback(url)
+        if archived is not None:
+            return archived
         raise
 
 

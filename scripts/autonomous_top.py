@@ -94,8 +94,14 @@ if not any(fid in admitted_ids for _,fid in ranked):
   if type(exc).__name__=='Stop':raise
   log.append({'topic':'discovery','status':'error','reasons':[type(exc).__name__+': '+str(exc)[:200]]})
 checkpoints=Checkpoints(out/"requests")
+_fallbacks=[]
 def fetch(url):
  raw=checkpoints.run("source:"+url,lambda:sourcepack.get(url))
+ if sourcepack.FALLBACKS:
+  # Provenance: an archived copy answered for this URL; the run artifacts must say so.
+  _fallbacks.extend(sourcepack.FALLBACKS)
+  sourcepack.FALLBACKS.clear()
+  (out/'source-fallbacks.json').write_text(json.dumps(_fallbacks,indent=2))
  return sourcepack.page_text_from_raw(url,raw)
 def check(f):
  report=evaluate(f,fetch)

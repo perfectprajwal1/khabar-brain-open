@@ -10,7 +10,14 @@ HOOK_ANCHORS = ('\nScore each criterion 0,1,2 by these anchors: clarity (2 = rep
  'curiosity (2 = one specific gap, answer withheld, 0 = flat statement); '
  'nepal_relevance means universal appeal, would a general viewer care (2 = any viewer can react, e.g. an animal impersonating others; 0 = specialist framing; location irrelevant); '
  'payoff (2 = the script has a line that answers the hook, name it, 0 = promises something no line delivers); '
- 'speakable (2 = one breath about two seconds). Use the key name nepal_relevance exactly.')
+ 'speakable (2 = one breath about two seconds). Use the key name nepal_relevance exactly.'
+# Calibrated scoring pairs from this pipeline's own labeled runs (GLM glm11 item 1: own-score
+# calibration is rubric anchoring, never bar moving). Appended with HOOK_ANCHORS, same flag.
+ ' Calibrated examples: a 6/10 hook: "Much of the sequencing of diatom genes?" scored clarity 2, '
+ 'curiosity 1, nepal_relevance 0, payoff 1, speakable 2 - it names the subject but opens no specific gap '
+ 'and no single spoken line answers it pointably. A 7/10 hook: "By transfusing these traits together?" '
+ 'scored clarity 2, curiosity 2, nepal_relevance 0, payoff 1, speakable 2 - it opens one specific gap '
+ '(what does transfusing these traits do?) that a cited body line then closes.')
 
 # GLM glm10 Decision 3 (2026-12-05): closed-inventory reviewer rule for uncited fixed lines,
 # appended ONLY when the workflow sets KB_FIXED_LINES=1 (pk approval pending). Fail-closed: a
@@ -49,7 +56,7 @@ Polish like telling a friend; no added jokes, claims or guarantees. Return only 
 Input:"""+J(lines)+'\nPermitted claims:'+J(ledger(research))
 def review(lines,research):
  p='Review all English script lines against the exact fetched evidence below. Reject unsupported implications, stronger scope, causal leaps, changed quantities, repetition, and nonsense closing. Each entire proposition must be supported, not merely carry a claim ID. Uncited hook/closing must be a real nonfactual question. Chemical difference does not prove garlic never causes tears. Score opening criteria0-2: clarity,curiosity,nepal_relevance (universal appeal),payoff,speakable. Also answer two true/false gate questions: answer_leak is true when the opening line plus the first body line already state the final fact the script ends with; loop_closed is false when the script opens a question or gap that no spoken line answers before the last line. Return ONLY JSON {"scores":{"clarity":0,"curiosity":0,"nepal_relevance":0,"payoff":0,"speakable":0},"reasons":{},"misleading":false,"misleading_reason":"","answer_leak":false,"loop_closed":true,"claim_checks":[{"n":1,"supported":true,"reason":""}]}. Include every line in claim_checks.\nLedger:'+J(ledger(research,True))+'\nScript:'+J(lines)
- if os.environ.get('KB_HOOK_ANCHORS')=='1':p+=HOOK_ANCHORS
+ if os.environ.get('KB_HOOK_ANCHORS')=='1':p+=HOOK_ANCHORS  # anchors + calibrated pairs
  if os.environ.get('KB_FIXED_LINES')=='1':p+=FIXED_LINES_NOTE
  return p
 def director(lines,icons):

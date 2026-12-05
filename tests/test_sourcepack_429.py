@@ -74,7 +74,10 @@ def test_non_wikimedia_429_never_retried(monkeypatch):
         assert False, 'expected HTTPError'
     except urllib.error.HTTPError:
         pass
-    assert calls == [OTHER]
+    # The throttled domain is never retried or slept on. A Wayback fallback (2026-12-05,
+    # GLM glm11) may call archive.org instead - a different host, not a retry of the domain.
+    # (The availability API URL carries the original URL as a quoted parameter, so check hosts.)
+    assert calls == [OTHER] or all(c.startswith('https://archive.org/') for c in calls[1:]), calls
     assert sleeps == []
 
 

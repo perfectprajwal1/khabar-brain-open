@@ -20,6 +20,11 @@ jobs:
     timeout-minutes: 45  # whisper install + coverage + align add minutes on top of the ~25 min render
     env:
       GEMINI_TEXT_MODEL: gemini-3.1-flash-lite-preview
+      # pk '3 yes'/'yes all' 2026-12-05 1:06 PM (via main): fixed reaction-line library +
+      # validator exemption + closed-inventory reviewer paragraph, and rubric anchors +
+      # calibrated scoring pairs in the scorer prompt. Bar, criteria and weights untouched.
+      KB_FIXED_LINES: '1'
+      KB_HOOK_ANCHORS: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5   # 3.12 matches the join workflow: the pinned whisper deps have no wheels on the runner's default 3.13+

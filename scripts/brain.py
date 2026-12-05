@@ -221,6 +221,22 @@ if MIN_SECONDS and LANG=='en':
     if expanded.get('insufficient_evidence'):errors.append('Model reports insufficient distinct evidence')
     save('expanded-ledger.json',{'ledger':expanded,'errors':errors,'_llm':meta,'semantic_status':'unreviewed'})
     if errors:raise SystemExit('Expanded source ledger rejected before script: '+'; '.join(errors))
+    # GLM glm11 item 3 (relayed by main): second ledger pass over the bank sentences no claim
+    # cites. Only after a DETERMINISTIC first pass (claim-from-quote spent 0 model calls, so the
+    # topic budget is intact) and only when the ledger is below 6 claims. The merged ledger is
+    # re-validated by the unchanged validate_ledger; on any failure the original ledger stands.
+    if _detok and len(expanded.get('claims',[])) < 6:
+        import bounded_repair, claim_recall
+        if bounded_repair.CALLS >= bounded_repair.MAX_TOTAL_CALLS - 1:
+            _extra=[]   # topic budget is spoken for; the original ledger stands
+        else:
+            _extra=claim_recall.second_pass(research['topic'],expanded,bank,pages,research.get('do_not_state',[]),_PARA,llm.run)
+        if _extra:
+            expanded['claims']=expanded['claims']+_extra
+            errors=validate_ledger(expanded,pages,paraphrase=_PARA)
+            if errors:raise SystemExit('Expanded source ledger rejected after second pass: '+'; '.join(errors))
+            save('claim-recall-second-pass.json',{'added':[c['id'] for c in _extra],'claims_total':len(expanded['claims'])})
+            save('expanded-ledger.json',{'ledger':expanded,'errors':errors,'_llm':meta,'semantic_status':'unreviewed'})
     # pk 2026-12-05 'yes 1' (GLM option 1): on the discovered path the reel's topic is
     # derived from the ledger's VERIFIED claim sentences (the composer's spoken subset),
     # not the discovery string; the discovery string stays as logged metadata. Both
