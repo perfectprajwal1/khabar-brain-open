@@ -580,8 +580,23 @@ if LANG == 'en':   # card designer runs on the autonomous (MIN_SECONDS) path too
         vis = card_spec.build_visual(spec)
         save('card.json', {'source': 'model', 'spec': spec, 'warnings': card_warn})
     else:
-        vis = None
-        save('card.json', {'source': 'none', 'rejected_spec': spec, 'errors': card_errs})
+        # Grounded beats card built from the claims themselves (GLM 2026-12-05 prediction 1,
+        # CONFIRMED live: mimic 47485843871 and diatom 47485869015 both died here after
+        # passing contract, semantic review and drift; the card error also blocked the
+        # unsupported-line auto-fix, which re-appends card errors). validate_spec still
+        # checks this card; a missing model card must not kill a reel that passed every
+        # evidence gate.
+        from fact_composer import _card_spec
+        spec2 = _card_spec(research['claims'])
+        e2, _w2 = card_spec.validate_spec(spec2, [{'id': c['id'], 'text': c['text']} for c in research['claims']])
+        if not e2:
+            card_warn.append('model card spec rejected (%s); used a claim-built card' % '; '.join(card_errs))
+            card_errs = []
+            vis = card_spec.build_visual(spec2)
+            save('card.json', {'source': 'claims', 'spec': spec2, 'rejected_spec': spec, 'warnings': card_warn})
+        else:
+            vis = None
+            save('card.json', {'source': 'none', 'rejected_spec': spec, 'errors': card_errs, 'claim_card_errors': e2})
     if vis:
         save('card_visual.json', vis)
 
