@@ -1,7 +1,7 @@
 import sys, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'scripts'))
-from fact_composer import _short
+from fact_composer import _short, _rehook_pos
 
 class ShortHookTests(unittest.TestCase):
     def test_never_cuts_inside_a_parenthesis(self):
@@ -31,3 +31,41 @@ class DanglingHookTests(unittest.TestCase):
     def test_undangle_never_empties_the_slice(self):
         from fact_composer import _undangle
         self.assertEqual(_undangle(['the', 'and', 'to']), [])
+
+
+def _body(text, role='body'):
+    return {'n': 0, 'text': text, 'claims': [], 'emotion': 'curious', 'role': role}
+
+
+class RehookPlacementTests(unittest.TestCase):
+    def test_never_lands_mid_sentence(self):
+        # live diatom script 2026-12-05 (top 47527220822): the rehook cut 'takes place / from
+        # the membrane bound vesicle' in half. It must move to a clean sentence boundary.
+        ls = [_body('What is silica uptake and deposition for?', 'hook'),
+              _body('Much of the sequencing of diatom genes comes from the search for the mechanism'),
+              _body('of silica uptake and deposition in nano-scale patterns in the frustule.'),
+              _body('The silica deposition that takes place'),
+              _body('from the membrane bound vesicle in diatoms has been hypothesized'),
+              _body('to be a result of the activity of silaffins and long chain polyamines.'),
+              _body('Diatoms, and their shells (frustules) as diatomite or diatomaceous earth'),
+              _body('are important industrial resources used for fine polishing and liquid filtration.')]
+        pos = _rehook_pos(ls, len(ls) + 1)
+        assert ls[pos - 1]['text'].endswith('.') or ls[pos]['text'][:1].isupper(), pos
+        # and it stays inside the 30-70% band on the final line count
+        assert 0.30 <= pos / (len(ls) + 1 - 1) <= 0.70
+
+    def test_mid_sentence_gap_is_not_chosen(self):
+        ls = [_body('Hook here?', 'hook'),
+              _body('A complete sentence.'),
+              _body('Another complete one.'),
+              _body('The silica deposition that takes place'),
+              _body('from the membrane bound vesicle continues'),
+              _body('and ends here.'),
+              _body('Closing line starts clean')]
+        pos = _rehook_pos(ls, len(ls) + 1)
+        assert pos != 4, pos   # the mid-sentence gap from the live bug
+
+    def test_middle_fallback_when_no_clean_gap(self):
+        ls = [_body('Hook?', 'hook')] + [_body('fragment %d continues' % i) for i in range(5)]
+        pos = _rehook_pos(ls, len(ls) + 1)
+        assert pos == [i for i, l in enumerate(ls) if l['role'] == 'body'][2]

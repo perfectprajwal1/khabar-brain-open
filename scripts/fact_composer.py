@@ -13,6 +13,27 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'validator'))
 from viral_rules import SIGNOFF, REHOOK
 
+def _rehook_pos(ls, n_final):
+    """pk 2026-12-05 (via main): the re-hook must never cut a sentence - heard aloud,
+    'The silica deposition that takes place / But that's not the full story. / from the
+    membrane bound vesicle...' stumbles. Choose a gap (insert position, before ls[p]) at a
+    clean sentence boundary inside the contract band: the line before ends with terminal
+    punctuation, or the line after starts uppercase (verbatim slices keep the source's case
+    and punctuation). Middlemost clean body gap wins; the middle body gap is the fallback
+    when no gap in the band is clean. n_final counts the sign-off appended after tuning."""
+    bodies = [i for i, l in enumerate(ls) if l.get('role') == 'body']
+    if not bodies:
+        return None
+    mid = bodies[len(bodies) // 2]
+    def _clean(p):
+        prev_ok = p > 0 and ls[p - 1]['text'].rstrip().endswith(('.', '?', '!'))
+        next_ok = p < len(ls) and ls[p]['text'][:1].isupper()
+        return prev_ok or next_ok
+    gaps = [p for p in bodies if 0.30 <= p / max(1, n_final - 1) <= 0.70 and _clean(p)]
+    return min(gaps, key=lambda p: (abs(p - mid), p)) if gaps else mid
+
+
+
 # Approved fact-free reaction lines (GLM glm10 Decision 1, 2026-12-05). Each passes
 # viral_rules.uncited_errors (<=12 words, no digit, no number word) and carries no scope word,
 # name, date, cause or claim. Inserted ONLY when the workflow sets KB_FIXED_LINES=1.
@@ -530,10 +551,10 @@ def compose(research, max_body=5):
             # (diatom local run 2026-12-05). Re-place it at the middle body line, whatever
             # build() did earlier. Uncited fixed text, carries no fact by construction.
             ls = [l for l in ls if l.get('role') != 'rehook']
-            bodies = [i for i, l in enumerate(ls) if l.get('role') == 'body']
-            if len(bodies) >= 3:
-                ls.insert(bodies[len(bodies) // 2], {'n': 0, 'text': REHOOK, 'claims': [],
-                                                     'emotion': 'curious', 'role': 'rehook'})
+            if len([l for l in ls if l.get('role') == 'body']) >= 3:
+                pos = _rehook_pos(ls, len(ls) + 1)   # +1: compose() appends the fixed sign-off
+                ls.insert(pos, {'n': 0, 'text': REHOOK, 'claims': [],
+                                'emotion': 'curious', 'role': 'rehook'})
             return ls
 
         passing = []
