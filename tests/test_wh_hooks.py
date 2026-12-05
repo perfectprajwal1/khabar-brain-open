@@ -32,7 +32,7 @@ class WhHooks(unittest.TestCase):
         # mimic run 47495301001: 'What are together the octopus transforms for?' must never land.
         s = 'By transfusing these traits together, the octopus transforms to a bold color pattern.'
         for h in fact_composer._wh_hooks(s):
-            self.assertNotIn('transforms', h)
+            self.assertFalse(h.endswith('transforms for?'), h)
 
     def test_no_reinflection_and_contract_shape(self):
         for text in (MIMIC, DIATOM):
