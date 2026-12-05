@@ -28,10 +28,10 @@ jobs:
         run: |
           python3 -c "import json;print('on=' + ('true' if json.load(open('assets/auto_post.json')).get('enabled') is True else 'false'))" >> "$GITHUB_OUTPUT"
       - name: Top run passed -> start the join (the one Kaggle GPU job)
-        if: false && steps.sw.outputs.on == 'true' && env.WF == 'New story autonomous CPU top preview' && env.CONCLUSION == 'success'
+        if: steps.sw.outputs.on == 'true' && env.WF == 'New story autonomous CPU top preview' && env.CONCLUSION == 'success'
         run: gh workflow run khabar-brain-join-test.yml --repo ${{ github.repository }} --ref main -f source_run="$RUN_ID" -f push=push
       - name: Join passed -> run the Buffer gate (uploads only if every gate holds)
-        if: false && steps.sw.outputs.on == 'true' && env.WF == 'Khabar Brain new-story join test' && env.CONCLUSION == 'success'
+        if: steps.sw.outputs.on == 'true' && env.WF == 'Khabar Brain new-story join test' && env.CONCLUSION == 'success'
         run: |
           mkdir -p chk
           gh run download "$RUN_ID" --repo ${{ github.repository }} -n join-test -D chk || true
