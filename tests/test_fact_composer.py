@@ -69,3 +69,32 @@ class RehookPlacementTests(unittest.TestCase):
         ls = [_body('Hook?', 'hook')] + [_body('fragment %d continues' % i) for i in range(5)]
         pos = _rehook_pos(ls, len(ls) + 1)
         assert pos == [i for i, l in enumerate(ls) if l['role'] == 'body'][2]
+
+class ConvoScoreTests(unittest.TestCase):
+    def test_punchy_clauses_beat_embedded_prose(self):
+        from fact_composer import _convo_score
+        punchy = 'They glow in the dark, and the light scares predators away.'
+        stiff = 'The bioluminescence exhibited by these organisms has been hypothesized to function as a predator-deterrence mechanism.'
+        self.assertGreater(_convo_score(punchy), _convo_score(stiff))
+    def test_direct_address_and_questions_score_higher(self):
+        from fact_composer import _convo_score
+        self.assertGreater(_convo_score('Did you know some octopuses vanish in a blink?'),
+                           _convo_score('Some octopuses are able to change their appearance rapidly.'))
+    def test_parenthetical_penalized(self):
+        from fact_composer import _convo_score
+        self.assertLess(_convo_score('Diatoms, and their shells (frustules) as diatomite, are used for polishing.'),
+                        _convo_score('Diatoms, and their shells as diatomite, are used for polishing.'))
+
+class LineMixTests(unittest.TestCase):
+    def test_split_line_target7_makes_punch_fragments(self):
+        from fact_composer import _split_line
+        line = 'The silica deposition that takes place from the membrane bound vesicle in diatoms has been hypothesized'
+        frags = _split_line(line, target=7, max_frag=2)
+        self.assertGreater(len(frags), 1)
+        self.assertTrue(all(len(f.split()) >= 4 for f in frags))
+        self.assertEqual(' '.join(frags).replace(' ,', ','), line)  # words only re-spaced, never changed
+
+    def test_concrete_claims_rank_higher(self):
+        from fact_composer import _convo_score
+        self.assertGreater(_convo_score('The quake released energy equal to 1,350 bombs.'),
+                           _convo_score('The event released a very large amount of energy.'))

@@ -105,6 +105,36 @@ def _score(claim):
     return (3 if _num_span(t) else 0) + (2 if any(w in t for w in SUPERLATIVES) else 0)
 
 
+_CLAUSE_CUT = re.compile(r'(?<!\d)[,;:—()](?!\d)|\b(?:because|which|that|while|when|where|and|but|so|then)\b', re.I)  # no clause cut on a thousands separator (1,350)
+
+
+def _convo_score(text):
+    """Lever 3 (GLM 2026-12-05, pk via main): rank candidate body slices by conversational
+    markers before composing - contractions, direct address, questions, and clauses of
+    4-9 words. Science quotes rarely carry contractions or 'you', so clause shape is the
+    working signal. Ranking only REORDERS cited claims; evidence support is untouched."""
+    t = text
+    score = 0.0
+    if '?' in t:
+        score += 2.0
+    if re.search(r"\w+['’](?:ll|re|ve|d|s|t)\b", t.lower()):
+        score += 2.0
+    if re.search(r'\b(?:you|your|we|us)\b', t.lower()):
+        score += 1.5
+    clauses = [c for c in _CLAUSE_CUT.split(t) if c.split()]
+    if clauses:
+        score += 3.0 * sum(1 for c in clauses if 4 <= len(c.split()) <= 9) / len(clauses)
+    # Melvynx script-rules (MIT, lifted 2026-12-05): "concrete beats abstract - a tool
+    # name, a number, a place" and "proof before 8s": a claim carrying a number reads
+    # spoken and lands early in the body via this ranking. Generic marker only.
+    if _num_span(t):
+        score += 0.75
+    score += 0.25 * min(2, sum(1 for w in t.split()[1:] if w[:1].isupper()))  # named things
+    score -= 1.0 * t.count('(')                      # parentheticals read as written prose
+    score -= sum(1.0 for s in re.split(r'[.!?]+', t) if len(s.split()) > 14)
+    return score
+
+
 def _number_hook(text):
     """Number-first hook from quote words only: [qualifier] NUMBER [following noun phrase], e.g.
     "About 1,350 potentially active volcanoes". Keeps the qualifier right before the number so the hook
@@ -410,7 +440,9 @@ def compose(research, max_body=5):
 
     def _for_hook(hook):
         num = _num_span(hook['text'])
-        body = [c for c in claims if c['id'] != hook['id']][:max_body]
+        # Lever 3: most conversational cited claims first (stable: ties keep ledger order).
+        body = sorted((c for c in claims if c['id'] != hook['id']),
+                      key=lambda c: _convo_score(c['text']), reverse=True)[:max_body]
         short = _short(hook['text'])
         short7 = _short(hook['text'], maxw=7)  # contract-max opening (2-7 words, one sentence)
         # Candidates are (hook text, speak the hook claim in body too, the claim-derived words the
@@ -546,6 +578,30 @@ def compose(research, max_body=5):
                     and sum(1 for l in ls if l.get('role') == 'body') > 3:
                 last = max(i for i, l in enumerate(ls) if l.get('role') == 'body' and len(l['text'].split()) > 15)
                 ls = ls[:last] + ls[last + 1:]
+            # Lever 4 (GLM 2026-12-05, pk via main): spoken rhythm needs a MIX of line
+            # lengths - punch lines of 4-7 words beside one or two 10-13 word lines, all
+            # inside the 15-word breath limit. Verbatim splits only, at clause boundaries
+            # (_split_line, target 7): adds lines, never words, so quote support, digits
+            # and the word band are untouched. Never takes the last 10-13 word line apart,
+            # and stops at 8 lines: the re-hook and sign-off land after, at <=10 total.
+            guard = 0
+            while guard < 4 and len(ls) < 8:
+                guard += 1
+                lens = [len(l['text'].split()) for l in ls if l.get('role') == 'body']
+                if sum(1 for w in lens if 4 <= w <= 7) >= 2:
+                    break
+                longs = sum(1 for w in lens if 10 <= w <= 13)
+                cand = [i for i, l in enumerate(ls)
+                        if l.get('role') == 'body' and len(l['text'].split()) >= 9
+                        and not (10 <= len(l['text'].split()) <= 13 and longs <= 1)
+                        and len(_split_line(l['text'], target=7, max_frag=2)) > 1]
+                if not cand:
+                    break
+                i = max(cand, key=lambda j: len(ls[j]['text'].split()))
+                frags = _split_line(ls[i]['text'], target=7, max_frag=2)
+                if not any(4 <= len(f.split()) <= 7 for f in frags):
+                    break
+                ls = ls[:i] + [dict(ls[i], text=f) for f in frags] + ls[i + 1:]
             # Re-hook placement is judged on the FINAL line count (contract: 30-70% through).
             # The splits above add lines AFTER an already-placed re-hook and pushed it to 75%
             # (diatom local run 2026-12-05). Re-place it at the middle body line, whatever
