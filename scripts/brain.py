@@ -221,6 +221,24 @@ if MIN_SECONDS and LANG=='en':
     if expanded.get('insufficient_evidence'):errors.append('Model reports insufficient distinct evidence')
     save('expanded-ledger.json',{'ledger':expanded,'errors':errors,'_llm':meta,'semantic_status':'unreviewed'})
     if errors:raise SystemExit('Expanded source ledger rejected before script: '+'; '.join(errors))
+    # pk 2026-12-05 'yes 1' (GLM option 1): on the discovered path the reel's topic is
+    # derived from the ledger's VERIFIED claim sentences (the composer's spoken subset),
+    # not the discovery string; the discovery string stays as logged metadata. Both
+    # research['topic'] (composer, talking_pass, icons, card, motion, summary) and the
+    # saved expanded-ledger.json (content_drift.run D01) carry the same derived value.
+    # Zero overlap between the best claim and the discovery string = the onion case one
+    # level up: the fact drops, the chain tries the next story.
+    if FACT_ID and F and _PARA and not F.get('pinned_script') and expanded.get('claims'):
+        import topic_from_claims
+        _derived=topic_from_claims.derive_topic(F.get('topic',''),expanded['claims'])
+        if not _derived:
+            from bounded_repair import StageRejected as _Onion
+            raise _Onion('Fact dropped: the verified claims share no content word with the discovery topic %r; the reel would promise one thing and prove another (pk 2026-12-05)' % F.get('topic',''))
+        expanded['discovery_topic']=expanded.get('topic') or F.get('topic','')
+        expanded['topic']=_derived
+        research['discovery_topic']=F.get('topic','')
+        research['topic']=_derived
+        save('expanded-ledger.json',{'ledger':expanded,'errors':[],'_llm':meta,'semantic_status':'unreviewed'})
     research['claims']=expanded['claims'];research['_llm']=meta
     research['preview_warnings']=expanded.get('preview_warnings',[])
     save('research.json',research)
