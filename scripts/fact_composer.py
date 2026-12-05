@@ -241,6 +241,17 @@ def _wh_hooks(text):
     # 'most'/'more' are already on the drift STOP list, these two are not.
     _LEAD_SKIP = {'much', 'many'}
 
+    # Common conjugated verb forms in science claims: a DEF/USE NP or ENUM noun slot containing
+    # one is grammar-nonsense ('What is genes comes from the search?', diatom local 2026-12-05).
+    # Bounded denylist, errs toward fewer candidates; nouns like 'glass'/'octopus' unaffected.
+    _VERBISH = {'is', 'are', 'was', 'were', 'comes', 'takes', 'makes', 'builds', 'forms', 'uses',
+                'gives', 'shows', 'turns', 'moves', 'grows', 'holds', 'keeps', 'means', 'seems',
+                'becomes', 'produces', 'creates', 'contains', 'needs', 'gets', 'goes', 'does',
+                'carries', 'finds', 'helps', 'leads', 'lives', 'starts', 'changes', 'mimics',
+                'transforms', 'imitates', 'survives', 'allows', 'causes', 'tells', 'works',
+                'happens', 'remains', 'stays', 'acts', 'serves', 'functions', 'consists',
+                'deposits', 'absorbs', 'releases', 'stores', 'generates', 'converts', 'rotates'}
+
     def _aux(words):
         # English NP head: the first content word before an 'of'-phrase, else the last token.
         head = words[0] if 'of' in [w.lower() for w in words[1:]] else words[-1]
@@ -255,7 +266,7 @@ def _wh_hooks(text):
                     span = span[1:]
                 while span and span[-1].lower() in stop:
                     span = span[:-1]
-                if span and any(len(w) >= 4 for w in span):
+                if span and any(len(w) >= 4 for w in span) and not any(w.lower() in _VERBISH for w in span):
                     spans.add(' '.join(span))
         return spans
 
@@ -281,7 +292,7 @@ def _wh_hooks(text):
     ed = [w for w in toks if len(w) >= 4 and w.lower().endswith('ed')
           and w.lower() not in stop and w.lower() not in _NOUN_SKIP]
     nouns = [w for w in toks if len(w) >= 4 and w.lower() not in stop
-             and not w.lower().endswith('ed') and w.lower() not in _NOUN_SKIP]
+             and not w.lower().endswith('ed') and w.lower() not in _NOUN_SKIP and w.lower() not in _VERBISH]
     for t1 in nouns:
         for t2 in ed:
             if t1.lower() != t2.lower():
@@ -481,6 +492,29 @@ def compose(research, max_body=5):
                 i = max(cand_idx, key=lambda j: len(ls[j]['text'].split()))
                 frags = _split_line(ls[i]['text'], max_frag=2)
                 ls = ls[:i] + [dict(ls[i], text=f) for f in frags] + ls[i + 1:]
+            # Breath limit applies to EVERY body line, not only when short on lines (diatom local
+            # run 2026-12-05: a 20-word line in an 8-line script never got split and died in the
+            # humanizer). Split only while the script stays under 9 lines (signoff lands at <=10).
+            for i, l in enumerate(list(ls)):
+                if l.get('role') == 'body' and len(l['text'].split()) > 15 and len(ls) < 9:
+                    frags = _split_line(l['text'])
+                    if len(frags) > 1 and all(len(f.split()) <= 15 for f in frags):
+                        ls = ls[:ls.index(l)] + [dict(l, text=f) for f in frags] + ls[ls.index(l) + 1:]
+            # Word ceiling: the contract's 75-95 words count every spoken line incl. re-hook (6w)
+            # and sign-off (7w). A richer ledger (second-pass claim recall 2026-12-05) can push the
+            # script over 95 (diatom local: 99). Drop trailing body lines - whole claims, never
+            # partial words - until inside the band. Never below 3 body lines.
+            def _words():
+                return sum(len(l['text'].split()) for l in ls) + 6 + 7
+            while _words() > 95 and sum(1 for l in ls if l.get('role') == 'body') > 3:
+                last = max(i for i, l in enumerate(ls) if l.get('role') == 'body')
+                ls = ls[:last] + ls[last + 1:]
+            # An unsplittable over-breath line that keeps the script out of contract is dropped the
+            # same way (its claim simply goes unspoken, evidence untouched).
+            while any(l.get('role') == 'body' and len(l['text'].split()) > 15 for l in ls) \
+                    and sum(1 for l in ls if l.get('role') == 'body') > 3:
+                last = max(i for i, l in enumerate(ls) if l.get('role') == 'body' and len(l['text'].split()) > 15)
+                ls = ls[:last] + ls[last + 1:]
             # Re-hook placement is judged on the FINAL line count (contract: 30-70% through).
             # The splits above add lines AFTER an already-placed re-hook and pushed it to 75%
             # (diatom local run 2026-12-05). Re-place it at the middle body line, whatever
