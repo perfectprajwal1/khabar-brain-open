@@ -430,7 +430,17 @@ def compose(research, max_body=5):
         # different shape for the one rotation slot. Same claim tokens, never re-inflected;
         # spoken=None so the hook claim's full text lands as the tail body line, which is
         # where the words for the 30s floor come from on thin facts.
-        for wh in _wh_hooks(hook['text']):
+        # Rank WH candidates by topic-word overlap before the alphabetical fallthrough: the
+        # composer takes the FIRST passing candidate, and a specialized question that names no
+        # topic word scores ~4/10 (diatom local 2026-12-05: 'What is mechanism of silica uptake
+        # for?' beat 'What are diatom genes?' alphabetically). Comparison strips a trailing -s
+        # on both sides so 'diatom' matches 'Diatoms'.
+        _tw = {w.strip('.,();').lower().rstrip('s') for w in research.get('topic', '').split()
+               if len(w.strip('.,();')) >= 4}
+        def _wh_rank(h):
+            toks = {w.strip('.,();?').lower().rstrip('s') for w in h.split()}
+            return (-len(_tw & toks), len(h.split()), h)
+        for wh in sorted(_wh_hooks(hook['text']), key=_wh_rank):
             candidates += [(wh, False, None), (wh, True, None)]
         # STATEMENT hook from the claim's own lead clause (pk 2026-12-05 GLM rank 1 build): the
         # question form 'How about this? <clause>.' can never pass the spoken contract (2 sentences,
