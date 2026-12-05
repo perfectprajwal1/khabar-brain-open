@@ -518,6 +518,13 @@ if MIN_SECONDS:
 if MIN_SECONDS and LANG=='en':
     from compact_story_prompts import review as compact_review
     p=compact_review(lines,research)
+elif LANG == 'en':
+    # Rubric anchors (GLM glm10 Decision 2; compact_review already appends them on the
+    # MIN_SECONDS+en path). Off unless the workflow sets KB_HOOK_ANCHORS=1.
+    import os
+    if os.environ.get('KB_HOOK_ANCHORS') == '1':
+        from compact_story_prompts import HOOK_ANCHORS
+        p += HOOK_ANCHORS
 hook, m = llm.run('hook', p, temperature=0.2, shape='{"scores":{},"reasons":{},"misleading":false}')
 hook['_llm'] = m
 hook['style'] = script.get('hook_style')   # pk 2026-12-04 Hook book: which of the 5 styles the writer picked

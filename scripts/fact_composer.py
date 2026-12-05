@@ -8,10 +8,16 @@ validators (digit_drift, content_drift, unsupported_guarantees) still verify out
 General by design: works for any fact whose ledger claims carry verbatim quotes
 (USGS, NASA, any official page). A new story = a new fact entry, no new code.
 """
-import re, sys
+import os, re, sys, zlib
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'validator'))
 from viral_rules import SIGNOFF, REHOOK
+
+# Approved fact-free reaction lines (GLM glm10 Decision 1, 2026-12-05). Each passes
+# viral_rules.uncited_errors (<=12 words, no digit, no number word) and carries no scope word,
+# name, date, cause or claim. Inserted ONLY when the workflow sets KB_FIXED_LINES=1.
+FIXED_LIBRARY = ('And that is the strange part.', 'It does not stop there.',
+                 'Picture that for a moment.', 'That detail is worth a pause.', 'And there is more.')
 
 SUPERLATIVES = ('largest', 'biggest', 'first', 'oldest', 'deadliest', 'deepest', 'most',
                 'smallest', 'fastest', 'strongest', 'highest', 'longest')
@@ -191,6 +197,56 @@ def _hook_tail(hook_text, spoken):
     return rest if len(rest.split()) >= 4 else None
 
 
+def _wh_hooks(text):
+    """WH-question hooks from the claim's own tokens (GLM glm10 answer 2026-12-05, relayed by
+    main; pk approved question-form hooks 2026-12-05 'Go'). DEF: 'What is/are {NP}?' with NP a
+    contiguous span of the claim, stopword edges stripped; ENUM: 'Which {t1} {aux} {t2}?' with
+    t1, t2 exact claim tokens and t2 an -ed participle; USE: 'What is/are {NP} for?'. WHY is
+    left out on GLM's caution: a why-question implies a causal claim the quotes may not state.
+    Tokens are never re-inflected, so drift coverage holds by construction; the aux pick is the
+    only grammar rule ('are' when the noun token ends in a plural -s, else 'is'). Candidates
+    still face every downstream check (viral_rules, spoken contract, drift, uniqueness)."""
+    import content_drift
+    stop = content_drift.STOP
+    toks = [w.strip('.,();:"\'') for w in _strip_header(text).split()]
+    toks = [w for w in toks if len(w) > 1 and w.isalpha()]
+    out = set()
+
+    def _plural(w):
+        return w.lower().endswith('s') and not w.lower().endswith(('ss', 'us', 'is'))
+
+    def _np_spans():
+        spans = set()
+        for i in range(len(toks)):
+            for j in range(i + 1, min(len(toks), i + 6) + 1):
+                span = toks[i:j]
+                while span and span[0].lower() in stop:
+                    span = span[1:]
+                while span and span[-1].lower() in stop:
+                    span = span[:-1]
+                if span and any(len(w) >= 4 for w in span):
+                    spans.add(' '.join(span))
+        return spans
+
+    def _keep(h):
+        return 2 <= len(h.split()) <= 7 and len(h) <= 48
+
+    for np in _np_spans():
+        words = np.split()
+        aux = 'are' if _plural(words[-1]) else 'is'
+        if len(words) <= 5:
+            out.add('What %s %s?' % (aux, np))
+        if len(words) <= 4:
+            out.add('What %s %s for?' % (aux, np))
+    ed = [w for w in toks if len(w) >= 4 and w.lower().endswith('ed') and w.lower() not in stop]
+    nouns = [w for w in toks if len(w) >= 4 and w.lower() not in stop and not w.lower().endswith('ed')]
+    for t1 in nouns:
+        for t2 in ed:
+            if t1.lower() != t2.lower():
+                out.add('Which %s %s %s?' % (t1, 'are' if _plural(t1) else 'is', t2))
+    return sorted(h for h in out if _keep(h))
+
+
 def _card_spec(claims):
     """Grounded beats card for composed reels (GLM 2026-12-05 gate prediction, pk 'ask glm').
     The writer designs a card; the composer returned none, and validate_spec(None) is an error
@@ -275,6 +331,12 @@ def compose(research, max_body=5):
         # topic question, and the scorer's 7/10 bar is untouched. Listed before the statement
         # form so it wins word-count ties (same body, same words, curiosity shape).
         candidates += [('%s?' % short7, False, short7), ('%s?' % short7, True, short7)]
+        # WH-QUESTION hooks (GLM glm10, DEF/ENUM/USE templates; WHY left out): a genuinely
+        # different shape for the one rotation slot. Same claim tokens, never re-inflected;
+        # spoken=None so the hook claim's full text lands as the tail body line, which is
+        # where the words for the 30s floor come from on thin facts.
+        for wh in _wh_hooks(hook['text']):
+            candidates += [(wh, False, None), (wh, True, None)]
         # STATEMENT hook from the claim's own lead clause (pk 2026-12-05 GLM rank 1 build): the
         # question form 'How about this? <clause>.' can never pass the spoken contract (2 sentences,
         # usually over 7 words); the bare clause can. Quote words only, nothing added.
@@ -415,6 +477,20 @@ def compose(research, max_body=5):
             raise SystemExit('Composer: topic words unsupported by any quote, fix the fact pack topic or its sources: ' + ', '.join(unsupported))
         lines.append({'n': 0, 'text': ' '.join(questions), 'claims': [],
                       'emotion': 'curious', 'role': 'takeaway'})
+    # Fixed reaction line (GLM glm10 Decision 1): OFF unless the workflow sets KB_FIXED_LINES=1.
+    # One approved library phrase, uncited, role 'fixed', after the second body line (never the
+    # opening, never adjacent to the re-hook or the sign-off), only when the script sits below
+    # the 82-word preference band and the 8-10 line contract still holds after inserting.
+    if os.environ.get('KB_FIXED_LINES') == '1':
+        words = sum(len(l['text'].split()) for l in lines)
+        bodies = [i for i, l in enumerate(lines) if l.get('role') == 'body']
+        if words < 82 and len(bodies) >= 3 and len(lines) + 2 <= 10:
+            pos = bodies[1] + 1
+            if pos < len(lines) and lines[pos].get('role') == 'rehook':
+                pos = bodies[2] + 1
+            if pos < len(lines) and lines[pos].get('role') not in ('rehook',):
+                phrase = FIXED_LIBRARY[zlib.crc32(research.get('topic', '').encode()) % len(FIXED_LIBRARY)]
+                lines.insert(pos, {'n': 0, 'text': phrase, 'claims': [], 'emotion': 'curious', 'role': 'fixed'})
     # Fixed sign-off, word for word, always last, uncited (sheet 4.7 + pk's standing
     # CTA rule 2026-11-27). It asserts nothing, so a topic claim can never enter the
     # script uncited (regression guard, main 2026-11-29).
@@ -460,7 +536,9 @@ def _selftest():
     assert s2['lines'][0]['text'].startswith('Up to 80,000'), s2['lines'][0]['text']
     s3 = compose({'topic': 'The museum reopened', 'claims': [
         Q('c1', 'The museum reopened after a long renovation.'), Q('c2', 'Visitors can now see the restored east wing.')]})
-    assert s3['lines'][0]['text'].startswith('How about this?'), s3['lines'][0]['text']
+    # Echo-question hooks (pk 'Go' 2026-12-05) are listed before the 'How about this?' form and
+    # win the word-count tie, so the lead clause as a question is the expected winner here.
+    assert s3['lines'][0]['text'].startswith('The museum reopened'), s3['lines'][0]['text']
     assert _num_span('It was June 15, 1991, in 1978.') is None
     print('fact_composer selftest OK')
 
