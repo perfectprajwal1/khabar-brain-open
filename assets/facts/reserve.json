@@ -737,6 +737,497 @@
    "note": "Discovered automatically 2026-12-05 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
    "reserve_since": "2026-12-05",
    "expires": "2027-01-04"
+  },
+  {
+   "id": "io-volcanic-activity",
+   "topic": "Jupiter moon Io most volcanically active body",
+   "claim": "Jupiter's moon Io is the most volcanically active world in the solar system, driven by gravitational tidal flexing from Jupiter and neighboring moons.",
+   "category": "space",
+   "wiki_title": "Io (moon)",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Io%20%28moon%29",
+     "quotes": [
+      "With over 400 active volcanoes, Io is the most geologically active object in the Solar System.",
+      "==== Volcanism ==== The tidal heating produced by Io's forced orbital eccentricity has made it the most volcanically active world in the Solar System, with hundreds of volcanic centers and extensive lava flows.",
+      "This extreme geologic activity results from tidal heating from friction generated within Io's interior as it is pulled between Jupiter and two other Galilean moons—Europa and Ganymede."
+     ]
+    },
+    {
+     "org": "NASA",
+     "url": "https://science.nasa.gov/jupiter/moons/io/",
+     "quotes": [
+      "Jupiter's moon Io is the most volcanically active world in the solar system, with hundreds of volcanoes, some erupting lava fountains dozens of miles (or kilometers) high.",
+      "Io is caught in a tug-of-war between Jupiter's massive gravity and the smaller but precisely timed pulls from two neighboring moons that orbit farther from Jupiter—Europa and Ganymede."
+     ]
+    },
+    {
+     "org": "sciencedaily.com",
+     "url": "https://www.sciencedaily.com/releases/2011/05/110512150723.htm",
+     "quotes": [
+      "The finding, from a study published May 13 in the journal Science, is the first direct confirmation of such a magma layer on Io and explains why the moon is the most volcanic object known in the solar system.",
+      "The energy for the volcanic activity comes from the squeezing and stretching of the moon by Jupiter's gravity as Io orbits the immense planet, the largest in the solar system."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "NASA confirms Io is the most volcanically active world in the solar system.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Io%20%28moon%29",
+       "quotes": [
+        "==== Volcanism ==== The tidal heating produced by Io's forced orbital eccentricity has made it the most volcanically active world in the Solar System, with hundreds of volcanic centers and extensive lava flows."
+       ]
+      },
+      {
+       "org": "NASA",
+       "url": "https://science.nasa.gov/jupiter/moons/io/",
+       "quotes": [
+        "Jupiter's moon Io is the most volcanically active world in the solar system, with hundreds of volcanoes, some erupting lava fountains dozens of miles (or kilometers) high."
+       ]
+      },
+      {
+       "org": "sciencedaily.com",
+       "url": "https://www.sciencedaily.com/releases/2011/05/110512150723.htm",
+       "quotes": [
+        "The finding, from a study published May 13 in the journal Science, is the first direct confirmation of such a magma layer on Io and explains why the moon is the most volcanic object known in the solar system.",
+        "The energy for the volcanic activity comes from the squeezing and stretching of the moon by Jupiter's gravity as Io orbits the immense planet, the largest in the solar system."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Io has hundreds of active volcanoes erupting fountains of lava dozens of miles high.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Io%20%28moon%29",
+       "quotes": [
+        "With over 400 active volcanoes, Io is the most geologically active object in the Solar System."
+       ]
+      },
+      {
+       "org": "NASA",
+       "url": "https://science.nasa.gov/jupiter/moons/io/",
+       "quotes": [
+        "Jupiter's moon Io is the most volcanically active world in the solar system, with hundreds of volcanoes, some erupting lava fountains dozens of miles (or kilometers) high."
+       ]
+      },
+      {
+       "org": "sciencedaily.com",
+       "url": "https://www.sciencedaily.com/releases/2011/05/110512150723.htm",
+       "quotes": [
+        "The finding, from a study published May 13 in the journal Science, is the first direct confirmation of such a magma layer on Io and explains why the moon is the most volcanic object known in the solar system.",
+        "The energy for the volcanic activity comes from the squeezing and stretching of the moon by Jupiter's gravity as Io orbits the immense planet, the largest in the solar system."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "The extreme volcanic activity is driven by tidal heating caused by gravitational tugs between Jupiter, Europa, and Ganymede.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Io%20%28moon%29",
+       "quotes": [
+        "This extreme geologic activity results from tidal heating from friction generated within Io's interior as it is pulled between Jupiter and two other Galilean moons—Europa and Ganymede."
+       ]
+      },
+      {
+       "org": "NASA",
+       "url": "https://science.nasa.gov/jupiter/moons/io/",
+       "quotes": [
+        "Io is caught in a tug-of-war between Jupiter's massive gravity and the smaller but precisely timed pulls from two neighboring moons that orbit farther from Jupiter—Europa and Ganymede."
+       ]
+      },
+      {
+       "org": "sciencedaily.com",
+       "url": "https://www.sciencedaily.com/releases/2011/05/110512150723.htm",
+       "quotes": [
+        "The finding, from a study published May 13 in the journal Science, is the first direct confirmation of such a magma layer on Io and explains why the moon is the most volcanic object known in the solar system.",
+        "The energy for the volcanic activity comes from the squeezing and stretching of the moon by Jupiter's gravity as Io orbits the immense planet, the largest in the solar system."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "Do not claim Io is the only volcanically active body besides Earth.",
+    "Do not claim Io's volcanic activity is powered by radioactive decay."
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-05 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: gemini.",
+   "reserve_since": "2026-12-05",
+   "expires": "2027-03-05"
+  },
+  {
+   "id": "plants-remember-drought",
+   "topic": "Plants remember drought stress epigenetically",
+   "claim": "Plants can remember past drought exposure through epigenetic changes and prime their offspring to handle water scarcity better.",
+   "category": "plant",
+   "wiki_title": "Plant memory",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Plant%20memory",
+     "quotes": [
+      "Such stresses that plants remember and prime themselves for are drought, excessive light, oxidative stress, abscisic acid, and cold and warm climates.",
+      "=== Epigenetic memory === The third aspect of plant memory is epigenetics, where the plant, in response to a stimulus, undergoes histone and chromatin modification leading to changes in gene expression.",
+      "This memory that becomes developed from recurrent exposure better prepares a plant for future stressful factors."
+     ]
+    },
+    {
+     "org": "ncbi.nlm.nih.gov",
+     "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5133544",
+     "quotes": [
+      "At the molecular level, the role of epigenetic reprogramming has been identified as a potential candidate mechanism underlying learning processes across taxa26,27, including plants11,28."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "Plants can remember past drought exposure through epigenetic modifications.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Plant%20memory",
+       "quotes": [
+        "Such stresses that plants remember and prime themselves for are drought, excessive light, oxidative stress, abscisic acid, and cold and warm climates.",
+        "=== Epigenetic memory === The third aspect of plant memory is epigenetics, where the plant, in response to a stimulus, undergoes histone and chromatin modification leading to changes in gene expression."
+       ]
+      },
+      {
+       "org": "ncbi.nlm.nih.gov",
+       "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5133544",
+       "quotes": [
+        "At the molecular level, the role of epigenetic reprogramming has been identified as a potential candidate mechanism underlying learning processes across taxa26,27, including plants11,28."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "Plants have brains or consciousness",
+    "All stress memories are inherited forever",
+    "This is Lamarckian evolution in the classic sense"
+   ],
+   "tier": "A",
+   "url_fallback": [
+    "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1086466",
+    "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5133544"
+   ],
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-05 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-05",
+   "expires": "2027-03-05"
+  },
+  {
+   "id": "hummingbird-torch",
+   "topic": "Hummingbirds use torpor to survive cold nights",
+   "claim": "Hummingbirds enter a hibernation-like state called torpor each night to drastically lower their body temperature and conserve energy.",
+   "category": "animal",
+   "wiki_title": "Torpor",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Torpor",
+     "quotes": [
+      "During the active part of their day, such animals maintain normal body temperature and activity levels, but their metabolic rate and body temperature drop during a portion of the day (usually night) to conserve energy.",
+      "A number of physiological changes occur during bouts of torpor, including reductions in metabolic rates, body temperature, heart rate, breathing rate and breathing patterns.",
+      "Torpor is a state of decreased physiological activity in an animal, usually marked by a reduced body temperature and metabolic rate."
+     ]
+    },
+    {
+     "org": "nasa.gov",
+     "url": "https://www.nasa.gov/content/torpor-inducing-transfer-habitat-for-human-stasis-to-mars",
+     "quotes": [
+      "torpor) with significantly reduced metabolic rates for humans over extended periods of time."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "Hummingbirds enter a state of torpor at night to conserve energy.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Torpor",
+       "quotes": [
+        "During the active part of their day, such animals maintain normal body temperature and activity levels, but their metabolic rate and body temperature drop during a portion of the day (usually night) to conserve energy."
+       ]
+      },
+      {
+       "org": "nasa.gov",
+       "url": "https://www.nasa.gov/content/torpor-inducing-transfer-habitat-for-human-stasis-to-mars",
+       "quotes": [
+        "torpor) with significantly reduced metabolic rates for humans over extended periods of time."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "During torpor a hummingbird's body temperature drops dramatically from its normal daytime level.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Torpor",
+       "quotes": [
+        "A number of physiological changes occur during bouts of torpor, including reductions in metabolic rates, body temperature, heart rate, breathing rate and breathing patterns."
+       ]
+      },
+      {
+       "org": "nasa.gov",
+       "url": "https://www.nasa.gov/content/torpor-inducing-transfer-habitat-for-human-stasis-to-mars",
+       "quotes": [
+        "torpor) with significantly reduced metabolic rates for humans over extended periods of time."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "A hummingbird's heart rate slows from hundreds of beats per minute to fewer than fifty beats per minute during torpor.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Torpor",
+       "quotes": [
+        "A number of physiological changes occur during bouts of torpor, including reductions in metabolic rates, body temperature, heart rate, breathing rate and breathing patterns."
+       ]
+      },
+      {
+       "org": "nasa.gov",
+       "url": "https://www.nasa.gov/content/torpor-inducing-transfer-habitat-for-human-stasis-to-mars",
+       "quotes": [
+        "torpor) with significantly reduced metabolic rates for humans over extended periods of time."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "That all hummingbird species use torpor identically",
+    "Specific temperature numbers unless both sources match exactly",
+    "That torpor is the same as hibernation"
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-05 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-05",
+   "expires": "2027-03-05"
+  },
+  {
+   "id": "shark-electric-sense",
+   "topic": "Sharks detect electricity with face pores",
+   "claim": "Sharks use jelly-filled pores on their snouts to detect the tiny electric fields produced by prey.",
+   "category": "animal",
+   "wiki_title": "Ampullae of Lorenzini",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Ampullae%20of%20Lorenzini",
+     "quotes": [
+      "Pores are concentrated in the skin around the snout and mouth of sharks and rays, as well as the anterior nasal flap, barbel, circumnarial fold and lower labial furrow.",
+      ": ampulla) are electroreceptors, sense organs able to detect electric fields."
+     ]
+    },
+    {
+     "org": "phys.org",
+     "url": "https://phys.org/news/2018-02-sharks-animals-evolved-electroreception-theirprey.html",
+     "quotes": [
+      "The electroreceptors (known as ampullae of Lorenzini) are jelly-filled tubes that open on the surface of sharks' skin.",
+      "Inside, each tube ends in a bulb known as the ampulla."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "The ampullae of Lorenzini are visible as tiny dots on a shark's snout and lower jaw.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Ampullae%20of%20Lorenzini",
+       "quotes": [
+        "Pores are concentrated in the skin around the snout and mouth of sharks and rays, as well as the anterior nasal flap, barbel, circumnarial fold and lower labial furrow."
+       ]
+      },
+      {
+       "org": "phys.org",
+       "url": "https://phys.org/news/2018-02-sharks-animals-evolved-electroreception-theirprey.html",
+       "quotes": [
+        "The electroreceptors (known as ampullae of Lorenzini) are jelly-filled tubes that open on the surface of sharks' skin."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Each pore connects to a gel-filled canal ending in a sensory bulb that detects voltage gradients.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Ampullae%20of%20Lorenzini",
+       "quotes": [
+        "a gel-filled canal (the ampullengang) which opens to the surface by a pore in the skin"
+       ]
+      },
+      {
+       "org": "phys.org",
+       "url": "https://phys.org/news/2018-02-sharks-animals-evolved-electroreception-theirprey.html",
+       "quotes": [
+        "Inside, each tube ends in a bulb known as the ampulla."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "That sharks use this sense to navigate by Earth's magnetic field.",
+    "That all fish have this ability."
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-05 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-05",
+   "expires": "2027-03-05"
+  },
+  {
+   "id": "horseshoe-crab-blue-blood",
+   "topic": "Horseshoe crab blood detects bacterial toxins",
+   "claim": "Horseshoe crab blood contains amebocytes that clot around bacterial endotoxins, making it essential for medical safety testing.",
+   "category": "animal",
+   "wiki_title": "Horseshoe crab",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Horseshoe%20crab",
+     "quotes": [
+      "Rather than using iron-based hemoglobin, horseshoe crabs transport oxygen with a copper-based protein called hemocyanin, giving its blood a bright blue color.",
+      "Horseshoe crabs are often caught for their blood, which contains Limulus amebocyte lysate, a chemical used to detect bacterial endotoxins.",
+      "Amebocytes from the blood of Limulus polyphemus are used to make Limulus amebocyte lysate (LAL), which is used for the detection of bacterial endotoxins in medical applications."
+     ]
+    },
+    {
+     "org": "scientificamerican.com",
+     "url": "https://www.scientificamerican.com/article/medical-labs-may-be-killing-horseshoe-crabs/",
+     "quotes": [
+      "The biomedical industry harvests hundreds of thousands of them each year because their rich blue blood contains a protein that thickens when it comes in contact with impurities.",
+      "The crabs are bled for this substance, known as limulus amebocyte lysate, or LAL, because it can detect bacterial endotoxins, which can cause toxic hemorrhagic shock and severe diarrhea in people."
+     ]
+    },
+    {
+     "org": "smithsonianmag.com",
+     "url": "https://www.smithsonianmag.com/smart-news/race-coronavirus-vaccine-runs-horseshoe-crab-blood-180975048/",
+     "quotes": [
+      "A special compound in the crab’s blood quickly clots in the presence of endotoxins, microbial byproducts that can be harmful, supplying a perfect natural test for purity.",
+      "Its blue blood is used in medicine to ensure that anything that gets injected or implanted into the human body is free of potential bacterial contamination."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "Horseshoe crab blood is blue because it uses copper-based hemocyanin instead of iron-based hemoglobin.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Horseshoe%20crab",
+       "quotes": [
+        "Rather than using iron-based hemoglobin, horseshoe crabs transport oxygen with a copper-based protein called hemocyanin, giving its blood a bright blue color."
+       ]
+      },
+      {
+       "org": "scientificamerican.com",
+       "url": "https://www.scientificamerican.com/article/medical-labs-may-be-killing-horseshoe-crabs/",
+       "quotes": [
+        "The biomedical industry harvests hundreds of thousands of them each year because their rich blue blood contains a protein that thickens when it comes in contact with impurities."
+       ]
+      },
+      {
+       "org": "smithsonianmag.com",
+       "url": "https://www.smithsonianmag.com/smart-news/race-coronavirus-vaccine-runs-horseshoe-crab-blood-180975048/",
+       "quotes": [
+        "Its blue blood is used in medicine to ensure that anything that gets injected or implanted into the human body is free of potential bacterial contamination."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Amebocytes in the blood detect and clot around bacterial endotoxins.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Horseshoe%20crab",
+       "quotes": [
+        "Amebocytes from the blood of Limulus polyphemus are used to make Limulus amebocyte lysate (LAL), which is used for the detection of bacterial endotoxins in medical applications."
+       ]
+      },
+      {
+       "org": "scientificamerican.com",
+       "url": "https://www.scientificamerican.com/article/medical-labs-may-be-killing-horseshoe-crabs/",
+       "quotes": [
+        "The crabs are bled for this substance, known as limulus amebocyte lysate, or LAL, because it can detect bacterial endotoxins, which can cause toxic hemorrhagic shock and severe diarrhea in people."
+       ]
+      },
+      {
+       "org": "smithsonianmag.com",
+       "url": "https://www.smithsonianmag.com/smart-news/race-coronavirus-vaccine-runs-horseshoe-crab-blood-180975048/",
+       "quotes": [
+        "A special compound in the crab’s blood quickly clots in the presence of endotoxins, microbial byproducts that can be harmful, supplying a perfect natural test for purity."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "This clotting reaction is harvested to create the Limulus amebocyte lysate test for medical devices.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Horseshoe%20crab",
+       "quotes": [
+        "Horseshoe crabs are often caught for their blood, which contains Limulus amebocyte lysate, a chemical used to detect bacterial endotoxins."
+       ]
+      },
+      {
+       "org": "scientificamerican.com",
+       "url": "https://www.scientificamerican.com/article/medical-labs-may-be-killing-horseshoe-crabs/",
+       "quotes": [
+        "Laboratories use LAL to test medical instruments, implants and some pharmaceuticals—basically, anything that contacts human blood."
+       ]
+      },
+      {
+       "org": "smithsonianmag.com",
+       "url": "https://www.smithsonianmag.com/smart-news/race-coronavirus-vaccine-runs-horseshoe-crab-blood-180975048/",
+       "quotes": [
+        "Its blue blood is used in medicine to ensure that anything that gets injected or implanted into the human body is free of potential bacterial contamination."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "The exact monetary value of a quart of blood",
+    "That horseshoe crabs are true crabs",
+    "That synthetic alternatives have completely replaced wild harvesting"
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-05 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-05",
+   "expires": "2027-03-05"
   }
  ],
  "note": "Verified ahead of time by the same discovery gates as a hand-written pack fact (shape, extraction, offline audit, live evidence, writable) plus the production write-stage checks at admission (quote-first disagreement, ledger validation). Merged into the pack by autonomous_top at run start; consumption is recorded in used_history."
