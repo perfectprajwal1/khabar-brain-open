@@ -215,6 +215,15 @@ def _wh_hooks(text):
     def _plural(w):
         return w.lower().endswith('s') and not w.lower().endswith(('ss', 'us', 'is'))
 
+    # Quantifier lead words are not NP material ('What is Much for?'); 'some'/'any'/'each'/
+    # 'most'/'more' are already on the drift STOP list, these two are not.
+    _LEAD_SKIP = {'much', 'many'}
+
+    def _aux(words):
+        # English NP head: the first content word before an 'of'-phrase, else the last token.
+        head = words[0] if 'of' in [w.lower() for w in words[1:]] else words[-1]
+        return 'are' if _plural(head) else 'is'
+
     def _np_spans():
         spans = set()
         for i in range(len(toks)):
@@ -233,13 +242,20 @@ def _wh_hooks(text):
 
     for np in _np_spans():
         words = np.split()
-        aux = 'are' if _plural(words[-1]) else 'is'
+        if words[0].lower() in _LEAD_SKIP:
+            continue
+        aux = _aux(words)
         if len(words) <= 5:
             out.add('What %s %s?' % (aux, np))
         if len(words) <= 4:
             out.add('What %s %s for?' % (aux, np))
-    ed = [w for w in toks if len(w) >= 4 and w.lower().endswith('ed') and w.lower() not in stop]
-    nouns = [w for w in toks if len(w) >= 4 and w.lower() not in stop and not w.lower().endswith('ed')]
+    # Auxiliaries and clause glue the drift STOP list does not carry: never noun-slot material.
+    _NOUN_SKIP = {'among', 'been', 'being', 'have', 'has', 'had', 'would', 'could', 'should',
+                  'shall', 'will', 'may', 'might', 'must', 'cannot'} | _LEAD_SKIP
+    ed = [w for w in toks if len(w) >= 4 and w.lower().endswith('ed')
+          and w.lower() not in stop and w.lower() not in _NOUN_SKIP]
+    nouns = [w for w in toks if len(w) >= 4 and w.lower() not in stop
+             and not w.lower().endswith('ed') and w.lower() not in _NOUN_SKIP]
     for t1 in nouns:
         for t2 in ed:
             if t1.lower() != t2.lower():
