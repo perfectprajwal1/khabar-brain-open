@@ -73,7 +73,10 @@ def check_lines(lines, claims):
         if not line.get('claims'):
             continue
         pool = _quote_pool(line, claims_by_id)
-        words, nums = _content_words(line.get('text', ''))
+        # Approved edge glue (edge_glue.py) is uncited BY DESIGN, like the fixed re-hook:
+        # strip it so only the verbatim quoted core faces the cited-quote word check.
+        from edge_glue import strip_edge_glue
+        words, nums = _content_words(strip_edge_glue(line.get('text', '')))
         missing = sorted(w for w in nums if w not in pool) + sorted(w for w in words if not _covered(w, pool))
         if missing:
             problems.append((line.get('n'), missing))

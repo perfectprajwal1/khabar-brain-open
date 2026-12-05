@@ -453,6 +453,12 @@ elif COMPOSED:
     import talking_pass
     human, m, _talk_report = talking_pass.talk(script, research['claims'], llm.run, topic=research['topic'], log_path=out / 'repair-log.json', long_form=bool(MIN_SECONDS))
     save('talking-pass.json', {'report': _talk_report, '_llm': m})
+    # Edge-only spoken glue (GLM lever 2; pk 2026-12-05 10:04 PM 'Yes I like it' via main):
+    # whitelisted content-free connectors at body-line edges AFTER the talking pass, so the
+    # quoted core it rewords stays one contiguous verbatim span and glue never reaches the
+    # humanizer's checks. Word/breath caps enforced inside decorate; drift strips it.
+    import edge_glue
+    edge_glue.decorate(human['lines'], topic=research['topic'])
 else:
     if LANG == 'en':
         from spoken_contract import CONTRACT, LONG_CONTRACT
