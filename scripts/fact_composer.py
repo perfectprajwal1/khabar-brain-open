@@ -130,20 +130,80 @@ def _short(text, maxw=11):
     return _finish(words[:maxw])
 
 
+def _strip_header(text):
+    """Drop a leaked wiki section marker ('=== Industrial === ...') from a claim line.
+    Trimming only ever drops words; every remaining word stays verbatim."""
+    return re.sub(r'^=+\s*[^=]*?=+\s*', '', text).strip()
+
+
+_SPLIT_CONJ = ('while', 'when', 'which', 'because', 'but', 'and')
+
+
+def _split_points(words):
+    """Word indices where a verbatim line may be split in two: after a top-level
+    comma/semicolon, before a spoken clause connector at paren depth 0, or before an
+    opening parenthesis. Never inside parentheses."""
+    out, depth = [], 0
+    for i, w in enumerate(words):
+        if i > 0 and depth == 0 and (words[i - 1].endswith((',', ';'))
+                                     or w.strip('.,();').lower() in _SPLIT_CONJ
+                                     or w.startswith('(')):
+            out.append(i)
+        depth += w.count('(') - w.count(')')
+    return out
+
+
+def _split_line(text, target=13, max_frag=3, min_words=4):
+    """Split a long verbatim claim line at clause boundaries (GLM 2026-12-05 rank 1ii):
+    adds LINES, never words - every fragment is a contiguous verbatim slice of the claim,
+    cited to the same claim id, so quote support and digit checks are untouched."""
+    text = _strip_header(text)
+    frags = [text]
+    while len(frags) < max_frag:
+        long = [f for f in frags if len(f.split()) > target]
+        if not long:
+            break
+        f = long[0]
+        words = f.split()
+        pts = [i for i in _split_points(words) if min_words <= i and len(words) - i >= min_words]
+        if not pts:
+            break
+        cut = min(pts, key=lambda i: abs(len(words) - 2 * i))  # nearest the middle
+        a, b = ' '.join(words[:cut]).rstrip(',;'), ' '.join(words[cut:])
+        idx = frags.index(f)
+        frags = frags[:idx] + [a, b] + frags[idx + 1:]
+    return frags
+
+
+def _hook_tail(hook_text, spoken):
+    """The part of the hook claim the hook line does NOT speak (GLM 2026-12-05 rank 1i):
+    recovered as one extra cited verbatim body line, so the reel says more of the verified
+    claim without adding or repeating words."""
+    i = hook_text.find(spoken) if spoken else -1
+    rest = hook_text if i < 0 else (hook_text[:i] + ' ' + hook_text[i + len(spoken):])
+    rest = re.sub(r'\s+', ' ', rest).strip().strip(',;').strip()
+    rest = _strip_header(rest)
+    return rest if len(rest.split()) >= 4 else None
+
+
 def compose(research, max_body=5):
     claims = research['claims']
     hook = max(claims, key=_score)  # first max wins ties: ledger order leads
     num = _num_span(hook['text'])
     body = [c for c in claims if c['id'] != hook['id']][:max_body]
     short = _short(hook['text'])
+    short7 = _short(hook['text'], maxw=7)  # contract-max opening (2-7 words, one sentence)
 
     import content_drift
+    import spoken_contract
+    # Candidates are (hook text, speak the hook claim in body too, the claim-derived words the
+    # hook line speaks) - the third lets the tuning step recover the unspoken tail verbatim.
     candidates = []
     nh = _number_hook(hook['text']) if num else None
     if nh:
         # NUMBER-FIRST hook: "About 1,350 potentially active volcanoes. How about that?"
         # qualifier + number + the quote's own following words; nothing added but the glue.
-        candidates += [('%s. How about that?' % nh, False), ('%s. How about that?' % nh, True)]
+        candidates += [('%s. How about that?' % nh, False, nh), ('%s. How about that?' % nh, True, nh)]
     elif num:
         # number sits after its subject ("The largest recorded quake was a magnitude 9.5"): unit word + number, then
         # the subject words before it, all verbatim. A subject that is only glue ("There are") falls back to the lead clause.
@@ -164,8 +224,12 @@ def compose(research, max_body=5):
         if len(subject.split()) < 2 or subject.split()[0].lower() in ('there', 'it', 'they', 'this', 'these'):
             subject = short
         legacy = '%s%s. %s. How about that?' % (unit, num, subject)
-        candidates += [(legacy, False), (legacy, True)]
-    candidates += [('How about this? %s.' % short, False), ('How about this? %s.' % short, True)]   # QUESTION hook from stopwords + quote words only
+        candidates += [(legacy, False, None), (legacy, True, None)]
+    # STATEMENT hook from the claim's own lead clause (pk 2026-12-05 GLM rank 1 build): the
+    # question form 'How about this? <clause>.' can never pass the spoken contract (2 sentences,
+    # usually over 7 words); the bare clause can. Quote words only, nothing added.
+    candidates += [('%s.' % short7, False, short7), ('%s.' % short7, True, short7)]
+    candidates += [('How about this? %s.' % short, False, short), ('How about this? %s.' % short, True, short)]   # QUESTION hook from stopwords + quote words only
     ARC = ('thoughtful', 'surprised', 'curious', 'excited', 'warm')   # delivery arc: flat all-neutral body read like a document
 
     def build(text, with_hook_claim=False):
@@ -181,27 +245,69 @@ def compose(research, max_body=5):
     # topic words would otherwise take them out of the script).
     def _hook_ok(text):
         # Candidate must also pass the repo's own hook rules (viral_rules.hook_errors, the same
-        # check writer-check enforces later); otherwise the composer would knowingly pick a hook
+        # check writer-check enforces later) AND the spoken contract's opening rules (2-7 words,
+        # one sentence, <=48 chars, no digits); otherwise the composer would knowingly pick a hook
         # the run then rejects (india-plate-collision 2026-12-02: 16-word legacy hook, valid
-        # question hook sat unused).
+        # question hook sat unused; mimic-octopus 2026-12-05: 9-word 2-sentence question hook).
         try:
             import viral_rules
-            return not viral_rules.hook_errors(text)
+            if viral_rules.hook_errors(text):
+                return False
         except Exception:
-            return True   # validator unavailable: writer-check still enforces downstream
+            pass   # validator unavailable: writer-check still enforces downstream
+        try:
+            if spoken_contract.check([{'n': 1, 'text': text, 'claims': [],
+                                       'emotion': 'curious', 'role': 'hook'}], long_form=False):
+                return False
+        except Exception:
+            pass
+        return True
+
+    def _tune(ls, also, spoken):
+        # GLM 2026-12-05 rank 1, pk 'yes 1': reach the long-form contract with OWNED verbatim
+        # words only. (i) recover the hook claim's unspoken tail as an extra cited body line;
+        # (ii) split long claim lines at clause boundaries (adds lines, never words); rehook
+        # once the body has 3+ spoken lines. Nothing here adds, reorders or rewrites a word.
+        ls = [dict(l, text=_strip_header(l['text'])) if l.get('role') == 'body' else l for l in ls]
+        if not also:
+            tail = _hook_tail(hook['text'], spoken)
+            if tail:
+                ls.insert(1, {'n': 0, 'text': tail, 'claims': [hook['id']],
+                              'emotion': 'surprised', 'role': 'body'})
+        bodies = [i for i, l in enumerate(ls) if l.get('role') == 'body']
+        if len(bodies) >= 3 and not any(l.get('role') == 'rehook' for l in ls):
+            ls.insert(bodies[2], {'n': 0, 'text': REHOOK, 'claims': [],
+                                  'emotion': 'curious', 'role': 'rehook'})
+        # The fixed signoff is appended by compose() after this step: aim for 7-9 lines here
+        # so the final script lands inside the contract's 8-10.
+        while len(ls) < 7 and len(ls) < 9:
+            cand_idx = [i for i, l in enumerate(ls)
+                        if l.get('role') == 'body' and len(l['text'].split()) > 13
+                        and len(_split_line(l['text'], max_frag=2)) > 1]
+            if not cand_idx:
+                break
+            i = max(cand_idx, key=lambda j: len(ls[j]['text'].split()))
+            frags = _split_line(ls[i]['text'], max_frag=2)
+            ls = ls[:i] + [dict(ls[i], text=f) for f in frags] + ls[i + 1:]
+        return ls
+
     lines = None
     topic_fit = None
-    for cand, also in candidates:
-        ls = build(cand, also)
+    for cand, also, spoken in candidates:
+        ls = _tune(build(cand, also), also, spoken)
         if [w for w in content_drift.check_topic(research.get('topic', ''), ls) if w not in SAFE_TOPIC_QUESTIONS]:
             continue
         if topic_fit is None:
             topic_fit = ls
-        if _hook_ok(ls[0]['text'] if ls else ''):
+        # Judge the contract on the FINAL shape: the fixed signoff is appended after selection.
+        final = ls + [{'n': 0, 'text': SIGNOFF, 'claims': [], 'emotion': 'curious', 'role': 'takeaway'}]
+        if _hook_ok(ls[0]['text'] if ls else '') and not spoken_contract.check(final, long_form=True):
             lines = ls
             break
     if lines is None:
-        lines = topic_fit if topic_fit is not None else build(*candidates[-1])
+        # No candidate passes every pre-voice check: keep today's best-effort behavior and let
+        # the downstream contract check enforce, exactly as before this change.
+        lines = topic_fit if topic_fit is not None else _tune(build(*candidates[-1][:2]), candidates[-1][1], candidates[-1][2])
 
     # Topic coverage: the drift topic check requires every topic word somewhere in the
     # script. Words already covered by cited quote lines are fine. A word no quote
