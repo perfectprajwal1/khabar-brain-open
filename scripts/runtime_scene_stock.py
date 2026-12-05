@@ -19,6 +19,14 @@ def norm(w):
  return w[:-1] if len(w)>3 and w.endswith('s') else w
 def content_words(text):
  return [norm(w) for w in re.findall(r"[A-Za-z]+",(text or '').lower()) if w not in STOP and len(w)>2]
+def clip_relevant(words, raw_tags):
+ # pk 2026-12-05 (via main): one incidental shared word is not relevance - a hi-fi speaker clip
+ # tagged 'loudspeaker, sound, volume, music, membrane, loudness, ...' matched a diatom scene on
+ # 'membrane' alone, a different sense of the word. A clip must corroborate: 2+ shared content
+ # words, or the shared word among the clip's first 3 tags (the word is what the clip IS about).
+ tags=[norm(x.strip()) for x in (raw_tags or '').lower().split(',') if x.strip()]
+ shared=set(words)&set(tags)
+ return bool(shared) and (len(shared)>=2 or bool(shared&set(tags[:3])))
 def pick_version(hit):
  vers=[v for v in hit.get('videos',{}).values() if v.get('url') and v.get('width',0)>=640 and v.get('height',0)>=360 and v.get('size',0)<=80000000]
  if not vers:return None
@@ -69,6 +77,7 @@ def chroma_screen(path):
    if green>0.35:return True
  return False
 TAGS={}
+RAWS={}
 def main(tl_path):
  tl_path=Path(tl_path);t=json.loads(tl_path.read_text())
  key=os.environ.get('PIXABAY_API_KEY','').strip()
@@ -111,8 +120,9 @@ def main(tl_path):
     so=len(set(words)&tags)
     # pk 2026-12-05 (via main): relevance is a hard gate, not a score bump - a clip that
     # shares no content word with the scene ('palace, drone, view' for a silica line) must
-    # never be placed; the scene keeps its text/icon visual instead.
-    if so<1:continue
+    # never be placed; the scene keeps its text/icon visual instead. One incidental shared
+    # word is not enough either (the speaker-cone 'membrane' clip): corroboration required.
+    if not clip_relevant(words,h.get('tags','')):continue
     score=2*so+(2 if tok==preferred else 0)-(2 if fam==prev_fam else 0)
     if tags&LANDMARK and intent!='city':score-=3  # skyline/landmark risk, incl. wrong-city landmark
     if intent and fam==intent:score+=1
@@ -130,6 +140,7 @@ def main(tl_path):
    used.add(str(h['id']));anchor_count[tok]+=1
    prev_fam=family({norm(x) for x in h.get('tags','').lower().replace(',',' ').split()})
    TAGS[dest.name]={norm(x.strip()) for x in h.get('tags','').lower().split(',')[:8]}
+   RAWS[dest.name]=h.get('tags','')
    s['stock_video']={'src':'reviewed-stock/'+dest.name,'credit':str(h.get('user','unknown contributor'))+' / Pixabay'}
    placed+=1;print('scene',s.get('id'),'->',dest.name,'by',h.get('user'),'(anchor',tok+')');done=True;break
   if not done:print('scene',s.get('id'),': no usable clip, keeping existing visual')
@@ -147,7 +158,7 @@ def main(tl_path):
   words=set(content_words(sc.get('title','')))
   cands=[o['stock_video'] for o in allsc if o.get('stock_video') and o['stock_video']['src']!=prev
          and use_count.get(o['stock_video']['src'],0)<2
-         and words&TAGS.get(o['stock_video']['src'].split('/')[-1],set())]
+         and clip_relevant(words,RAWS.get(o['stock_video']['src'].split('/')[-1],''))]
   good=[c for c in cands if TAGS.get(c['src'].split('/')[-1],set())&{'slicing','cut','knife','chopping'}]
   pick=(good or cands or [None])[-1] if len(good)<2 else good[1]
   if pick:
