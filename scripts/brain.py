@@ -551,7 +551,13 @@ save('hook.json', hook)
 # untouched: the alternate passed contract+viral+drift+topic+hook-uniqueness at compose
 # time, is re-checked here, and the validator still rejects the final hook below 7.
 if COMPOSED and MIN_SECONDS and LANG == 'en' and hook.get('total', 0) < 7 and script.get('alternates'):
-    for alt0 in script['alternates'][:1]:
+    # rediumvex workflow tip (MIT, pk 'and everything from it' 2026-12-05): the strongest two hooks
+    # are from different forms. When the first hook failed, try the first alternate of the OTHER
+    # form (question vs statement); fall back to the composer's order when forms don't vary.
+    _q0 = lines[0]['text'].rstrip().endswith('?')
+    _alts = list(script['alternates'])
+    _other = [a for a in _alts if a and a[0].get('text', '').rstrip().endswith('?') != _q0]
+    for alt0 in (_other[:1] or _alts[:1]):
         alt = [dict(l) for l in alt0]
         alt_errs = (check(alt, long_form=True) + unsupported_guarantees(alt, research['claims'])
                     + _viral_composed_errors(alt) + _drift_errs(alt, research['claims']))

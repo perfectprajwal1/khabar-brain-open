@@ -260,13 +260,35 @@ def _wh_hooks(text):
         for t2 in ed:
             if t1.lower() != t2.lower():
                 out.add('Which %s %s %s?' % (t1, 'are' if _plural(t1) else 'is', t2))
+    low = [w.lower() for w in toks]
+    # WHAT-HAPPENS (rediumvex/viral-hooks-skill formula 004 generalized, MIT, pk 'and everything
+    # from it' 2026-12-05 1:16 PM via main): 'What happens {when-clause}?' for claims that carry
+    # their own when-clause, so the main clause the claim states is the answer (payoff checkable).
+    # Glue is wh-words only, same rule as the approved WH templates; clause tokens verbatim, in
+    # order, cut at the clause's own comma (raw words keep it; the stripped toks do not).
+    raw = _strip_header(text).split()
+    for i, w in enumerate(raw):
+        if w.strip('.,();').lower() == 'when':
+            clause = []
+            for t in raw[i + 1:]:
+                if t.endswith((',', ';')):
+                    clause.append(t.rstrip(',;'))
+                    break
+                if t.strip('.,();').lower() in _SPLIT_CONJ:
+                    break
+                clause.append(t)
+            clause = [c.strip('.,();') for c in clause]
+            while clause and (not clause[-1] or clause[-1].lower() in stop):
+                clause = clause[:-1]
+            if 2 <= len(clause) <= 7 and any(len(x) >= 4 for x in clause) and not any(x.isdigit() for x in clause):
+                out.add('What happens when %s?' % ' '.join(clause))
+            break
     # WHY-Investigator (hook-master-skill 'Investigator' format, MIT, pk 'yes hook master'
     # 2026-12-05 1:06 PM via main): 'Why {is/are} {subj} {rest}?' reusing the claim's own aux,
     # subject and predicate tokens in their own order. GLM's glm10 caution (a why-question
     # implies a causal claim the quotes may not state) is honored: the candidate exists ONLY
     # when the claim itself carries a causal marker (because / so that), so the answer sits in
     # a cited body line and the PAYOFF anchor is checkable.
-    low = [w.lower() for w in toks]
     causal = [j for j, w in enumerate(low) if w == 'because' or (w == 'so' and j + 1 < len(low) and low[j + 1] == 'that')]
     if causal:
         j = causal[0]
