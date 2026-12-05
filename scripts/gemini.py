@@ -83,8 +83,8 @@ def _request(url, payload, timeout, label):
             raise Stop('%s request failed (%s). Unknown outcome: no key switch, no retry.' % (label, type(e).__name__))
 
 
-def _post(model, payload):
-    return _request(BASE + model + ':generateContent', payload, 60, 'Gemini')
+def _post(model, payload, timeout=60):
+    return _request(BASE + model + ':generateContent', payload, timeout, 'Gemini')
 
 
 def text(prompt, grounded=False, json_out=True, temperature=0.7):
@@ -115,7 +115,10 @@ def speech(prompt):
     payload = {'contents': [{'parts': [{'text': prompt}]}], 'generationConfig': {
         'responseModalities': ['AUDIO'],
         'speechConfig': {'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': TTS_VOICE}}}}}
-    d = _post(TTS_MODEL, payload)
+    # 2026-12-05 diatom runs 47499613822/47499988707: the one-request whole-script TTS call
+    # timed out at 60 s twice in a row (the script needs ~45 s of audio; generation is slower
+    # than the text budget). TTS gets its own 180 s ceiling; still bounded, still one request.
+    d = _post(TTS_MODEL, payload, 180)
     try:
         part = d['candidates'][0]['content']['parts'][0]['inlineData']
         m = re.search(r'rate=(\d+)', part.get('mimeType', ''))
@@ -165,9 +168,12 @@ def speech_styled(turns, voice=None, model='gemini-3.8-flash-lite-tts'):
 KM_TONES = {'curious': 'Say this in a curious, intrigued tone, like a Nepali news presenter asking a question:', 'excited': 'Say this in an excited, energetic tone, like a Nepali news presenter sharing surprising news:', 'serious': 'Say this in a serious, steady tone, like a Nepali news presenter reporting important facts:', 'neutral': 'Say this in a calm, clear, neutral tone, like a Nepali news presenter:', 'warm': 'Say this in a warm, reassuring tone, like a Nepali news presenter giving helpful advice:', 'thinking': 'Say this in a thoughtful, measured tone, like a Nepali news presenter reflecting:', 'confused': 'Say this in a questioning, puzzled tone, like a Nepali news presenter:', 'sad': 'Say this in a subdued, somber tone, like a Nepali news presenter:', 'shocked': 'Say this in a shocked, startled tone, like a Nepali news presenter reporting a surprising event:', 'proud': 'Say this in a proud, uplifting tone, like a Nepali news presenter sharing a achievement:', 'urgent': 'Say this in an urgent, alert tone, like a Nepali news presenter:', 'neutral_talking': 'Say this in a relaxed, conversational, natural tone, like a friendly Nepali news presenter explaining something simply to a viewer:'}
 
 
-def speech_km(turns, lang='ne', register='presenter'):
+def speech_km(turns, lang='ne', register='presenter', pace=None):
     """turns: [{'text','emotion','style'}]. Returns (pcm_bytes, rate). Same prompt shape as the earlier KM renderer, one request.
-    register: 'presenter' (the default; pk picked sample A on 2026-11-29) or 'friend' (talking; kept as an option)."""
+    register: 'presenter' (the default; pk picked sample A on 2026-11-29) or 'friend' (talking; kept as an option).
+    pace: None (normal) or 'slow' - a measured, unhurried delivery direction added to the prompt;
+    the words stay verbatim (GLM glm11 + pk 'follow everything glm is telling' 2026-12-05: the
+    contract binds the writer, not the TTS delivery; no ffmpeg tempo, alignment stays honest)."""
     friend = 'Nepali friend telling a friend' if lang == 'ne' else 'friend telling a friend'
     who_reg = 'Nepali news presenter' if lang == 'ne' else 'news presenter'
     def tone(t):
@@ -183,5 +189,6 @@ def speech_km(turns, lang='ne', register='presenter'):
               'Bracketed DELIVERY ONLY lines are stage directions, NOT narration: never speak them. '
               'Follow each paragraph delivery direction, without adding words, explanations or repeated words. '
               'Between paragraphs take only a short natural breath of about a third of a second, never a long pause, and never speak the pause instruction. '
-              'Read each narration paragraph below exactly once:\n\n' + directed)
+              + ('Pace the whole read measured and unhurried, a little slower than a typical news read, with a short natural beat between sentences; still keep every word exactly as written. ' if pace == 'slow' else '')
+              + 'Read each narration paragraph below exactly once:\n\n' + directed)
     return speech(prompt)

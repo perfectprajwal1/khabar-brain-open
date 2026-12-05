@@ -15,15 +15,28 @@ sourcepack.UA={'User-Agent':'KhabarBrain/1.0 (https://github.com/perfectprajwal1
 out=Path('new-story');out.mkdir(exist_ok=True)
 from trend_hooks import prepare as prepare_trends
 import os
-trend=prepare_trends(out,os.environ.get('YOUTUBE_TRENDS_API_KEY'))
+# A trend-source hiccup must not kill the run before any fact is judged: prepare() already
+# wrote trend-selection.json with status source-error; degrade to no hint and continue.
+try:
+ trend=prepare_trends(out,os.environ.get('YOUTUBE_TRENDS_API_KEY'))
+except Exception as _trend_exc:
+ trend=None
+ _trend_err='trend source failed, continuing without a hint: '+type(_trend_exc).__name__+': '+str(_trend_exc)[:150]
+else:
+ _trend_err=None
 os.environ['KB_TREND_REPORT']=str((out/'trend-selection.json').resolve())
 history=json.loads((ROOT/'assets/facts/used_history.json').read_text())
-import blocked_topics
-excluded={'venus','ice','lightning','cleft','thunder'}|set(history['completed_preview_topics'])|set(blocked_topics.active_blocked(history))
+import blocked_topics,source_blocked
+excluded={'venus','ice','lightning','cleft','thunder'}|set(history['completed_preview_topics'])|set(blocked_topics.active_blocked(history))|set(source_blocked.active_excluded(history))
+def _save_history():
+ # Cooldown metadata (gate_blocked_since, source_blocked_since) must reach disk so the
+ # workflow's persist step can commit it; the used mark itself is owned by the post step.
+ (ROOT/'assets/facts/used_history.json').write_text(json.dumps(history,indent=2,ensure_ascii=False)+'\n')
 # pk 2026-12-04 'so it never fails' (pick 1 via main): merge the verified reserve into the
 # pack FIRST (runner-local write, like discovery's apply; consumption lands in used_history),
 # so a daily run with reserve stock never depends on same-day live discovery luck.
 _log=[]
+if _trend_err:_log.append({'topic':'trend','status':'error','tier':'C','reasons':[_trend_err]})
 _reserve_ids=set()
 try:
  _resp=ROOT/'assets/facts/reserve.json'
@@ -59,6 +72,10 @@ admitted_ids={f['id'] for f in admit_ok}
 skipped_facts=[{'topic':fid,'status':'pack-audit-skipped','reasons':problems} for fid,problems in admit_bad if fid in dict(ranked)]
 log=[]
 log.extend(_log)
+# Admission rejects must reach the grow queue too, not only topic_attempts.json (GLM audit fix 4).
+for _fid,_problems in admit_bad:
+ if _fid in dict(ranked):
+  failure_log.record(out,_fid,'admission','A01','; '.join(str(p) for p in _problems)[:400])
 # pk 2026-12-01 'it should pick automatically any topic': when every approved fact is used,
 # discover new ones FIRST (model proposes, live sources decide, same gates), then rank again.
 if not any(fid in admitted_ids for _,fid in ranked):
@@ -77,8 +94,14 @@ if not any(fid in admitted_ids for _,fid in ranked):
   if type(exc).__name__=='Stop':raise
   log.append({'topic':'discovery','status':'error','reasons':[type(exc).__name__+': '+str(exc)[:200]]})
 checkpoints=Checkpoints(out/"requests")
+_fallbacks=[]
 def fetch(url):
  raw=checkpoints.run("source:"+url,lambda:sourcepack.get(url))
+ if sourcepack.FALLBACKS:
+  # Provenance: an archived copy answered for this URL; the run artifacts must say so.
+  _fallbacks.extend(sourcepack.FALLBACKS)
+  sourcepack.FALLBACKS.clear()
+  (out/'source-fallbacks.json').write_text(json.dumps(_fallbacks,indent=2))
  return sourcepack.page_text_from_raw(url,raw)
 def check(f):
  report=evaluate(f,fetch)
@@ -100,7 +123,18 @@ result=[];selected=None;model_topics=0
 log.extend(skipped_facts)
 for topic_index,(score,fid) in enumerate(ranked,1):
  if fid not in admitted_ids:continue
- report=check(facts[fid]);log.append({'topic':fid,'tier':_tier(facts[fid]),**report})
+ # A failed source fetch (403/500/timeout/DNS) must not kill the run: record C02 and try
+ # the next ranked fact, the same as any other clean evidence-gate failure.
+ try:
+  report=check(facts[fid])
+ except Exception as exc:
+  report={'ok':False,'reasons':['source fetch failed: '+type(exc).__name__+': '+str(exc)[:180]],'semantic_status':'fetch-error'}
+  source_blocked.record_fetch_failure(history,fid)
+  _save_history()
+ else:
+  source_blocked.clear(history,fid)
+  _save_history()
+ log.append({'topic':fid,'tier':_tier(facts[fid]),**report})
  (out/'topic_attempts.json').write_text(json.dumps(log,indent=2))
  if not report['ok']:
   failure_log.record(out,fid,'evidence','C02','; '.join(str(r.get('reason',r)) if isinstance(r,dict) else str(r) for r in report['reasons']) or 'pre-model gate failed')

@@ -3,7 +3,7 @@ Checks: >=2 sources on different domains per claim, every source URL reachable (
 sources match the grounded search results, every factual line maps to claims and every claim is used,
 topic is not news/politics/sports, hook score and not misleading, line count/length, emotions and icons allowed.
 It cannot judge truth. It only enforces the evidence trail and format. A human still reviews the draft."""
-import re, urllib.request, urllib.error
+import os, re, urllib.request, urllib.error
 from urllib.parse import urlparse
 
 BAD = ['election', 'minister', 'political', 'parliament', 'cricket', 'football', 'match score', 'breaking news', 'चुनाव', 'मन्त्री', 'क्रिकेट', 'फुटबल', 'राजनीति']
@@ -117,10 +117,16 @@ def validate(research, lines, hook, plan, styles, icons, pages=None, lang='ne', 
         # carries no fact; viral_rules.uncited_errors still vets its content (short, no digits).
         # Without this exemption the two validators disagree and every composed reel with 3+ body
         # claims dies here on its own designed line (india-plate-collision run 46819679309).
-        if lang == 'en' and not l['claims'] and l['n'] not in (1, n) and l.get('role') != 'rehook':
+        # Approved fixed reaction lines (role 'fixed', GLM glm10 Decision 1) are uncited by
+        # design too - but only when the library is switched on (KB_FIXED_LINES=1). With the
+        # flag off a 'fixed' role line fails here like any other unsupported statement.
+        _fixed_exempt = os.environ.get('KB_FIXED_LINES') == '1' and l.get('role') == 'fixed'
+        if lang == 'en' and not l['claims'] and l['n'] not in (1, n) and l.get('role') != 'rehook' and not _fixed_exempt:
             E.append(f"line {l['n']} has no claim ids but is not the hook or the closing line (unsupported extra statement)")
         if l.get('role') == 'body' and not l['claims']:
             E.append(f"body line {l['n']} has no claim ids (unsupported factual line)")
+    if lang == 'en' and sum(1 for l in lines if l.get('role') == 'fixed') > 1:
+        E.append('at most one fixed reaction line per reel')
     for c in ids - used:
         W.append(f'claim {c} is not used in the script')
     if not used:

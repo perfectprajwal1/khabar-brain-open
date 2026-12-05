@@ -72,3 +72,18 @@ jobs:
           CAPTION_FILE: reel/caption_post.txt
           KB_SHARE_NOW: ${{ inputs.share_now == 'yes' && '1' || '' }}
         run: python scripts/buffer_post.py
+      - name: Mark the produced fact as used only after the reel is accepted by Buffer
+        if: steps.gate.outputs.allowed == 'true' && success()
+        env:
+          KB_SELECTION_JSON: reel/selection.json
+        run: |
+          python scripts/mark_used_fact.py
+          if git diff --quiet -- assets/facts/used_history.json; then
+            echo 'used_history unchanged'
+          else
+            git config user.name 'khabar-brain-bot'
+            git config user.email 'khabar-brain-bot@users.noreply.github.com'
+            git add assets/facts/used_history.json
+            git commit -m 'Mark used fact after Buffer accepted the reel (auto)'
+            git push || { git pull --rebase origin main && git push; } || echo 'used_history push failed, not blocking the post'
+          fi

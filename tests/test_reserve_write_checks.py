@@ -26,11 +26,14 @@ class WriteStageAdmissionTests(unittest.TestCase):
         errs = build_reserve.write_stage_errors(FIX['mantis_fact'], fake_pages(FIX['mantis_pages']))
         self.assertTrue(any('disagree' in e for e in errs), errs)
 
-    def test_earth_core_rejected_by_duplicate_fact(self):
-        # Live 2026-12-05 04:15 run 47438829523: M02 'Expanded source ledger rejected: Duplicate fact'
-        # (claims c1 and c3 built as the same verbatim span).
+    def test_earth_core_passes_after_ledger_dedupe(self):
+        # Live 2026-12-05 04:15 run 47438829523 rejected earth-core M02 'Duplicate fact'
+        # (claims c1 and c3 built as the same verbatim span). The 2026-12-05 dedupe fix
+        # (test_ledger_dedupe.py) drops the repeated span at build time, so the same real
+        # fact now produces a clean 2-claim ledger. The validator's duplicate check itself
+        # is unchanged - test_ledger_dedupe.py proves it still rejects a duplicated ledger.
         errs = build_reserve.write_stage_errors(FIX['earth_fact'], fake_pages(FIX['earth_pages']))
-        self.assertIn('Duplicate fact', errs)
+        self.assertEqual(errs, [])
 
     def test_jupiter_passes(self):
         # Live run A 47393359628: jupiter's evidence stage passed (deterministic ledger).

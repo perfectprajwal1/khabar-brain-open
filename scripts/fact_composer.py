@@ -8,10 +8,16 @@ validators (digit_drift, content_drift, unsupported_guarantees) still verify out
 General by design: works for any fact whose ledger claims carry verbatim quotes
 (USGS, NASA, any official page). A new story = a new fact entry, no new code.
 """
-import re, sys
+import os, re, sys, zlib
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'validator'))
 from viral_rules import SIGNOFF, REHOOK
+
+# Approved fact-free reaction lines (GLM glm10 Decision 1, 2026-12-05). Each passes
+# viral_rules.uncited_errors (<=12 words, no digit, no number word) and carries no scope word,
+# name, date, cause or claim. Inserted ONLY when the workflow sets KB_FIXED_LINES=1.
+FIXED_LIBRARY = ('And that is the strange part.', 'It does not stop there.',
+                 'Picture that for a moment.', 'That detail is worth a pause.', 'And there is more.')
 
 SUPERLATIVES = ('largest', 'biggest', 'first', 'oldest', 'deadliest', 'deepest', 'most',
                 'smallest', 'fastest', 'strongest', 'highest', 'longest')
@@ -33,6 +39,11 @@ _STOP_AFTER = {'a', 'an', 'the', 'at', 'in', 'on', 'of', 'for', 'by', 'during', 
 _DANGLING_FINAL = {'be', 'been', 'being', 'said', 'made', 'known', 'called', 'named', 'considered',
                    'deemed', 'believed', 'found', 'given', 'taken', 'held', 'left', 'seen', 'used',
                    'based', 'described', 'regarded', 'dubbed', 'termed'}
+
+
+def _tokens(text):
+    # Mirrors engine/auto_typography.tokens exactly (hook-uniqueness pre-check).
+    return re.findall(r"[a-z]+(?:'[a-z]+)?|[0-9]+", text.lower())
 
 
 def _undangle(words):
@@ -130,78 +141,460 @@ def _short(text, maxw=11):
     return _finish(words[:maxw])
 
 
+def _strip_header(text):
+    """Drop a leaked wiki section marker ('=== Industrial === ...') from a claim line.
+    Trimming only ever drops words; every remaining word stays verbatim."""
+    return re.sub(r'^=+\s*[^=]*?=+\s*', '', text).strip()
+
+
+_SPLIT_CONJ = ('while', 'when', 'which', 'because', 'but', 'and')
+# pk 2026-12-05 1:26 PM picked option (b) via main: more split boundaries for over-breath composed
+# lines, verbatim contiguous slices only, NO gate loosened. Prepositions and 'that' are natural
+# caption/breath breaks; a slice never adds, drops or re-inflects a token, so quote support and
+# digit checks are untouched. Only used when a line is over the breath limit (see _split_line).
+_SPLIT_PREP = ('of', 'from', 'in', 'to', 'with', 'by', 'that', 'on', 'at', 'into')
+
+
+def _split_points(words):
+    """Word indices where a verbatim line may be split in two: after a top-level
+    comma/semicolon, before a spoken clause connector at paren depth 0, or before an
+    opening parenthesis. Never inside parentheses."""
+    out, depth = [], 0
+    for i, w in enumerate(words):
+        if i > 0 and depth == 0 and (words[i - 1].endswith((',', ';'))
+                                     or w.strip('.,();').lower() in _SPLIT_CONJ
+                                     or w.strip('.,();').lower() in _SPLIT_PREP
+                                     or w.startswith('(')):
+            out.append(i)
+        depth += w.count('(') - w.count(')')
+    return out
+
+
+def _split_line(text, target=13, max_frag=3, min_words=4):
+    """Split a long verbatim claim line at clause boundaries (GLM 2026-12-05 rank 1ii):
+    adds LINES, never words - every fragment is a contiguous verbatim slice of the claim,
+    cited to the same claim id, so quote support and digit checks are untouched."""
+    text = _strip_header(text)
+    frags = [text]
+    while len(frags) < max_frag:
+        long = [f for f in frags if len(f.split()) > target]
+        if not long:
+            break
+        f = long[0]
+        words = f.split()
+        pts = [i for i in _split_points(words) if min_words <= i and len(words) - i >= min_words]
+        if not pts:
+            break
+        cut = min(pts, key=lambda i: abs(len(words) - 2 * i))  # nearest the middle
+        a, b = ' '.join(words[:cut]).rstrip(',;'), ' '.join(words[cut:])
+        idx = frags.index(f)
+        frags = frags[:idx] + [a, b] + frags[idx + 1:]
+    # Over-breath fragments (talking_pass hard keep: 15 words one breath) split further even past
+    # max_frag: an unsplittable over-limit line kills the run in the humanizer (diatom 2026-12-05).
+    guard = 0
+    while guard < 4:
+        guard += 1
+        over = [f for f in frags if len(f.split()) > 15]
+        if not over:
+            break
+        words = over[0].split()
+        pts = [i for i in _split_points(words) if min_words <= i and len(words) - i >= min_words]
+        if not pts:
+            break
+        cut = min(pts, key=lambda i: abs(len(words) - 2 * i))
+        a, b = ' '.join(words[:cut]).rstrip(',;'), ' '.join(words[cut:])
+        idx = frags.index(over[0])
+        frags = frags[:idx] + [a, b] + frags[idx + 1:]
+    return frags
+
+
+def _hook_tail(hook_text, spoken):
+    """The part of the hook claim the hook line does NOT speak (GLM 2026-12-05 rank 1i):
+    recovered as one extra cited verbatim body line, so the reel says more of the verified
+    claim without adding or repeating words."""
+    i = hook_text.find(spoken) if spoken else -1
+    rest = hook_text if i < 0 else (hook_text[:i] + ' ' + hook_text[i + len(spoken):])
+    rest = re.sub(r'\s+', ' ', rest).strip().strip(',;').strip()
+    rest = _strip_header(rest)
+    return rest if len(rest.split()) >= 4 else None
+
+
+def _wh_hooks(text):
+    """WH-question hooks from the claim's own tokens (GLM glm10 answer 2026-12-05, relayed by
+    main; pk approved question-form hooks 2026-12-05 'Go'). DEF: 'What is/are {NP}?' with NP a
+    contiguous span of the claim, stopword edges stripped; ENUM: 'Which {t1} {aux} {t2}?' with
+    t1, t2 exact claim tokens and t2 an -ed participle; USE: 'What is/are {NP} for?'. WHY is
+    left out on GLM's caution: a why-question implies a causal claim the quotes may not state.
+    Tokens are never re-inflected, so drift coverage holds by construction; the aux pick is the
+    only grammar rule ('are' when the noun token ends in a plural -s, else 'is'). Candidates
+    still face every downstream check (viral_rules, spoken contract, drift, uniqueness)."""
+    import content_drift
+    stop = content_drift.STOP
+    toks = [w.strip('.,();:"\'') for w in _strip_header(text).split()]
+    toks = [w for w in toks if len(w) > 1 and w.isalpha()]
+    out = set()
+
+    def _plural(w):
+        return w.lower().endswith('s') and not w.lower().endswith(('ss', 'us', 'is'))
+
+    # Quantifier lead words are not NP material ('What is Much for?'); 'some'/'any'/'each'/
+    # 'most'/'more' are already on the drift STOP list, these two are not.
+    _LEAD_SKIP = {'much', 'many'}
+
+    # Common conjugated verb forms in science claims: a DEF/USE NP or ENUM noun slot containing
+    # one is grammar-nonsense ('What is genes comes from the search?', diatom local 2026-12-05).
+    # Bounded denylist, errs toward fewer candidates; nouns like 'glass'/'octopus' unaffected.
+    _VERBISH = {'is', 'are', 'was', 'were', 'comes', 'takes', 'makes', 'builds', 'forms', 'uses',
+                'gives', 'shows', 'turns', 'moves', 'grows', 'holds', 'keeps', 'means', 'seems',
+                'becomes', 'produces', 'creates', 'contains', 'needs', 'gets', 'goes', 'does',
+                'carries', 'finds', 'helps', 'leads', 'lives', 'starts', 'changes', 'mimics',
+                'transforms', 'imitates', 'survives', 'allows', 'causes', 'tells', 'works',
+                'happens', 'remains', 'stays', 'acts', 'serves', 'functions', 'consists',
+                'deposits', 'absorbs', 'releases', 'stores', 'generates', 'converts', 'rotates'}
+
+    def _aux(words):
+        # English NP head: the first content word before an 'of'-phrase, else the last token.
+        head = words[0] if 'of' in [w.lower() for w in words[1:]] else words[-1]
+        return 'are' if _plural(head) else 'is'
+
+    def _np_spans():
+        spans = set()
+        for i in range(len(toks)):
+            for j in range(i + 1, min(len(toks), i + 6) + 1):
+                span = toks[i:j]
+                while span and span[0].lower() in stop:
+                    span = span[1:]
+                while span and span[-1].lower() in stop:
+                    span = span[:-1]
+                if span and any(len(w) >= 4 for w in span) and not any(w.lower() in _VERBISH for w in span):
+                    spans.add(' '.join(span))
+        return spans
+
+    def _keep(h):
+        return 2 <= len(h.split()) <= 7 and len(h) <= 48
+
+    for np in _np_spans():
+        words = np.split()
+        if words[0].lower() in _LEAD_SKIP:
+            continue
+        aux = _aux(words)
+        if len(words) <= 5:
+            out.add('What %s %s?' % (aux, np))
+        # USE ('What is/are X for?') only when the NP's last token cannot be a 3rd-person verb:
+        # plural-looking endings are skipped (glass/octopus stay fine, transforms/diatoms drop).
+        # 'What are together the octopus transforms for?' (mimic run 47495301001) passed every
+        # code check as grammar-nonsense; lost plural-noun USEs are covered by DEF.
+        if len(words) <= 4 and not _plural(words[-1]):
+            out.add('What %s %s for?' % (aux, np))
+    # Auxiliaries and clause glue the drift STOP list does not carry: never noun-slot material.
+    _NOUN_SKIP = {'among', 'been', 'being', 'have', 'has', 'had', 'would', 'could', 'should',
+                  'shall', 'will', 'may', 'might', 'must', 'cannot'} | _LEAD_SKIP
+    ed = [w for w in toks if len(w) >= 4 and w.lower().endswith('ed')
+          and w.lower() not in stop and w.lower() not in _NOUN_SKIP]
+    nouns = [w for w in toks if len(w) >= 4 and w.lower() not in stop
+             and not w.lower().endswith('ed') and w.lower() not in _NOUN_SKIP and w.lower() not in _VERBISH]
+    for t1 in nouns:
+        for t2 in ed:
+            if t1.lower() != t2.lower():
+                out.add('Which %s %s %s?' % (t1, 'are' if _plural(t1) else 'is', t2))
+    low = [w.lower() for w in toks]
+    # WHAT-HAPPENS (rediumvex/viral-hooks-skill formula 004 generalized, MIT, pk 'and everything
+    # from it' 2026-12-05 1:16 PM via main): 'What happens {when-clause}?' for claims that carry
+    # their own when-clause, so the main clause the claim states is the answer (payoff checkable).
+    # Glue is wh-words only, same rule as the approved WH templates; clause tokens verbatim, in
+    # order, cut at the clause's own comma (raw words keep it; the stripped toks do not).
+    raw = _strip_header(text).split()
+    for i, w in enumerate(raw):
+        if w.strip('.,();').lower() == 'when':
+            clause = []
+            for t in raw[i + 1:]:
+                if t.endswith((',', ';')):
+                    clause.append(t.rstrip(',;'))
+                    break
+                if t.strip('.,();').lower() in _SPLIT_CONJ:
+                    break
+                clause.append(t)
+            clause = [c.strip('.,();') for c in clause]
+            while clause and (not clause[-1] or clause[-1].lower() in stop):
+                clause = clause[:-1]
+            if 2 <= len(clause) <= 7 and any(len(x) >= 4 for x in clause) and not any(x.isdigit() for x in clause):
+                out.add('What happens when %s?' % ' '.join(clause))
+            break
+    # WHY-Investigator (hook-master-skill 'Investigator' format, MIT, pk 'yes hook master'
+    # 2026-12-05 1:06 PM via main): 'Why {is/are} {subj} {rest}?' reusing the claim's own aux,
+    # subject and predicate tokens in their own order. GLM's glm10 caution (a why-question
+    # implies a causal claim the quotes may not state) is honored: the candidate exists ONLY
+    # when the claim itself carries a causal marker (because / so that), so the answer sits in
+    # a cited body line and the PAYOFF anchor is checkable.
+    causal = [j for j, w in enumerate(low) if w == 'because' or (w == 'so' and j + 1 < len(low) and low[j + 1] == 'that')]
+    if causal:
+        j = causal[0]
+        for i, w in enumerate(low):
+            if w in ('is', 'are') and 0 < i < j:
+                subj = toks[max(0, i - 4):i]
+                while subj and subj[0].lower() in stop:
+                    subj = subj[1:]
+                rest = toks[i + 1:j][:6]
+                while rest and rest[-1].lower() in stop:
+                    rest = rest[:-1]
+                if subj and rest and any(len(x) >= 4 for x in subj) and any(len(x) >= 4 for x in rest):
+                    out.add('Why %s %s %s?' % (w, ' '.join(subj), ' '.join(rest)))
+    return sorted(h for h in out if _keep(h))
+
+
+def _card_spec(claims):
+    """Grounded beats card for composed reels (GLM 2026-12-05 gate prediction, pk 'ask glm').
+    The writer designs a card; the composer returned none, and validate_spec(None) is an error
+    that reaches the validator and kills the run AFTER every earlier gate has passed (the bank
+    entries carry no 'visual' to fall back to). Built from claim words only, no digits anywhere
+    (the validator allows only numbers the cited claims carry); card_spec.validate_spec still
+    checks every field, so nothing here is trusted blindly."""
+    def _clean(text):
+        return [w.strip('.,') for w in text.split()
+                if not re.search(r'\d', w) and not re.search(r'[();\u2014\u2013<>{}]', w) and len(w.strip('.,')) > 1]
+    hook_c = max(claims, key=_score)
+    tw = _clean(hook_c['text'])
+    if len(tw) < 2:
+        tw = [w for w in hook_c['text'].split() if w.strip('.,')][:2] or ['Science', 'reel']
+    tw = tw[:4]
+    mark = max(range(len(tw)), key=lambda i: len(tw[i]))   # red-mark the meatiest word
+    tw[mark] = '[[' + tw[mark] + ']]'
+    icons = ['magnifying-glass', 'star', 'check-circle']
+    rows = []
+    for i, c in enumerate(claims[:3]):
+        ws = _clean(c['text'])
+        if not ws:
+            continue
+        left = ' '.join(ws[:3])
+        right = ' '.join(ws[3:5])
+        while len(left) + len(right) > 33 and right:
+            right = ' '.join(right.split()[:-1])
+        while len(left) + len(right) > 33 and len(left.split()) > 1:
+            left = ' '.join(left.split()[:-1])
+        rows.append({'icon': icons[i % len(icons)], 'left': left, 'right': right,
+                     'badge': '', 'badge_icon': 'lightning', 'claims': [c['id']]})
+    return {'template': 'beats', 'title': ' '.join(tw), 'tag_icon': 'lightbulb',
+            'kicker': 'Science fact', 'rows': rows,
+            'stamp': 'Worth knowing', 'stamp_claims': [hook_c['id']]}
+
+
 def compose(research, max_body=5):
     claims = research['claims']
-    hook = max(claims, key=_score)  # first max wins ties: ledger order leads
-    num = _num_span(hook['text'])
-    body = [c for c in claims if c['id'] != hook['id']][:max_body]
-    short = _short(hook['text'])
-
     import content_drift
-    candidates = []
-    nh = _number_hook(hook['text']) if num else None
-    if nh:
-        # NUMBER-FIRST hook: "About 1,350 potentially active volcanoes. How about that?"
-        # qualifier + number + the quote's own following words; nothing added but the glue.
-        candidates += [('%s. How about that?' % nh, False), ('%s. How about that?' % nh, True)]
-    elif num:
-        # number sits after its subject ("The largest recorded quake was a magnitude 9.5"): unit word + number, then
-        # the subject words before it, all verbatim. A subject that is only glue ("There are") falls back to the lead clause.
-        words = hook['text'].split()
-        idx = next(i for i, w in enumerate(words) if num in w)
-        subject = ' '.join(words[:idx])
-        while subject and subject.split()[-1].strip('.,()').lower() in _STOP_AFTER | {'about'}:
-            subject = ' '.join(subject.split()[:-1])
-        unit = ''
-        if idx >= 1:
-            prev = words[idx - 1].strip('.,()"\'')
-            if prev.isalpha() and len(prev) >= 4 and prev.lower() not in _STOP_AFTER | {q.split()[-1] for q in QUALIFIERS}:
-                unit = prev.capitalize() + ' '
-                if subject.split() and subject.split()[-1].strip('.,()"\'').lower() == prev.lower():
-                    subject = ' '.join(subject.split()[:-1])
-                    while subject and subject.split()[-1].strip('.,()').lower() in _STOP_AFTER:
-                        subject = ' '.join(subject.split()[:-1])
-        if len(subject.split()) < 2 or subject.split()[0].lower() in ('there', 'it', 'they', 'this', 'these'):
-            subject = short
-        legacy = '%s%s. %s. How about that?' % (unit, num, subject)
-        candidates += [(legacy, False), (legacy, True)]
-    candidates += [('How about this? %s.' % short, False), ('How about this? %s.' % short, True)]   # QUESTION hook from stopwords + quote words only
-    ARC = ('thoughtful', 'surprised', 'curious', 'excited', 'warm')   # delivery arc: flat all-neutral body read like a document
+    import spoken_contract
+    # GLM 2026-12-05 prediction 2: the hook scorer must reach 7/10 and composed hooks skew dry,
+    # so try the two strongest claims as hook-claim instead of only the top one. The scorer's
+    # bar is unchanged; more raw material reaches it.
+    ordered = sorted(claims, key=_score, reverse=True)   # stable: ties keep ledger order
 
-    def build(text, with_hook_claim=False):
-        ls = [{'n': 1, 'text': text, 'claims': [hook['id']], 'emotion': 'surprised' if num else 'curious', 'role': 'hook'}]
-        for i, c in enumerate([hook] + body if with_hook_claim else body):
-            ls.append({'n': 0, 'text': c['text'].rstrip('.') + '.',
-                       'claims': [c['id']], 'emotion': ARC[i % len(ARC)], 'role': 'body'})
-            if i == 1 and len(body) >= 3:
-                # Mid-reel re-hook (sheet 4.3): fixed, uncited, carries no fact by construction.
-                ls.append({'n': 0, 'text': REHOOK, 'claims': [], 'emotion': 'curious', 'role': 'rehook'})
-        return ls
-    # First hook candidate that keeps every topic word alive (a hook built from the claim that carries the
-    # topic words would otherwise take them out of the script).
-    def _hook_ok(text):
-        # Candidate must also pass the repo's own hook rules (viral_rules.hook_errors, the same
-        # check writer-check enforces later); otherwise the composer would knowingly pick a hook
-        # the run then rejects (india-plate-collision 2026-12-02: 16-word legacy hook, valid
-        # question hook sat unused).
-        try:
-            import viral_rules
-            return not viral_rules.hook_errors(text)
-        except Exception:
-            return True   # validator unavailable: writer-check still enforces downstream
-    lines = None
-    topic_fit = None
-    for cand, also in candidates:
-        ls = build(cand, also)
-        if [w for w in content_drift.check_topic(research.get('topic', ''), ls) if w not in SAFE_TOPIC_QUESTIONS]:
-            continue
-        if topic_fit is None:
-            topic_fit = ls
-        if _hook_ok(ls[0]['text'] if ls else ''):
-            lines = ls
-            break
-    if lines is None:
-        lines = topic_fit if topic_fit is not None else build(*candidates[-1])
+    def _for_hook(hook):
+        num = _num_span(hook['text'])
+        body = [c for c in claims if c['id'] != hook['id']][:max_body]
+        short = _short(hook['text'])
+        short7 = _short(hook['text'], maxw=7)  # contract-max opening (2-7 words, one sentence)
+        # Candidates are (hook text, speak the hook claim in body too, the claim-derived words the
+        # hook line speaks) - the third lets the tuning step recover the unspoken tail verbatim.
+        candidates = []
+        nh = _number_hook(hook['text']) if num else None
+        if nh:
+            # NUMBER-FIRST hook: "About 1,350 potentially active volcanoes. How about that?"
+            # qualifier + number + the quote's own following words; nothing added but the glue.
+            candidates += [('%s. How about that?' % nh, False, nh), ('%s. How about that?' % nh, True, nh)]
+        elif num:
+            # number sits after its subject ("The largest recorded quake was a magnitude 9.5"): unit word + number, then
+            # the subject words before it, all verbatim. A subject that is only glue ("There are") falls back to the lead clause.
+            words = hook['text'].split()
+            idx = next(i for i, w in enumerate(words) if num in w)
+            subject = ' '.join(words[:idx])
+            while subject and subject.split()[-1].strip('.,()').lower() in _STOP_AFTER | {'about'}:
+                subject = ' '.join(subject.split()[:-1])
+            unit = ''
+            if idx >= 1:
+                prev = words[idx - 1].strip('.,()"\'')
+                if prev.isalpha() and len(prev) >= 4 and prev.lower() not in _STOP_AFTER | {q.split()[-1] for q in QUALIFIERS}:
+                    unit = prev.capitalize() + ' '
+                    if subject.split() and subject.split()[-1].strip('.,()"\'').lower() == prev.lower():
+                        subject = ' '.join(subject.split()[:-1])
+                        while subject and subject.split()[-1].strip('.,()').lower() in _STOP_AFTER:
+                            subject = ' '.join(subject.split()[:-1])
+            if len(subject.split()) < 2 or subject.split()[0].lower() in ('there', 'it', 'they', 'this', 'these'):
+                subject = short
+            legacy = '%s%s. %s. How about that?' % (unit, num, subject)
+            candidates += [(legacy, False, None), (legacy, True, None)]
+        # ECHO-QUESTION hook: the same lead clause as a question (pk 2026-12-05 'Go', via main).
+        # Question glue words are on the drift STOP list, the contract itself prefers a short
+        # topic question, and the scorer's 7/10 bar is untouched. Listed before the statement
+        # form so it wins word-count ties (same body, same words, curiosity shape).
+        candidates += [('%s?' % short7, False, short7), ('%s?' % short7, True, short7)]
+        # WH-QUESTION hooks (GLM glm10, DEF/ENUM/USE templates; WHY left out): a genuinely
+        # different shape for the one rotation slot. Same claim tokens, never re-inflected;
+        # spoken=None so the hook claim's full text lands as the tail body line, which is
+        # where the words for the 30s floor come from on thin facts.
+        # Rank WH candidates by topic-word overlap before the alphabetical fallthrough: the
+        # composer takes the FIRST passing candidate, and a specialized question that names no
+        # topic word scores ~4/10 (diatom local 2026-12-05: 'What is mechanism of silica uptake
+        # for?' beat 'What are diatom genes?' alphabetically). Comparison strips a trailing -s
+        # on both sides so 'diatom' matches 'Diatoms'.
+        _tw = {w.strip('.,();').lower().rstrip('s') for w in research.get('topic', '').split()
+               if len(w.strip('.,();')) >= 4}
+        def _wh_rank(h):
+            toks = {w.strip('.,();?').lower().rstrip('s') for w in h.split()}
+            return (-len(_tw & toks), len(h.split()), h)
+        for wh in sorted(_wh_hooks(hook['text']), key=_wh_rank):
+            candidates += [(wh, False, None), (wh, True, None)]
+        # STATEMENT hook from the claim's own lead clause (pk 2026-12-05 GLM rank 1 build): the
+        # question form 'How about this? <clause>.' can never pass the spoken contract (2 sentences,
+        # usually over 7 words); the bare clause can. Quote words only, nothing added.
+        candidates += [('%s.' % short7, False, short7), ('%s.' % short7, True, short7)]
+        candidates += [('How about this? %s.' % short, False, short), ('How about this? %s.' % short, True, short)]   # QUESTION hook from stopwords + quote words only
+        ARC = ('thoughtful', 'surprised', 'curious', 'excited', 'warm')   # delivery arc: flat all-neutral body read like a document
+
+        def build(text, with_hook_claim=False):
+            ls = [{'n': 1, 'text': text, 'claims': [hook['id']], 'emotion': 'surprised' if num else 'curious', 'role': 'hook'}]
+            for i, c in enumerate([hook] + body if with_hook_claim else body):
+                ls.append({'n': 0, 'text': c['text'].rstrip('.') + '.',
+                           'claims': [c['id']], 'emotion': ARC[i % len(ARC)], 'role': 'body'})
+                if i == 1 and len(body) >= 3:
+                    # Mid-reel re-hook (sheet 4.3): fixed, uncited, carries no fact by construction.
+                    ls.append({'n': 0, 'text': REHOOK, 'claims': [], 'emotion': 'curious', 'role': 'rehook'})
+            return ls
+        # First hook candidate that keeps every topic word alive (a hook built from the claim that carries the
+        # topic words would otherwise take them out of the script).
+        def _hook_ok(text):
+            # Candidate must also pass the repo's own hook rules (viral_rules.hook_errors, the same
+            # check writer-check enforces later) AND the spoken contract's opening rules (2-7 words,
+            # one sentence, <=48 chars, no digits); otherwise the composer would knowingly pick a hook
+            # the run then rejects (india-plate-collision 2026-12-02: 16-word legacy hook, valid
+            # question hook sat unused; mimic-octopus 2026-12-05: 9-word 2-sentence question hook).
+            try:
+                import viral_rules
+                if viral_rules.hook_errors(text):
+                    return False
+            except Exception:
+                pass   # validator unavailable: writer-check still enforces downstream
+            try:
+                if spoken_contract.check([{'n': 1, 'text': text, 'claims': [],
+                                           'emotion': 'curious', 'role': 'hook'}], long_form=False):
+                    return False
+            except Exception:
+                pass
+            return True
+
+        def _tune(ls, also, spoken):
+            # GLM 2026-12-05 rank 1, pk 'yes 1': reach the long-form contract with OWNED verbatim
+            # words only. (i) recover the hook claim's unspoken tail as an extra cited body line;
+            # (ii) split long claim lines at clause boundaries (adds lines, never words); rehook
+            # once the body has 3+ spoken lines. Nothing here adds, reorders or rewrites a word.
+            ls = [dict(l, text=_strip_header(l['text'])) if l.get('role') == 'body' else l for l in ls]
+            if not also:
+                tail = _hook_tail(hook['text'], spoken)
+                if tail:
+                    ls.insert(1, {'n': 0, 'text': tail, 'claims': [hook['id']],
+                                  'emotion': 'surprised', 'role': 'body'})
+            # The fixed signoff is appended by compose() after this step: aim for 7-9 lines here
+            # so the final script lands inside the contract's 8-10.
+            while len(ls) < 7 and len(ls) < 9:
+                cand_idx = [i for i, l in enumerate(ls)
+                            if l.get('role') == 'body' and len(l['text'].split()) > 13
+                            and len(_split_line(l['text'], max_frag=2)) > 1]
+                if not cand_idx:
+                    break
+                i = max(cand_idx, key=lambda j: len(ls[j]['text'].split()))
+                frags = _split_line(ls[i]['text'], max_frag=2)
+                ls = ls[:i] + [dict(ls[i], text=f) for f in frags] + ls[i + 1:]
+            # Breath limit applies to EVERY body line, not only when short on lines (diatom local
+            # run 2026-12-05: a 20-word line in an 8-line script never got split and died in the
+            # humanizer). Split only while the script stays under 9 lines (signoff lands at <=10).
+            for i, l in enumerate(list(ls)):
+                if l.get('role') == 'body' and len(l['text'].split()) > 15 and len(ls) < 9:
+                    frags = _split_line(l['text'])
+                    if len(frags) > 1 and all(len(f.split()) <= 15 for f in frags):
+                        ls = ls[:ls.index(l)] + [dict(l, text=f) for f in frags] + ls[ls.index(l) + 1:]
+            # Word ceiling: the contract's 75-95 words count every spoken line incl. re-hook (6w)
+            # and sign-off (7w). A richer ledger (second-pass claim recall 2026-12-05) can push the
+            # script over 95 (diatom local: 99). Drop trailing body lines - whole claims, never
+            # partial words - until inside the band. Never below 3 body lines.
+            def _words():
+                return sum(len(l['text'].split()) for l in ls) + 6 + 7
+            while _words() > 95 and sum(1 for l in ls if l.get('role') == 'body') > 3:
+                last = max(i for i, l in enumerate(ls) if l.get('role') == 'body')
+                ls = ls[:last] + ls[last + 1:]
+            # An unsplittable over-breath line that keeps the script out of contract is dropped the
+            # same way (its claim simply goes unspoken, evidence untouched).
+            while any(l.get('role') == 'body' and len(l['text'].split()) > 15 for l in ls) \
+                    and sum(1 for l in ls if l.get('role') == 'body') > 3:
+                last = max(i for i, l in enumerate(ls) if l.get('role') == 'body' and len(l['text'].split()) > 15)
+                ls = ls[:last] + ls[last + 1:]
+            # Re-hook placement is judged on the FINAL line count (contract: 30-70% through).
+            # The splits above add lines AFTER an already-placed re-hook and pushed it to 75%
+            # (diatom local run 2026-12-05). Re-place it at the middle body line, whatever
+            # build() did earlier. Uncited fixed text, carries no fact by construction.
+            ls = [l for l in ls if l.get('role') != 'rehook']
+            bodies = [i for i, l in enumerate(ls) if l.get('role') == 'body']
+            if len(bodies) >= 3:
+                ls.insert(bodies[len(bodies) // 2], {'n': 0, 'text': REHOOK, 'claims': [],
+                                                     'emotion': 'curious', 'role': 'rehook'})
+            return ls
+
+        passing = []
+        topic_fit = None
+        for cand, also, spoken in candidates:
+            ls = _tune(build(cand, also), also, spoken)
+            if [w for w in content_drift.check_topic(research.get('topic', ''), ls) if w not in SAFE_TOPIC_QUESTIONS]:
+                continue
+            if topic_fit is None:
+                topic_fit = ls
+            # Judge the contract on the FINAL shape: the fixed signoff is appended after selection.
+            final = ls + [{'n': 0, 'text': SIGNOFF, 'claims': [], 'emotion': 'curious', 'role': 'takeaway'}]
+            try:
+                import viral_rules
+                viral = viral_rules.script_errors(final)
+            except Exception:
+                viral = []
+            # The kinetic opener needs the hook's exact token sequence EXACTLY once in the
+            # spoken stream (engine/auto_typography: 'missing or ambiguous exact aligned-word
+            # timing'; mimic run 47488279001 died there when an also=True body line re-spoke
+            # the hook clause).
+            ht = _tokens(ls[0]['text']) if ls else []
+            flat = [t for l in final for t in _tokens(l['text'])]
+            unique = bool(ht) and sum(1 for i in range(len(flat) - len(ht) + 1) if flat[i:i + len(ht)] == ht) == 1
+            if unique and _hook_ok(ls[0]['text'] if ls else '') and not spoken_contract.check(final, long_form=True) and not viral:
+                passing.append(ls)
+        # No candidate passes every pre-voice check: keep today's best-effort behavior and let
+        # the downstream contract check enforce, exactly as before this change.
+        last_resort = topic_fit if topic_fit is not None else _tune(build(*candidates[-1][:2]), candidates[-1][1], candidates[-1][2])
+        return passing, last_resort
+
+    passing, last_resort = [], None
+    for hook in ordered[:2]:
+        p, lr = _for_hook(hook)
+        passing += p
+        if last_resort is None:
+            last_resort = lr
+    alternates = []
+    if passing:
+        words_of = lambda ls: sum(len(l['text'].split()) for l in ls)
+        inband = [ls for ls in passing if 82 <= words_of(ls) <= 92]
+        # The contract is checked AGAIN on the humanized lines, and the humanizer may legally
+        # trim a word or two per accepted rewrite (mimic-octopus 2026-12-05 run 47485552759: a
+        # script at exactly the 75-word floor died at 73 post-humanizer). GLM 2026-12-05
+        # prediction 4: prefer 82-92 words so the post-humanizer check and the 30s duration
+        # both keep margin; outside the band the wordiest passing candidate wins. Words come
+        # only from claims, so more words never means looser evidence.
+        lines = max(inband or passing, key=words_of)
+        # Hook rotation feed (GLM 2026-12-05): the other passing candidates, best first, as
+        # COMPLETE scripts (signoff appended, renumbered) so brain can swap once if the hook
+        # scores under the validator's untouched 7/10 bar.
+        ranked = sorted(passing, key=lambda ls: (0 if 82 <= words_of(ls) <= 92 else 1, -words_of(ls)))
+        chosen_hook = _tokens(ranked[0][0]['text'])
+        diverse = [ls for ls in ranked[1:] if _tokens(ls[0]['text']) != chosen_hook]   # a same-hook re-score wastes the one retry
+        for ls in diverse[:3]:
+            alt = [dict(l) for l in ls] + [{'n': 0, 'text': SIGNOFF, 'claims': [], 'emotion': 'curious', 'role': 'takeaway'}]
+            for i, l in enumerate(alt, 1):
+                l['n'] = i
+            alternates.append(alt)
+    else:
+        lines = last_resort
 
     # Topic coverage: the drift topic check requires every topic word somewhere in the
     # script. Words already covered by cited quote lines are fine. A word no quote
@@ -217,13 +610,27 @@ def compose(research, max_body=5):
             raise SystemExit('Composer: topic words unsupported by any quote, fix the fact pack topic or its sources: ' + ', '.join(unsupported))
         lines.append({'n': 0, 'text': ' '.join(questions), 'claims': [],
                       'emotion': 'curious', 'role': 'takeaway'})
+    # Fixed reaction line (GLM glm10 Decision 1): OFF unless the workflow sets KB_FIXED_LINES=1.
+    # One approved library phrase, uncited, role 'fixed', after the second body line (never the
+    # opening, never adjacent to the re-hook or the sign-off), only when the script sits below
+    # the 82-word preference band and the 8-10 line contract still holds after inserting.
+    if os.environ.get('KB_FIXED_LINES') == '1':
+        words = sum(len(l['text'].split()) for l in lines)
+        bodies = [i for i, l in enumerate(lines) if l.get('role') == 'body']
+        if words < 82 and len(bodies) >= 3 and len(lines) + 2 <= 10:
+            pos = bodies[1] + 1
+            if pos < len(lines) and lines[pos].get('role') == 'rehook':
+                pos = bodies[2] + 1
+            if pos < len(lines) and lines[pos].get('role') not in ('rehook',):
+                phrase = FIXED_LIBRARY[zlib.crc32(research.get('topic', '').encode()) % len(FIXED_LIBRARY)]
+                lines.insert(pos, {'n': 0, 'text': phrase, 'claims': [], 'emotion': 'curious', 'role': 'fixed'})
     # Fixed sign-off, word for word, always last, uncited (sheet 4.7 + pk's standing
     # CTA rule 2026-11-27). It asserts nothing, so a topic claim can never enter the
     # script uncited (regression guard, main 2026-11-29).
     lines.append({'n': 0, 'text': SIGNOFF, 'claims': [], 'emotion': 'curious', 'role': 'takeaway'})
     for i, l in enumerate(lines, 1):
         l['n'] = i
-    return {'lines': lines, 'pronunciations': {}}
+    return {'lines': lines, 'pronunciations': {}, 'card': _card_spec(claims), 'alternates': alternates}
 
 
 def _selftest():
@@ -262,7 +669,9 @@ def _selftest():
     assert s2['lines'][0]['text'].startswith('Up to 80,000'), s2['lines'][0]['text']
     s3 = compose({'topic': 'The museum reopened', 'claims': [
         Q('c1', 'The museum reopened after a long renovation.'), Q('c2', 'Visitors can now see the restored east wing.')]})
-    assert s3['lines'][0]['text'].startswith('How about this?'), s3['lines'][0]['text']
+    # Echo-question hooks (pk 'Go' 2026-12-05) are listed before the 'How about this?' form and
+    # win the word-count tie, so the lead clause as a question is the expected winner here.
+    assert s3['lines'][0]['text'].startswith('The museum reopened'), s3['lines'][0]['text']
     assert _num_span('It was June 15, 1991, in 1978.') is None
     print('fact_composer selftest OK')
 

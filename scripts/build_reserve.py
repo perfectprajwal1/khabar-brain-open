@@ -68,12 +68,30 @@ def write_stage_errors(fact, fetch_pages=None):
     if det is None and qfn == 'disagree':
         return ['quote-first: the two sources picked sentences disagree on numbers, dates or negation']
     if det is not None:
-        return quote_first.validate_ledger(det, ok)
+        errs = quote_first.validate_ledger(det, ok)
+        if errs:
+            return errs
+        return _topic_derivation_errors(fact, det)
     from claim_from_quote import build_ledger as cfq_build
     det = cfq_build(fact, ok)
     if det is None:
         return []   # no deterministic ledger: the model evidence stage decides at write time
-    return validate_ledger(det, ok, paraphrase=True)   # discovered facts use controlled paraphrase (brain.py _PARA)
+    errs = validate_ledger(det, ok, paraphrase=True)   # discovered facts use controlled paraphrase (brain.py _PARA)
+    if errs:
+        return errs
+    return _topic_derivation_errors(fact, det)
+
+
+def _topic_derivation_errors(fact, ledger):
+    """pk 2026-12-05 'yes 1': the write stage derives the reel topic from the ledger's
+    verified claims (topic_from_claims.derive_topic). Admission runs the same derivation
+    so a fact whose verified claims share no content word with its discovery topic - the
+    reel would promise one thing and prove another - is never banked. A fact that passes
+    here derives a quote-supported topic at write time by construction."""
+    import topic_from_claims
+    if not topic_from_claims.derive_topic(fact.get('topic', ''), ledger.get('claims', [])):
+        return ['write-stage admission: the verified claims share no content word with the discovery topic %r; the reel would promise one thing and prove another' % fact.get('topic', '')]
+    return []
 
 
 def refill(outdir, target=30, rounds=5, maxn=6, discover=None, today=None, write_check=None):
@@ -114,7 +132,7 @@ def refill(outdir, target=30, rounds=5, maxn=6, discover=None, today=None, write
                 if wse:
                     continue   # would die at the write stage's own checks; do not bank it
                 f['reserve_since'] = today.strftime('%Y-%m-%d')
-                f['expires'] = (today + datetime.timedelta(days=30)).strftime('%Y-%m-%d')  # Tier C: evergreen bank entries expire (pk 2026-12-04)
+                f['expires'] = (today + datetime.timedelta(days=90)).strftime('%Y-%m-%d')  # Tier C: evergreen bank entries expire (pk 2026-12-04: 30 days; GLM audit 2026-12-05: 90 so a healthy banked fact is not silently pruned while fixes land)
                 reserve['facts'].append(f)
                 added.append(f['id'])
                 known_ids.add(f['id'])

@@ -140,7 +140,11 @@ def build_ledger(fact, pages):
     if no picked sentence qualifies, the claim is dropped, and if too few claims remain the
     FACT is dropped, not the story. Returns (ledger, note)."""
     from fact_rules import numbers as _numbers
+    import re as _re
     claims = []
+    seen = set()  # normalized claim text (same key validate_ledger uses): two pack claims
+                  # that pick the same sentence are one fact, not two (2026-12-05: earth-core,
+                  # t-rex, vampire-squid died at 'Duplicate fact' for exactly this)
     for c in fact.get('claims', []):
         srcs = [s for s in c.get('sources', []) if (s.get('quotes') or s.get('quote'))]
         if len(srcs) < 2:
@@ -155,6 +159,10 @@ def build_ledger(fact, pages):
                 best = text; break
         if best is None:
             continue  # this claim cannot be carried within the numbers rule; drop the claim
+        key = _re.sub(r'\W+', ' ', best.lower()).strip()
+        if key in seen:
+            continue  # identical span already emitted; drop the duplicate, keep the claim count honest
+        seen.add(key)
         claims.append({'id': c.get('id'), 'text': best,
                        'sources': [{'publisher': s.get('org') or s.get('publisher', ''),
                                     'url': s.get('url', ''),

@@ -30,6 +30,16 @@ NVIDIA_URL = 'https://integrate.api.nvidia.com/v1/chat/completions'
 # output; never backward; one attempt per provider; voice stays Gemini.
 TEXT_CHAIN = ['gemini', 'nvidia', 'groq']
 PROVIDER_KEY_ENV = {'gemini': 'GEMINI_API_KEY', 'nvidia': 'NVIDIA_API_KEY', 'groq': 'GROQ_API_KEY'}
+# Z.ai GLM (pk 2026-12-05: key saved in the vault; standing 'follow everything glm' covers wiring
+# it as the LAST free fallback for reviewer / hook / claim-recall roles). Appended ONLY when the
+# key is actually present in the env, so runs without the secret behave exactly as before; set
+# KB_TEXT_ZAI_FALLBACK=0 to disable deliberately even when the key exists. Free tier only: a 429
+# or any failure stops, never retries. Voice stays Gemini.
+ZAI_MODEL = os.environ.get('ZAI_GLM_MODEL', 'glm-4.5-flash')
+ZAI_URL = 'https://api.z.ai/api/paas/v4/chat/completions'
+if os.environ.get('ZAI_GLM_API_KEY') and os.environ.get('KB_TEXT_ZAI_FALLBACK', '1') == '1':
+    TEXT_CHAIN.append('zai')
+    PROVIDER_KEY_ENV['zai'] = 'ZAI_GLM_API_KEY'
 WRITER = os.environ.get('BRAIN_WRITER', 'gemini')
 REVIEWER = os.environ.get('BRAIN_REVIEWER', 'groq' if WRITER == 'gemini' else 'gemini')
 ROLE_SIDE = {'research': 'writer', 'script': 'writer', 'humanizer': 'writer', 'hook': 'reviewer', 'director': 'reviewer', 'factcheck': 'reviewer', 'hook_ideas': 'writer'}
@@ -137,7 +147,37 @@ def _nvidia(prompt, temperature):
         raise
 
 
-CALL = {'gemini': (_gemini, lambda: GEMINI_MODEL), 'nvidia': (_nvidia, lambda: NVIDIA_MODEL), 'groq': (_groq, lambda: GROQ_MODEL)}
+def _zai(prompt, temperature):
+    key = os.environ.get('ZAI_GLM_API_KEY', '')
+    if not key:
+        raise Stop('ZAI_GLM_API_KEY is not set.')
+    body = {'model': ZAI_MODEL, 'messages': [{'role': 'user', 'content': prompt}], 'temperature': temperature,
+            'max_tokens': 4000, 'response_format': {'type': 'json_object'}}
+    req = urllib.request.Request(ZAI_URL, data=json.dumps(body).encode(),
+                                 headers={'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key,
+                                          'User-Agent': 'khabar-brain'}, method='POST')
+    _last['zai'] = time.time()
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            d = json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        msg = e.read().decode('utf-8', 'replace')[:300].replace(key, '***')
+        if e.code == 429:
+            raise Stop('Z.ai GLM returned 429 (free-tier limit). Stopped, no retry. ' + msg)
+        raise Stop(f'Z.ai GLM HTTP {e.code}. Stopped, no retry. ' + msg)
+    except Exception as e:
+        raise Stop('Z.ai GLM request failed (%s). Stopped, no retry.' % type(e).__name__)
+    try:
+        t = d['choices'][0]['message']['content']
+    except Exception:
+        raise Stop('Z.ai GLM returned no text: ' + json.dumps(d)[:300])
+    if t is None:
+        raise Stop('Z.ai GLM returned null text. Stopped, no retry.')
+    return re.sub(r'<think>.*?</think>', '', t, flags=re.S)
+
+
+CALL = {'gemini': (_gemini, lambda: GEMINI_MODEL), 'nvidia': (_nvidia, lambda: NVIDIA_MODEL), 'groq': (_groq, lambda: GROQ_MODEL),
+        'zai': (_zai, lambda: ZAI_MODEL)}
 
 
 def _parse(t):

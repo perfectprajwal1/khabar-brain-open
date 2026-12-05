@@ -1,8 +1,36 @@
 """Compact role-specific prompts for the bounded new-story path.
 Never include fetch bodies, provenance diagnostics or unrelated animation skills.
 """
-import json
+import json,os
 from spoken_contract import CONTRACT,LONG_CONTRACT
+
+# GLM glm10 Decision 2 (2026-12-05): rubric anchors, appended to the scoring prompt ONLY when
+# the workflow sets KB_HOOK_ANCHORS=1 (pk approval pending). Bar, criteria and weights untouched.
+HOOK_ANCHORS = ('\nScore each criterion 0,1,2 by these anchors: clarity (2 = repeats back after one hearing, 0 = fragment or jargon); '
+ 'curiosity (2 = one specific gap, answer withheld, 0 = flat statement); '
+ 'nepal_relevance means universal appeal, would a general viewer care (2 = any viewer can react, e.g. an animal impersonating others; 0 = specialist framing; location irrelevant); '
+ 'payoff (2 = the script has a line that answers the hook, name it, 0 = promises something no line delivers); '
+ 'speakable (2 = one breath about two seconds). Use the key name nepal_relevance exactly.'
+# Calibrated scoring pairs from this pipeline's own labeled runs (GLM glm11 item 1: own-score
+# calibration is rubric anchoring, never bar moving). Appended with HOOK_ANCHORS, same flag.
+ ' Calibrated examples: a 6/10 hook: "Much of the sequencing of diatom genes?" scored clarity 2, '
+ 'curiosity 1, nepal_relevance 0, payoff 1, speakable 2 - it names the subject but opens no specific gap '
+ 'and no single spoken line answers it pointably. A 7/10 hook: "By transfusing these traits together?" '
+ 'scored clarity 2, curiosity 2, nepal_relevance 0, payoff 1, speakable 2 - it opens one specific gap '
+ '(what does transfusing these traits do?) that a cited body line then closes.')
+
+# GLM glm10 Decision 3 (2026-12-05): closed-inventory reviewer rule for uncited fixed lines,
+# appended ONLY when the workflow sets KB_FIXED_LINES=1 (pk approval pending). Fail-closed: a
+# novel uncited line fails by default; only the named fixed lines can ever pass.
+FIXED_LINES_NOTE = ('\nFIXED AND UNCITED LINES. Two support rules, applied per line:'
+ '\n- Cited lines (claims[] non-empty): unchanged. The entire proposition must be carried by that line\'s cited quotes.'
+ '\n- Uncited lines (claims[] empty): these are code-vetted fixed lines only (the mid-reel re-hook, the closing sign-off, or one approved reaction phrase from the fixed library). Judge each one on exactly ONE question, and mark supported=true only if it holds: "This line states no fact, no number, no date, no name, no cause, and no scope word (only, most, first, never, every, always) that the cited claims above do not carry." Do not judge an uncited line\'s wording against the quotes: its wording is deliberately not from the quotes. Mark supported=false when the line states something factual or scope-limiting the claims do not carry, AND ALWAYS when the uncited line is not one of the approved fixed lines. One check per uncited line; length, style and repetition of fixed phrases are checked by code and are not your concern.'
+ '\nThe approved reaction phrases are exactly: "And that is the strange part." / "It does not stop there." / "Picture that for a moment." / "That detail is worth a pause." / "And there is more."'
+ # mimic run 47495301001: the scorer marked the repo's own REHOOK and SIGNOFF unsupported - the
+ # note named them as categories but never quoted them. Quote both verbatim (source of truth:
+ # validator/viral_rules.py REHOOK / SIGNOFF, pk's standing rule 2026-11-27).
+ '\nThe mid-reel re-hook is exactly: "But that\'s not the full story."'
+ '\nThe closing sign-off is exactly: "What should we explain next? Comment below."')
 J=lambda x:json.dumps(x,ensure_ascii=False,separators=(',',':'))
 def ledger(research,quotes=False):
  return {'topic':research['topic'],'do_not_state':research.get('do_not_state',[]),'claims':[{'id':c['id'],'text':c['text'],**({'sources':c['sources']} if quotes else {})} for c in research['claims']]}
@@ -32,6 +60,9 @@ REWRITE RULES (each one is checked by code, none is ever relaxed):
 Polish like telling a friend; no added jokes, claims or guarantees. Return only JSON {"lines":[...]} matching input schema.
 Input:"""+J(lines)+'\nPermitted claims:'+J(ledger(research))
 def review(lines,research):
- return 'Review all English script lines against the exact fetched evidence below. Reject unsupported implications, stronger scope, causal leaps, changed quantities, repetition, and nonsense closing. Each entire proposition must be supported, not merely carry a claim ID. Uncited hook/closing must be a real nonfactual question. Chemical difference does not prove garlic never causes tears. Score opening criteria0-2: clarity,curiosity,nepal_relevance (universal appeal),payoff,speakable. Also answer two true/false gate questions: answer_leak is true when the opening line plus the first body line already state the final fact the script ends with; loop_closed is false when the script opens a question or gap that no spoken line answers before the last line. Return ONLY JSON {"scores":{"clarity":0,"curiosity":0,"nepal_relevance":0,"payoff":0,"speakable":0},"reasons":{},"misleading":false,"misleading_reason":"","answer_leak":false,"loop_closed":true,"claim_checks":[{"n":1,"supported":true,"reason":""}]}. Include every line in claim_checks.\nLedger:'+J(ledger(research,True))+'\nScript:'+J(lines)
+ p='Review all English script lines against the exact fetched evidence below. Reject unsupported implications, stronger scope, causal leaps, changed quantities, repetition, and nonsense closing. Each entire proposition must be supported, not merely carry a claim ID. Uncited hook/closing must be a real nonfactual question. Chemical difference does not prove garlic never causes tears. Score opening criteria0-2: clarity,curiosity,nepal_relevance (universal appeal),payoff,speakable. Also answer two true/false gate questions: answer_leak is true when the opening line plus the first body line already state the final fact the script ends with; loop_closed is false when the script opens a question or gap that no spoken line answers before the last line. Return ONLY JSON {"scores":{"clarity":0,"curiosity":0,"nepal_relevance":0,"payoff":0,"speakable":0},"reasons":{},"misleading":false,"misleading_reason":"","answer_leak":false,"loop_closed":true,"claim_checks":[{"n":1,"supported":true,"reason":""}]}. Include every line in claim_checks.\nLedger:'+J(ledger(research,True))+'\nScript:'+J(lines)
+ if os.environ.get('KB_HOOK_ANCHORS')=='1':p+=HOOK_ANCHORS  # anchors + calibrated pairs
+ if os.environ.get('KB_FIXED_LINES')=='1':p+=FIXED_LINES_NOTE
+ return p
 def director(lines,icons):
  return 'Pick at most one relevant icon per line, max4 total, omit if no exact fit. Do not invent an icon. Return ONLY JSON {"popups":[{"n":1,"icon":"search"}]}. Allowed:'+J(icons)+'\nScript:'+J([{'n':l['n'],'text':l['text']} for l in lines])

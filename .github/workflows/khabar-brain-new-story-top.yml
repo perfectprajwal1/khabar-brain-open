@@ -20,6 +20,11 @@ jobs:
     timeout-minutes: 45  # whisper install + coverage + align add minutes on top of the ~25 min render
     env:
       GEMINI_TEXT_MODEL: gemini-3.1-flash-lite-preview
+      # pk '3 yes'/'yes all' 2026-12-05 1:06 PM (via main): fixed reaction-line library +
+      # validator exemption + closed-inventory reviewer paragraph, and rubric anchors +
+      # calibrated scoring pairs in the scorer prompt. Bar, criteria and weights untouched.
+      KB_FIXED_LINES: '1'
+      KB_HOOK_ANCHORS: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5   # 3.12 matches the join workflow: the pinned whisper deps have no wheels on the runner's default 3.13+
@@ -115,20 +120,37 @@ jobs:
           name: new-story-cpu-preview
           path: new-story/
           retention-days: 1
-      - name: Mark the produced fact as used so autonomous picks never repeat it
-        if: success() && github.ref == 'refs/heads/main'
+      - name: Persist cooldown metadata (never the used mark; the Buffer post step owns that)
+        if: always() && github.ref == 'refs/heads/main'
         continue-on-error: true
         run: |
-          python scripts/mark_used_fact.py
           if git diff --quiet -- assets/facts/used_history.json; then
-            echo 'used_history unchanged'
+            echo 'no cooldown metadata change'
           else
             git config user.name 'khabar-brain-bot'
             git config user.email 'khabar-brain-bot@users.noreply.github.com'
             git add assets/facts/used_history.json
-            git commit -m 'Mark used fact after successful new-story run (auto)'
-            git push || { git pull --rebase origin main && git push; } || echo 'used_history push failed, not blocking the run'
+            git commit -m 'Persist topic/source cooldown metadata (auto)'
+            git push || { git pull --rebase origin main && git push; } || echo 'cooldown metadata push failed, not blocking the run'
           fi
+      # 2026-12-05 (GLM audit fix 2): this step used to mark the fact as used right here,
+      # BEFORE the join and Buffer stages. Any join/Buffer failure then silently burned a fully
+      # produced reel. Marking now happens in khabar-brain-buffer-upload.yml, only after Buffer
+      # accepts the reel. The old step is kept commented so the change is obvious and reversible.
+      # - name: Mark the produced fact as used so autonomous picks never repeat it
+      #   if: success() && github.ref == 'refs/heads/main'
+      #   continue-on-error: true
+      #   run: |
+      #     python scripts/mark_used_fact.py
+      #     if git diff --quiet -- assets/facts/used_history.json; then
+      #       echo 'used_history unchanged'
+      #     else
+      #       git config user.name 'khabar-brain-bot'
+      #       git config user.email 'khabar-brain-bot@users.noreply.github.com'
+      #       git add assets/facts/used_history.json
+      #       git commit -m 'Mark used fact after successful new-story run (auto)'
+      #       git push || { git pull --rebase origin main && git push; } || echo 'used_history push failed, not blocking the run'
+      #     fi
       - name: Start the join (the one Kaggle GPU job) when auto is on
         if: success() && github.ref == 'refs/heads/main'
         env:

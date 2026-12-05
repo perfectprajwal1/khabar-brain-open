@@ -278,7 +278,10 @@ export const KhabarTopPanel: React.FC<KhabarTopPanelProps> = ({duration_s, topic
   const total = Math.round(duration_s * fps);
   const progress = interpolate(frame, [0, total], [0, 100], clamp);
   const ordered = [...scenes].sort((a, b) => a.at_s - b.at_s);
-  return <AbsoluteFill style={{background: 'radial-gradient(ellipse at 52% 59%, #341014 0%, #17090c 41%, #080708 100%)', color: TEXT, overflow: 'hidden'}}>
+  // Diatom run 47497427057: every stop sat under the render-check blackdetect pixel floor
+  // (pix_th 0.10 ~= luminance 25.5), so a sparse one-word scene read as a 0.3 s 'black stretch'
+  // and failed the reel. Stops lifted just above the floor; the dark-maroon look is unchanged.
+  return <AbsoluteFill style={{background: 'radial-gradient(ellipse at 52% 59%, #401820 0%, #1e0e12 41%, #0d0a0b 100%)', color: TEXT, overflow: 'hidden'}}>
     <AbsoluteFill style={{opacity: 0.13, backgroundImage: 'radial-gradient(#ffffff 0.6px, transparent 0.6px)', backgroundSize: '36px 36px',
       maskImage: 'linear-gradient(to bottom, transparent, black 30%, black 76%, transparent)'}} />
     {ordered.map((scene, i) => {

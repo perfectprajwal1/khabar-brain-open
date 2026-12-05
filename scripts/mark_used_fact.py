@@ -6,10 +6,16 @@ forced re-run of an already-listed fact changes nothing and exits 0. The workflo
 commits the file only when it changed.
 """
 import json
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-selection_path = ROOT / 'new-story' / 'selection.json'
+# KB_SELECTION_JSON lets the buffer-upload workflow mark the fact from the join artifact
+# (reel/selection.json) after the post actually happened, instead of the top run marking it
+# before the join/Buffer stages had a chance to fail.
+selection_path = Path(os.environ.get('KB_SELECTION_JSON', str(ROOT / 'new-story' / 'selection.json')))
+if not selection_path.is_absolute():
+    selection_path = ROOT / selection_path
 history_path = ROOT / 'assets' / 'facts' / 'used_history.json'
 
 if not selection_path.exists():

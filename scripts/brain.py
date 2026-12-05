@@ -221,6 +221,40 @@ if MIN_SECONDS and LANG=='en':
     if expanded.get('insufficient_evidence'):errors.append('Model reports insufficient distinct evidence')
     save('expanded-ledger.json',{'ledger':expanded,'errors':errors,'_llm':meta,'semantic_status':'unreviewed'})
     if errors:raise SystemExit('Expanded source ledger rejected before script: '+'; '.join(errors))
+    # GLM glm11 item 3 (relayed by main): second ledger pass over the bank sentences no claim
+    # cites. Only after a DETERMINISTIC first pass (claim-from-quote spent 0 model calls, so the
+    # topic budget is intact) and only when the ledger is below 6 claims. The merged ledger is
+    # re-validated by the unchanged validate_ledger; on any failure the original ledger stands.
+    if _detok and len(expanded.get('claims',[])) < 6:
+        import bounded_repair, claim_recall
+        if bounded_repair.CALLS >= bounded_repair.MAX_TOTAL_CALLS - 1:
+            _extra=[]   # topic budget is spoken for; the original ledger stands
+        else:
+            _extra=claim_recall.second_pass(research['topic'],expanded,bank,pages,research.get('do_not_state',[]),_PARA,llm.run)
+        if _extra:
+            expanded['claims']=expanded['claims']+_extra
+            errors=validate_ledger(expanded,pages,paraphrase=_PARA)
+            if errors:raise SystemExit('Expanded source ledger rejected after second pass: '+'; '.join(errors))
+            save('claim-recall-second-pass.json',{'added':[c['id'] for c in _extra],'claims_total':len(expanded['claims'])})
+            save('expanded-ledger.json',{'ledger':expanded,'errors':errors,'_llm':meta,'semantic_status':'unreviewed'})
+    # pk 2026-12-05 'yes 1' (GLM option 1): on the discovered path the reel's topic is
+    # derived from the ledger's VERIFIED claim sentences (the composer's spoken subset),
+    # not the discovery string; the discovery string stays as logged metadata. Both
+    # research['topic'] (composer, talking_pass, icons, card, motion, summary) and the
+    # saved expanded-ledger.json (content_drift.run D01) carry the same derived value.
+    # Zero overlap between the best claim and the discovery string = the onion case one
+    # level up: the fact drops, the chain tries the next story.
+    if FACT_ID and F and _PARA and not F.get('pinned_script') and expanded.get('claims'):
+        import topic_from_claims
+        _derived=topic_from_claims.derive_topic(F.get('topic',''),expanded['claims'])
+        if not _derived:
+            from bounded_repair import StageRejected as _Onion
+            raise _Onion('Fact dropped: the verified claims share no content word with the discovery topic %r; the reel would promise one thing and prove another (pk 2026-12-05)' % F.get('topic',''))
+        expanded['discovery_topic']=expanded.get('topic') or F.get('topic','')
+        expanded['topic']=_derived
+        research['discovery_topic']=F.get('topic','')
+        research['topic']=_derived
+        save('expanded-ledger.json',{'ledger':expanded,'errors':[],'_llm':meta,'semantic_status':'unreviewed'})
     research['claims']=expanded['claims'];research['_llm']=meta
     research['preview_warnings']=expanded.get('preview_warnings',[])
     save('research.json',research)
@@ -317,26 +351,36 @@ else:
                 errs+=['line 1: hook must be the chosen fan-out hook exactly']
             return errs
         script,m=None,None;_werr=None
+        # pk 2026-12-05 'yes 1': reserve ONE topic call for the talking pass. A writer that
+        # burns all TOPIC_CALL_BUDGET calls leaves talking_pass at 0 when the composed
+        # fallback takes over, and the reel ships fully verbatim (today's no-video runs).
+        # The writer now gets at most TOPIC_CALL_BUDGET-1 calls across both its stages.
+        _wreserve=1
         try:
             # A forced hook gets one repair, reserving the topic's remaining calls for the
             # hook-free escape below (TOPIC_CALL_BUDGET=3 default: 2 calls here, 1 there):
             # when the forced hook itself cannot pass, more repairs on it are wasted calls.
-            script,m=generate('writer',p,lambda prompt:llm.run('script',prompt),
-                lambda value:_wcheck(value),
-                normalize=normalize_script,log_path=out/'repair-log.json',max_repairs=(1 if chosen_hook else 6))
+            if topic_calls()<TOPIC_CALL_BUDGET-_wreserve:
+                script,m=generate('writer',p,lambda prompt:llm.run('script',prompt),
+                    lambda value:_wcheck(value),
+                    normalize=normalize_script,log_path=out/'repair-log.json',
+                    max_repairs=max(0,min(1 if chosen_hook else 6,TOPIC_CALL_BUDGET-topic_calls()-_wreserve-1)))
+            else:
+                raise StageRejected('writer skipped: the topic\'s last call is reserved for the talking pass (pk 2026-12-05)')
         except StageRejected as _we:
             # GLM 2026-12-05 hook escape: a forced hook that cannot pass must not cost the
-            # whole topic. One retry WITHOUT the forced hook, only while topic calls remain.
-            # Nothing is loosened: the writer's own hook then faces every check above
-            # (run 47374278688: forced hook 'changes' vs quote 'change' burned the topic's
-            # whole call budget).
+            # whole topic. One retry WITHOUT the forced hook, only while topic calls remain
+            # above the talking-pass reserve. Nothing is loosened: the writer's own hook
+            # then faces every check above (run 47374278688: forced hook 'changes' vs quote
+            # 'change' burned the topic's whole call budget).
             _werr=_we
-            if chosen_hook and topic_calls()<TOPIC_CALL_BUDGET:
+            if chosen_hook and topic_calls()<TOPIC_CALL_BUDGET-_wreserve:
                 p=p.replace(_hook_hint,'')
                 try:
                     script,m=generate('writer',p,lambda prompt:llm.run('script',prompt),
                         lambda value:_wcheck(value,force_hook=False),
-                        normalize=normalize_script,log_path=out/'repair-log.json',max_repairs=min(2,TOPIC_CALL_BUDGET-topic_calls()-1))
+                        normalize=normalize_script,log_path=out/'repair-log.json',
+                        max_repairs=max(0,min(2,TOPIC_CALL_BUDGET-topic_calls()-_wreserve-1)))
                 except StageRejected as _we2:_werr=_we2
         if script is None:
             # pk 2026-12-05 'do best': the model writer failed on an ADMITTED fact (its ledger
@@ -384,7 +428,7 @@ elif COMPOSED:
     # composed verbatim lines, bounded, with per-line verbatim fallback. Never skips:
     # the talking rule must reach code-built scripts too.
     import talking_pass
-    human, m, _talk_report = talking_pass.talk(script, research['claims'], llm.run, topic=research['topic'], log_path=out / 'repair-log.json')
+    human, m, _talk_report = talking_pass.talk(script, research['claims'], llm.run, topic=research['topic'], log_path=out / 'repair-log.json', long_form=bool(MIN_SECONDS))
     save('talking-pass.json', {'report': _talk_report, '_llm': m})
 else:
     if LANG == 'en':
@@ -490,11 +534,53 @@ if MIN_SECONDS:
 if MIN_SECONDS and LANG=='en':
     from compact_story_prompts import review as compact_review
     p=compact_review(lines,research)
+elif LANG == 'en':
+    # Rubric anchors (GLM glm10 Decision 2; compact_review already appends them on the
+    # MIN_SECONDS+en path). Off unless the workflow sets KB_HOOK_ANCHORS=1.
+    import os
+    if os.environ.get('KB_HOOK_ANCHORS') == '1':
+        from compact_story_prompts import HOOK_ANCHORS
+        p += HOOK_ANCHORS
 hook, m = llm.run('hook', p, temperature=0.2, shape='{"scores":{},"reasons":{},"misleading":false}')
 hook['_llm'] = m
 hook['style'] = script.get('hook_style')   # pk 2026-12-04 Hook book: which of the 5 styles the writer picked
 hook['total'] = sum(hook['scores'].values())
 save('hook.json', hook)
+# Hook rotation (GLM 2026-12-05, relayed by main): ONE swap to the next composer candidate
+# plus ONE re-score when the first hook lands under the validator's 7/10 bar. The bar is
+# untouched: the alternate passed contract+viral+drift+topic+hook-uniqueness at compose
+# time, is re-checked here, and the validator still rejects the final hook below 7.
+if COMPOSED and MIN_SECONDS and LANG == 'en' and hook.get('total', 0) < 7 and script.get('alternates'):
+    # rediumvex workflow tip (MIT, pk 'and everything from it' 2026-12-05): the strongest two hooks
+    # are from different forms. When the first hook failed, try the first alternate of the OTHER
+    # form (question vs statement); fall back to the composer's order when forms don't vary.
+    _q0 = lines[0]['text'].rstrip().endswith('?')
+    _alts = list(script['alternates'])
+    _other = [a for a in _alts if a and a[0].get('text', '').rstrip().endswith('?') != _q0]
+    for alt0 in (_other[:1] or _alts[:1]):
+        alt = [dict(l) for l in alt0]
+        alt_errs = (check(alt, long_form=True) + unsupported_guarantees(alt, research['claims'])
+                    + _viral_composed_errors(alt) + _drift_errs(alt, research['claims']))
+        if alt_errs:
+            save('hook-rotation.json', {'tried': True, 'swapped': False, 'alternate_errors': alt_errs})
+            continue
+        hook2, m2 = llm.run('hook', compact_review(alt, research), temperature=0.2, shape='{"scores":{},"reasons":{},"misleading":false}')
+        hook2['_llm'] = m2
+        hook2['style'] = script.get('hook_style')
+        hook2['total'] = sum(hook2['scores'].values())
+        if hook2['total'] >= hook['total']:
+            save('hook-rotation.json', {'tried': True, 'swapped': True, 'from_total': hook['total'], 'to_total': hook2['total'],
+                                        'from_hook': lines[0]['text'], 'to_hook': alt[0]['text'],
+                                        'note': 'composer alternate, verbatim claim words; one extra scoring call, bar unchanged'})
+            lines[:] = alt
+            script['lines'] = [dict(l) for l in alt]
+            hook, m = hook2, m2
+            save('script_humanized.json', {'_llm': m, 'lines': lines, 'pronunciations': script.get('pronunciations', {}),
+                                           'note': 'hook rotation: swapped to a composer alternate after the first hook scored under 7'})
+        else:
+            save('hook-rotation.json', {'tried': True, 'swapped': False, 'from_total': hook['total'], 'to_total': hook2['total']})
+        break
+    save('hook.json', hook)
 if MIN_SECONDS:
     checks=hook.get('claim_checks',[])
     if len(checks)!=len(lines) or {c.get('n') for c in checks}!={l['n'] for l in lines} or any(c.get('supported') is not True for c in checks):
@@ -552,8 +638,23 @@ if LANG == 'en':   # card designer runs on the autonomous (MIN_SECONDS) path too
         vis = card_spec.build_visual(spec)
         save('card.json', {'source': 'model', 'spec': spec, 'warnings': card_warn})
     else:
-        vis = None
-        save('card.json', {'source': 'none', 'rejected_spec': spec, 'errors': card_errs})
+        # Grounded beats card built from the claims themselves (GLM 2026-12-05 prediction 1,
+        # CONFIRMED live: mimic 47485843871 and diatom 47485869015 both died here after
+        # passing contract, semantic review and drift; the card error also blocked the
+        # unsupported-line auto-fix, which re-appends card errors). validate_spec still
+        # checks this card; a missing model card must not kill a reel that passed every
+        # evidence gate.
+        from fact_composer import _card_spec
+        spec2 = _card_spec(research['claims'])
+        e2, _w2 = card_spec.validate_spec(spec2, [{'id': c['id'], 'text': c['text']} for c in research['claims']])
+        if not e2:
+            card_warn.append('model card spec rejected (%s); used a claim-built card' % '; '.join(card_errs))
+            card_errs = []
+            vis = card_spec.build_visual(spec2)
+            save('card.json', {'source': 'claims', 'spec': spec2, 'rejected_spec': spec, 'warnings': card_warn})
+        else:
+            vis = None
+            save('card.json', {'source': 'none', 'rejected_spec': spec, 'errors': card_errs, 'claim_card_errors': e2})
     if vis:
         save('card_visual.json', vis)
 
@@ -628,6 +729,7 @@ _primary = 'interactions' if os.environ.get('GEMINI_TTS_MODEL') == 'interactions
 _order = [_primary] + [r for r in ('km', 'interactions') if r != _primary]
 # pk 2026-11-29 ('Fall back and everything'): if one Gemini voice route returns no audio, try the other free route once instead of failing the run.
 wav, _last_tts = None, None
+_failed_routes = set()
 for _route in _order:
     try:
         wav, rate = _TTS_ROUTES[_route]()
@@ -636,6 +738,7 @@ for _route in _order:
         save('tts-route.json', {'used': _route, 'primary': _primary, 'fell_back': _route != _primary})
         break
     except Exception as exc:
+        _failed_routes.add(_route)
         print(f'TTS route {_route} failed: {repr(exc)[:250]}', flush=True)
         _last_tts = exc
 if wav is None:
@@ -659,9 +762,21 @@ def _finish_voice():
 dur = _finish_voice()
 # pk 2026-11-29 (fallbacks automatic, never silent loops): cut-off audio gets ONE retry on the other
 # free TTS route, then the run stops. Truncation = answered request, so without this it slipped past the route fallback.
+# 2026-12-05 diatom runs 47499613822/47499988707: km timed out in the route loop, interactions
+# answered one line short, and the one fallback try went back to the already-failed km. Aim the
+# single fallback try at a route that has not failed this run; when the only alternate already
+# failed, re-ask the route that answered (same verbatim words, one extra request).
+def _tts_retry_route(_used):
+    _alt = next((r for r in ('km', 'interactions') if r != _used and r not in _failed_routes), None)
+    if _alt is None and _used not in _failed_routes:
+        _alt = _used                      # the alternate already failed; re-ask the route that answered
+    if _alt is None:
+        _alt = next((r for r in ('km', 'interactions') if r != _used), None)
+    return _alt
+
 if dur < nwords * 0.28:
     _used = json.loads((out / 'tts-route.json').read_text())['used'] if (out / 'tts-route.json').exists() else _primary
-    _alt = next((r for r in ('km', 'interactions') if r != _used), None)
+    _alt = _tts_retry_route(_used)
     if _alt:
         print(f'VOICE TRUNCATED on {_used} ({dur:.1f}s for {nwords} words); one fallback try on {_alt}.', flush=True)
         try:
@@ -673,6 +788,31 @@ if dur < nwords * 0.28:
 if dur < nwords * 0.28:    # Gemini TTS answered with cut-off audio (venus run: 3 s for 52 words); stop before any GPU job
     print(f'VOICE TRUNCATED: {dur:.1f}s of audio for {nwords} words. Stopping before video and GPU. The TTS request was answered, not replayed.', file=sys.stderr)
     sys.exit(7)
+
+# GLM glm11 capability map + pk 'follow everything glm is telling' 2026-12-05 1:06 PM (via main):
+# a script that passed every content gate but reads under the seconds floor gets ONE re-read at a
+# measured, slower delivery on the SAME route (free tier, one extra request). Same words, delivery
+# only - the contract binds the writer, not the TTS pace; no ffmpeg tempo, so whisper alignment
+# stays honest. Runs BEFORE the coverage check so whisper transcribes the take we keep.
+if MIN_SECONDS and dur < MIN_SECONDS and dur >= nwords * 0.28 and (MIN_SECONDS - dur) <= 6.0:
+    _used = json.loads((out / 'tts-route.json').read_text())['used'] if (out / 'tts-route.json').exists() else _primary
+    print(f'VOICE UNDER FLOOR: {dur:.1f}s < {MIN_SECONDS}s for {nwords} words; one slower-delivery re-read on {_used} (same words).', flush=True)
+    _dur0, _wav0 = dur, wav
+    try:
+        if _used == 'km':
+            wav, rate = gemini.speech_km(turns, lang=LANG, pace='slow')
+        else:
+            wav, rate = gemini.speech_styled([{'text': t['text'], 'style': ((t.get('style') or '') + ', measured and unhurried, a little slower').strip(', ')} for t in turns], voice=voice_name)
+        dur = _finish_voice()
+        if dur < _dur0:                      # the 'slower' read came back shorter; keep the first take
+            wav = _wav0
+            dur = _finish_voice()
+        save('tts-pace-retry.json', {'first_s': round(_dur0, 2), 'retry_s': round(dur, 2), 'route': _used, 'floor': MIN_SECONDS,
+                                     'kept': 'retry' if dur > _dur0 else 'first', 'clears_floor': dur >= MIN_SECONDS})
+        print(f'TTS pace retry: {_dur0:.1f}s -> {dur:.1f}s', flush=True)
+    except Exception as exc:
+        wav, dur = _wav0, _dur0
+        print(f'TTS slower-delivery retry failed (keeping the first take): {repr(exc)[:250]}', flush=True)
 
 # Content completeness gate (2026-11-29 earthquake reel: the km route returned audio for
 # only 4 of 7 turns; 39 s passed every duration check while cards outpaced the voice).
@@ -692,10 +832,20 @@ def _voice_missing_lines():
         print('voice content check unavailable: %s' % repr(exc)[:200], flush=True)
         return None
     have = Counter(p for s0 in seg for w in s0.words if w.word.strip() for p in re.findall(r"[a-z']+", w.word.lower()) if len(p) > 3)
+    # 2026-12-05 diatom runs 47499613822/47499988707/47501281616: whisper-small collapses hyphens
+    # ('nano-scale' spoken fine, transcribed 'nanoscale'), so a fully-spoken line scored 4/7 and
+    # three reels died on a false 'line not spoken'. A line also passes on the joined-hyphen
+    # reading of its own words; the 60% bar and the every-line requirement are unchanged, and a
+    # line that is truly absent still scores ~0 under both readings.
+    def _cov(text):
+        toks = [p for t in text.split() for p in re.findall(r"[a-z']+", t.lower()) if len(p) > 3]
+        return (sum(1 for t in toks if have.get(t, 0) > 0) / len(toks)) if toks else 1.0
+    def _joined(text):
+        return re.sub(r"([A-Za-z])-([A-Za-z])", r"\1\2", text)
     missing = []
     for l in lines:
-        toks = [p for t in l['text'].split() for p in re.findall(r"[a-z']+", t.lower()) if len(p) > 3]
-        if toks and sum(1 for t in toks if have.get(t, 0) > 0) < 0.6 * len(toks):
+        cov = max(_cov(l['text']), _cov(_joined(l['text'])))
+        if cov < 0.6:
             missing.append(l['n'])
     save('voice-coverage.json', {'script_lines': len(lines), 'missing_lines': missing, 'ok': not missing})
     return missing
@@ -703,7 +853,7 @@ def _voice_missing_lines():
 _missing = _voice_missing_lines()
 if _missing:
     _used = json.loads((out / 'tts-route.json').read_text())['used'] if (out / 'tts-route.json').exists() else _primary
-    _alt = next((r for r in ('km', 'interactions') if r != _used), None)
+    _alt = _tts_retry_route(_used)
     if _alt:
         print(f'VOICE INCOMPLETE on {_used} (lines {_missing} not spoken); one fallback try on {_alt}.', flush=True)
         try:
