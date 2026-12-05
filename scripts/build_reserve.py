@@ -76,8 +76,9 @@ def write_stage_errors(fact, fetch_pages=None):
     return validate_ledger(det, ok, paraphrase=True)   # discovered facts use controlled paraphrase (brain.py _PARA)
 
 
-def refill(outdir, target=30, rounds=5, maxn=6, discover=None, today=None):
+def refill(outdir, target=30, rounds=5, maxn=6, discover=None, today=None, write_check=None):
     discover = discover or discover_facts.discover
+    write_check = write_check or write_stage_errors
     today = today or datetime.datetime.utcnow().date()
     pack = _load(PACK, {'facts': []})
     hist = _load(HIST, {})
@@ -108,7 +109,7 @@ def refill(outdir, target=30, rounds=5, maxn=6, discover=None, today=None):
             if len(reserve['facts']) >= target:
                 break
             if fresh(f, known_ids, known_topics):
-                wse = write_stage_errors(f)
+                wse = write_check(f)
                 write_checks.append({'id': f.get('id'), 'ok': not wse, 'errors': wse[:3]})
                 if wse:
                     continue   # would die at the write stage's own checks; do not bank it

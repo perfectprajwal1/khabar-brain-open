@@ -25,19 +25,19 @@ class Refill(unittest.TestCase):
  def tearDown(self):self.tmp.cleanup()
  def test_refill_adds_and_keeps(self):
   cands=[[FACT('used-one','Whatever topic here','x'),FACT('new-one','Venus spins backwards slowly','Venus rotates in the opposite direction.')]]
-  added=build_reserve.refill(self.root,target=2,rounds=1,discover=lambda *a,**k:cands.pop(0))
+  added=build_reserve.refill(self.root,target=2,rounds=1,discover=lambda *a,**k:cands.pop(0), write_check=lambda f: [])
   self.assertEqual(added,['new-one'])
   res=json.loads(build_reserve.RESERVE.read_text())
   self.assertEqual([f['id'] for f in res['facts']],['new-one'])
  def test_refill_drops_used_and_blocked(self):
   build_reserve.RESERVE.write_text(json.dumps({'facts':[FACT('used-one','A used story','x'),FACT('keep-one','Sharks are older than trees','Sharks predate trees.'),FACT('blk','A blocked topic story','blocked topic claim words')]}))
-  build_reserve.refill(self.root,target=5,rounds=1,discover=lambda *a,**k:[])
+  build_reserve.refill(self.root,target=5,rounds=1,discover=lambda *a,**k:[], write_check=lambda f: [])
   res=json.loads(build_reserve.RESERVE.read_text())
   self.assertEqual([f['id'] for f in res['facts']],['keep-one'])
  def test_refill_stops_at_target(self):
   topics=[('Octopuses have three hearts','An octopus has three hearts.'),('Venus spins backwards slowly','Venus rotates in the opposite direction.'),('Moon dust smells like gunpowder','Lunar dust smells like gunpowder.'),('Sharks are older than trees','Sharks predate trees.'),('Wombats make cube droppings','Wombat droppings are cube shaped.')]
   cands=[[FACT('n%d'%i,t,c) for i,(t,c) in enumerate(topics)]]
-  added=build_reserve.refill(self.root,target=2,rounds=1,discover=lambda *a,**k:cands.pop(0))
+  added=build_reserve.refill(self.root,target=2,rounds=1,discover=lambda *a,**k:cands.pop(0), write_check=lambda f: [])
   self.assertEqual(len(added),2)
 
 if __name__=='__main__':unittest.main()

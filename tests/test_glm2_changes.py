@@ -90,7 +90,7 @@ def test_refill_keeps_accepted_facts_after_provider_stop(tmp_path, monkeypatch):
         if len(calls) == 1:
             return [{'id': 'alpha-fact', 'topic': 'alpha mountain river', 'claim': 'alpha mountain river flows'}]
         raise gemini.Stop('Groq HTTP 400 max completion tokens')
-    added = build_reserve.refill(tmp_path, target=30, rounds=5, discover=disc)
+    added = build_reserve.refill(tmp_path, target=30, rounds=5, discover=disc, write_check=lambda f: [])
     assert added == ['alpha-fact'] and len(calls) == 2
     assert json.loads((tmp_path / 'reserve.json').read_text())['facts'][0]['id'] == 'alpha-fact'
 
