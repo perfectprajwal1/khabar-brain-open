@@ -39,6 +39,13 @@ def family(tags):
  if tags&CITY:return 'city'
  return 'other'
 def dark_start(path):
+ # Mimic run 47505791795: clip 102327 opens with a 1.07 s fade-in-from-black; the old probe
+ # sampled at -ss 1, just past the intro, so the clip passed and the reel opened with 0.67 s
+ # of black (render-check bar: 0.2 s). Screen the actual start first: any black stretch
+ # breaking the render-check bar inside the first 2 s rejects the clip.
+ out=subprocess.run(['ffmpeg','-nostats','-v','info','-t','2','-i',str(path),'-vf','blackdetect=d=0.2:pix_th=0.10','-f','null','-'],capture_output=True,text=True)
+ for m in re.finditer(r'black_start:([\d.]+) black_end:([\d.]+)',out.stdout+out.stderr):
+  if float(m.group(1))<0.5:return True
  out=subprocess.run(['ffmpeg','-nostats','-v','info','-ss','1','-i',str(path),'-frames:v','1','-vf','signalstats,metadata=mode=print','-f','null','-'],capture_output=True,text=True)
  m=re.search(r'YAVG=([\d.]+)',out.stdout+out.stderr)
  return bool(m) and float(m.group(1))<20.0

@@ -123,6 +123,28 @@ else:
     print('research ok:', research.get('topic'), flush=True)
 
 
+def _fixed_lines_errors(lines):
+    # Mimic run 47504554259: with KB_FIXED_LINES=1 the reviewer marks EVERY uncited line that is
+    # not an approved fixed line unsupported ("ALWAYS"), but the legacy writer path still closed
+    # with its own topic question + an opinion line, so writer-path scripts were guaranteed to
+    # die at M02. The writer now faces the same bar here, while repairs are still available:
+    # uncited lines past the hook must be REHOOK / SIGNOFF / an approved library phrase, and the
+    # last line must be the sign-off word for word. Constants from validator/viral_rules.py and
+    # fact_composer.FIXED_LIBRARY - the same source of truth the reviewer note quotes.
+    import os
+    if os.environ.get('KB_FIXED_LINES') != '1':
+        return []
+    import viral_rules as _vr
+    from fact_composer import FIXED_LIBRARY as _FL
+    ok = {_vr.REHOOK, _vr.SIGNOFF} | set(_FL)
+    errs = []
+    for l in lines[1:]:
+        if not l.get('claims') and l.get('text', '').strip() not in ok:
+            errs.append('line %s: uncited line is not one of the approved fixed lines; cite it or use an approved fixed line' % l.get('n'))
+    if lines and lines[-1].get('text', '').strip() != _vr.SIGNOFF:
+        errs.append('last line: must be the fixed sign-off, word for word')
+    return errs
+
 def _viral_writer_errors(lines):
     # Sheet rules for model-written text: every word is the writer's, so the full style scan applies.
     # The fixed sign-off is a composed-reel rule; the legacy writer path keeps its topic-question closing.
@@ -346,7 +368,7 @@ else:
             # (quote_support_errors, controlled paraphrase on the discovered path). Unsupported
             # words are repaired here, while the topic still has call budget, instead of killing
             # the story at the humanizer fallback (run 47374278688 M01: 'only','first','about','Earth').
-            errs=check(value['lines'],long_form=True)+unsupported_guarantees(value['lines'],research['claims'])+digit_drift(value['lines'],research['claims'])+_drift_errs(value['lines'],research['claims'])+quote_support_errors(value['lines'],research['claims'],paraphrase=_PARA)+_viral_writer_errors(value['lines'])
+            errs=check(value['lines'],long_form=True)+unsupported_guarantees(value['lines'],research['claims'])+digit_drift(value['lines'],research['claims'])+_drift_errs(value['lines'],research['claims'])+quote_support_errors(value['lines'],research['claims'],paraphrase=_PARA)+_viral_writer_errors(value['lines'])+_fixed_lines_errors(value['lines'])
             if force_hook and chosen_hook and value['lines'] and value['lines'][0].get('text','').strip()!=chosen_hook['text']:
                 errs+=['line 1: hook must be the chosen fan-out hook exactly']
             return errs
@@ -401,6 +423,7 @@ if MIN_SECONDS and LANG=='en':
     errors=check(script['lines'],long_form=True)+unsupported_guarantees(script['lines'],research['claims'])+digit_drift(script['lines'],research['claims'])+_drift_errs(script['lines'],research['claims'])
     if COMPOSED: errors+=_viral_composed_errors(script['lines'])
     elif not PINNED: errors+=_viral_writer_errors(script['lines'])+quote_support_errors(script['lines'],research['claims'],paraphrase=_PARA)  # GLM 2026-12-05: writer-path scripts only; PINNED stays pk-approved, COMPOSED is verbatim by construction
+    if not COMPOSED: errors+=_fixed_lines_errors(script['lines'])
     save('writer-check.json',{'ok':not errors,'errors':errors})
     if errors:raise SystemExit('Writer rejected before humanizer/voice: '+'; '.join(errors))
 script['_llm'] = m
@@ -452,7 +475,7 @@ else:
             # _viral_writer_errors, so the introductions died at the post-humanizer contract
             # block (M02) with no repair loop left. Same fix-1 principle: the stage that can
             # still repair faces the check; the post-humanizer gate is unchanged.
-            errors=check(value['lines'],long_form=True)+unsupported_guarantees(value['lines'],research['claims'])+digit_drift(value['lines'],research['claims'])+_drift_errs(value['lines'],research['claims'])+quote_support_errors(value['lines'],research['claims'],paraphrase=_PARA)+_viral_writer_errors(value['lines'])
+            errors=check(value['lines'],long_form=True)+unsupported_guarantees(value['lines'],research['claims'])+digit_drift(value['lines'],research['claims'])+_drift_errs(value['lines'],research['claims'])+quote_support_errors(value['lines'],research['claims'],paraphrase=_PARA)+_viral_writer_errors(value['lines'])+_fixed_lines_errors(value['lines'])
             if len(value['lines'])!=len(script['lines']):return errors+['Humanizer changed line count']
             for original,new in zip(script['lines'],value['lines']):
                 if original['claims']!=new['claims']:errors.append('Humanizer changed claim IDs')
