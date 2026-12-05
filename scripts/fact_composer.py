@@ -148,6 +148,11 @@ def _strip_header(text):
 
 
 _SPLIT_CONJ = ('while', 'when', 'which', 'because', 'but', 'and')
+# pk 2026-12-05 1:26 PM picked option (b) via main: more split boundaries for over-breath composed
+# lines, verbatim contiguous slices only, NO gate loosened. Prepositions and 'that' are natural
+# caption/breath breaks; a slice never adds, drops or re-inflects a token, so quote support and
+# digit checks are untouched. Only used when a line is over the breath limit (see _split_line).
+_SPLIT_PREP = ('of', 'from', 'in', 'to', 'with', 'by', 'that', 'on', 'at', 'into')
 
 
 def _split_points(words):
@@ -158,6 +163,7 @@ def _split_points(words):
     for i, w in enumerate(words):
         if i > 0 and depth == 0 and (words[i - 1].endswith((',', ';'))
                                      or w.strip('.,();').lower() in _SPLIT_CONJ
+                                     or w.strip('.,();').lower() in _SPLIT_PREP
                                      or w.startswith('(')):
             out.append(i)
         depth += w.count('(') - w.count(')')
@@ -182,6 +188,22 @@ def _split_line(text, target=13, max_frag=3, min_words=4):
         cut = min(pts, key=lambda i: abs(len(words) - 2 * i))  # nearest the middle
         a, b = ' '.join(words[:cut]).rstrip(',;'), ' '.join(words[cut:])
         idx = frags.index(f)
+        frags = frags[:idx] + [a, b] + frags[idx + 1:]
+    # Over-breath fragments (talking_pass hard keep: 15 words one breath) split further even past
+    # max_frag: an unsplittable over-limit line kills the run in the humanizer (diatom 2026-12-05).
+    guard = 0
+    while guard < 4:
+        guard += 1
+        over = [f for f in frags if len(f.split()) > 15]
+        if not over:
+            break
+        words = over[0].split()
+        pts = [i for i in _split_points(words) if min_words <= i and len(words) - i >= min_words]
+        if not pts:
+            break
+        cut = min(pts, key=lambda i: abs(len(words) - 2 * i))
+        a, b = ' '.join(words[:cut]).rstrip(',;'), ' '.join(words[cut:])
+        idx = frags.index(over[0])
         frags = frags[:idx] + [a, b] + frags[idx + 1:]
     return frags
 
