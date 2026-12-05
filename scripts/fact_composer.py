@@ -105,7 +105,7 @@ def _score(claim):
     return (3 if _num_span(t) else 0) + (2 if any(w in t for w in SUPERLATIVES) else 0)
 
 
-_CLAUSE_CUT = re.compile(r'[,;:—()]|\b(?:because|which|that|while|when|where|and|but|so|then)\b', re.I)
+_CLAUSE_CUT = re.compile(r'(?<!\d)[,;:—()](?!\d)|\b(?:because|which|that|while|when|where|and|but|so|then)\b', re.I)  # no clause cut on a thousands separator (1,350)
 
 
 def _convo_score(text):
@@ -124,6 +124,12 @@ def _convo_score(text):
     clauses = [c for c in _CLAUSE_CUT.split(t) if c.split()]
     if clauses:
         score += 3.0 * sum(1 for c in clauses if 4 <= len(c.split()) <= 9) / len(clauses)
+    # Melvynx script-rules (MIT, lifted 2026-12-05): "concrete beats abstract - a tool
+    # name, a number, a place" and "proof before 8s": a claim carrying a number reads
+    # spoken and lands early in the body via this ranking. Generic marker only.
+    if _num_span(t):
+        score += 0.75
+    score += 0.25 * min(2, sum(1 for w in t.split()[1:] if w[:1].isupper()))  # named things
     score -= 1.0 * t.count('(')                      # parentheticals read as written prose
     score -= sum(1.0 for s in re.split(r'[.!?]+', t) if len(s.split()) > 14)
     return score

@@ -93,3 +93,8 @@ class LineMixTests(unittest.TestCase):
         self.assertGreater(len(frags), 1)
         self.assertTrue(all(len(f.split()) >= 4 for f in frags))
         self.assertEqual(' '.join(frags).replace(' ,', ','), line)  # words only re-spaced, never changed
+
+    def test_concrete_claims_rank_higher(self):
+        from fact_composer import _convo_score
+        self.assertGreater(_convo_score('The quake released energy equal to 1,350 bombs.'),
+                           _convo_score('The event released a very large amount of energy.'))
