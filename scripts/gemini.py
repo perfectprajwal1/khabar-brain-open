@@ -83,8 +83,8 @@ def _request(url, payload, timeout, label):
             raise Stop('%s request failed (%s). Unknown outcome: no key switch, no retry.' % (label, type(e).__name__))
 
 
-def _post(model, payload):
-    return _request(BASE + model + ':generateContent', payload, 60, 'Gemini')
+def _post(model, payload, timeout=60):
+    return _request(BASE + model + ':generateContent', payload, timeout, 'Gemini')
 
 
 def text(prompt, grounded=False, json_out=True, temperature=0.7):
@@ -115,7 +115,10 @@ def speech(prompt):
     payload = {'contents': [{'parts': [{'text': prompt}]}], 'generationConfig': {
         'responseModalities': ['AUDIO'],
         'speechConfig': {'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': TTS_VOICE}}}}}
-    d = _post(TTS_MODEL, payload)
+    # 2026-12-05 diatom runs 47499613822/47499988707: the one-request whole-script TTS call
+    # timed out at 60 s twice in a row (the script needs ~45 s of audio; generation is slower
+    # than the text budget). TTS gets its own 180 s ceiling; still bounded, still one request.
+    d = _post(TTS_MODEL, payload, 180)
     try:
         part = d['candidates'][0]['content']['parts'][0]['inlineData']
         m = re.search(r'rate=(\d+)', part.get('mimeType', ''))

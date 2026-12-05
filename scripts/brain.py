@@ -729,6 +729,7 @@ _primary = 'interactions' if os.environ.get('GEMINI_TTS_MODEL') == 'interactions
 _order = [_primary] + [r for r in ('km', 'interactions') if r != _primary]
 # pk 2026-11-29 ('Fall back and everything'): if one Gemini voice route returns no audio, try the other free route once instead of failing the run.
 wav, _last_tts = None, None
+_failed_routes = set()
 for _route in _order:
     try:
         wav, rate = _TTS_ROUTES[_route]()
@@ -737,6 +738,7 @@ for _route in _order:
         save('tts-route.json', {'used': _route, 'primary': _primary, 'fell_back': _route != _primary})
         break
     except Exception as exc:
+        _failed_routes.add(_route)
         print(f'TTS route {_route} failed: {repr(exc)[:250]}', flush=True)
         _last_tts = exc
 if wav is None:
@@ -760,9 +762,21 @@ def _finish_voice():
 dur = _finish_voice()
 # pk 2026-11-29 (fallbacks automatic, never silent loops): cut-off audio gets ONE retry on the other
 # free TTS route, then the run stops. Truncation = answered request, so without this it slipped past the route fallback.
+# 2026-12-05 diatom runs 47499613822/47499988707: km timed out in the route loop, interactions
+# answered one line short, and the one fallback try went back to the already-failed km. Aim the
+# single fallback try at a route that has not failed this run; when the only alternate already
+# failed, re-ask the route that answered (same verbatim words, one extra request).
+def _tts_retry_route(_used):
+    _alt = next((r for r in ('km', 'interactions') if r != _used and r not in _failed_routes), None)
+    if _alt is None and _used not in _failed_routes:
+        _alt = _used                      # the alternate already failed; re-ask the route that answered
+    if _alt is None:
+        _alt = next((r for r in ('km', 'interactions') if r != _used), None)
+    return _alt
+
 if dur < nwords * 0.28:
     _used = json.loads((out / 'tts-route.json').read_text())['used'] if (out / 'tts-route.json').exists() else _primary
-    _alt = next((r for r in ('km', 'interactions') if r != _used), None)
+    _alt = _tts_retry_route(_used)
     if _alt:
         print(f'VOICE TRUNCATED on {_used} ({dur:.1f}s for {nwords} words); one fallback try on {_alt}.', flush=True)
         try:
@@ -829,7 +843,7 @@ def _voice_missing_lines():
 _missing = _voice_missing_lines()
 if _missing:
     _used = json.loads((out / 'tts-route.json').read_text())['used'] if (out / 'tts-route.json').exists() else _primary
-    _alt = next((r for r in ('km', 'interactions') if r != _used), None)
+    _alt = _tts_retry_route(_used)
     if _alt:
         print(f'VOICE INCOMPLETE on {_used} (lines {_missing} not spoken); one fallback try on {_alt}.', flush=True)
         try:
