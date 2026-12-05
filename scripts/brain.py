@@ -832,10 +832,20 @@ def _voice_missing_lines():
         print('voice content check unavailable: %s' % repr(exc)[:200], flush=True)
         return None
     have = Counter(p for s0 in seg for w in s0.words if w.word.strip() for p in re.findall(r"[a-z']+", w.word.lower()) if len(p) > 3)
+    # 2026-12-05 diatom runs 47499613822/47499988707/47501281616: whisper-small collapses hyphens
+    # ('nano-scale' spoken fine, transcribed 'nanoscale'), so a fully-spoken line scored 4/7 and
+    # three reels died on a false 'line not spoken'. A line also passes on the joined-hyphen
+    # reading of its own words; the 60% bar and the every-line requirement are unchanged, and a
+    # line that is truly absent still scores ~0 under both readings.
+    def _cov(text):
+        toks = [p for t in text.split() for p in re.findall(r"[a-z']+", t.lower()) if len(p) > 3]
+        return (sum(1 for t in toks if have.get(t, 0) > 0) / len(toks)) if toks else 1.0
+    def _joined(text):
+        return re.sub(r"([A-Za-z])-([A-Za-z])", r"\1\2", text)
     missing = []
     for l in lines:
-        toks = [p for t in l['text'].split() for p in re.findall(r"[a-z']+", t.lower()) if len(p) > 3]
-        if toks and sum(1 for t in toks if have.get(t, 0) > 0) < 0.6 * len(toks):
+        cov = max(_cov(l['text']), _cov(_joined(l['text'])))
+        if cov < 0.6:
             missing.append(l['n'])
     save('voice-coverage.json', {'script_lines': len(lines), 'missing_lines': missing, 'ok': not missing})
     return missing
