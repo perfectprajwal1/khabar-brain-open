@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from pixabay_clips import search
 ROOT=Path(__file__).resolve().parent.parent
-STOP=set('the a an and or of to in on for with by at as after it its is are was were do does did you your we i that this these those their his her our my so but not no yes still most any which what when why how once also them they there here from named called known make makes made take takes get gets become becomes share shares turn turns come comes go goes help helps mean means look looks seem seems way thing things something anything everything someone anyone lot kinds part parts'.split())
+STOP=set('the a an and or of to in on for with by at as after it its is are was were do does did you your we i that this these those their his her our my so but not no yes still most any which what when why how once also them they there here from named called known make makes made take takes get gets become becomes share shares turn turns come comes go goes help helps mean means look looks seem seems way thing things something anything everything someone anyone lot kinds part parts place'.split())
 def norm(w):
  return w[:-1] if len(w)>3 and w.endswith('s') else w
 def content_words(text):
@@ -109,6 +109,10 @@ def main(tl_path):
     if tok in CITY and fam!='city':continue  # city-token hits must be real city footage (no pizza for 'chicago')
     if fam=='city' and norm(tok) not in tags:continue  # cannot verify the named city; tags unreliable
     so=len(set(words)&tags)
+    # pk 2026-12-05 (via main): relevance is a hard gate, not a score bump - a clip that
+    # shares no content word with the scene ('palace, drone, view' for a silica line) must
+    # never be placed; the scene keeps its text/icon visual instead.
+    if so<1:continue
     score=2*so+(2 if tok==preferred else 0)-(2 if fam==prev_fam else 0)
     if tags&LANDMARK and intent!='city':score-=3  # skyline/landmark risk, incl. wrong-city landmark
     if intent and fam==intent:score+=1
@@ -130,15 +134,26 @@ def main(tl_path):
    placed+=1;print('scene',s.get('id'),'->',dest.name,'by',h.get('user'),'(anchor',tok+')');done=True;break
   if not done:print('scene',s.get('id'),': no usable clip, keeping existing visual')
  # Last resort: a scene with no fresh clip reuses a literal cutting clip (never the previous scene's, never a placeholder icon).
+ # pk 2026-12-05 (via main): the same relevance bar applies here (the palace clip fanned out
+ # over 5 diatom scenes through this path) and one clip covers at most 2 scenes - beyond that,
+ # repeated unrelated motion is worse than the scene's own text/icon visual.
  allsc=t.get('scenes',[])
+ use_count={}
+ for o in allsc:
+  if o.get('stock_video'):use_count[o['stock_video']['src']]=use_count.get(o['stock_video']['src'],0)+1
  for i,sc in enumerate(allsc):
   if sc.get('stock_video') or sc.get('card_video'):continue
   prev=(allsc[i-1].get('stock_video') or {}).get('src') if i else None
-  cands=[o['stock_video'] for o in allsc if o.get('stock_video') and o['stock_video']['src']!=prev]
+  words=set(content_words(sc.get('title','')))
+  cands=[o['stock_video'] for o in allsc if o.get('stock_video') and o['stock_video']['src']!=prev
+         and use_count.get(o['stock_video']['src'],0)<2
+         and words&TAGS.get(o['stock_video']['src'].split('/')[-1],set())]
   good=[c for c in cands if TAGS.get(c['src'].split('/')[-1],set())&{'slicing','cut','knife','chopping'}]
   pick=(good or cands or [None])[-1] if len(good)<2 else good[1]
   if pick:
-   sc['stock_video']=dict(pick);placed+=1;print('scene',sc.get('id'),'-> reused',pick['src'],'(no fresh literal clip left)')
+   sc['stock_video']=dict(pick);use_count[pick['src']]=use_count.get(pick['src'],0)+1;placed+=1;print('scene',sc.get('id'),'-> reused',pick['src'],'(no fresh literal clip left)')
+  else:
+   print('scene',sc.get('id'),': no relevant clip to reuse, keeping existing visual')
  tl_path.write_text(json.dumps(t,indent=2))
  print('runtime stock: placed',placed,'clips')
 if __name__=='__main__':main(sys.argv[1] if len(sys.argv)>1 else 'new-story/timeline.json')
