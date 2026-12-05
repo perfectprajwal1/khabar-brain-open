@@ -293,6 +293,7 @@ def compose(research, max_body=5):
 
     lines = None
     topic_fit = None
+    passing = []
     for cand, also, spoken in candidates:
         ls = _tune(build(cand, also), also, spoken)
         if [w for w in content_drift.check_topic(research.get('topic', ''), ls) if w not in SAFE_TOPIC_QUESTIONS]:
@@ -301,9 +302,20 @@ def compose(research, max_body=5):
             topic_fit = ls
         # Judge the contract on the FINAL shape: the fixed signoff is appended after selection.
         final = ls + [{'n': 0, 'text': SIGNOFF, 'claims': [], 'emotion': 'curious', 'role': 'takeaway'}]
-        if _hook_ok(ls[0]['text'] if ls else '') and not spoken_contract.check(final, long_form=True):
-            lines = ls
-            break
+        try:
+            import viral_rules
+            viral = viral_rules.script_errors(final)
+        except Exception:
+            viral = []
+        if _hook_ok(ls[0]['text'] if ls else '') and not spoken_contract.check(final, long_form=True) and not viral:
+            passing.append(ls)
+    if passing:
+        # The contract is checked AGAIN on the humanized lines, and the humanizer may legally
+        # trim a word or two per accepted rewrite (mimic-octopus 2026-12-05 run 47485552759:
+        # a script at exactly the 75-word floor died at 73 post-humanizer). Among the
+        # contract-passing candidates, take the one with the most words as slack. Words come
+        # only from claims, so more words never means looser evidence.
+        lines = max(passing, key=lambda ls: sum(len(l['text'].split()) for l in ls))
     if lines is None:
         # No candidate passes every pre-voice check: keep today's best-effort behavior and let
         # the downstream contract check enforce, exactly as before this change.
