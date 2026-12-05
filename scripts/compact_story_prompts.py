@@ -25,7 +25,12 @@ HOOK_ANCHORS = ('\nScore each criterion 0,1,2 by these anchors: clarity (2 = rep
 FIXED_LINES_NOTE = ('\nFIXED AND UNCITED LINES. Two support rules, applied per line:'
  '\n- Cited lines (claims[] non-empty): unchanged. The entire proposition must be carried by that line\'s cited quotes.'
  '\n- Uncited lines (claims[] empty): these are code-vetted fixed lines only (the mid-reel re-hook, the closing sign-off, or one approved reaction phrase from the fixed library). Judge each one on exactly ONE question, and mark supported=true only if it holds: "This line states no fact, no number, no date, no name, no cause, and no scope word (only, most, first, never, every, always) that the cited claims above do not carry." Do not judge an uncited line\'s wording against the quotes: its wording is deliberately not from the quotes. Mark supported=false when the line states something factual or scope-limiting the claims do not carry, AND ALWAYS when the uncited line is not one of the approved fixed lines. One check per uncited line; length, style and repetition of fixed phrases are checked by code and are not your concern.'
- '\nThe approved reaction phrases are exactly: "And that is the strange part." / "It does not stop there." / "Picture that for a moment." / "That detail is worth a pause." / "And there is more."')
+ '\nThe approved reaction phrases are exactly: "And that is the strange part." / "It does not stop there." / "Picture that for a moment." / "That detail is worth a pause." / "And there is more."'
+ # mimic run 47495301001: the scorer marked the repo's own REHOOK and SIGNOFF unsupported - the
+ # note named them as categories but never quoted them. Quote both verbatim (source of truth:
+ # validator/viral_rules.py REHOOK / SIGNOFF, pk's standing rule 2026-11-27).
+ '\nThe mid-reel re-hook is exactly: "But that\'s not the full story."'
+ '\nThe closing sign-off is exactly: "What should we explain next? Comment below."')
 J=lambda x:json.dumps(x,ensure_ascii=False,separators=(',',':'))
 def ledger(research,quotes=False):
  return {'topic':research['topic'],'do_not_state':research.get('do_not_state',[]),'claims':[{'id':c['id'],'text':c['text'],**({'sources':c['sources']} if quotes else {})} for c in research['claims']]}

@@ -19,10 +19,20 @@ class WhHooks(unittest.TestCase):
     def test_use_example_lands(self):
         self.assertIn('What is Diatom glass for?', fact_composer._wh_hooks(DIATOM))
 
-    def test_no_why_template(self):
+    def test_why_only_with_causal_marker(self):
+        # hook-master Investigator (pk 'yes hook master' 2026-12-05): WHY fires only when the
+        # claim carries its own because / so that (GLM's causality caution).
         for text in (MIMIC, DIATOM):
             for h in fact_composer._wh_hooks(text):
                 self.assertFalse(h.startswith('Why'), h)
+        causal = 'Diatom shells are made of glass because dissolved silica is abundant.'
+        self.assertIn('Why are Diatom shells made of glass?', fact_composer._wh_hooks(causal))
+
+    def test_no_verb_final_use(self):
+        # mimic run 47495301001: 'What are together the octopus transforms for?' must never land.
+        s = 'By transfusing these traits together, the octopus transforms to a bold color pattern.'
+        for h in fact_composer._wh_hooks(s):
+            self.assertNotIn('transforms', h)
 
     def test_no_reinflection_and_contract_shape(self):
         for text in (MIMIC, DIATOM):

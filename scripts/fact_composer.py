@@ -269,7 +269,11 @@ def _wh_hooks(text):
         aux = _aux(words)
         if len(words) <= 5:
             out.add('What %s %s?' % (aux, np))
-        if len(words) <= 4:
+        # USE ('What is/are X for?') only when the NP's last token cannot be a 3rd-person verb:
+        # plural-looking endings are skipped (glass/octopus stay fine, transforms/diatoms drop).
+        # 'What are together the octopus transforms for?' (mimic run 47495301001) passed every
+        # code check as grammar-nonsense; lost plural-noun USEs are covered by DEF.
+        if len(words) <= 4 and not _plural(words[-1]):
             out.add('What %s %s for?' % (aux, np))
     # Auxiliaries and clause glue the drift STOP list does not carry: never noun-slot material.
     _NOUN_SKIP = {'among', 'been', 'being', 'have', 'has', 'had', 'would', 'could', 'should',
@@ -466,10 +470,6 @@ def compose(research, max_body=5):
                 if tail:
                     ls.insert(1, {'n': 0, 'text': tail, 'claims': [hook['id']],
                                   'emotion': 'surprised', 'role': 'body'})
-            bodies = [i for i, l in enumerate(ls) if l.get('role') == 'body']
-            if len(bodies) >= 3 and not any(l.get('role') == 'rehook' for l in ls):
-                ls.insert(bodies[2], {'n': 0, 'text': REHOOK, 'claims': [],
-                                      'emotion': 'curious', 'role': 'rehook'})
             # The fixed signoff is appended by compose() after this step: aim for 7-9 lines here
             # so the final script lands inside the contract's 8-10.
             while len(ls) < 7 and len(ls) < 9:
@@ -481,6 +481,15 @@ def compose(research, max_body=5):
                 i = max(cand_idx, key=lambda j: len(ls[j]['text'].split()))
                 frags = _split_line(ls[i]['text'], max_frag=2)
                 ls = ls[:i] + [dict(ls[i], text=f) for f in frags] + ls[i + 1:]
+            # Re-hook placement is judged on the FINAL line count (contract: 30-70% through).
+            # The splits above add lines AFTER an already-placed re-hook and pushed it to 75%
+            # (diatom local run 2026-12-05). Re-place it at the middle body line, whatever
+            # build() did earlier. Uncited fixed text, carries no fact by construction.
+            ls = [l for l in ls if l.get('role') != 'rehook']
+            bodies = [i for i, l in enumerate(ls) if l.get('role') == 'body']
+            if len(bodies) >= 3:
+                ls.insert(bodies[len(bodies) // 2], {'n': 0, 'text': REHOOK, 'claims': [],
+                                                     'emotion': 'curious', 'role': 'rehook'})
             return ls
 
         passing = []
