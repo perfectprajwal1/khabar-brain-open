@@ -35,6 +35,11 @@ _DANGLING_FINAL = {'be', 'been', 'being', 'said', 'made', 'known', 'called', 'na
                    'based', 'described', 'regarded', 'dubbed', 'termed'}
 
 
+def _tokens(text):
+    # Mirrors engine/auto_typography.tokens exactly (hook-uniqueness pre-check).
+    return re.findall(r"[a-z]+(?:'[a-z]+)?|[0-9]+", text.lower())
+
+
 def _undangle(words):
     ws = list(words)
     while ws and ws[-1].strip('.,();"\'').lower() in _STOP_AFTER | _DANGLING_FINAL:
@@ -351,7 +356,14 @@ def compose(research, max_body=5):
                 viral = viral_rules.script_errors(final)
             except Exception:
                 viral = []
-            if _hook_ok(ls[0]['text'] if ls else '') and not spoken_contract.check(final, long_form=True) and not viral:
+            # The kinetic opener needs the hook's exact token sequence EXACTLY once in the
+            # spoken stream (engine/auto_typography: 'missing or ambiguous exact aligned-word
+            # timing'; mimic run 47488279001 died there when an also=True body line re-spoke
+            # the hook clause).
+            ht = _tokens(ls[0]['text']) if ls else []
+            flat = [t for l in final for t in _tokens(l['text'])]
+            unique = bool(ht) and sum(1 for i in range(len(flat) - len(ht) + 1) if flat[i:i + len(ht)] == ht) == 1
+            if unique and _hook_ok(ls[0]['text'] if ls else '') and not spoken_contract.check(final, long_form=True) and not viral:
                 passing.append(ls)
         # No candidate passes every pre-voice check: keep today's best-effort behavior and let
         # the downstream contract check enforce, exactly as before this change.
@@ -364,6 +376,7 @@ def compose(research, max_body=5):
         passing += p
         if last_resort is None:
             last_resort = lr
+    alternates = []
     if passing:
         words_of = lambda ls: sum(len(l['text'].split()) for l in ls)
         inband = [ls for ls in passing if 82 <= words_of(ls) <= 92]
@@ -374,6 +387,17 @@ def compose(research, max_body=5):
         # both keep margin; outside the band the wordiest passing candidate wins. Words come
         # only from claims, so more words never means looser evidence.
         lines = max(inband or passing, key=words_of)
+        # Hook rotation feed (GLM 2026-12-05): the other passing candidates, best first, as
+        # COMPLETE scripts (signoff appended, renumbered) so brain can swap once if the hook
+        # scores under the validator's untouched 7/10 bar.
+        ranked = sorted(passing, key=lambda ls: (0 if 82 <= words_of(ls) <= 92 else 1, -words_of(ls)))
+        chosen_hook = _tokens(ranked[0][0]['text'])
+        diverse = [ls for ls in ranked[1:] if _tokens(ls[0]['text']) != chosen_hook]   # a same-hook re-score wastes the one retry
+        for ls in diverse[:3]:
+            alt = [dict(l) for l in ls] + [{'n': 0, 'text': SIGNOFF, 'claims': [], 'emotion': 'curious', 'role': 'takeaway'}]
+            for i, l in enumerate(alt, 1):
+                l['n'] = i
+            alternates.append(alt)
     else:
         lines = last_resort
 
@@ -397,7 +421,7 @@ def compose(research, max_body=5):
     lines.append({'n': 0, 'text': SIGNOFF, 'claims': [], 'emotion': 'curious', 'role': 'takeaway'})
     for i, l in enumerate(lines, 1):
         l['n'] = i
-    return {'lines': lines, 'pronunciations': {}, 'card': _card_spec(claims)}
+    return {'lines': lines, 'pronunciations': {}, 'card': _card_spec(claims), 'alternates': alternates}
 
 
 def _selftest():

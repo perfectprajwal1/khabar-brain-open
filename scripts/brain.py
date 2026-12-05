@@ -523,6 +523,35 @@ hook['_llm'] = m
 hook['style'] = script.get('hook_style')   # pk 2026-12-04 Hook book: which of the 5 styles the writer picked
 hook['total'] = sum(hook['scores'].values())
 save('hook.json', hook)
+# Hook rotation (GLM 2026-12-05, relayed by main): ONE swap to the next composer candidate
+# plus ONE re-score when the first hook lands under the validator's 7/10 bar. The bar is
+# untouched: the alternate passed contract+viral+drift+topic+hook-uniqueness at compose
+# time, is re-checked here, and the validator still rejects the final hook below 7.
+if COMPOSED and MIN_SECONDS and LANG == 'en' and hook.get('total', 0) < 7 and script.get('alternates'):
+    for alt0 in script['alternates'][:1]:
+        alt = [dict(l) for l in alt0]
+        alt_errs = (check(alt, long_form=True) + unsupported_guarantees(alt, research['claims'])
+                    + _viral_composed_errors(alt) + _drift_errs(alt, research['claims']))
+        if alt_errs:
+            save('hook-rotation.json', {'tried': True, 'swapped': False, 'alternate_errors': alt_errs})
+            continue
+        hook2, m2 = llm.run('hook', compact_review(alt, research), temperature=0.2, shape='{"scores":{},"reasons":{},"misleading":false}')
+        hook2['_llm'] = m2
+        hook2['style'] = script.get('hook_style')
+        hook2['total'] = sum(hook2['scores'].values())
+        if hook2['total'] >= hook['total']:
+            save('hook-rotation.json', {'tried': True, 'swapped': True, 'from_total': hook['total'], 'to_total': hook2['total'],
+                                        'from_hook': lines[0]['text'], 'to_hook': alt[0]['text'],
+                                        'note': 'composer alternate, verbatim claim words; one extra scoring call, bar unchanged'})
+            lines[:] = alt
+            script['lines'] = [dict(l) for l in alt]
+            hook, m = hook2, m2
+            save('script_humanized.json', {'_llm': m, 'lines': lines, 'pronunciations': script.get('pronunciations', {}),
+                                           'note': 'hook rotation: swapped to a composer alternate after the first hook scored under 7'})
+        else:
+            save('hook-rotation.json', {'tried': True, 'swapped': False, 'from_total': hook['total'], 'to_total': hook2['total']})
+        break
+    save('hook.json', hook)
 if MIN_SECONDS:
     checks=hook.get('claim_checks',[])
     if len(checks)!=len(lines) or {c.get('n') for c in checks}!={l['n'] for l in lines} or any(c.get('supported') is not True for c in checks):
