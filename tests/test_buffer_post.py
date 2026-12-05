@@ -100,3 +100,20 @@ class ScheduledMainT(unittest.TestCase):
              mock.patch.object(b, 'commit_ledger', lambda m: True):
             self.assertEqual(b.main(), 1)
         self.assertEqual(j.load(open('assets/posted_ledger.json'))['posts'], [])  # nothing recorded, nothing sent
+
+
+def test_dropped_top_run_is_never_collected(tmp_path):
+    import json
+    for jid, meta in [('100', {'top_run': '11', 'mode': 'push', 'reel': False}),
+                      ('200', {'top_run': '12', 'mode': 'push', 'reel': False})]:
+        d = tmp_path / jid
+        d.mkdir()
+        (d / 'join-meta.json').write_text(json.dumps(meta))
+    drops = tmp_path / 'drops.json'
+    drops.write_text(json.dumps({'top_runs': ['11']}))
+    # 11 is older and pending but dropped: the collector takes 12
+    assert pk.pending(str(tmp_path), str(drops)) == ['12']
+    # without a drops file the order is unchanged
+    assert pk.pending(str(tmp_path)) == ['11', '12']
+    # a missing or broken drops file drops nothing
+    assert pk.pending(str(tmp_path), str(tmp_path / 'nope.json')) == ['11', '12']

@@ -70,7 +70,7 @@ jobs:
             mkdir -p metas/$id
             gh run download "$id" --repo "$REPO" -n join-test -D metas/$id || true
           done
-          python3 scripts/pending_kaggle.py metas > pending.txt || true
+          python3 scripts/pending_kaggle.py metas assets/dropped_joins.json > pending.txt || true
           cat pending.txt
           top=$(head -1 pending.txt)
           [ -n "$top" ] || { echo "nothing pending"; exit 0; }
