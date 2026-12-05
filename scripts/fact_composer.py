@@ -265,6 +265,11 @@ def compose(research, max_body=5):
                 subject = short
             legacy = '%s%s. %s. How about that?' % (unit, num, subject)
             candidates += [(legacy, False, None), (legacy, True, None)]
+        # ECHO-QUESTION hook: the same lead clause as a question (pk 2026-12-05 'Go', via main).
+        # Question glue words are on the drift STOP list, the contract itself prefers a short
+        # topic question, and the scorer's 7/10 bar is untouched. Listed before the statement
+        # form so it wins word-count ties (same body, same words, curiosity shape).
+        candidates += [('%s?' % short7, False, short7), ('%s?' % short7, True, short7)]
         # STATEMENT hook from the claim's own lead clause (pk 2026-12-05 GLM rank 1 build): the
         # question form 'How about this? <clause>.' can never pass the spoken contract (2 sentences,
         # usually over 7 words); the bare clause can. Quote words only, nothing added.
