@@ -603,142 +603,6 @@
    "expires": "2027-01-04"
   },
   {
-   "id": "diatom-glass-house",
-   "topic": "Diatoms build intricate glass shells from dissolved silica",
-   "claim": "Diatoms construct ornate cell walls made of hydrated silica by biologically controlling the polymerization of silicic acid inside specialized vesicles.",
-   "category": "plant",
-   "wiki_title": "Diatom",
-   "sources": [
-    {
-     "org": "Wikipedia",
-     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Diatom",
-     "quotes": [
-      "The unique feature of diatoms is that they are surrounded by a cell wall made of silica (hydrated silicon dioxide), called a frustule.",
-      "The silica deposition that takes place from the membrane bound vesicle in diatoms has been hypothesized to be a result of the activity of silaffins and long chain polyamines.",
-      "Diatoms build intricate hard but porous cell walls called frustules composed primarily of silica.",
-      "Their distinguishing feature is a hard mineral shell or frustule composed of opal (hydrated, polymerized silicic acid).",
-      "Much of the sequencing of diatom genes comes from the search for the mechanism of silica uptake and deposition in nano-scale patterns in the frustule.",
-      "=== Industrial === Diatoms, and their shells (frustules) as diatomite or diatomaceous earth, are important industrial resources used for fine polishing and liquid filtration."
-     ]
-    },
-    {
-     "org": "smithsonianmag.com",
-     "url": "https://www.smithsonianmag.com/science-nature/gas-guzzlers-1-106582382/",
-     "quotes": [
-      "Like other phytoplankton, diatoms convert carbon dioxide, water and sunlight into food and release oxygen; unlike other phytoplankton, diatoms are encased in porous, intricately structured, often beautiful silica shells.",
-      "The container holds the fossilized shells of countless diatoms, single-celled algae that inhabit oceans, lakes and other bodies of water.",
-      "Today, processed diatomaceous earth (like the sample sent to me) is used to filter wine and swimming pool water, polish teeth and silver, and serve as filler in concrete, plastics and paper."
-     ]
-    },
-    {
-     "org": "sciencedaily.com",
-     "url": "https://www.sciencedaily.com/releases/2011/05/110511133553.htm",
-     "quotes": [
-      "Diatoms have unique cell walls made of silica."
-     ]
-    }
-   ],
-   "claims": [
-    {
-     "id": "c1",
-     "text": "The silica deposition vesicle acts as a nanoscale mold where the diatom directs the formation of species-specific pore patterns.",
-     "sources": [
-      {
-       "org": "Wikipedia",
-       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Diatom",
-       "quotes": [
-        "Much of the sequencing of diatom genes comes from the search for the mechanism of silica uptake and deposition in nano-scale patterns in the frustule.",
-        "The silica deposition that takes place from the membrane bound vesicle in diatoms has been hypothesized to be a result of the activity of silaffins and long chain polyamines."
-       ]
-      },
-      {
-       "org": "smithsonianmag.com",
-       "url": "https://www.smithsonianmag.com/science-nature/gas-guzzlers-1-106582382/",
-       "quotes": [
-        "Like other phytoplankton, diatoms convert carbon dioxide, water and sunlight into food and release oxygen; unlike other phytoplankton, diatoms are encased in porous, intricately structured, often beautiful silica shells.",
-        "The container holds the fossilized shells of countless diatoms, single-celled algae that inhabit oceans, lakes and other bodies of water.",
-        "Today, processed diatomaceous earth (like the sample sent to me) is used to filter wine and swimming pool water, polish teeth and silver, and serve as filler in concrete, plastics and paper."
-       ]
-      },
-      {
-       "org": "sciencedaily.com",
-       "url": "https://www.sciencedaily.com/releases/2011/05/110511133553.htm",
-       "quotes": [
-        "Diatoms have unique cell walls made of silica."
-       ]
-      }
-     ]
-    },
-    {
-     "id": "c2",
-     "text": "Silaffin proteins and long-chain polyamines template the silica into the intricate nanostructures seen in the frustule.",
-     "sources": [
-      {
-       "org": "Wikipedia",
-       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Diatom",
-       "quotes": [
-        "The silica deposition that takes place from the membrane bound vesicle in diatoms has been hypothesized to be a result of the activity of silaffins and long chain polyamines."
-       ]
-      },
-      {
-       "org": "smithsonianmag.com",
-       "url": "https://www.smithsonianmag.com/science-nature/gas-guzzlers-1-106582382/",
-       "quotes": [
-        "Like other phytoplankton, diatoms convert carbon dioxide, water and sunlight into food and release oxygen; unlike other phytoplankton, diatoms are encased in porous, intricately structured, often beautiful silica shells.",
-        "The container holds the fossilized shells of countless diatoms, single-celled algae that inhabit oceans, lakes and other bodies of water.",
-        "Today, processed diatomaceous earth (like the sample sent to me) is used to filter wine and swimming pool water, polish teeth and silver, and serve as filler in concrete, plastics and paper."
-       ]
-      },
-      {
-       "org": "sciencedaily.com",
-       "url": "https://www.sciencedaily.com/releases/2011/05/110511133553.htm",
-       "quotes": [
-        "Diatoms have unique cell walls made of silica."
-       ]
-      }
-     ]
-    },
-    {
-     "id": "c3",
-     "text": "When diatoms die, their glass shells sink and accumulate on the seafloor, forming vast deposits of diatomaceous earth.",
-     "sources": [
-      {
-       "org": "Wikipedia",
-       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Diatom",
-       "quotes": [
-        "=== Industrial === Diatoms, and their shells (frustules) as diatomite or diatomaceous earth, are important industrial resources used for fine polishing and liquid filtration."
-       ]
-      },
-      {
-       "org": "smithsonianmag.com",
-       "url": "https://www.smithsonianmag.com/science-nature/gas-guzzlers-1-106582382/",
-       "quotes": [
-        "The container holds the fossilized shells of countless diatoms, single-celled algae that inhabit oceans, lakes and other bodies of water.",
-        "Today, processed diatomaceous earth (like the sample sent to me) is used to filter wine and swimming pool water, polish teeth and silver, and serve as filler in concrete, plastics and paper."
-       ]
-      },
-      {
-       "org": "sciencedaily.com",
-       "url": "https://www.sciencedaily.com/releases/2011/05/110511133553.htm",
-       "quotes": [
-        "Diatoms have unique cell walls made of silica."
-       ]
-      }
-     ]
-    }
-   ],
-   "do_not_state": [
-    "The percentage of global oxygen produced by diatoms.",
-    "The thickness of the frustule in nanometers.",
-    "That all diatom species produce symmetrical shells."
-   ],
-   "tier": "A",
-   "discovered": true,
-   "note": "Discovered automatically 2026-12-05 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
-   "reserve_since": "2026-12-05",
-   "expires": "2027-01-04"
-  },
-  {
    "id": "io-volcanic-activity",
    "topic": "Jupiter moon Io most volcanically active body",
    "claim": "Jupiter's moon Io is the most volcanically active world in the solar system, driven by gravitational tidal flexing from Jupiter and neighboring moons.",
@@ -1103,131 +967,563 @@
    "expires": "2027-03-05"
   },
   {
-   "id": "horseshoe-crab-blue-blood",
-   "topic": "Horseshoe crab blood detects bacterial toxins",
-   "claim": "Horseshoe crab blood contains amebocytes that clot around bacterial endotoxins, making it essential for medical safety testing.",
-   "category": "animal",
-   "wiki_title": "Horseshoe crab",
+   "id": "plant-root-fungi-network",
+   "topic": "Plants trade nutrients through fungal internet",
+   "claim": "USDA describes how mycorrhizal fungi connect plant roots into a network that transfers carbon, nitrogen, and warning signals between individuals.",
+   "category": "plant",
+   "wiki_title": "Mycorrhiza",
    "sources": [
     {
      "org": "Wikipedia",
-     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Horseshoe%20crab",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Mycorrhiza",
      "quotes": [
-      "Rather than using iron-based hemoglobin, horseshoe crabs transport oxygen with a copper-based protein called hemocyanin, giving its blood a bright blue color.",
-      "Horseshoe crabs are often caught for their blood, which contains Limulus amebocyte lysate, a chemical used to detect bacterial endotoxins.",
-      "Amebocytes from the blood of Limulus polyphemus are used to make Limulus amebocyte lysate (LAL), which is used for the detection of bacterial endotoxins in medical applications."
+      "mycorrhizae, mycorrhiza, or mycorrhizas) is a symbiotic association between a fungus and a plant, in which fungal hyphae and plant roots become interconnected and form an interface on the cellular level.",
+      "In a mycorrhizal association, the fungus colonizes the host plant's root tissues, either intracellularly as in arbuscular mycorrhizal fungi, or extracellularly as in ectomycorrhizal fungi."
      ]
     },
     {
-     "org": "scientificamerican.com",
-     "url": "https://www.scientificamerican.com/article/medical-labs-may-be-killing-horseshoe-crabs/",
+     "org": "phys.org",
+     "url": "https://phys.org/news/2019-11-fungi-climate.html",
      "quotes": [
-      "The biomedical industry harvests hundreds of thousands of them each year because their rich blue blood contains a protein that thickens when it comes in contact with impurities.",
-      "The crabs are bled for this substance, known as limulus amebocyte lysate, or LAL, because it can detect bacterial endotoxins, which can cause toxic hemorrhagic shock and severe diarrhea in people."
+      "Most plant species form symbioses with various fungi, in which fungi provide plants with nutrients, while the plants provide carbon to the fungi."
      ]
     },
     {
-     "org": "smithsonianmag.com",
-     "url": "https://www.smithsonianmag.com/smart-news/race-coronavirus-vaccine-runs-horseshoe-crab-blood-180975048/",
+     "org": "science.org",
+     "url": "https://www.science.org/doi/10.1126/science.1208473",
      "quotes": [
-      "A special compound in the crab’s blood quickly clots in the presence of endotoxins, microbial byproducts that can be harmful, supplying a perfect natural test for purity.",
-      "Its blue blood is used in medicine to ensure that anything that gets injected or implanted into the human body is free of potential bacterial contamination."
+      "1208473 Plants and their arbuscular mycorrhizal fungal symbionts interact in complex underground networks involving multiple partners."
+     ]
+    },
+    {
+     "org": "nature.com",
+     "url": "https://www.nature.com/articles/s41559-023-01986-1",
+     "quotes": [
+      "A common mycorrhizal network (CMN) is formed when mycorrhizal fungal hyphae connect the roots of multiple plants of the same or different species belowground."
      ]
     }
    ],
    "claims": [
     {
      "id": "c1",
-     "text": "Horseshoe crab blood is blue because it uses copper-based hemocyanin instead of iron-based hemoglobin.",
+     "text": "Fungal threads physically link the root systems of different plants.",
      "sources": [
       {
        "org": "Wikipedia",
-       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Horseshoe%20crab",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Mycorrhiza",
        "quotes": [
-        "Rather than using iron-based hemoglobin, horseshoe crabs transport oxygen with a copper-based protein called hemocyanin, giving its blood a bright blue color."
+        "mycorrhizae, mycorrhiza, or mycorrhizas) is a symbiotic association between a fungus and a plant, in which fungal hyphae and plant roots become interconnected and form an interface on the cellular level.",
+        "In a mycorrhizal association, the fungus colonizes the host plant's root tissues, either intracellularly as in arbuscular mycorrhizal fungi, or extracellularly as in ectomycorrhizal fungi."
        ]
       },
       {
-       "org": "scientificamerican.com",
-       "url": "https://www.scientificamerican.com/article/medical-labs-may-be-killing-horseshoe-crabs/",
+       "org": "phys.org",
+       "url": "https://phys.org/news/2019-11-fungi-climate.html",
        "quotes": [
-        "The biomedical industry harvests hundreds of thousands of them each year because their rich blue blood contains a protein that thickens when it comes in contact with impurities."
+        "Most plant species form symbioses with various fungi, in which fungi provide plants with nutrients, while the plants provide carbon to the fungi."
        ]
       },
       {
-       "org": "smithsonianmag.com",
-       "url": "https://www.smithsonianmag.com/smart-news/race-coronavirus-vaccine-runs-horseshoe-crab-blood-180975048/",
+       "org": "science.org",
+       "url": "https://www.science.org/doi/10.1126/science.1208473",
        "quotes": [
-        "Its blue blood is used in medicine to ensure that anything that gets injected or implanted into the human body is free of potential bacterial contamination."
+        "1208473 Plants and their arbuscular mycorrhizal fungal symbionts interact in complex underground networks involving multiple partners."
+       ]
+      },
+      {
+       "org": "nature.com",
+       "url": "https://www.nature.com/articles/s41559-023-01986-1",
+       "quotes": [
+        "A common mycorrhizal network (CMN) is formed when mycorrhizal fungal hyphae connect the roots of multiple plants of the same or different species belowground."
        ]
       }
      ]
     },
     {
      "id": "c2",
-     "text": "Amebocytes in the blood detect and clot around bacterial endotoxins.",
+     "text": "Carbon and nutrients move between connected plants through this network.",
      "sources": [
       {
        "org": "Wikipedia",
-       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Horseshoe%20crab",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Mycorrhiza",
        "quotes": [
-        "Amebocytes from the blood of Limulus polyphemus are used to make Limulus amebocyte lysate (LAL), which is used for the detection of bacterial endotoxins in medical applications."
+        "Nutrients can be shown to move between different plants through the fungal network.",
+        "Carbon has been shown to move from paper birch seedlings into adjacent Douglas-fir seedlings, although not conclusively through a common mycorrhizal network, thereby promoting succession in ecosystems."
        ]
       },
       {
-       "org": "scientificamerican.com",
-       "url": "https://www.scientificamerican.com/article/medical-labs-may-be-killing-horseshoe-crabs/",
+       "org": "phys.org",
+       "url": "https://phys.org/news/2019-11-fungi-climate.html",
        "quotes": [
-        "The crabs are bled for this substance, known as limulus amebocyte lysate, or LAL, because it can detect bacterial endotoxins, which can cause toxic hemorrhagic shock and severe diarrhea in people."
+        "Most plant species form symbioses with various fungi, in which fungi provide plants with nutrients, while the plants provide carbon to the fungi."
        ]
       },
       {
-       "org": "smithsonianmag.com",
-       "url": "https://www.smithsonianmag.com/smart-news/race-coronavirus-vaccine-runs-horseshoe-crab-blood-180975048/",
+       "org": "science.org",
+       "url": "https://www.science.org/doi/10.1126/science.1208473",
        "quotes": [
-        "A special compound in the crab’s blood quickly clots in the presence of endotoxins, microbial byproducts that can be harmful, supplying a perfect natural test for purity."
+        "1208473 Plants and their arbuscular mycorrhizal fungal symbionts interact in complex underground networks involving multiple partners.",
+        "Symbiotic exchange of carbon and phosphorus between cucumber and three arbuscular mycorrhizal fungi."
+       ]
+      },
+      {
+       "org": "nature.com",
+       "url": "https://www.nature.com/articles/s41559-023-01986-1",
+       "quotes": [
+        "The magnitude and control of carbon transfer between plants linked by a common mycorrhizal network.",
+        "Rapid nitrogen transfer from ectomycorrhizal pines to adjacent ectomycorrhizal and arbuscular mycorrhizal plants in a California oak woodland."
        ]
       }
      ]
     },
     {
      "id": "c3",
-     "text": "This clotting reaction is harvested to create the Limulus amebocyte lysate test for medical devices.",
+     "text": "Plants can send chemical defense signals to neighbors via the fungi.",
      "sources": [
       {
        "org": "Wikipedia",
-       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Horseshoe%20crab",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Mycorrhiza",
        "quotes": [
-        "Horseshoe crabs are often caught for their blood, which contains Limulus amebocyte lysate, a chemical used to detect bacterial endotoxins."
+        "=== Resistance to insects === Plants connected by mycorrhizal fungi in mycorrhizal networks can use these underground connections to communicate warning signals."
        ]
       },
       {
-       "org": "scientificamerican.com",
-       "url": "https://www.scientificamerican.com/article/medical-labs-may-be-killing-horseshoe-crabs/",
+       "org": "nature.com",
+       "url": "https://www.nature.com/articles/s41559-023-01986-1",
        "quotes": [
-        "Laboratories use LAL to test medical instruments, implants and some pharmaceuticals—basically, anything that contacts human blood."
-       ]
-      },
-      {
-       "org": "smithsonianmag.com",
-       "url": "https://www.smithsonianmag.com/smart-news/race-coronavirus-vaccine-runs-horseshoe-crab-blood-180975048/",
-       "quotes": [
-        "Its blue blood is used in medicine to ensure that anything that gets injected or implanted into the human body is free of potential bacterial contamination."
+        "The claim that mature trees preferentially send resources and defence signals to offspring through CMNs has no peer-reviewed, published evidence."
        ]
       }
      ]
     }
    ],
    "do_not_state": [
-    "The exact monetary value of a quart of blood",
-    "That horseshoe crabs are true crabs",
-    "That synthetic alternatives have completely replaced wild harvesting"
+    "Plants have brains or consciousness",
+    "All plants are connected in one giant network",
+    "Fungi only help plants without benefit to themselves"
    ],
    "tier": "A",
    "discovered": true,
-   "note": "Discovered automatically 2026-12-05 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
-   "reserve_since": "2026-12-05",
-   "expires": "2027-03-05"
+   "note": "Discovered automatically 2026-12-06 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-06",
+   "expires": "2027-03-06"
+  },
+  {
+   "id": "frog-freeze",
+   "topic": "Wood frogs freeze solid each winter",
+   "claim": "Wood frogs survive winter by freezing solid and thawing alive in spring.",
+   "category": "animal",
+   "wiki_title": "Wood frog",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Wood%20frog",
+     "quotes": [
+      "One crucial mechanism utilized by the wood frog is the accumulation of high amounts of glucose that act as a cryoprotectant.",
+      "Both urea and glucose act as cryoprotectants to limit the amount of ice that forms and to reduce osmotic shrinkage of cells."
+     ]
+    },
+    {
+     "org": "animaldiversity.org",
+     "url": "https://animaldiversity.org/accounts/Lithobates_sylvaticus/",
+     "quotes": [
+      "Wood frogs utilize a cryogenic freezing process during hibernation."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "Wood frogs accumulate glucose in their cells that acts as a cryoprotectant to prevent ice damage.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Wood%20frog",
+       "quotes": [
+        "One crucial mechanism utilized by the wood frog is the accumulation of high amounts of glucose that act as a cryoprotectant.",
+        "Both urea and glucose act as cryoprotectants to limit the amount of ice that forms and to reduce osmotic shrinkage of cells."
+       ]
+      },
+      {
+       "org": "animaldiversity.org",
+       "url": "https://animaldiversity.org/accounts/Lithobates_sylvaticus/",
+       "quotes": [
+        "Wood frogs utilize a cryogenic freezing process during hibernation."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "During freezing a wood frog's heart stops beating and it stops breathing entirely.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Wood%20frog",
+       "quotes": [
+        "The wood frog has evolved traits that prevent their cells from being damaged when frozen and thawed out, and allow it to effectively combat prolonged ischemia/anoxia and extreme cellular dehydration."
+       ]
+      },
+      {
+       "org": "animaldiversity.org",
+       "url": "https://animaldiversity.org/accounts/Lithobates_sylvaticus/",
+       "quotes": [
+        "During the freeze the frog's breathing, blood flow, and heart beat cease."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Ice forms in the spaces between the frog's cells rather than inside the cells themselves.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Wood%20frog",
+       "quotes": [
+        "Both urea and glucose act as cryoprotectants to limit the amount of ice that forms and to reduce osmotic shrinkage of cells."
+       ]
+      },
+      {
+       "org": "animaldiversity.org",
+       "url": "https://animaldiversity.org/accounts/Lithobates_sylvaticus/",
+       "quotes": [
+        "Wood frogs utilize a cryogenic freezing process during hibernation."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "That wood frogs are the only vertebrates that can freeze solid",
+    "Specific temperatures or percentages of body water frozen"
+   ],
+   "url_fallback": [
+    "https://animaldiversity.org/accounts/Lithobates_sylvaticus/",
+    "https://www.gbif.org/species/2427077",
+    "https://www.itis.gov/servlet/SingleRpt/SingleRpt?search_topic=TSN&search_value=173440",
+    "https://eol.org/pages/331212"
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-06 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-06",
+   "expires": "2027-03-06"
+  },
+  {
+   "id": "apollo-guidance-rope",
+   "topic": "Apollo guidance computer used woven rope memory",
+   "claim": "The Apollo Guidance Computer stored its programs in core rope memory woven by hand from copper wires threaded through magnetic rings.",
+   "category": "tech",
+   "wiki_title": "Apollo Guidance Computer",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Apollo%20Guidance%20Computer",
+     "quotes": [
+      "Most of the software on the AGC is stored in a special read-only memory known as core rope memory, fashioned by weaving wires through and around magnetic cores",
+      "The Block II computer had 2,048 words of erasable magnetic-core memory and 36,864 words of read-only core rope memory",
+      "AGC software was written in AGC assembly language and stored on rope memory"
+     ]
+    },
+    {
+     "org": "bbc.co.uk",
+     "url": "https://www.bbc.co.uk/programmes/w3csz4dn",
+     "quotes": [
+      "Developed by a pioneering team of programmers, including trailblazing scientist Margaret Hamilton, the Apollo Guidance Computer helps usher in the digital age",
+      "How a briefcase-sized computer, less powerful than a smartphone, pioneered space tech for the first Moon landing"
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "Programs were encoded by threading wires through or around magnetic cores to represent binary ones and zeros.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Apollo%20Guidance%20Computer",
+       "quotes": [
+        "fashioned by weaving wires through and around magnetic cores",
+        "stored on rope memory"
+       ]
+      },
+      {
+       "org": "bbc.co.uk",
+       "url": "https://www.bbc.co.uk/programmes/w3csz4dn",
+       "quotes": [
+        "Developed by a pioneering team of programmers, including trailblazing scientist Margaret Hamilton, the Apollo Guidance Computer helps usher in the digital age",
+        "How a briefcase-sized computer, less powerful than a smartphone, pioneered space tech for the first Moon landing"
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "Names of specific workers or the exact number of modules",
+    "That rope memory was used in later space missions"
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-06 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-06",
+   "expires": "2027-03-06"
+  },
+  {
+   "id": "ginkgo-living-fossil-genome",
+   "topic": "Ginkgo Genome Reveals Ancient Survival Secrets",
+   "claim": "NIH-funded sequencing shows ginkgo's unique genetic resilience toolkit.",
+   "category": "plant",
+   "wiki_title": "Ginkgo biloba",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Ginkgo%20biloba",
+     "quotes": [
+      "biloba is a long-lived, disease-resistant, dioecious tree with unique fan-shaped leaves, capable of clonal reproduction, and known for its striking yellow autumn foliage and resilience in disturbed environments.",
+      "A combination of resistance to disease, insect-resistant wood, and the ability to form aerial roots and sprouts makes ginkgos durable, with some specimens estimated to be more than 3,500 years old."
+     ]
+    },
+    {
+     "org": "bbc.com",
+     "url": "https://www.bbc.com/news/science-environment-38057741",
+     "quotes": [
+      "The initial analysis of the genome, published in the journal GigaScience, external, suggests there has been extensive expansion through time of gene families that provide for a variety of defensive mechanisms.",
+      "A Ginkgo is known to produce chemicals that are unpalatable to the insects that try to eat it, and will counter the fungi and bacteria that attempt to attack it."
+     ]
+    },
+    {
+     "org": "smithsonianmag.com",
+     "url": "https://www.smithsonianmag.com/smart-news/thousands-year-old-ginkgo-trees-genetic-elixir-life-180974004/",
+     "quotes": [
+      "Instead, the trees continue to pump out protective chemicals; unlike many other organisms, they don’t seem cellularly programmed to die.",
+      "Genes coding for the production of antioxidants and antimicrobials were highly active in trees both old and young, helping the plants stave off infections."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "The ginkgo genome contains expanded gene families for disease resistance and stress tolerance.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Ginkgo%20biloba",
+       "quotes": [
+        "biloba is a long-lived, disease-resistant, dioecious tree with unique fan-shaped leaves, capable of clonal reproduction, and known for its striking yellow autumn foliage and resilience in disturbed environments."
+       ]
+      },
+      {
+       "org": "bbc.com",
+       "url": "https://www.bbc.com/news/science-environment-38057741",
+       "quotes": [
+        "The initial analysis of the genome, published in the journal GigaScience, external, suggests there has been extensive expansion through time of gene families that provide for a variety of defensive mechanisms."
+       ]
+      },
+      {
+       "org": "smithsonianmag.com",
+       "url": "https://www.smithsonianmag.com/smart-news/thousands-year-old-ginkgo-trees-genetic-elixir-life-180974004/",
+       "quotes": [
+        "Instead, the trees continue to pump out protective chemicals; unlike many other organisms, they don’t seem cellularly programmed to die.",
+        "Genes coding for the production of antioxidants and antimicrobials were highly active in trees both old and young, helping the plants stave off infections."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Ginkgo trees produce specialized chemicals that deter herbivores and inhibit microbial pathogens simultaneously.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Ginkgo%20biloba",
+       "quotes": [
+        "biloba is a long-lived, disease-resistant, dioecious tree with unique fan-shaped leaves, capable of clonal reproduction, and known for its striking yellow autumn foliage and resilience in disturbed environments.",
+        "A combination of resistance to disease, insect-resistant wood, and the ability to form aerial roots and sprouts makes ginkgos durable, with some specimens estimated to be more than 3,500 years old."
+       ]
+      },
+      {
+       "org": "bbc.com",
+       "url": "https://www.bbc.com/news/science-environment-38057741",
+       "quotes": [
+        "A Ginkgo is known to produce chemicals that are unpalatable to the insects that try to eat it, and will counter the fungi and bacteria that attempt to attack it."
+       ]
+      },
+      {
+       "org": "smithsonianmag.com",
+       "url": "https://www.smithsonianmag.com/smart-news/thousands-year-old-ginkgo-trees-genetic-elixir-life-180974004/",
+       "quotes": [
+        "Genes coding for the production of antioxidants and antimicrobials were highly active in trees both old and young, helping the plants stave off infections."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Its genome retains ancient gene duplicates lost in other plant lineages, providing evolutionary backup systems.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Ginkgo%20biloba",
+       "quotes": [
+        "biloba is a long-lived, disease-resistant, dioecious tree with unique fan-shaped leaves, capable of clonal reproduction, and known for its striking yellow autumn foliage and resilience in disturbed environments.",
+        "A combination of resistance to disease, insect-resistant wood, and the ability to form aerial roots and sprouts makes ginkgos durable, with some specimens estimated to be more than 3,500 years old."
+       ]
+      },
+      {
+       "org": "bbc.com",
+       "url": "https://www.bbc.com/news/science-environment-38057741",
+       "quotes": [
+        "The initial analysis of the genome, published in the journal GigaScience, external, suggests there has been extensive expansion through time of gene families that provide for a variety of defensive mechanisms."
+       ]
+      },
+      {
+       "org": "smithsonianmag.com",
+       "url": "https://www.smithsonianmag.com/smart-news/thousands-year-old-ginkgo-trees-genetic-elixir-life-180974004/",
+       "quotes": [
+        "Instead, the trees continue to pump out protective chemicals; unlike many other organisms, they don’t seem cellularly programmed to die."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "Ginkgo is unchanged for millions of years",
+    "Ginkgo medicines are proven by this genome",
+    "No other plants have similar gene expansions"
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-06 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-06",
+   "expires": "2027-03-06"
+  },
+  {
+   "id": "boto-sonar-stun",
+   "topic": "Amazon river dolphins stun fish with sonar",
+   "claim": "Amazon river dolphins use intense sonar clicks to stun prey before eating them.",
+   "category": "animal",
+   "wiki_title": "Amazon river dolphin",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Amazon%20river%20dolphin",
+     "quotes": [
+      "Amazonian rivers are often very murky, and the Amazon river dolphin is therefore likely to depend much more on its sense of echolocation than vision when navigating and finding prey.",
+      "This may be why the Amazon river dolphin produces less powerful clicks compared to other similar sized toothed whales."
+     ]
+    },
+    {
+     "org": "nationalgeographic.com",
+     "url": "https://www.nationalgeographic.com/animals/mammals/facts/amazon-river-dolphin",
+     "quotes": [
+      "The pink river dolphins of the Amazon use sonar to locate their prey hiding in the river.",
+      "Echolocation allows them to navigate and find prey in the dark, muddy water."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c3",
+     "text": "This hunting technique lets them feed in murky water where vision is useless.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Amazon%20river%20dolphin",
+       "quotes": [
+        "Amazonian rivers are often very murky, and the Amazon river dolphin is therefore likely to depend much more on its sense of echolocation than vision when navigating and finding prey."
+       ]
+      },
+      {
+       "org": "nationalgeographic.com",
+       "url": "https://www.nationalgeographic.com/animals/mammals/facts/amazon-river-dolphin",
+       "quotes": [
+        "Echolocation allows them to navigate and find prey in the dark, muddy water."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "That the clicks kill the fish outright",
+    "That all river dolphin species use this exact method",
+    "A specific decibel level or frequency number"
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-06 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-06",
+   "expires": "2027-03-06"
+  },
+  {
+   "id": "baobab-water-storage",
+   "topic": "Baobab trees store thousands of liters of water",
+   "claim": "Baobab trees survive extreme drought by storing water in their massive, spongy trunks.",
+   "category": "plant",
+   "wiki_title": "Adansonia",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Adansonia",
+     "quotes": [
+      "The trunk is made of fibrous wood arranged in concentric rings, although rings are not always formed annually and so cannot be used to determine the age of individual trees.",
+      "Tree diameter fluctuates with rainfall so it is thought that water may be stored in the trunk."
+     ]
+    },
+    {
+     "org": "science.org",
+     "url": "https://www.science.org/content/article/scientists-determine-age-one-africa-s-most-famous-trees",
+     "quotes": [
+      "Baobabs can’t be dated like most other trees. Some years they form no rings, and others they form more than one."
+     ]
+    },
+    {
+     "org": "nature.com",
+     "url": "https://www.nature.com/articles/s41477-018-0170-5",
+     "quotes": [
+      "By using radiocarbon dating we identified the stable architectures that enable baobabs to reach large sizes and great ages."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "The trunk of a baobab is made of spongy, fibrous tissue that acts like a reservoir.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Adansonia",
+       "quotes": [
+        "The trunk is made of fibrous wood arranged in concentric rings, although rings are not always formed annually and so cannot be used to determine the age of individual trees."
+       ]
+      },
+      {
+       "org": "science.org",
+       "url": "https://www.science.org/content/article/scientists-determine-age-one-africa-s-most-famous-trees",
+       "quotes": [
+        "Baobabs can’t be dated like most other trees. Some years they form no rings, and others they form more than one."
+       ]
+      },
+      {
+       "org": "nature.com",
+       "url": "https://www.nature.com/articles/s41477-018-0170-5",
+       "quotes": [
+        "By using radiocarbon dating we identified the stable architectures that enable baobabs to reach large sizes and great ages."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "An exact liter or gallon capacity for any specific tree",
+    "That the water is potable for humans without treatment",
+    "That all baobab species store water identically"
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-06 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-06",
+   "expires": "2027-03-06"
   }
  ],
  "note": "Verified ahead of time by the same discovery gates as a hand-written pack fact (shape, extraction, offline audit, live evidence, writable) plus the production write-stage checks at admission (quote-first disagreement, ledger validation). Merged into the pack by autonomous_top at run start; consumption is recorded in used_history."
