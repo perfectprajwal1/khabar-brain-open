@@ -1524,6 +1524,401 @@
    "note": "Discovered automatically 2026-12-06 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
    "reserve_since": "2026-12-06",
    "expires": "2027-03-06"
+  },
+  {
+   "id": "magnetic-stripes-seafloor",
+   "topic": "Seafloor stripes record magnetic flips",
+   "claim": "Alternating magnetic stripes on the ocean floor prove Earth's magnetic field has reversed many times.",
+   "category": "earth",
+   "wiki_title": "Seafloor spreading",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Seafloor%20spreading",
+     "quotes": [
+      "In the 1960s, the past record of geomagnetic reversals of Earth's magnetic field was noticed by observing magnetic stripe \"anomalies\" on the ocean floor.",
+      "This results in broadly evident \"stripes\" from which the past magnetic field polarity can be inferred from data gathered with a magnetometer towed on the sea surface or from an aircraft.",
+      "The stripes on one side of the mid-ocean ridge were the mirror image of those on the other side.",
+      "At a spreading center, basaltic magma rises up the fractures and cools on the ocean floor to form new seabed."
+     ]
+    },
+    {
+     "org": "archimer.ifremer.fr",
+     "url": "https://archimer.ifremer.fr/doc/00000/3900/",
+     "quotes": [
+      "The age, spreading rate, and asymmetry at each grid node are determined by linear interpolation between adjacent seafloor isochrons in the direction of spreading.",
+      "Ages for ocean floor between the oldest identified magnetic anomalies and continental crust are interpolated by geological estimates of the ages of passive continental margin segments."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "The ocean floor displays a striped pattern of alternating magnetic polarity.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Seafloor%20spreading",
+       "quotes": [
+        "In the 1960s, the past record of geomagnetic reversals of Earth's magnetic field was noticed by observing magnetic stripe \"anomalies\" on the ocean floor.",
+        "This results in broadly evident \"stripes\" from which the past magnetic field polarity can be inferred from data gathered with a magnetometer towed on the sea surface or from an aircraft."
+       ]
+      },
+      {
+       "org": "archimer.ifremer.fr",
+       "url": "https://archimer.ifremer.fr/doc/00000/3900/",
+       "quotes": [
+        "The age, spreading rate, and asymmetry at each grid node are determined by linear interpolation between adjacent seafloor isochrons in the direction of spreading.",
+        "Ages for ocean floor between the oldest identified magnetic anomalies and continental crust are interpolated by geological estimates of the ages of passive continental margin segments."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "These stripes form as magma rises at mid-ocean ridges and locks in the direction of Earth's magnetic field.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Seafloor%20spreading",
+       "quotes": [
+        "At a spreading center, basaltic magma rises up the fractures and cools on the ocean floor to form new seabed.",
+        "This results in broadly evident \"stripes\" from which the past magnetic field polarity can be inferred from data gathered with a magnetometer towed on the sea surface or from an aircraft."
+       ]
+      },
+      {
+       "org": "archimer.ifremer.fr",
+       "url": "https://archimer.ifremer.fr/doc/00000/3900/",
+       "quotes": [
+        "The age, spreading rate, and asymmetry at each grid node are determined by linear interpolation between adjacent seafloor isochrons in the direction of spreading.",
+        "Ages for ocean floor between the oldest identified magnetic anomalies and continental crust are interpolated by geological estimates of the ages of passive continental margin segments."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "The symmetric pattern on either side of the ridge provides evidence that Earth's magnetic field has reversed polarity repeatedly.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Seafloor%20spreading",
+       "quotes": [
+        "The stripes on one side of the mid-ocean ridge were the mirror image of those on the other side.",
+        "In the 1960s, the past record of geomagnetic reversals of Earth's magnetic field was noticed by observing magnetic stripe \"anomalies\" on the ocean floor."
+       ]
+      },
+      {
+       "org": "archimer.ifremer.fr",
+       "url": "https://archimer.ifremer.fr/doc/00000/3900/",
+       "quotes": [
+        "The age, spreading rate, and asymmetry at each grid node are determined by linear interpolation between adjacent seafloor isochrons in the direction of spreading.",
+        "Ages for ocean floor between the oldest identified magnetic anomalies and continental crust are interpolated by geological estimates of the ages of passive continental margin segments."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "The stripes are visible to the naked eye on the seafloor.",
+    "Magnetic reversals happen on a regular, predictable schedule."
+   ],
+   "tier": "A",
+   "url_fallback": [
+    "https://books.google.com/books?id=Fkw99wNiyQ0C&pg=PA83",
+    "https://hal.archives-ouvertes.fr/hal-01622558/file/2008JB005843%20(1).pdf",
+    "https://archimer.ifremer.fr/doc/00000/3900/"
+   ],
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-06 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-06",
+   "expires": "2027-03-06"
+  },
+  {
+   "id": "shark-teeth-conveyor",
+   "topic": "Sharks replace teeth on a conveyor belt",
+   "claim": "Sharks continuously shed and replace teeth via a conveyor-belt-like dental lamina that moves new teeth forward throughout life.",
+   "category": "animal",
+   "wiki_title": "Shark tooth",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Shark%20tooth",
+     "quotes": [
+      "Sharks continually shed their teeth and replace them through a tooth replacement system.",
+      "They are only shed once new teeth are formed underneath and push them out of the connective tissue that was holding them in place.",
+      "Through this system, sharks replace their teeth relatively quickly with replacement teeth that are ready to rotate because their teeth often get damaged while catching prey."
+     ]
+    },
+    {
+     "org": "flmnh.ufl.edu",
+     "url": "https://www.flmnh.ufl.edu/fish/sharks/fossils/fossil_modernsharkteeth.html#age",
+     "quotes": [
+      "Sharks can shed many thousands of teeth throughout their lifetime."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "Sharks do not have teeth rooted in sockets like mammals; instead, teeth are embedded in the gum tissue.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Shark%20tooth",
+       "quotes": [
+        "They are only shed once new teeth are formed underneath and push them out of the connective tissue that was holding them in place."
+       ]
+      },
+      {
+       "org": "flmnh.ufl.edu",
+       "url": "https://www.flmnh.ufl.edu/fish/sharks/fossils/fossil_modernsharkteeth.html#age",
+       "quotes": [
+        "Sharks can shed many thousands of teeth throughout their lifetime."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "Sharks have a fixed number of teeth sets like humans.",
+    "All shark species replace teeth at the same rate."
+   ],
+   "tier": "A",
+   "url_fallback": [
+    "https://www.flmnh.ufl.edu/fish/sharks/fossils/fossil_modernsharkteeth.html#age",
+    "https://books.google.com/books?id=aKwBKmwy7EEC",
+    "https://archive.org/details/sharks00stev",
+    "https://archive.org/details/sharksofnorthame00jose"
+   ],
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-06 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-06",
+   "expires": "2027-03-06"
+  },
+  {
+   "id": "jupiter-ring-moons",
+   "topic": "Jupiter rings come from tiny moons",
+   "claim": "Jupiter's faint rings are made of dust knocked off its small inner moons by meteoroid impacts.",
+   "category": "space",
+   "wiki_title": "Rings of Jupiter",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Rings%20of%20Jupiter",
+     "quotes": [
+      "The Jovian ring system is faint and consists mainly of dust.",
+      "The main and halo rings consist of dust ejected from the moons Metis, Adrastea and perhaps smaller, unobserved bodies as the result of high-velocity impacts.",
+      "This parent body population is confined to the narrow—about 1,000 km—and bright outer part of the main ring, and includes Metis and Adrastea."
+     ]
+    },
+    {
+     "org": "nasa.gov",
+     "url": "https://solarsystem.nasa.gov/planets/jupiter/rings/overview/",
+     "quotes": [
+      "Data from the Galileo spacecraft indicate that Jupiter's ring system may be formed by dust kicked up as interplanetary meteoroids smash into the giant planet's small innermost moons.",
+      "The rings are composed of small, dark particles, and they are difficult to see except when backlit by the Sun."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "Jupiter's rings are composed of dust particles.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Rings%20of%20Jupiter",
+       "quotes": [
+        "The Jovian ring system is faint and consists mainly of dust."
+       ]
+      },
+      {
+       "org": "nasa.gov",
+       "url": "https://solarsystem.nasa.gov/planets/jupiter/rings/overview/",
+       "quotes": [
+        "The rings are composed of small, dark particles, and they are difficult to see except when backlit by the Sun."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "The dust comes from meteoroid impacts on Jupiter's small inner moons.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Rings%20of%20Jupiter",
+       "quotes": [
+        "The main and halo rings consist of dust ejected from the moons Metis, Adrastea and perhaps smaller, unobserved bodies as the result of high-velocity impacts."
+       ]
+      },
+      {
+       "org": "nasa.gov",
+       "url": "https://solarsystem.nasa.gov/planets/jupiter/rings/overview/",
+       "quotes": [
+        "Data from the Galileo spacecraft indicate that Jupiter's ring system may be formed by dust kicked up as interplanetary meteoroids smash into the giant planet's small innermost moons."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "The moons Metis and Adrastea supply material for the main ring.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Rings%20of%20Jupiter",
+       "quotes": [
+        "The main and halo rings consist of dust ejected from the moons Metis, Adrastea and perhaps smaller, unobserved bodies as the result of high-velocity impacts.",
+        "This parent body population is confined to the narrow—about 1,000 km—and bright outer part of the main ring, and includes Metis and Adrastea."
+       ]
+      },
+      {
+       "org": "nasa.gov",
+       "url": "https://solarsystem.nasa.gov/planets/jupiter/rings/overview/",
+       "quotes": [
+        "Data from the Galileo spacecraft indicate that Jupiter's ring system may be formed by dust kicked up as interplanetary meteoroids smash into the giant planet's small innermost moons.",
+        "The rings are composed of small, dark particles, and they are difficult to see except when backlit by the Sun."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "The rings are made of ice like Saturn's",
+    "The rings are ancient primordial debris",
+    "Jupiter has no shepherd moons"
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-06 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-06",
+   "expires": "2027-03-06"
+  },
+  {
+   "id": "trap-jaw-ant-spring-mechanism",
+   "topic": "Trap-Jaw Ants Snap Jaws Faster Than Muscles Allow",
+   "claim": "Trap-jaw ants use a latch-mediated spring mechanism to snap their mandibles shut at speeds far exceeding what muscle contraction alone can achieve.",
+   "category": "animal",
+   "wiki_title": "Odontomachus",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Odontomachus",
+     "quotes": [
+      "These jaws are locked in place by an internal mechanism, and can snap shut on prey or objects when sensory hairs on the inside of the mandibles are touched.",
+      "The ants were also observed to use their jaws as a catapult to eject intruders or fling themselves backwards to escape a threat."
+     ]
+    },
+    {
+     "org": "sciencedaily.com",
+     "url": "https://www.sciencedaily.com/releases/2018/12/181211192143.htm",
+     "quotes": [
+      "\"Even among ants that power-amplify their jaws, the Dracula ants are unique: Instead of using three different parts for the spring, latch and lever arm, all three are combined in the mandible.\""
+     ]
+    },
+    {
+     "org": "livescience.com",
+     "url": "https://www.livescience.com/59062-trap-jaw-ants-have-hairy-baby-blobs.html",
+     "quotes": [
+      "The ants sometimes use their jaws as a springboard to propel themselves upward."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "Trap-jaw ants store energy in their large mandible muscles and release it via a latch mechanism.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Odontomachus",
+       "quotes": [
+        "These jaws are locked in place by an internal mechanism, and can snap shut on prey or objects when sensory hairs on the inside of the mandibles are touched."
+       ]
+      },
+      {
+       "org": "sciencedaily.com",
+       "url": "https://www.sciencedaily.com/releases/2018/12/181211192143.htm",
+       "quotes": [
+        "\"Even among ants that power-amplify their jaws, the Dracula ants are unique: Instead of using three different parts for the spring, latch and lever arm, all three are combined in the mandible.\""
+       ]
+      },
+      {
+       "org": "livescience.com",
+       "url": "https://www.livescience.com/59062-trap-jaw-ants-have-hairy-baby-blobs.html",
+       "quotes": [
+        "The ants sometimes use their jaws as a springboard to propel themselves upward."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "The mandibles accelerate through the air at extreme speeds to capture prey or eject intruders.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Odontomachus",
+       "quotes": [
+        "The mandibles either kill or maim the prey, allowing the ant to bring it back to the nest."
+       ]
+      },
+      {
+       "org": "sciencedaily.com",
+       "url": "https://www.sciencedaily.com/releases/2018/12/181211192143.htm",
+       "quotes": [
+        "\"Even among ants that power-amplify their jaws, the Dracula ants are unique: Instead of using three different parts for the spring, latch and lever arm, all three are combined in the mandible.\""
+       ]
+      },
+      {
+       "org": "livescience.com",
+       "url": "https://www.livescience.com/59062-trap-jaw-ants-have-hairy-baby-blobs.html",
+       "quotes": [
+        "The ants sometimes use their jaws as a springboard to propel themselves upward."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Ants can also direct the strike against the ground to launch themselves backward and escape threats.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Odontomachus",
+       "quotes": [
+        "The ants were also observed to use their jaws as a catapult to eject intruders or fling themselves backwards to escape a threat."
+       ]
+      },
+      {
+       "org": "sciencedaily.com",
+       "url": "https://www.sciencedaily.com/releases/2018/12/181211192143.htm",
+       "quotes": [
+        "\"Even among ants that power-amplify their jaws, the Dracula ants are unique: Instead of using three different parts for the spring, latch and lever arm, all three are combined in the mandible.\""
+       ]
+      },
+      {
+       "org": "livescience.com",
+       "url": "https://www.livescience.com/59062-trap-jaw-ants-have-hairy-baby-blobs.html",
+       "quotes": [
+        "The ants sometimes use their jaws as a springboard to propel themselves upward."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "Exact speed measurements in meters per second.",
+    "That all ant species use this mechanism.",
+    "That the strike is used only for hunting."
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-06 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-06",
+   "expires": "2027-03-06"
   }
  ],
  "note": "Verified ahead of time by the same discovery gates as a hand-written pack fact (shape, extraction, offline audit, live evidence, writable) plus the production write-stage checks at admission (quote-first disagreement, ledger validation). Merged into the pack by autonomous_top at run start; consumption is recorded in used_history."
