@@ -96,3 +96,26 @@ def test_writer_repair_cap_then_skip():
     with pytest.raises(StageRejected):
         generate('writer', 'prompt', fake_llm, check, max_repairs=2)
     assert calls['n'] == 3  # initial + exactly 2 repairs, no third
+
+
+def test_filter_hook_question_exempt_from_content_rule_but_not_subsets():
+    # GLM: hooks face the number/qualifier/entity subset rules; the content-word rule
+    # mirrors drift and binds cited lines only - a genuine uncited question hook is exempt.
+    quotes = [Q_WIKI, Q_EXT]
+    lines = [{'n': 1, 'text': 'How far down can a fish possibly survive?', 'claims': []}]
+    assert scm.filter_errors(lines, quotes) == []
+    bad_num = [{'n': 1, 'text': 'Can a fish really live 9000 metres down?', 'claims': []}]
+    errs = scm.filter_errors(bad_num, quotes)
+    assert any("number '9000'" in e for e in errs)
+    bad_qual = [{'n': 1, 'text': 'Is this the strangest animal ever?', 'claims': []}]
+    assert scm.filter_errors(bad_qual, quotes) == []  # 'ever' is not a tracked qualifier
+    bad_ent = [{'n': 1, 'text': 'Did NASA find this fish?', 'claims': []}]
+    errs = scm.filter_errors(bad_ent, quotes)
+    assert any("entity 'NASA'" in e for e in errs)
+
+
+def test_filter_cited_lines_still_bound_by_content_rule():
+    quotes = [Q_WIKI, Q_EXT]
+    lines = [{'n': 2, 'text': 'It survives crushing pressure down there.', 'claims': ['c1']}]
+    errs = scm.filter_errors(lines, quotes)
+    assert any("word 'survive'" in e or "word 'crush'" in e for e in errs)

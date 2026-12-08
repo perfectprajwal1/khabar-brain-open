@@ -111,10 +111,12 @@ def _line_entities(text):
 
 
 def filter_errors(lines, quotes):
-    """Deterministic pre-validator filter for single-claim mode. Every script line - hooks,
-    narration, takeaway alike - may use numbers, qualifiers, entities and content words only
-    when they appear in the claim's own quotes; glue words are free. Returns targeted
-    messages naming the exact offending bit so the repair loop can fix it."""
+    """Deterministic pre-validator filter for single-claim mode. Numbers, qualifiers and
+    entities on EVERY line - hooks and takeaways included - must come from the claim's own
+    quotes (GLM: the three subset rules apply to hooks too; glue words are free). The
+    content-word rule mirrors content_drift's own precedent: it binds cited lines only -
+    a genuine uncited question hook stays exempt there and stays exempt here. Returns
+    targeted messages naming the exact offending bit so the repair loop can fix it."""
     import content_drift
     q_text, q_nums, q_quals = quote_vocabulary(quotes)
     q_content = {content_drift._stem(w) for w in content_drift._content_words(' '.join(quotes))[0]}
@@ -131,9 +133,10 @@ def filter_errors(lines, quotes):
         for e in _line_entities(t):
             if e.lower() not in q_text:
                 bits.append("entity '%s' not in the source quotes" % e)
-        for w in sorted(content_drift._stem(x) for x in content_drift._content_words(t)[0]):
-            if w not in q_content:
-                bits.append("word '%s' not in the source quotes" % w)
+        if l.get('claims'):
+            for w in sorted(content_drift._stem(x) for x in content_drift._content_words(t)[0]):
+                if w not in q_content:
+                    bits.append("word '%s' not in the source quotes" % w)
         if bits:
             errs.append('line %s: %s' % (l.get('n', '?'), '; '.join(bits[:6])))
     return errs
