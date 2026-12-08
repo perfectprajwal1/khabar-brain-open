@@ -1836,20 +1836,20 @@
    "claims": [
     {
      "id": "c1",
-     "text": "A snailfish was filmed 8145 metres down in the Mariana Trench, the greatest depth a fish has been seen at.",
+     "text": "The deepest fish, a snailfish, at 8,145 meters.",
      "sources": [
       {
-       "org": "abdn.ac.uk",
-       "url": "https://www.abdn.ac.uk/news/9634/",
+       "org": "earthsky.org",
+       "url": "https://earthsky.org/earth/new-video-shows-life-in-the-deepest-ocean/",
        "quotes": [
-        "a type of snailfish at depths of 8145 metres deep"
+        "Deepest known fish is now a snailfish, the fragile creature to the left of center in this image, at a depth of 8,145 meters in the Mariana Trench."
        ]
       },
       {
-       "org": "theconversation.com",
-       "url": "https://theconversation.com/how-we-found-worlds-deepest-fish-in-the-mariana-trench-and-why-we-must-keep-exploring-35743",
+       "org": "discovermagazine.com",
+       "url": "https://www.discovermagazine.com/have-scientists-found-the-worlds-deepest-fish-5841",
        "quotes": [
-        "The deepest we found it was at 8145m"
+        "There are balletic shrimp, cartoonishly proportioned eels, and the deepest fish yet observed, a snailfish cruising by at 8,145 meters depth."
        ]
       }
      ]
