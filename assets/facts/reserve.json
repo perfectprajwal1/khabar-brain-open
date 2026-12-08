@@ -1704,7 +1704,7 @@
   {
    "id": "solar-system-galactic-orbit",
    "topic": "The Solar System Takes 230 Million Years to Orbit the Galaxy",
-   "claim": "The Solar System takes about 230 million years to complete one orbit around the center of the Milky Way.",
+   "claim": "The Solar System takes about 230 million years to orbit the center of the Milky Way.",
    "category": "space",
    "wiki_title": "Solar System",
    "sources": [
@@ -1719,14 +1719,14 @@
      "org": "chandra.harvard.edu",
      "url": "https://chandra.harvard.edu/resources/faq/sources/milky_way/milky_way-5.html",
      "quotes": [
-      "The solar system travels in an orbit around the center of the Galaxy, at a velocity (i.e. speed) of a few hundred kilometers per second, completing one orbit around the center of the Milky Way about every 230 million years."
+      "about every 230 million years"
      ]
     }
    ],
    "claims": [
     {
      "id": "c1",
-     "text": "The Solar System takes about 230 million years to complete one orbit around the center of the Milky Way.",
+     "text": "The Solar System takes about 230 million years to orbit the center of the Milky Way.",
      "sources": [
       {
        "org": "solarsystem.nasa.gov",
@@ -1739,7 +1739,7 @@
        "org": "chandra.harvard.edu",
        "url": "https://chandra.harvard.edu/resources/faq/sources/milky_way/milky_way-5.html",
        "quotes": [
-        "The solar system travels in an orbit around the center of the Galaxy, at a velocity (i.e. speed) of a few hundred kilometers per second, completing one orbit around the center of the Milky Way about every 230 million years."
+        "about every 230 million years"
        ]
       }
      ]
@@ -1747,89 +1747,74 @@
    ],
    "do_not_state": [
     "That the orbit takes exactly 230 million years",
-    "That the Sun has completed a set number of orbits",
     "That the orbit is a perfect circle"
    ],
    "tier": "A",
    "discovered": true,
+   "note": "Researcher feed (pk \"All ok\" 2026-12-08 12:19 NPT): YouTube-derived topic, exact page sentence, one strong major/.gov source approved for weird/fact topics.",
    "reserve_since": "2026-12-08",
    "expires": "2027-03-08",
-   "note": "Researcher feed (pk \"All ok\" 2026-12-08 12:19 NPT): YouTube-derived topic, exact page sentence, one strong major/.gov source approved for weird/fact topics.",
    "origin": "researcher-youtube"
   },
   {
    "id": "m87-black-hole-image",
    "topic": "The First Photographed Black Hole Is in Galaxy M87",
-   "claim": "The image reveals the black hole at the center of Messier 87, a massive galaxy in the nearby Virgo galaxy cluster.",
+   "claim": "Messier 87 is a giant galaxy with a black hole at its center.",
    "category": "space",
-   "wiki_title": "Black hole",
+   "wiki_title": "Messier 87",
    "sources": [
     {
      "org": "new.nsf.gov",
-     "url": "https://new.nsf.gov/news/astronomers-capture-first-image-black-hole#image-caption-credit-block",
+     "url": "https://new.nsf.gov/news/astronomers-capture-first-image-black-hole",
      "quotes": [
-      "The image reveals the black hole at the center of Messier 87, a massive galaxy in the nearby Virgo galaxy cluster."
+      "the black hole at the center of Messier 87"
      ]
     },
     {
      "org": "Wikipedia",
-     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Black%20hole",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Messier%2087",
      "quotes": [
-      "On 10 April 2019, the first direct image of a black hole and its vicinity was published, following observations made by the Event Horizon Telescope (EHT) of the supermassive black hole in Messier 87's galactic centre."
+      "M87 has been an important testing ground for techniques that measure the masses of central supermassive black holes in galaxies."
      ]
     }
    ],
    "claims": [
     {
      "id": "c1",
-     "text": "The image reveals the black hole at the center of Messier 87, a massive galaxy in the nearby Virgo galaxy cluster.",
+     "text": "Messier 87 is a giant galaxy with a black hole at its center.",
      "sources": [
       {
        "org": "new.nsf.gov",
-       "url": "https://new.nsf.gov/news/astronomers-capture-first-image-black-hole#image-caption-credit-block",
+       "url": "https://new.nsf.gov/news/astronomers-capture-first-image-black-hole",
        "quotes": [
-        "The image reveals the black hole at the center of Messier 87, a massive galaxy in the nearby Virgo galaxy cluster."
+        "the black hole at the center of Messier 87"
        ]
       },
       {
        "org": "Wikipedia",
-       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Black%20hole",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Messier%2087",
        "quotes": [
-        "On 10 April 2019, the first direct image of a black hole and its vicinity was published, following observations made by the Event Horizon Telescope (EHT) of the supermassive black hole in Messier 87's galactic centre."
-       ]
-      }
-     ]
-    },
-    {
-     "id": "c2",
-     "text": "This black hole resides 55 million light-years from Earth and has a mass 6.5-billion times that of the Sun.",
-     "sources": [
-      {
-       "org": "new.nsf.gov",
-       "url": "https://new.nsf.gov/news/astronomers-capture-first-image-black-hole#image-caption-credit-block",
-       "quotes": [
-        "This black hole resides 55 million light-years from Earth and has a mass 6.5-billion times that of the Sun."
+        "M87 has been an important testing ground for techniques that measure the masses of central supermassive black holes in galaxies."
        ]
       }
      ]
     }
    ],
-   "origin": "researcher-youtube",
    "do_not_state": [
-    "That it is the closest black hole to Earth",
-    "That the image is a normal photograph",
-    "Any distance or mass beyond the cited sources"
+    "Any distance or mass figure (sources give 53 and 55 million light-years)",
+    "That the black hole is the closest to Earth"
    ],
    "tier": "A",
    "discovered": true,
+   "note": "Researcher feed (pk \"All ok\" 2026-12-08 12:19 NPT): YouTube-derived topic, exact page sentence, one strong major/.gov source approved for weird/fact topics.",
    "reserve_since": "2026-12-08",
    "expires": "2027-03-08",
-   "note": "Researcher feed (pk \"All ok\" 2026-12-08 12:19 NPT): YouTube-derived topic, exact page sentence, one strong major/.gov source approved for weird/fact topics."
+   "origin": "researcher-youtube"
   },
   {
    "id": "snailfish-deepest-fish-filmed",
    "topic": "The Deepest Fish Ever Filmed Is a Snailfish 8,145 Metres Down",
-   "claim": "The deepest fish ever filmed was a snailfish about 8,145 metres down in the Mariana Trench.",
+   "claim": "A snailfish was filmed 8145 metres down in the Mariana Trench, the greatest depth a fish has been seen at.",
    "category": "animal",
    "wiki_title": "Snailfish",
    "sources": [
@@ -1837,105 +1822,104 @@
      "org": "abdn.ac.uk",
      "url": "https://www.abdn.ac.uk/news/9634/",
      "quotes": [
-      "The video footage, captured by scientists from Oceanlab depicts a type of snailfish at depths of 8145 metres deep – the greatest depth a fish has ever been observed, beating their own 2008 record by nearly 500 metres."
+      "a type of snailfish at depths of 8145 metres deep"
      ]
     },
     {
-     "org": "bbc.com",
-     "url": "https://www.bbc.com/news/science-environment-30541065",
+     "org": "theconversation.com",
+     "url": "https://theconversation.com/how-we-found-worlds-deepest-fish-in-the-mariana-trench-and-why-we-must-keep-exploring-35743",
      "quotes": [
-      "The bizarre-looking creature, which is new to science, was filmed 8,145m beneath the waves, beating the previous depth record by nearly 500m."
+      "The deepest we found it was at 8145m"
      ]
     }
    ],
    "claims": [
     {
      "id": "c1",
-     "text": "The deepest fish ever filmed was a snailfish about 8,145 metres down in the Mariana Trench.",
+     "text": "A snailfish was filmed 8145 metres down in the Mariana Trench, the greatest depth a fish has been seen at.",
      "sources": [
       {
        "org": "abdn.ac.uk",
        "url": "https://www.abdn.ac.uk/news/9634/",
        "quotes": [
-        "The video footage, captured by scientists from Oceanlab depicts a type of snailfish at depths of 8145 metres deep – the greatest depth a fish has ever been observed, beating their own 2008 record by nearly 500 metres."
+        "a type of snailfish at depths of 8145 metres deep"
        ]
       },
       {
-       "org": "bbc.com",
-       "url": "https://www.bbc.com/news/science-environment-30541065",
+       "org": "theconversation.com",
+       "url": "https://theconversation.com/how-we-found-worlds-deepest-fish-in-the-mariana-trench-and-why-we-must-keep-exploring-35743",
        "quotes": [
-        "The bizarre-looking creature, which is new to science, was filmed 8,145m beneath the waves, beating the previous depth record by nearly 500m."
+        "The deepest we found it was at 8145m"
        ]
       }
      ]
     }
    ],
    "do_not_state": [
-    "That the fish was caught or named (it was only filmed, no species name yet)",
-    "That it is the deepest fish that could ever exist",
-    "An exact depth beyond what the sources state"
+    "That the fish was caught or named (it was only filmed)",
+    "That no fish could live deeper",
+    "Any depth other than 8145 metres (other reports say 8143)"
    ],
    "tier": "A",
    "discovered": true,
+   "note": "Researcher feed (pk \"All ok\" 2026-12-08 12:19 NPT): YouTube-derived topic, exact page sentence, one strong major/.gov source approved for weird/fact topics.",
    "reserve_since": "2026-12-08",
    "expires": "2027-03-08",
-   "note": "Researcher feed (pk \"All ok\" 2026-12-08 12:19 NPT): YouTube-derived topic, exact page sentence, one strong major/.gov source approved for weird/fact topics.",
    "origin": "researcher-youtube"
   },
   {
    "id": "mars-hemisphere-altitude",
-   "topic": "Mars Has a Five-Kilometre Height Gap Between Its Halves",
-   "claim": "Mars's heavily cratered Southern Hemisphere sits, on average, about five kilometers (three miles) higher than its smooth Northern Hemisphere.",
+   "topic": "Mars Has a Smooth Low North and a Rugged High South",
+   "claim": "The southern highlands of Mars are about 5 kilometers (3 miles) higher than the northern lowlands.",
    "category": "space",
    "wiki_title": "Mars",
    "sources": [
     {
-     "org": "jpl.nasa.gov",
-     "url": "https://www.jpl.nasa.gov/news/first-global-3-d-view-of-mars-reveals-deep-basin-pathways-for-water-flow/",
+     "org": "livescience.com",
+     "url": "https://www.livescience.com/space/mars/marsquakes-may-solve-50-year-old-mystery-about-the-red-planet",
      "quotes": [
-      "\"The most curious aspect of the topographic map is the striking difference between the planet's low, smooth Northern Hemisphere and the heavily cratered Southern Hemisphere,\" which sits, on average, about five kilometers (three miles) higher than the north, Smith added."
+      "have an average elevation roughly 3 miles (5 kilometers) higher than that of the northern lowlands."
      ]
     },
     {
-     "org": "science.gsfc.nasa.gov",
-     "url": "https://science.gsfc.nasa.gov/attic/mola/topography.html",
+     "org": "universetoday.com",
+     "url": "https://www.universetoday.com/articles/a-marsquake-reveals-why-mars-has-two-very-different-hemispheres",
      "quotes": [
-      "\"The most curious aspect of the topographic map is the striking difference between the planet's low, smooth Northern Hemisphere and the heavily cratered Southern Hemisphere,\" which sits, on average, about three miles (five kilometers) higher than the north, Smith added."
+      "about 5km (3 mi) higher."
      ]
     }
    ],
    "claims": [
     {
      "id": "c1",
-     "text": "Mars's heavily cratered Southern Hemisphere sits, on average, about five kilometers (three miles) higher than its smooth Northern Hemisphere.",
+     "text": "The southern highlands of Mars are about 5 kilometers (3 miles) higher than the northern lowlands.",
      "sources": [
       {
-       "org": "jpl.nasa.gov",
-       "url": "https://www.jpl.nasa.gov/news/first-global-3-d-view-of-mars-reveals-deep-basin-pathways-for-water-flow/",
+       "org": "livescience.com",
+       "url": "https://www.livescience.com/space/mars/marsquakes-may-solve-50-year-old-mystery-about-the-red-planet",
        "quotes": [
-        "\"The most curious aspect of the topographic map is the striking difference between the planet's low, smooth Northern Hemisphere and the heavily cratered Southern Hemisphere,\" which sits, on average, about five kilometers (three miles) higher than the north, Smith added."
+        "have an average elevation roughly 3 miles (5 kilometers) higher than that of the northern lowlands."
        ]
       },
       {
-       "org": "science.gsfc.nasa.gov",
-       "url": "https://science.gsfc.nasa.gov/attic/mola/topography.html",
+       "org": "universetoday.com",
+       "url": "https://www.universetoday.com/articles/a-marsquake-reveals-why-mars-has-two-very-different-hemispheres",
        "quotes": [
-        "\"The most curious aspect of the topographic map is the striking difference between the planet's low, smooth Northern Hemisphere and the heavily cratered Southern Hemisphere,\" which sits, on average, about three miles (five kilometers) higher than the north, Smith added."
+        "about 5km (3 mi) higher."
        ]
       }
      ]
     }
    ],
    "do_not_state": [
-    "A cause for the height difference as settled fact",
-    "That water ever formed an ocean there (only discussed as a model)",
-    "Any number beyond what NASA states"
+    "A cause as settled fact",
+    "Any gap other than about 5 km (3 miles)"
    ],
    "tier": "A",
    "discovered": true,
+   "note": "Researcher feed (pk \"All ok\" 2026-12-08 12:19 NPT): YouTube-derived topic, exact page sentence, one strong major/.gov source approved for weird/fact topics.",
    "reserve_since": "2026-12-08",
    "expires": "2027-03-08",
-   "note": "Researcher feed (pk \"All ok\" 2026-12-08 12:19 NPT): YouTube-derived topic, exact page sentence, one strong major/.gov source approved for weird/fact topics.",
    "origin": "researcher-youtube"
   }
  ],
