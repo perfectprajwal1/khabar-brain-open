@@ -102,7 +102,7 @@ def test_run_assembles_and_banks_two_source_facts(tmp_path):
     rp, pp, hp = _paths(tmp_path, [])
     sp = tmp_path / 'staged.json'; sp.write_text('[]')
     scored = [card('Snailfish', '17 pink snailfish were filmed 7,700 m down.', 'abdn.ac.uk', 'https://b', wow=9, lane='animal'),
-              card('Snailfish', 'A shoal of 17 snailfish at 7,700 m was recorded.', 'bbc.co.uk', 'https://c', wow=7, lane='animal')]
+              card('Snailfish', 'Researchers said 17 pink snailfish were filmed 7,700 m down in the trench.', 'bbc.co.uk', 'https://c', wow=7, lane='animal')]
     rep = rl.run(tmp_path / 'out', llm=None, mined={'Snailfish': {'lane': 'animal', 'found': []}},
                  scored=scored, staged_path=sp, pick_titles=lambda n, known_topics: [],
                  write_check=lambda c: [], live_check=LIVE_OK, today=datetime.date(2026, 12, 8),
@@ -143,3 +143,50 @@ def test_bank_stops_on_source_limit(tmp_path):
     banked, rows = rl.bank(tmp_path, [entry('fact-a'), entry('fact-b', topic='Axolotl', claim='An axolotl can regrow a leg 5 times.')],
                            write_check=lambda c: [], live_check=live, reserve_path=rp, pack_path=pp, hist_path=hp)
     assert banked == [] and 'source limit' in rows[0]['rejected'] and len(rows) == 1   # stops, no retry loop
+
+
+def test_bank_rejects_fragment_quotes_not_stating_full_claim(tmp_path):
+    # pk 2026-12-08: complementary-fragment quotes (the snailfish run-48026646586 M02 pattern)
+    # must be rejected at admission; nothing is loosened, the check is the write stage's own rule.
+    rp, pp, hp = _paths(tmp_path, [])
+    claim = 'A snailfish was filmed 8145 metres down in the Mariana Trench.'
+    frag = entry('fact-frag', topic='Snailfish', claim=claim)
+    frag['claims'][0]['text'] = claim
+    frag['claims'][0]['sources'] = [
+        {'org': 'nasa.gov', 'url': 'https://solarsystem.nasa.gov/', 'quotes': ['a type of snailfish at depths of 8145 metres deep']},
+        {'org': 'chandra.harvard.edu', 'url': 'https://chandra.harvard.edu/x', 'quotes': ['The deepest we found it was at 8145m']}]
+    frag['sources'] = frag['claims'][0]['sources']
+    banked, rows = rl.bank(tmp_path, [frag], write_check=lambda c: [], live_check=LIVE_OK,
+                           reserve_path=rp, pack_path=pp, hist_path=hp)
+    assert banked == [] and rows[0]['rejected'].startswith('reel-proof:')
+
+
+def test_bank_rejects_quote_number_set_mismatch(tmp_path):
+    rp, pp, hp = _paths(tmp_path, [])
+    claim = '17 snailfish were filmed at 7,700 m down.'
+    mismatch = entry('fact-mismatch', topic='Snailfish', claim=claim)
+    mismatch['claims'][0]['text'] = claim
+    mismatch['claims'][0]['sources'] = [
+        {'org': 'nasa.gov', 'url': 'https://solarsystem.nasa.gov/', 'quotes': [claim]},
+        {'org': 'chandra.harvard.edu', 'url': 'https://chandra.harvard.edu/x', 'quotes': [claim + ' A second dive reached 8,100 m.']}]
+    mismatch['sources'] = mismatch['claims'][0]['sources']
+    banked, rows = rl.bank(tmp_path, [mismatch], write_check=lambda c: [], live_check=LIVE_OK,
+                           reserve_path=rp, pack_path=pp, hist_path=hp)
+    assert banked == [] and rows[0]['rejected'].startswith('reel-proof:')
+
+
+def test_bank_accepts_ordered_paraphrase_quote_pair(tmp_path):
+    # same fact, each source in its own words, claim tokens in order in both: banks.
+    rp, pp, hp = _paths(tmp_path, [])
+    claim = 'A snailfish at 8,145 meters is the deepest fish ever filmed.'
+    ok = entry('fact-reelproof', topic='Snailfish', claim=claim)
+    ok['claims'][0]['text'] = claim
+    ok['claims'][0]['sources'] = [
+        {'org': 'nasa.gov', 'url': 'https://solarsystem.nasa.gov/',
+         'quotes': ['This snailfish at 8,145 meters is a record for the deepest fish ever filmed.']},
+        {'org': 'chandra.harvard.edu', 'url': 'https://chandra.harvard.edu/x',
+         'quotes': ['A snailfish living at 8,145 meters down is the deepest fish ever filmed, researchers said.']}]
+    ok['sources'] = ok['claims'][0]['sources']
+    banked, rows = rl.bank(tmp_path, [ok], write_check=lambda c: [], live_check=LIVE_OK,
+                           reserve_path=rp, pack_path=pp, hist_path=hp)
+    assert banked == ['fact-reelproof'] and rows[0].get('banked') is True

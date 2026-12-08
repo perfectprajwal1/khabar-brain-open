@@ -158,16 +158,38 @@ def assemble_entry(primary, second):
 
 # ---------- banking through the refill's own gates ----------
 
+def reel_proof_errors(cand):
+    """pk 2026-12-08 (researcher confirmed): banking must reject a fact whose quote pair
+    cannot state the full claim - the write stage's own per-quote controlled paraphrase rule
+    (strict_evidence.full_quote_support_paraphrase: every claim token, in order, in EACH
+    quote) plus number-set equality (claim_disagreement.disagreements), run offline at
+    admission on the entry's own quotes so a banked fact is reel-proof by construction.
+    Researcher's pairing method: assets/research/OVERLAP_METHOD.md + scripts/researcher_overlap.py.
+    Evidence: run 48026646586 (snailfish) died at write M02 on exactly this gap; m87,
+    solar-system and mars were confirmed unfixable this way and retired."""
+    from strict_evidence import full_quote_support_paraphrase
+    from claim_disagreement import disagreements
+    errs = []
+    for c in cand.get('claims', []):
+        quotes = [q for s in c.get('sources', [])
+                  for q in (s.get('quotes') or ([s['quote']] if s.get('quote') else []))]
+        errs += full_quote_support_paraphrase(c.get('text', ''), quotes)
+    errs += [d.get('reason', str(d)) for d in disagreements(cand.get('claims', []))]
+    return errs
+
+
 def bank(outdir, candidates, max_bank=MAX_BANK, target=RESERVE_TARGET, today=None,
-         write_check=None, live_check=None, reserve_path=None, pack_path=None, hist_path=None):
+         write_check=None, live_check=None, reel_check=None, reserve_path=None, pack_path=None, hist_path=None):
     """Run every candidate through offline_problems + fresh + write_stage_errors (the refill's
-    exact admission path) + the LIVE evidence pre-model check (topic_gate.check_candidate:
+    exact admission path) + the reel-proof quote-pair check (reel_proof_errors) + the LIVE
+    evidence pre-model check (topic_gate.check_candidate:
     number-set agreement, owner-group diversity, quote length, wording distinctness, live
     fetches). pk 2026-12-08: all 4 hand-staged facts passed banking but died at the live
     evidence stage, so banking now runs the live rules too - same checks earlier, nothing
     loosened. Returns (banked_ids, report_rows). Writes reserve.json ONLY when something
     was banked."""
     write_check = write_check or br.write_stage_errors
+    reel_check = reel_check or reel_proof_errors
     live_check = live_check or (lambda c: topic_gate.check_candidate(c, df.fetch))
     today = today or datetime.datetime.utcnow().date()
     reserve_path = reserve_path or br.RESERVE
@@ -193,6 +215,11 @@ def bank(outdir, candidates, max_bank=MAX_BANK, target=RESERVE_TARGET, today=Non
                 wse = write_check(cand)
                 if wse:
                     row['rejected'] = 'write stage: ' + wse[0][:120]
+                    rows.append(row)
+                    continue
+                rpe = reel_check(cand)
+                if rpe:
+                    row['rejected'] = 'reel-proof: ' + rpe[0][:120]
                     rows.append(row)
                     continue
                 try:
@@ -226,9 +253,9 @@ def bank(outdir, candidates, max_bank=MAX_BANK, target=RESERVE_TARGET, today=Non
 # ---------- orchestration ----------
 
 def run(outdir, max_topics=80, max_bank=MAX_BANK, today=None, llm=None, fetch=None,
-        extlinks=None, write_check=None, live_check=None, pick_titles=None, mined=None,
-        scored=None, reserve_path=None, pack_path=None, hist_path=None, staged_path=None,
-        pause=0.3):
+        extlinks=None, write_check=None, live_check=None, reel_check=None, pick_titles=None,
+        mined=None, scored=None, reserve_path=None, pack_path=None, hist_path=None,
+        staged_path=None, pause=0.3):
     outdir = Path(outdir); outdir.mkdir(parents=True, exist_ok=True)
     funnel = collections.Counter(); report = {'date': str(today or datetime.datetime.utcnow().date())}
     candidates = []
@@ -271,7 +298,7 @@ def run(outdir, max_topics=80, max_bank=MAX_BANK, today=None, llm=None, fetch=No
 
     # 4. bank through the refill's gates
     banked, rows = bank(outdir, candidates, max_bank=max_bank, today=today,
-                        write_check=write_check, live_check=live_check,
+                        write_check=write_check, live_check=live_check, reel_check=reel_check,
                         reserve_path=reserve_path, pack_path=pack_path, hist_path=hist_path)
     report['funnel'] = dict(funnel)
     report['banked'] = banked
