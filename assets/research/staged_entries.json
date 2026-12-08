@@ -168,50 +168,50 @@
  {
   "id": "mars-hemisphere-altitude",
   "topic": "Mars Has a Smooth Low North and a Rugged High South",
-  "claim": "The northern hemisphere of Mars is low and smooth, while the southern highlands are rugged and higher.",
+  "claim": "The southern highlands of Mars are about 5 kilometers (3 miles) higher than the northern lowlands.",
   "category": "space",
   "wiki_title": "Mars",
   "sources": [
    {
-    "org": "jpl.nasa.gov",
-    "url": "https://www.jpl.nasa.gov/news/first-global-3-d-view-of-mars-reveals-deep-basin-pathways-for-water-flow/",
+    "org": "livescience.com",
+    "url": "https://www.livescience.com/space/mars/marsquakes-may-solve-50-year-old-mystery-about-the-red-planet",
     "quotes": [
-     "the striking difference between the planet's low, smooth Northern Hemisphere and the heavily cratered Southern Hemisphere"
+     "have an average elevation roughly 3 miles (5 kilometers) higher than that of the northern lowlands."
     ]
    },
    {
-    "org": "esa.int",
-    "url": "https://www.esa.int/ga/articles/about-us/directorates/science/mars-express/geography-of-mars",
+    "org": "universetoday.com",
+    "url": "https://www.universetoday.com/articles/a-marsquake-reveals-why-mars-has-two-very-different-hemispheres",
     "quotes": [
-     "The northern hemisphere is smooth and flat and on average six kilometres lower than the rugged highlands of the south."
+     "about 5km (3 mi) higher."
     ]
    }
   ],
   "claims": [
    {
     "id": "c1",
-    "text": "The northern hemisphere of Mars is low and smooth, while the southern highlands are rugged and higher.",
+    "text": "The southern highlands of Mars are about 5 kilometers (3 miles) higher than the northern lowlands.",
     "sources": [
      {
-      "org": "jpl.nasa.gov",
-      "url": "https://www.jpl.nasa.gov/news/first-global-3-d-view-of-mars-reveals-deep-basin-pathways-for-water-flow/",
+      "org": "livescience.com",
+      "url": "https://www.livescience.com/space/mars/marsquakes-may-solve-50-year-old-mystery-about-the-red-planet",
       "quotes": [
-       "the striking difference between the planet's low, smooth Northern Hemisphere and the heavily cratered Southern Hemisphere"
+       "have an average elevation roughly 3 miles (5 kilometers) higher than that of the northern lowlands."
       ]
      },
      {
-      "org": "esa.int",
-      "url": "https://www.esa.int/ga/articles/about-us/directorates/science/mars-express/geography-of-mars",
+      "org": "universetoday.com",
+      "url": "https://www.universetoday.com/articles/a-marsquake-reveals-why-mars-has-two-very-different-hemispheres",
       "quotes": [
-       "The northern hemisphere is smooth and flat and on average six kilometres lower than the rugged highlands of the south."
+       "about 5km (3 mi) higher."
       ]
      }
     ]
    }
   ],
   "do_not_state": [
-   "Any height-gap number (NASA says about five km, ESA says six km)",
-   "A cause for the difference as settled fact"
+   "A cause as settled fact",
+   "Any gap other than about 5 km (3 miles)"
   ],
   "tier": "A",
   "discovered": true,
