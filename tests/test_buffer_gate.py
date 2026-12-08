@@ -93,3 +93,39 @@ def test_repo_state_voice_approval_allows_that_reel_only():
     assert run(voice=fb, voice_approved=True)[0]
     # approval never rescues other unmet conditions
     assert not run(voice=fb, voice_approved=True, video=None)[0]
+
+
+def test_same_reel_booked_from_another_join_run_blocks():
+    # 2026-12-08: two join runs of one top run each passed the source_run guard and booked the same reel twice.
+    led = {'posts': [{'source_run': '999', 'origin': '555', 'status': 'scheduled'}]}
+    allowed, why = run(source_run='1000', origin='555', ledger=led)
+    assert not allowed
+    assert any('already booked' in w for w in why)
+
+
+def test_origin_blocks_while_attempting_or_posted_too():
+    for st in ('attempting', 'posted'):
+        led = {'posts': [{'source_run': '999', 'origin': '555', 'status': st}]}
+        allowed, why = run(source_run='1000', origin='555', ledger=led)
+        assert not allowed, st
+        assert any('already booked' in w for w in why)
+
+
+def test_refused_origin_entry_does_not_block():
+    # a refused entry never booked a slot, so the reel may still be booked from a later join
+    led = {'posts': [{'source_run': '999', 'origin': '555', 'status': 'refused'}]}
+    allowed, why = run(source_run='1000', origin='555', ledger=led)
+    assert allowed, why
+
+
+def test_missing_origin_in_artifact_skips_the_origin_check():
+    # old join artifacts have no join-meta.json: the source_run guard still applies, nothing else changes
+    led = {'posts': [{'source_run': '999', 'origin': '555', 'status': 'scheduled'}]}
+    allowed, why = run(source_run='1000', ledger=led)
+    assert allowed, why
+
+
+def test_ledger_entries_without_origin_field_do_not_crash():
+    led = {'posts': [{'source_run': '999', 'status': 'posted'}]}
+    allowed, why = run(source_run='1000', origin='555', ledger=led)
+    assert allowed, why

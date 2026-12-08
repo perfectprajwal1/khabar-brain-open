@@ -132,8 +132,15 @@ def main():
         except post_slots.SlotError as exc:
             print('buffer_post: NOT POSTED: %s' % (exc,))
             return 1
+        origin = None
+        try:
+            origin = str(json.load(open(a.get('JOIN_META_FILE', 'reel/join-meta.json'))).get('top_run') or '') or None
+        except Exception:
+            origin = None   # old artifact without join-meta.json; the entry just carries no origin
         entry = {'source_run': str(run), 'at': datetime.datetime.now(datetime.timezone.utc).astimezone(TZ).isoformat(),
                  'status': 'attempting', 'video_url': url}
+        if origin:
+            entry['origin'] = origin   # the top run id: the gate refuses a second booking of the same reel
         if due:
             entry['scheduled_for'] = post_slots.iso(due)
         ledger.setdefault('posts', []).append(entry)
