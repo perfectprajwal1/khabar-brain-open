@@ -218,6 +218,17 @@ if MIN_SECONDS and LANG=='en':
         _det=build_ledger(F,pages,extra_quotes=bank.values())
         save('claim-from-quote-ledger.json',_det or {'claims':[],'note':'no verbatim cross-source span in the verified quotes'})
     _detok=_det and len(_det['claims'])>=2
+    # pk 2026-12-08 (GLM writer fix, pasted by pk: 'That is his go for the writer fix'): single-claim
+    # researcher facts. The model evidence ledger ('pick 2-8 claims') forced invented sub-claims that
+    # validate_ledger rightly rejected - 3 facts, 3 write M01 deaths (runs 48012677485 snailfish,
+    # 48014113079 solar-system, 48016320854 mars). For a fact with exactly one claim the ledger IS that
+    # verified claim, built by code with 0 model calls; the writer then faces the single-claim
+    # pre-validator filter below. validate_ledger itself is untouched.
+    _single_mode=False
+    if FACT_ID and F and not _NL and _PARA and len(F.get('claims',[]))==1 and not _detok:
+        import single_claim_mode
+        _det=single_claim_mode.build_single_ledger(F)
+        _detok=True;_single_mode=True
     if not _NL and not _detok and not anchors:
         from bounded_repair import StageRejected as _Skip
         if FACT_ID and F:
@@ -233,21 +244,22 @@ if MIN_SECONDS and LANG=='en':
         else:
             raise _Skip('Topic skipped before model calls: fetched sources share no verbatim cross-source span, so no claim can pass the 2-source verbatim gate here')
     if _detok:
-        expanded,meta=_det,{'provider':'deterministic','role':'evidence','note':'claim-from-quote: claim text is a verbatim span shared by quotes of 2+ sources; no model request'}
+        _note='single-claim mode: the fact is the one verified claim, deterministic ledger (pk 2026-12-08 GLM writer fix)' if _single_mode else 'claim-from-quote: claim text is a verbatim span shared by quotes of 2+ sources; no model request'
+        expanded,meta=_det,{'provider':'deterministic','role':'evidence','note':_note}
     else:
         _gen=(lambda *a,**k:({'topic':F['topic'],'claims':[{'id':'c%d'%(i+1),'text':q,'sources':[{'publisher':_pub,'url':_NL['url'],'quote':q}]} for i,q in enumerate(_NL['quotes'])],'do_not_state':[]},{'provider':'fact-pack','role':'evidence','note':_pub+'-only ledger from the fact pack, no model request'})) if _NL else generate
         expanded,meta=_gen('evidence',ledger_prompt(research['topic'],pages,research.get('do_not_state',[]),bank,anchors),
             lambda prompt:llm.run('research',prompt,temperature=0.2),
             lambda value:validate_ledger(value,pages,paraphrase=_PARA)+(['Insufficient distinct evidence'] if value.get('insufficient_evidence') else []),normalize=lambda value:resolve(value,bank),log_path=out/'repair-log.json',max_repairs=2)
-    errors=quote_first.validate_ledger(expanded,pages) if _qf_built else validate_ledger(expanded,pages,paraphrase=_PARA)
+    errors=single_claim_mode.validate_single_ledger(expanded,pages,paraphrase=True) if _single_mode else (quote_first.validate_ledger(expanded,pages) if _qf_built else validate_ledger(expanded,pages,paraphrase=_PARA))
     if expanded.get('insufficient_evidence'):errors.append('Model reports insufficient distinct evidence')
-    save('expanded-ledger.json',{'ledger':expanded,'errors':errors,'_llm':meta,'semantic_status':'unreviewed'})
+    save('expanded-ledger.json',{'ledger':expanded,'errors':errors,'_llm':meta,'semantic_status':'unreviewed','mode':'single-claim' if _single_mode else 'standard'})
     if errors:raise SystemExit('Expanded source ledger rejected before script: '+'; '.join(errors))
     # GLM glm11 item 3 (relayed by main): second ledger pass over the bank sentences no claim
     # cites. Only after a DETERMINISTIC first pass (claim-from-quote spent 0 model calls, so the
     # topic budget is intact) and only when the ledger is below 6 claims. The merged ledger is
     # re-validated by the unchanged validate_ledger; on any failure the original ledger stands.
-    if _detok and len(expanded.get('claims',[])) < 6:
+    if _detok and not _single_mode and len(expanded.get('claims',[])) < 6:
         import bounded_repair, claim_recall
         if bounded_repair.CALLS >= bounded_repair.MAX_TOTAL_CALLS - 1:
             _extra=[]   # topic budget is spoken for; the original ledger stands
@@ -362,6 +374,14 @@ else:
         from strict_evidence import normalize_script
         from spoken_contract import check
         from two_step_script import unsupported_guarantees,digit_drift,quote_support_errors
+        # pk 2026-12-08 GLM writer fix part 2: the deterministic pre-validator filter. Before the
+        # existing checks, every single-claim script line's numbers, qualifiers, entities and content
+        # words must come from the claim's own two quotes (number identity via the validator's own
+        # claim_disagreement normalization). Over-blocks rather than invents; the repair loop gets
+        # the exact offending bit, and the existing repair cap stays the hard stop (no third repair).
+        _single_quotes=single_claim_mode._fact_quotes(F) if _single_mode else []
+        if _single_mode:
+            p+='\nSINGLE-CLAIM FACT: script ONLY claim c1. Hooks and narration may not add any number, qualifier, entity or fact that is not in c1\'s source quotes; reword the claim, never extend it.'
         def _wcheck(value,force_hook=True):
             # GLM 2026-12-05 (pk: 'Ask glm how to fix it for any new reel in future'): the writer
             # now faces the SAME per-cited-claim quote-support check the humanizer always applied
@@ -369,6 +389,8 @@ else:
             # words are repaired here, while the topic still has call budget, instead of killing
             # the story at the humanizer fallback (run 47374278688 M01: 'only','first','about','Earth').
             errs=check(value['lines'],long_form=True)+unsupported_guarantees(value['lines'],research['claims'])+digit_drift(value['lines'],research['claims'])+_drift_errs(value['lines'],research['claims'])+quote_support_errors(value['lines'],research['claims'],paraphrase=_PARA)+_viral_writer_errors(value['lines'])+_fixed_lines_errors(value['lines'])
+            if _single_mode:
+                errs+=['single-claim: '+e for e in single_claim_mode.filter_errors(value['lines'],_single_quotes)]
             if force_hook and chosen_hook and value['lines'] and value['lines'][0].get('text','').strip()!=chosen_hook['text']:
                 errs+=['line 1: hook must be the chosen fan-out hook exactly']
             return errs
