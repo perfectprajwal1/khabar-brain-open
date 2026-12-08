@@ -5,8 +5,6 @@ name: Khabar Brain researcher LIVE (auto fact pool)
 # gate is touched. Free only: YouTube Data API free quota (pool step about 5,400 of 10,000 daily
 # units, so ONCE A DAY AT MOST) + Wikipedia + the free text providers.
 on:
-  push:
-    branches: [feat/auto-researcher]   # TEMPORARY for the branch test run; removed after the test
   workflow_dispatch:
     inputs:
       max_topics:
@@ -24,8 +22,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   research:
-    # [skip ci] in a pushed commit message (the bot's reserve commit) must not retrigger this
-    if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
