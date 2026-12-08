@@ -106,3 +106,15 @@ def test_cards():
     assert 'fictional' not in rc.caption(c).lower() and rc.caption(c).startswith('According to')
     assert rc.caption(rc.make_fiction_card('Imagine if clouds could talk to the mountains every morning.')).startswith('FICTION')
     assert rc.not_posted(c, {}) and not rc.not_posted(c, {'posted_ids': [c['id']]})
+
+
+def test_wow_ne():
+    import research_wow as rw
+    cards = [{'text': 'According to bbc.com, octopuses have 3 hearts.', 'claim': 'Octopuses have 3 hearts.'}, {'text': 'According to x.gov, a gene was read.', 'claim': 'A gene was read.'}]
+    def fake(p):
+        if 'Score' in p: return '{"scores":[9,1]}'
+        return '{"ne":"bbc.com अनुसार, अक्टोपसका 3 वटा मुटु हुन्छन्।"}'
+    out = rw.make_ne_cards(cards, fake)
+    assert len(out) == 1 and out[0]['lang'] == 'ne' and out[0]['wow'] == 9
+    assert rw.make_ne_cards(cards, lambda p: 'junk') == []
+    assert rw.to_nepali(cards[0], lambda p: '{"ne":"octopus has hearts"}') is None
