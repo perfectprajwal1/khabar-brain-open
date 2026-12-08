@@ -21,3 +21,18 @@ search.list costs 100 units, videos.list and channels.list 1 each. Free daily ca
 - Dropped on the way: woodpecker "no head injury" (a 2022 Current Biology paper contradicts the idea, so contested); a single-source version of Solar System and Woodpecker failed the write stage (<2 fetchable sources); BBC-only snailfish and NYT-only Mars failed "needs 2 distinct sources".
 - Lesson: a tier B single-source entry only works for official sources and still failed the write stage here, so every fact needs a second source. Yield is about 1 clean fact per 15 topics.
 - Nepali scripts for the entries are drafts by a non-native speaker, not in the entries file.
+
+## Live automation (chain agent, pk 2026-12-08 'System should run fully on its own')
+`.github/workflows/khabar-brain-researcher-live.yml` runs the pipeline once a day (08:32 NPT) and
+banks verified facts into `assets/facts/reserve.json` with no human review:
+1. Pool and topic-mapping steps run as before (skipping themselves when YT_API_KEY / NVIDIA_API_KEY
+   are absent; without them the topic source falls back to the keyless Wikipedia category lanes).
+2. `scripts/research_live.py` mines exact sentences, model-scores them (unscored sentences are
+   never banked), assembles 2-source tier-A entries (two distinct major/official pages, numbers
+   must agree between the sources), and banks staged pk-approved entries plus assembled entries
+   through the refill's exact admission path: `offline_problems` + `fresh` + `write_stage_errors`.
+   A run banks at most 5 facts and never past the reserve target of 30.
+3. The workflow shares the `reserve-refill` concurrency group and commits only
+   `assets/facts/reserve.json` (pull-rebase-push), so it never clashes with the refill.
+Nepali drafting stays with the reel write stage: reserve entries carry no Nepali, as before.
+Tests: tests/test_research_live.py (9, all offline).
