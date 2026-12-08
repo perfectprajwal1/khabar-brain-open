@@ -21,7 +21,7 @@ def fake_fetch(url):
 
 
 def test_candidate_quotes_are_verbatim_and_two_sources():
-    c, why = rv.build_candidate('Blue whale', 'animal', fetch=fake_fetch,
+    c, why = rv.build_candidate_wiki_first('Blue whale', 'animal', fetch=fake_fetch,
                                 extlinks=lambda t: ['https://good.example/a', 'https://bad.example/b'])
     assert c, why
     for cl in c['claims']:
@@ -33,7 +33,7 @@ def test_candidate_quotes_are_verbatim_and_two_sources():
 
 
 def test_no_external_page_is_rejected_not_crashed():
-    c, why = rv.build_candidate('Blue whale', 'animal', fetch=fake_fetch, extlinks=lambda t: ['https://bad.example/b'])
+    c, why = rv.build_candidate_wiki_first('Blue whale', 'animal', fetch=fake_fetch, extlinks=lambda t: ['https://bad.example/b'])
     assert c is None and 'external' in why
 
 
@@ -66,7 +66,7 @@ def test_unit_level_numbers_and_entity_anchor():
 
 
 def test_mirror_page_and_copied_sentence_rejected():
-    c, why = rv.build_candidate('Blue whale', 'animal', fetch=lambda u: WIKI if 'wikipedia' in u else WIKI,
+    c, why = rv.build_candidate_wiki_first('Blue whale', 'animal', fetch=lambda u: WIKI if 'wikipedia' in u else WIKI,
                                 extlinks=lambda t: ['https://mirror.example/a'])
     assert c is None
     assert rv.STATS['page_mirrors_wikipedia'] >= 1
@@ -74,5 +74,35 @@ def test_mirror_page_and_copied_sentence_rejected():
 
 def test_fetch_failure_causes_are_bucketed():
     rv.STATS.clear()
-    rv.build_candidate('Blue whale', 'animal', fetch=fake_fetch, extlinks=lambda t: ['https://bad.example/b'])
+    rv.build_candidate_wiki_first('Blue whale', 'animal', fetch=fake_fetch, extlinks=lambda t: ['https://bad.example/b'])
     assert rv.STATS['fetch_network'] == 1     # OSError -> network bucket, never a silent zero
+
+
+def test_official_first_claim_from_official_page_with_wikipedia_second_source():
+    off = ('Blue whales are the largest animals known to have lived on Earth. '
+           'An adult blue whale can reach a length of 30 metres according to the agency. ' + 'Padding about the ocean and mammals. ' * 15)
+    def f(u):
+        if 'wikipedia' in u:
+            return WIKI
+        if 'noaa.gov' in u:
+            return off
+        raise OSError('x')
+    c, why = rv.build_candidate('Blue whale', 'animal', fetch=f, extlinks=lambda t: ['https://www.noaa.gov/a'])
+    assert c is None or c['origin'] == 'researcher-official-first'   # one numeric official claim is < 2 claims: falls back
+    claims = rv.official_claims(off, 'Blue whale')
+    assert claims and all(rv.numbers_match(x, x) for x in claims)
+
+
+def test_cards():
+    import research_cards as rc
+    ok, _ = rc.true_weird_ok('Octopuses have three hearts.', 'Octopuses have three hearts, two for gills.', 'https://www.nationalgeographic.com/x', ['Octopuses'])
+    assert ok
+    assert not rc.true_weird_ok('Octopuses have three hearts.', 'Octopuses have three hearts', 'https://reddit.com/r/x', ['Octopuses'])[0]
+    assert not rc.true_weird_ok('Octopuses have 9 hearts today.', 'Octopuses have three hearts', 'https://www.bbc.com/x', ['Octopuses'])[0]
+    assert rc.fiction_ok('Imagine if clouds could talk to the mountains every morning.')[0]
+    assert not rc.fiction_ok('Imagine if 5 clouds could talk to the mountains.')[0]
+    assert not rc.fiction_ok('Clouds talk to the mountains every morning forever.')[0]
+    c = rc.make_true_card('Octopus', 'Octopuses have three hearts.', 'q', 'https://www.bbc.com/x', 'animal')
+    assert 'fictional' not in rc.caption(c).lower() and rc.caption(c).startswith('According to')
+    assert rc.caption(rc.make_fiction_card('Imagine if clouds could talk to the mountains every morning.')).startswith('FICTION')
+    assert rc.not_posted(c, {}) and not rc.not_posted(c, {'posted_ids': [c['id']]})

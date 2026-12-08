@@ -65,7 +65,7 @@ def lane_weights(niche_pick=None):
     return {k: v / tot for k, v in w.items()}, lanes
 
 
-def pick_titles(n=40, niche_pick=None, known_topics=(), rng=None, rank=True, per_lane_pool=12):
+def pick_titles(n=40, niche_pick=None, known_topics=(), rng=None, rank=True, per_lane_pool=30):
     """Return [{'title','lane','views'}] spread over lanes by weight, most-viewed first within a lane."""
     rng = rng or random.Random()
     weights, lanes = lane_weights(niche_pick)
