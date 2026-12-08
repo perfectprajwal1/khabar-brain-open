@@ -14,7 +14,7 @@ QUERIES = {
     'plant': 'plant nature facts shorts',
     'asia': 'himalaya nepal facts shorts',
 }
-EXTRA = {'psychology facts': 'psychology facts shorts', 'history facts': 'history facts shorts'}   # reference lanes, not researched
+EXTRA = {'nepali facts': 'अचम्मको तथ्य shorts', 'nepal facts': 'नेपाल रोचक तथ्य shorts', 'psychology facts': 'psychology facts shorts', 'history facts': 'history facts shorts'}   # reference lanes, not researched
 
 
 def _get(path, params, key):
