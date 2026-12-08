@@ -8,6 +8,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'validator'))
 
 import research_live as rl
 
+LIVE_OK = lambda c: {'ok': True, 'reasons': []}
+
 
 def card(topic, claim, org, url, wow=8, lane='space'):
     return {'id': 'w-x', 'tier': 'true_weird', 'lang': 'ne', 'lane': lane, 'topic': topic,
@@ -62,7 +64,7 @@ def test_bank_only_gate_passers_and_stamps_expiry(tmp_path):
     ok = entry('fact-ok')
     bad = entry('fact-bad', topic='Snailfish', claim='17 pink snailfish were filmed 7,700 m down in the Mariana Trench.')
     wc = lambda c: [] if c['id'] == 'fact-ok' else ['write stage: would fail']
-    banked, rows = rl.bank(tmp_path, [ok, bad], write_check=wc,
+    banked, rows = rl.bank(tmp_path, [ok, bad], write_check=wc, live_check=LIVE_OK,
                            today=datetime.date(2026, 12, 8), reserve_path=rp, pack_path=pp, hist_path=hp)
     assert banked == ['fact-ok']
     saved = json.loads(rp.read_text())['facts']
@@ -73,14 +75,14 @@ def test_bank_only_gate_passers_and_stamps_expiry(tmp_path):
 def test_bank_empty_writes_nothing(tmp_path):
     rp, pp, hp = _paths(tmp_path, [entry('old-fact')])
     before = rp.read_text()
-    banked, _ = rl.bank(tmp_path, [], write_check=lambda c: [], reserve_path=rp, pack_path=pp, hist_path=hp)
+    banked, _ = rl.bank(tmp_path, [], write_check=lambda c: [], live_check=LIVE_OK, reserve_path=rp, pack_path=pp, hist_path=hp)
     assert banked == [] and rp.read_text() == before
 
 
 def test_bank_dedupes_against_existing_reserve(tmp_path):
     rp, pp, hp = _paths(tmp_path, [entry('fact-ok')])
     dupe = entry('fact-new', topic='Solar System', claim='The Solar System takes about 230 million years to orbit the galactic center.')
-    banked, rows = rl.bank(tmp_path, [dupe], write_check=lambda c: [], reserve_path=rp, pack_path=pp, hist_path=hp)
+    banked, rows = rl.bank(tmp_path, [dupe], write_check=lambda c: [], live_check=LIVE_OK, reserve_path=rp, pack_path=pp, hist_path=hp)
     assert banked == [] and 'rejected' in rows[0]
 
 
@@ -89,7 +91,7 @@ def test_run_banks_staged_without_scorer_and_never_banks_unscored(tmp_path):
     sp = tmp_path / 'staged.json'; sp.write_text(json.dumps([entry('staged-1')]))
     mined = {'Snailfish': {'lane': 'animal', 'found': [{'s': '17 snailfish were filmed at 7,700 m down.', 'u': 'https://a'}]}}
     rep = rl.run(tmp_path / 'out', llm=None, mined=mined, staged_path=sp,
-                 pick_titles=lambda n, known_topics: [], write_check=lambda c: [],
+                 pick_titles=lambda n, known_topics: [], write_check=lambda c: [], live_check=LIVE_OK,
                  today=datetime.date(2026, 12, 8), reserve_path=rp, pack_path=pp, hist_path=hp)
     assert rep['banked'] == ['staged-1']                       # pk-approved fact banks with no scorer
     assert 'no scorer' in rep.get('scoring', '')               # and mining banks nothing unscored
@@ -103,7 +105,7 @@ def test_run_assembles_and_banks_two_source_facts(tmp_path):
               card('Snailfish', 'A shoal of 17 snailfish at 7,700 m was recorded.', 'bbc.co.uk', 'https://c', wow=7, lane='animal')]
     rep = rl.run(tmp_path / 'out', llm=None, mined={'Snailfish': {'lane': 'animal', 'found': []}},
                  scored=scored, staged_path=sp, pick_titles=lambda n, known_topics: [],
-                 write_check=lambda c: [], today=datetime.date(2026, 12, 8),
+                 write_check=lambda c: [], live_check=LIVE_OK, today=datetime.date(2026, 12, 8),
                  reserve_path=rp, pack_path=pp, hist_path=hp)
     assert len(rep['banked']) == 1
     saved = json.loads(rp.read_text())['facts'][0]
@@ -119,6 +121,25 @@ def test_run_uses_fallback_titles_without_pool(tmp_path):
         return [{'title': 'Axolotl', 'lane': 'animal', 'views': 0}]
     rep = rl.run(tmp_path / 'out', llm=None, mined=None, scored=[], staged_path=sp,
                  pick_titles=pick, fetch=lambda u: '', extlinks=lambda t: [],
-                 write_check=lambda c: [], reserve_path=rp, pack_path=pp, hist_path=hp, pause=0)
+                 write_check=lambda c: [], live_check=LIVE_OK, reserve_path=rp, pack_path=pp, hist_path=hp, pause=0)
     assert rep['topic_source'] == 'wikipedia-lanes-fallback' and seen['n'] > 0
     assert rep['funnel']['topics'] == 1
+
+
+def test_bank_rejects_on_live_evidence_failure(tmp_path):
+    rp, pp, hp = _paths(tmp_path, [])
+    live = lambda c: {'ok': False, 'reasons': [{'claim_id': 'c1', 'reason': "sources share an owner group: ['NASA', 'NASA']"}]}
+    banked, rows = rl.bank(tmp_path, [entry('fact-live')], write_check=lambda c: [], live_check=live,
+                           reserve_path=rp, pack_path=pp, hist_path=hp)
+    assert banked == [] and rows[0]['rejected'].startswith('live evidence: sources share an owner group')
+    assert json.loads(rp.read_text())['facts'] == []
+
+
+def test_bank_stops_on_source_limit(tmp_path):
+    rp, pp, hp = _paths(tmp_path, [])
+    import topic_gate
+    def live(c):
+        raise topic_gate.TopicLimitStop('Source HTTP limit/service error 429 at https://x')
+    banked, rows = rl.bank(tmp_path, [entry('fact-a'), entry('fact-b', topic='Axolotl', claim='An axolotl can regrow a leg 5 times.')],
+                           write_check=lambda c: [], live_check=live, reserve_path=rp, pack_path=pp, hist_path=hp)
+    assert banked == [] and 'source limit' in rows[0]['rejected'] and len(rows) == 1   # stops, no retry loop
