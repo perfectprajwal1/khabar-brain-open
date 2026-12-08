@@ -1,0 +1,10 @@
+{
+ "note": "Researcher lanes: Wikipedia categories to draw page titles from (page-first, no model-guessed URLs). Weights only change how many candidates each lane gets; no fact gate reads this file.",
+ "lanes": {
+  "animal": {"weight": 0.4, "categories": ["Deep sea fish", "Venomous animals", "Marsupials", "Cephalopods", "Bioluminescent animals"]},
+  "earth": {"weight": 0.2, "categories": ["Earthquakes", "Volcanoes", "Dinosaurs"]},
+  "space": {"weight": 0.15, "categories": ["Moons of Jupiter", "Moons of Saturn"]},
+  "plant": {"weight": 0.1, "categories": ["Carnivorous plants"]},
+  "asia": {"weight": 0.15, "categories": ["Himalayas", "Mountains of Nepal"]}
+ }
+}

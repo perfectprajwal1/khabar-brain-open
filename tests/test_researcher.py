@@ -1,0 +1,78 @@
+import sys, json
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'scripts'))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'validator'))
+import research_verify as rv
+import research_run as rr
+import niche_watch as nw
+
+WIKI = ('The blue whale is a marine mammal. ' * 3 + 'An adult blue whale can reach a length of 30 metres in the ocean today. '
+        'Its heart weighs about 180 kilograms according to measurements. ' + 'Filler text about whales and seas goes here for length. ' * 20)
+EXT = ('Blue whales can reach a length of 30 metres which makes them the largest animal known. '
+       'The heart of a blue whale weighs about 180 kilograms in adult animals. ' + 'More padding about oceans and mammals here. ' * 20)
+
+
+def fake_fetch(url):
+    if 'wikipedia' in url:
+        return WIKI
+    if 'good.example' in url:
+        return EXT
+    raise OSError('blocked')
+
+
+def test_candidate_quotes_are_verbatim_and_two_sources():
+    c, why = rv.build_candidate('Blue whale', 'animal', fetch=fake_fetch,
+                                extlinks=lambda t: ['https://good.example/a', 'https://bad.example/b'])
+    assert c, why
+    for cl in c['claims']:
+        assert len(cl['sources']) >= 2
+        for s in cl['sources']:
+            page = fake_fetch(s['url'])
+            for q in s['quotes']:
+                assert q in page
+
+
+def test_no_external_page_is_rejected_not_crashed():
+    c, why = rv.build_candidate('Blue whale', 'animal', fetch=fake_fetch, extlinks=lambda t: ['https://bad.example/b'])
+    assert c is None and 'external' in why
+
+
+def test_run_isolates_failures_and_never_writes_reserve(tmp_path):
+    def build(title, lane):
+        if title == 'Boom':
+            raise RuntimeError('x')
+        return None, 'no numeric lead sentence'
+    rep = rr.run(tmp_path, picks=[{'title': 'Boom', 'lane': 'animal'}, {'title': 'Ok', 'lane': 'earth'}], build=build)
+    assert rep['funnel']['proposed'] == 2 and rep['funnel']['errors'] == 1 and rep['dry_run']
+    assert (tmp_path / 'funnel.json').exists()
+
+
+def test_niche_score_and_weight_guards():
+    vids = [{'views': 20000, 'secs': 30, 'channel': 'a'}, {'views': 100, 'secs': 30, 'channel': 'b'}, {'views': 99999, 'secs': 200, 'channel': 'a'}]
+    s = nw.score_lane(vids, {'a': 1000, 'b': 5})
+    assert s['n'] == 2 and s['share_10k'] == 0.5 and s['small_channel_winners'] == 1
+    base = {'animal': 0.4, 'earth': 0.2, 'space': 0.4}
+    w = nw.weights_from({'earth': dict(s, small_channel_winners=1)}, base)   # below min winners: unchanged
+    assert abs(w['earth'] - 0.2) < 1e-6
+    assert abs(sum(w.values()) - 1) < 0.01
+
+
+def test_unit_level_numbers_and_entity_anchor():
+    claim = 'An adult blue whale can reach a length of 30 metres in the ocean today.'
+    assert rv.numbers_match(claim, 'Blue whales reach 30 meters at most in the sea.')          # alias m
+    assert not rv.numbers_match(claim, 'Blue whales weigh 30 tonnes at most in the sea.')      # same digits, other unit
+    assert rv.anchored('Blue whale', 'The blue whale is long.')
+    assert not rv.anchored('Blue whale', 'The fin whale is long.')
+
+
+def test_mirror_page_and_copied_sentence_rejected():
+    c, why = rv.build_candidate('Blue whale', 'animal', fetch=lambda u: WIKI if 'wikipedia' in u else WIKI,
+                                extlinks=lambda t: ['https://mirror.example/a'])
+    assert c is None
+    assert rv.STATS['page_mirrors_wikipedia'] >= 1
+
+
+def test_fetch_failure_causes_are_bucketed():
+    rv.STATS.clear()
+    rv.build_candidate('Blue whale', 'animal', fetch=fake_fetch, extlinks=lambda t: ['https://bad.example/b'])
+    assert rv.STATS['fetch_network'] == 1     # OSError -> network bucket, never a silent zero
