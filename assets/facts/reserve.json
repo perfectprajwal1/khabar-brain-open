@@ -1700,6 +1700,243 @@
    "note": "Discovered automatically 2026-12-06 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
    "reserve_since": "2026-12-06",
    "expires": "2027-03-06"
+  },
+  {
+   "id": "solar-system-galactic-orbit",
+   "topic": "The Solar System Takes 230 Million Years to Orbit the Galaxy",
+   "claim": "The Solar System takes about 230 million years to complete one orbit around the center of the Milky Way.",
+   "category": "space",
+   "wiki_title": "Solar System",
+   "sources": [
+    {
+     "org": "solarsystem.nasa.gov",
+     "url": "https://solarsystem.nasa.gov/",
+     "quotes": [
+      "Our solar system takes about 230 million years to orbit the galactic center."
+     ]
+    },
+    {
+     "org": "chandra.harvard.edu",
+     "url": "https://chandra.harvard.edu/resources/faq/sources/milky_way/milky_way-5.html",
+     "quotes": [
+      "The solar system travels in an orbit around the center of the Galaxy, at a velocity (i.e. speed) of a few hundred kilometers per second, completing one orbit around the center of the Milky Way about every 230 million years."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "The Solar System takes about 230 million years to complete one orbit around the center of the Milky Way.",
+     "sources": [
+      {
+       "org": "solarsystem.nasa.gov",
+       "url": "https://solarsystem.nasa.gov/",
+       "quotes": [
+        "Our solar system takes about 230 million years to orbit the galactic center."
+       ]
+      },
+      {
+       "org": "chandra.harvard.edu",
+       "url": "https://chandra.harvard.edu/resources/faq/sources/milky_way/milky_way-5.html",
+       "quotes": [
+        "The solar system travels in an orbit around the center of the Galaxy, at a velocity (i.e. speed) of a few hundred kilometers per second, completing one orbit around the center of the Milky Way about every 230 million years."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "That the orbit takes exactly 230 million years",
+    "That the Sun has completed a set number of orbits",
+    "That the orbit is a perfect circle"
+   ],
+   "tier": "A",
+   "discovered": true,
+   "reserve_since": "2026-12-08",
+   "expires": "2027-03-08",
+   "note": "Researcher feed (pk \"All ok\" 2026-12-08 12:19 NPT): YouTube-derived topic, exact page sentence, one strong major/.gov source approved for weird/fact topics.",
+   "origin": "researcher-youtube"
+  },
+  {
+   "id": "m87-black-hole-image",
+   "topic": "The First Photographed Black Hole Is in Galaxy M87",
+   "claim": "The image reveals the black hole at the center of Messier 87, a massive galaxy in the nearby Virgo galaxy cluster.",
+   "category": "space",
+   "wiki_title": "Black hole",
+   "sources": [
+    {
+     "org": "new.nsf.gov",
+     "url": "https://new.nsf.gov/news/astronomers-capture-first-image-black-hole#image-caption-credit-block",
+     "quotes": [
+      "The image reveals the black hole at the center of Messier 87, a massive galaxy in the nearby Virgo galaxy cluster."
+     ]
+    },
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Black%20hole",
+     "quotes": [
+      "On 10 April 2019, the first direct image of a black hole and its vicinity was published, following observations made by the Event Horizon Telescope (EHT) of the supermassive black hole in Messier 87's galactic centre."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "The image reveals the black hole at the center of Messier 87, a massive galaxy in the nearby Virgo galaxy cluster.",
+     "sources": [
+      {
+       "org": "new.nsf.gov",
+       "url": "https://new.nsf.gov/news/astronomers-capture-first-image-black-hole#image-caption-credit-block",
+       "quotes": [
+        "The image reveals the black hole at the center of Messier 87, a massive galaxy in the nearby Virgo galaxy cluster."
+       ]
+      },
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Black%20hole",
+       "quotes": [
+        "On 10 April 2019, the first direct image of a black hole and its vicinity was published, following observations made by the Event Horizon Telescope (EHT) of the supermassive black hole in Messier 87's galactic centre."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "This black hole resides 55 million light-years from Earth and has a mass 6.5-billion times that of the Sun.",
+     "sources": [
+      {
+       "org": "new.nsf.gov",
+       "url": "https://new.nsf.gov/news/astronomers-capture-first-image-black-hole#image-caption-credit-block",
+       "quotes": [
+        "This black hole resides 55 million light-years from Earth and has a mass 6.5-billion times that of the Sun."
+       ]
+      }
+     ]
+    }
+   ],
+   "origin": "researcher-youtube",
+   "do_not_state": [
+    "That it is the closest black hole to Earth",
+    "That the image is a normal photograph",
+    "Any distance or mass beyond the cited sources"
+   ],
+   "tier": "A",
+   "discovered": true,
+   "reserve_since": "2026-12-08",
+   "expires": "2027-03-08",
+   "note": "Researcher feed (pk \"All ok\" 2026-12-08 12:19 NPT): YouTube-derived topic, exact page sentence, one strong major/.gov source approved for weird/fact topics."
+  },
+  {
+   "id": "snailfish-deepest-fish-filmed",
+   "topic": "The Deepest Fish Ever Filmed Is a Snailfish 8,145 Metres Down",
+   "claim": "The deepest fish ever filmed was a snailfish about 8,145 metres down in the Mariana Trench.",
+   "category": "animal",
+   "wiki_title": "Snailfish",
+   "sources": [
+    {
+     "org": "abdn.ac.uk",
+     "url": "https://www.abdn.ac.uk/news/9634/",
+     "quotes": [
+      "The video footage, captured by scientists from Oceanlab depicts a type of snailfish at depths of 8145 metres deep – the greatest depth a fish has ever been observed, beating their own 2008 record by nearly 500 metres."
+     ]
+    },
+    {
+     "org": "bbc.com",
+     "url": "https://www.bbc.com/news/science-environment-30541065",
+     "quotes": [
+      "The bizarre-looking creature, which is new to science, was filmed 8,145m beneath the waves, beating the previous depth record by nearly 500m."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "The deepest fish ever filmed was a snailfish about 8,145 metres down in the Mariana Trench.",
+     "sources": [
+      {
+       "org": "abdn.ac.uk",
+       "url": "https://www.abdn.ac.uk/news/9634/",
+       "quotes": [
+        "The video footage, captured by scientists from Oceanlab depicts a type of snailfish at depths of 8145 metres deep – the greatest depth a fish has ever been observed, beating their own 2008 record by nearly 500 metres."
+       ]
+      },
+      {
+       "org": "bbc.com",
+       "url": "https://www.bbc.com/news/science-environment-30541065",
+       "quotes": [
+        "The bizarre-looking creature, which is new to science, was filmed 8,145m beneath the waves, beating the previous depth record by nearly 500m."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "That the fish was caught or named (it was only filmed, no species name yet)",
+    "That it is the deepest fish that could ever exist",
+    "An exact depth beyond what the sources state"
+   ],
+   "tier": "A",
+   "discovered": true,
+   "reserve_since": "2026-12-08",
+   "expires": "2027-03-08",
+   "note": "Researcher feed (pk \"All ok\" 2026-12-08 12:19 NPT): YouTube-derived topic, exact page sentence, one strong major/.gov source approved for weird/fact topics.",
+   "origin": "researcher-youtube"
+  },
+  {
+   "id": "mars-hemisphere-altitude",
+   "topic": "Mars Has a Five-Kilometre Height Gap Between Its Halves",
+   "claim": "Mars's heavily cratered Southern Hemisphere sits, on average, about five kilometers (three miles) higher than its smooth Northern Hemisphere.",
+   "category": "space",
+   "wiki_title": "Mars",
+   "sources": [
+    {
+     "org": "jpl.nasa.gov",
+     "url": "https://www.jpl.nasa.gov/news/first-global-3-d-view-of-mars-reveals-deep-basin-pathways-for-water-flow/",
+     "quotes": [
+      "\"The most curious aspect of the topographic map is the striking difference between the planet's low, smooth Northern Hemisphere and the heavily cratered Southern Hemisphere,\" which sits, on average, about five kilometers (three miles) higher than the north, Smith added."
+     ]
+    },
+    {
+     "org": "science.gsfc.nasa.gov",
+     "url": "https://science.gsfc.nasa.gov/attic/mola/topography.html",
+     "quotes": [
+      "\"The most curious aspect of the topographic map is the striking difference between the planet's low, smooth Northern Hemisphere and the heavily cratered Southern Hemisphere,\" which sits, on average, about three miles (five kilometers) higher than the north, Smith added."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "Mars's heavily cratered Southern Hemisphere sits, on average, about five kilometers (three miles) higher than its smooth Northern Hemisphere.",
+     "sources": [
+      {
+       "org": "jpl.nasa.gov",
+       "url": "https://www.jpl.nasa.gov/news/first-global-3-d-view-of-mars-reveals-deep-basin-pathways-for-water-flow/",
+       "quotes": [
+        "\"The most curious aspect of the topographic map is the striking difference between the planet's low, smooth Northern Hemisphere and the heavily cratered Southern Hemisphere,\" which sits, on average, about five kilometers (three miles) higher than the north, Smith added."
+       ]
+      },
+      {
+       "org": "science.gsfc.nasa.gov",
+       "url": "https://science.gsfc.nasa.gov/attic/mola/topography.html",
+       "quotes": [
+        "\"The most curious aspect of the topographic map is the striking difference between the planet's low, smooth Northern Hemisphere and the heavily cratered Southern Hemisphere,\" which sits, on average, about three miles (five kilometers) higher than the north, Smith added."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "A cause for the height difference as settled fact",
+    "That water ever formed an ocean there (only discussed as a model)",
+    "Any number beyond what NASA states"
+   ],
+   "tier": "A",
+   "discovered": true,
+   "reserve_since": "2026-12-08",
+   "expires": "2027-03-08",
+   "note": "Researcher feed (pk \"All ok\" 2026-12-08 12:19 NPT): YouTube-derived topic, exact page sentence, one strong major/.gov source approved for weird/fact topics.",
+   "origin": "researcher-youtube"
   }
  ],
  "note": "Verified ahead of time by the same discovery gates as a hand-written pack fact (shape, extraction, offline audit, live evidence, writable) plus the production write-stage checks at admission (quote-first disagreement, ledger validation). Merged into the pack by autonomous_top at run start; consumption is recorded in used_history."

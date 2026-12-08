@@ -1,0 +1,34 @@
+name: Khabar Brain researcher (dry run)
+# Researcher test branch. DRY RUN ONLY: artifact output, never commits assets/facts/reserve.json,
+# never posts, no brain gate is edited. pk 2026-12-08 'build it now' (test branch only).
+on:
+  workflow_dispatch:
+    inputs:
+      n:
+        description: candidate titles to try
+        default: '40'
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Niche watch (skips itself when YT_API_KEY is not set)
+        env:
+          YT_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python scripts/niche_watch.py --out research-run-niche.json --max-searches 7
+      - name: Researcher dry run
+        run: python scripts/research_run.py --out research-run --n ${{ github.event.inputs.n || '40' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: research-run
+          path: |
+            research-run/
+            research-run-niche.json
+          if-no-files-found: ignore
