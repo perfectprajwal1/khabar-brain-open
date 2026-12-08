@@ -118,3 +118,13 @@ def test_wow_ne():
     assert len(out) == 1 and out[0]['lang'] == 'ne' and out[0]['wow'] == 9
     assert rw.make_ne_cards(cards, lambda p: 'junk') == []
     assert rw.to_nepali(cards[0], lambda p: '{"ne":"octopus has hearts"}') is None
+
+
+def test_propose():
+    import research_propose as rp
+    f = lambda p: '{"items":["Imagine if clouds could talk to the mountains every morning.","Imagine if 5 cats ruled the sea today.","Cats rule everything around here forever."]}'
+    cards, fn = rp.fiction_cards(f)
+    assert len(cards) == 1 and fn == {'proposed': 3, 'passed_gate': 1}
+    g = lambda p: '{"items":[{"title":"Octopus","claim":"Octopuses have three hearts in total."}]}'
+    cards, fn = rp.true_cards(g, extlinks=lambda t: ['https://www.bbc.com/a'], fetch=lambda u: 'Octopuses have three hearts in total, and blue blood too. ' * 20, pause=0)
+    assert fn['proposed'] == 1

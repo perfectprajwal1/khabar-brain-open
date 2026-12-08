@@ -42,7 +42,7 @@ def backing_sentence(hook, ref_text, title):
         if not rv.numbers_match(hook, s):
             continue
         ov = len(hw & (df.topic_words(s) - df.GENERIC))
-        if ov >= 3 and rv.anchored(title, s) and (best is None or ov > best[0]):
+        if ov >= max(3, (len(hw) + 1) // 2) and rv.anchored(title, s) and (best is None or ov > best[0]):
             best = (ov, s)
     return best[1] if best else None
 
