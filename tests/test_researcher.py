@@ -95,14 +95,14 @@ def test_official_first_claim_from_official_page_with_wikipedia_second_source():
 
 def test_cards():
     import research_cards as rc
-    ok, _ = rc.true_weird_ok('Octopuses have three hearts.', 'Octopuses have three hearts, two for gills.', 'https://www.nationalgeographic.com/x', ['Octopuses'])
+    ok, _ = rc.true_weird_ok('Octopuses have three hearts in total.', 'Octopuses have three hearts, two for gills.', 'https://www.nationalgeographic.com/x', ['Octopuses'])
     assert ok
-    assert not rc.true_weird_ok('Octopuses have three hearts.', 'Octopuses have three hearts', 'https://reddit.com/r/x', ['Octopuses'])[0]
-    assert not rc.true_weird_ok('Octopuses have 9 hearts today.', 'Octopuses have three hearts', 'https://www.bbc.com/x', ['Octopuses'])[0]
+    assert not rc.true_weird_ok('Octopuses have three hearts in total.', 'Octopuses have three hearts in total', 'https://reddit.com/r/x', ['Octopuses'])[0]
+    assert not rc.true_weird_ok('Octopuses have 9 hearts today.', 'Octopuses have three hearts in total', 'https://www.bbc.com/x', ['Octopuses'])[0]
     assert rc.fiction_ok('Imagine if clouds could talk to the mountains every morning.')[0]
     assert not rc.fiction_ok('Imagine if 5 clouds could talk to the mountains.')[0]
     assert not rc.fiction_ok('Clouds talk to the mountains every morning forever.')[0]
-    c = rc.make_true_card('Octopus', 'Octopuses have three hearts.', 'q', 'https://www.bbc.com/x', 'animal')
+    c = rc.make_true_card('Octopus', 'Octopuses have three hearts in total.', 'q', 'https://www.bbc.com/x', 'animal')
     assert 'fictional' not in rc.caption(c).lower() and rc.caption(c).startswith('According to')
     assert rc.caption(rc.make_fiction_card('Imagine if clouds could talk to the mountains every morning.')).startswith('FICTION')
     assert rc.not_posted(c, {}) and not rc.not_posted(c, {'posted_ids': [c['id']]})
