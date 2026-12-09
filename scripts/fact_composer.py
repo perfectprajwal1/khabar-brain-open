@@ -222,41 +222,19 @@ def _split_points(words):
 
 
 def _split_line(text, target=13, max_frag=3, min_words=4):
-    """Split a long verbatim claim line at clause boundaries (GLM 2026-12-05 rank 1ii):
-    adds LINES, never words - every fragment is a contiguous verbatim slice of the claim,
-    cited to the same claim id, so quote support and digit checks are untouched."""
+    """Split a claim into its own whole SENTENCES - never inside one.
+
+    pk 2026-12-09 via main, after run 48266617582 (Io) shipped
+    'Turns out, The tidal heating produced' / 'by Io's forced orbital eccentricity ...':
+    cutting a sentence at a clause or preposition boundary reads as broken speech, and no
+    truth gate can see it. Whole sentences only; a claim with one long sentence stays one
+    line and the readability gate decides whether the story is speakable at all.
+    """
     text = _strip_header(text)
-    frags = [text]
-    while len(frags) < max_frag:
-        long = [f for f in frags if len(f.split()) > target]
-        if not long:
-            break
-        f = long[0]
-        words = f.split()
-        pts = [i for i in _split_points(words) if min_words <= i and len(words) - i >= min_words]
-        if not pts:
-            break
-        cut = min(pts, key=lambda i: abs(len(words) - 2 * i))  # nearest the middle
-        a, b = ' '.join(words[:cut]).rstrip(',;'), ' '.join(words[cut:])
-        idx = frags.index(f)
-        frags = frags[:idx] + [a, b] + frags[idx + 1:]
-    # Over-breath fragments (talking_pass hard keep: 15 words one breath) split further even past
-    # max_frag: an unsplittable over-limit line kills the run in the humanizer (diatom 2026-12-05).
-    guard = 0
-    while guard < 4:
-        guard += 1
-        over = [f for f in frags if len(f.split()) > 15]
-        if not over:
-            break
-        words = over[0].split()
-        pts = [i for i in _split_points(words) if min_words <= i and len(words) - i >= min_words]
-        if not pts:
-            break
-        cut = min(pts, key=lambda i: abs(len(words) - 2 * i))
-        a, b = ' '.join(words[:cut]).rstrip(',;'), ' '.join(words[cut:])
-        idx = frags.index(over[0])
-        frags = frags[:idx] + [a, b] + frags[idx + 1:]
-    return frags
+    sents = [x.strip() for x in re.split(r'(?<=[.!?])\s+', text) if x.strip()]
+    if len(sents) <= 1:
+        return [text]
+    return sents
 
 
 def _hook_tail(hook_text, spoken):
@@ -503,7 +481,10 @@ def compose(research, max_body=5):
         ARC = ('thoughtful', 'surprised', 'curious', 'excited', 'warm')   # delivery arc: flat all-neutral body read like a document
 
         def build(text, with_hook_claim=False):
-            ls = [{'n': 1, 'text': text, 'claims': [hook['id']], 'emotion': 'surprised' if num else 'curious', 'role': 'hook'}]
+            # run 48266617582 (Io, 2026-12-09): the Wikipedia section marker reached the HOOK
+            # ('==== Volcanism ==== The tidal heating produced?') because _strip_header ran on body
+            # lines only, and the caption copies the hook - so it would have been posted too.
+            ls = [{'n': 1, 'text': _strip_header(text), 'claims': [hook['id']], 'emotion': 'surprised' if num else 'curious', 'role': 'hook'}]
             for i, c in enumerate([hook] + body if with_hook_claim else body):
                 ls.append({'n': 0, 'text': c['text'].rstrip('.') + '.',
                            'claims': [c['id']], 'emotion': ARC[i % len(ARC)], 'role': 'body'})
@@ -538,7 +519,8 @@ def compose(research, max_body=5):
             # words only. (i) recover the hook claim's unspoken tail as an extra cited body line;
             # (ii) split long claim lines at clause boundaries (adds lines, never words); rehook
             # once the body has 3+ spoken lines. Nothing here adds, reorders or rewrites a word.
-            ls = [dict(l, text=_strip_header(l['text'])) if l.get('role') == 'body' else l for l in ls]
+            # every role, not only body: a heading is never speakable (run 48266617582)
+            ls = [dict(l, text=_strip_header(l['text'])) for l in ls]
             if not also:
                 tail = _hook_tail(hook['text'], spoken)
                 if tail:

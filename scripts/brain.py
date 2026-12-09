@@ -74,6 +74,8 @@ if FACT_ID:
         _quotes = _NL0.get('quotes') or []
         if len(_quotes) < 2 or any(not isinstance(q, str) or len(q.strip()) < 20 for q in _quotes):
             raise Stop('UNVERIFIED fact %s: source facts empty or tiny (%d quotes); no model request made.' % (FACT_ID, len(_quotes)))
+    import markup
+    F = markup.clean_fact(F)   # run 48266617582: heading markup must never reach a claim or the caption
     pages, pg = [], {}
     for s in F['sources']:
         try:
@@ -81,6 +83,7 @@ if FACT_ID:
         except Exception as exc:
             raise Stop('UNVERIFIED fact %s: source fetch failed for %s (%s); no model request made.' % (FACT_ID, s['url'], type(exc).__name__))
         txt = sourcepack.page_text_from_raw(s['url'], raw)
+        txt = markup.strip_markup(txt)   # structural: markup cannot survive into quotes or claims
         pg[s['url']] = {'status': 'ok', 'text': txt}; pages.append({'publisher': s['org'], 'url': s['url'], 'text': txt})
     for c in F['claims']:      # every claim must pass the strict fact rules against the live pages, before any model request
         E, W = fact_rules.check_fact({'topic': F['topic'], 'claim': c['text'], 'sources': c['sources']}, pg)
@@ -106,6 +109,8 @@ else:
     else:
         entry = PACK[datetime.date.today().toordinal() % len(PACK)]
     pages = sourcepack.fetch_topic(entry)
+    import markup as _markup
+    pages = _markup.clean_pages(pages)
     save('pack.json', {'topic': entry['topic'], 'pages': pages})
     p = f"""You are the research ledger for short Nepali explainer reels on useful digital skills for Nepali students and early-career workers.
     {sk('source-ledger')}
@@ -167,6 +172,22 @@ def _viral_composed_errors(lines):
     # Composed reels: body lines are verbatim quotes, so only hook/uncited/sign-off checks apply.
     import viral_rules
     return viral_rules.script_errors(lines)
+
+def _readability_errors(lines):
+    # pk 2026-12-09 via main: every spoken line must be a whole sentence. Run 48266617582 (Io)
+    # passed every truth gate and still shipped '==== Volcanism ==== The tidal heating produced?'
+    # followed by sentence fragments. Truth checks cannot see line shape; this gate can.
+    import readability
+    return readability.line_errors(lines)
+
+
+def _wiki_markup_errors(lines):
+    # run 48266617582 (Io, 2026-12-09): a Wikipedia section marker ('==== Volcanism ====') leaked
+    # into the hook and the TikTok caption. Stripping is done in the composer; this guard makes a
+    # future leak fail the run instead of shipping unreadable text to the audience.
+    return ['line %s contains wiki markup (%r); a section heading is never speakable' % (l.get('n', '?'), l.get('text', '')[:60])
+            for l in lines if '=' in str(l.get('text', ''))]
+
 
 def _drift_errs(lines,claims):
     if FACT_ID and F and F.get('category')=='space':return []  # pk 2026-11-27 (relayed by main): drift is a warning, not a block, for the space niche only
@@ -430,7 +451,7 @@ else:
             # (quote_support_errors, controlled paraphrase on the discovered path). Unsupported
             # words are repaired here, while the topic still has call budget, instead of killing
             # the story at the humanizer fallback (run 47374278688 M01: 'only','first','about','Earth').
-            errs=check(value['lines'],long_form=True)+unsupported_guarantees(value['lines'],research['claims'])+digit_drift(value['lines'],research['claims'])+_drift_errs(value['lines'],research['claims'])+quote_support_errors(value['lines'],research['claims'],paraphrase=_PARA)+_viral_writer_errors(value['lines'])+_fixed_lines_errors(value['lines'])
+            errs=check(value['lines'],long_form=True)+_wiki_markup_errors(value['lines'])+_readability_errors(value['lines'])+unsupported_guarantees(value['lines'],research['claims'])+digit_drift(value['lines'],research['claims'])+_drift_errs(value['lines'],research['claims'])+quote_support_errors(value['lines'],research['claims'],paraphrase=_PARA)+_viral_writer_errors(value['lines'])+_fixed_lines_errors(value['lines'])
             if _single_mode:
                 errs+=['single-claim: '+e for e in single_claim_mode.filter_errors(value['lines'],_single_quotes)]
             if force_hook and chosen_hook and value['lines'] and value['lines'][0].get('text','').strip()!=chosen_hook['text']:
@@ -486,7 +507,7 @@ if MIN_SECONDS and LANG=='en':
     from two_step_script import unsupported_guarantees,digit_drift,quote_support_errors
     errors=check(script['lines'],long_form=True)+unsupported_guarantees(script['lines'],research['claims'])+digit_drift(script['lines'],research['claims'])+_drift_errs(script['lines'],research['claims'])
     if COMPOSED: errors+=_viral_composed_errors(script['lines'])
-    elif not PINNED: errors+=_viral_writer_errors(script['lines'])+quote_support_errors(script['lines'],research['claims'],paraphrase=_PARA)  # GLM 2026-12-05: writer-path scripts only; PINNED stays pk-approved, COMPOSED is verbatim by construction
+    elif not PINNED: errors+=_wiki_markup_errors(script['lines'])+_readability_errors(script['lines'])+_viral_writer_errors(script['lines'])+quote_support_errors(script['lines'],research['claims'],paraphrase=_PARA)  # GLM 2026-12-05: writer-path scripts only; PINNED stays pk-approved, COMPOSED is verbatim by construction
     if not COMPOSED: errors+=_fixed_lines_errors(script['lines'])
     save('writer-check.json',{'ok':not errors,'errors':errors})
     if errors:raise SystemExit('Writer rejected before humanizer/voice: '+'; '.join(errors))
@@ -545,7 +566,7 @@ else:
             # _viral_writer_errors, so the introductions died at the post-humanizer contract
             # block (M02) with no repair loop left. Same fix-1 principle: the stage that can
             # still repair faces the check; the post-humanizer gate is unchanged.
-            errors=check(value['lines'],long_form=True)+unsupported_guarantees(value['lines'],research['claims'])+digit_drift(value['lines'],research['claims'])+_drift_errs(value['lines'],research['claims'])+quote_support_errors(value['lines'],research['claims'],paraphrase=_PARA)+_viral_writer_errors(value['lines'])+_fixed_lines_errors(value['lines'])
+            errors=check(value['lines'],long_form=True)+_wiki_markup_errors(value['lines'])+_readability_errors(value['lines'])+unsupported_guarantees(value['lines'],research['claims'])+digit_drift(value['lines'],research['claims'])+_drift_errs(value['lines'],research['claims'])+quote_support_errors(value['lines'],research['claims'],paraphrase=_PARA)+_viral_writer_errors(value['lines'])+_fixed_lines_errors(value['lines'])
             if len(value['lines'])!=len(script['lines']):return errors+['Humanizer changed line count']
             for original,new in zip(script['lines'],value['lines']):
                 if original['claims']!=new['claims']:errors.append('Humanizer changed claim IDs')
