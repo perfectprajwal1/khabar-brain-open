@@ -6,7 +6,8 @@ pool=json.load(open('research-out/pool.json'))
 import random; random.seed(2)
 # top 60 by views plus 60 random small-channel winners, english-ish titles only
 top=[p for p in pool if re.search(r'[A-Za-z]{4}',p['title'])]
-sel=top[:60]+random.sample([p for p in top[60:] if p['subs']<50000],60)
+small=[p for p in top[60:] if p['subs']<50000]
+sel=top[:60]+random.sample(small,min(60,len(small)))
 topics={}
 for i in range(0,len(sel),30):
     chunk=sel[i:i+30]
