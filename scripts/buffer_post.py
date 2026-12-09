@@ -101,9 +101,12 @@ def main():
     dry = bool(a.get('DRY_CHANNEL'))
     cap_file = a.get('CAPTION_FILE', '')
     if cap_file and os.path.exists(cap_file) and os.path.getsize(cap_file) > 0:
-        caption = open(cap_file).read().strip()   # per-story caption from scripts/make_caption.py (gate already verified the disclosure line is in it)
+        caption = open(cap_file).read().strip()   # per-story caption from scripts/make_caption.py
     else:
-        caption = cfg['caption']
+        # pk 2026-12-09 ('remove'): no fixed disclosure line exists any more, so there is no
+        # fallback caption to fall back to. Fail closed rather than inventing post text.
+        print('buffer_post: NOT POSTED: no per-story caption file (make_caption must build it)')
+        return 1
     why = check_url(url, video)
     if why:
         print('buffer_post: NOT POSTED: ' + why)

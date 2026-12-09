@@ -3,7 +3,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'scripts'))
 import buffer_gate as g
 
 V = {'width': 1080, 'height': 1920, 'pix_fmt': 'yuv420p', 'duration': 29.5, 'bytes': 8_000_000}
-CFG = {'enabled': True, 'max_posts_per_day': 3, 'caption': 'cap', 'ai_label': 'off', 'channels': ['tiktok'],
+CFG = {'enabled': True, 'max_posts_per_day': 3, 'ai_label': 'off', 'channels': ['tiktok'],
        'post_slots': ['07:30', '16:00', '20:00']}
 NOW = datetime.datetime(2026, 11, 30, 10, 0, tzinfo=datetime.timezone.utc)
 VOICE_PRIMARY = {'used': 'km', 'primary': 'km', 'fell_back': False}
@@ -37,18 +37,21 @@ def test_failed_or_unfinished_join_never_uploads():
 
 
 def test_content_rules_block():
-    for kw in [dict(caption='x'), dict(ai_label='on'), dict(channels='tiktok,youtube'), dict(video=None),
+    for kw in [dict(caption=''), dict(ai_label='on'), dict(channels='tiktok,youtube'), dict(video=None),
                dict(have_key=False), dict(source_run='abc'), dict(video=dict(V, width=720)), dict(video=dict(V, duration=1))]:
         assert not run(**kw)[0], kw
 
 
-def test_per_story_caption_with_disclosure_and_hashtags_allows():
-    cap = 'About 71 percent. How about that?\ncap\n#khabarminute #facts #earth'
+def test_per_story_caption_with_source_line_and_hashtags_allows():
+    cap = 'About 71 percent. How about that?\nSource: nasa.gov\n#khabarminute #facts #earth'
     assert run(caption=cap)[0]
 
 
-def test_caption_without_disclosure_or_too_long_blocks():
-    assert not run(caption='About 71 percent\n#khabarminute')[0]
+def test_caption_without_disclosure_now_allows_but_too_long_blocks():
+    # pk 2026-12-09 ('remove'): no AI disclosure line is required any more; the other caption
+    # rules (present, length, hashtag count) still hold.
+    assert run(caption='About 71 percent\n#khabarminute')[0]
+    assert not run(caption='')[0]
     assert not run(caption='cap ' + 'x' * 2000)[0]
     assert not run(caption='cap ' + ' '.join('#t%d' % i for i in range(31)))[0]
 

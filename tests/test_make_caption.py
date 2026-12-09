@@ -9,11 +9,13 @@ import make_caption as mc
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
-def make_story(tmp_path, hook='About 71 percent. How about that?', topic="About 71 percent of the Earth's surface is water-covered"):
+def make_story(tmp_path, hook='About 71 percent. How about that?', topic="About 71 percent of the Earth's surface is water-covered",
+               sources=None):
     (tmp_path / 'script.json').write_text(json.dumps({'lines': [
         {'n': 1, 'role': 'hook', 'text': hook},
         {'n': 2, 'role': 'body', 'text': 'body line'}]}))
-    (tmp_path / 'research.json').write_text(json.dumps({'topic': topic, 'claims': []}))
+    claims = [{'id': 'c1', 'text': 'x', 'sources': sources}] if sources else []
+    (tmp_path / 'research.json').write_text(json.dumps({'topic': topic, 'claims': claims}))
 
 
 def build(tmp_path, monkeypatch):
@@ -23,18 +25,31 @@ def build(tmp_path, monkeypatch):
     return r
 
 
-def test_caption_has_hook_disclosure_and_hashtags(tmp_path, monkeypatch):
+def test_caption_has_hook_and_hashtags_and_no_ai_text(tmp_path, monkeypatch):
+    # pk 2026-12-09 ('remove'): the AI disclosure line is out of the caption completely.
     make_story(tmp_path)
     r = build(tmp_path, monkeypatch)
     assert r.returncode == 0, r.stderr
     cap = (tmp_path / 'caption_post.txt').read_text()
     lines = cap.strip().split('\n')
     assert lines[0] == 'About 71 percent. How about that?'
-    assert lines[1] == 'AI voiceover • fictional dialogue'
-    assert '#khabarminute' in lines[2] and '#facts' in lines[2]
-    assert '#earth' in lines[2] and '#water' in lines[2]
-    assert 'percent' not in lines[2].split()  # stopwords and short words dropped
+    assert 'AI' not in cap and 'voiceover' not in cap and 'fictional' not in cap
+    assert '#khabarminute' in lines[1] and '#facts' in lines[1]
+    assert '#earth' in lines[1] and '#water' in lines[1]
+    assert 'percent' not in lines[1].split()  # stopwords and short words dropped
     assert len(cap) <= 2000
+
+
+def test_caption_names_source_orgs_when_present(tmp_path, monkeypatch):
+    # GLM audit + pk 2026-12-09: the facts are true, so the caption names the source.
+    srcs = [{'publisher': 'nasa.gov', 'url': 'https://a', 'quote': 'q'},
+            {'publisher': 'chandra.harvard.edu', 'url': 'https://b', 'quote': 'q2'}]
+    make_story(tmp_path, sources=srcs)
+    r = build(tmp_path, monkeypatch)
+    assert r.returncode == 0, r.stderr
+    lines = (tmp_path / 'caption_post.txt').read_text().strip().split('\n')
+    assert lines[1] == 'Source: nasa.gov + chandra.harvard.edu'
+    assert lines[2].startswith('#khabarminute')
 
 
 def test_falls_back_to_topic_when_hook_missing(tmp_path, monkeypatch):

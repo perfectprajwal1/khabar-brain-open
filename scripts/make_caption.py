@@ -3,12 +3,14 @@
 
 Writes <storydir>/caption_post.txt:
   line 1: the story's own hook text (the reel's checked words, nothing invented at post time)
-  line 2: the fixed AI disclosure line from assets/auto_post.json, kept verbatim (the Buffer gate requires it)
+  line 2: 'Source: <org>' naming the fact's source orgs, when the story research carries them
+          (pk 2026-12-09 via main, 'remove': the facts are true, so the caption names the source;
+          the old 'AI voiceover - fictional dialogue' disclosure line is REMOVED on pk's word)
   line 3: the fixed house hashtags plus hashtags derived from the story's topic words
 
-Deterministic: no model call, no network. Fails closed (exit 1) when the story data or the
-disclosure is missing, so a broken caption never becomes a silent template post.
-The Buffer gate still applies every other rule (disclosure present, length, channel, cap).
+Deterministic: no model call, no network. Fails closed (exit 1) when the story data is missing,
+so a broken caption never becomes a silent template post.
+The Buffer gate still applies every other rule (caption present, length, channel, cap).
 """
 import json
 import re
@@ -36,12 +38,23 @@ def topic_tags(topic):
     return tags
 
 
+def source_orgs(research):
+    """Distinct source orgs from the story research, order kept (claims first, then top-level)."""
+    orgs = []
+    for c in research.get('claims', []):
+        for src in c.get('sources', []):
+            o = (src.get('publisher') or src.get('org') or '').strip()
+            if o and o not in orgs:
+                orgs.append(o)
+    for src in research.get('sources') or []:
+        o = (src.get('publisher') or src.get('org') or '').strip()
+        if o and o not in orgs:
+            orgs.append(o)
+    return orgs
+
+
 def main():
     story = Path(sys.argv[1] if len(sys.argv) > 1 else 'new-story')
-    cfg = json.loads(Path('assets/auto_post.json').read_text())
-    disclosure = cfg.get('caption', '').strip()
-    if not disclosure:
-        sys.exit('auto_post.json has no disclosure caption; refusing to build a caption without it')
     script = json.loads((story / 'script.json').read_text())
     research = json.loads((story / 'research.json').read_text())
     lines = script.get('lines') or []
@@ -51,10 +64,12 @@ def main():
     if not hook and not topic:
         sys.exit('no hook or topic in the story data; refusing to invent caption text')
     first = hook if hook and len(hook) <= 150 else topic
+    src = source_orgs(research)
+    middle = ['Source: ' + ' + '.join(src[:2])] if src else []
     tags = HOUSE_TAGS + topic_tags(topic or first)
-    caption = '%s\n%s\n%s' % (first, disclosure, ' '.join(tags))
+    caption = '\n'.join([first] + middle + [' '.join(tags)])
     if len(caption) > MAX_LEN:
-        caption = '%s\n%s\n%s' % (topic[:150], disclosure, ' '.join(tags))
+        caption = '\n'.join([topic[:150]] + middle + [' '.join(tags)])
     (story / 'caption_post.txt').write_text(caption + '\n')
     print('posting caption built (%d chars, %d hashtags)' % (len(caption), caption.count('#')))
 
