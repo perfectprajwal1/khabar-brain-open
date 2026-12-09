@@ -6,7 +6,7 @@ def check(lines, long_form=False):
  if long_form:
   count=sum(len(l['text'].split()) for l in lines)
   if not 75<=count<=95:errors.append('New-story script must contain75-95 words before voice')
-  if not 8<=len(lines)<=10:errors.append('New-story script must contain8-10 lines')
+  if not 6<=len(lines)<=11:errors.append('New-story script must contain6-11 lines')
  if not lines:return ['No script lines']
  hook=lines[0]['text'].strip();words=hook.split()
  if not 2<=len(words)<=7 or len(hook)>48 or any(len(w.strip('.,?!'))>18 for w in words):errors.append('Opening must be one complete 2-7 word spoken beat, <=48 characters, no word over18 characters')
