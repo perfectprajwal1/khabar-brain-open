@@ -74,13 +74,55 @@ const card: React.CSSProperties = {
   boxShadow: 'inset 0 1px 0 rgba(255,255,255,.1), 0 24px 90px rgba(0,0,0,.28)',
 };
 
-function Headline({title, words, nowS, local}: {title: string; words: WordTime[]; nowS: number; local: number}) {
+// A card with nothing moving in it reads as a frozen frame on video (freezedetect trips at 2.5 s), and
+// pk 2026-12-10 wants a still card to read as designed, not broken. So a still card builds its headline
+// word by word on the spoken timing, and the last spoken word that is in the title stays lit. No icons,
+// no borders, no filler art: the type itself carries the motion.
+function revealFrames(title: string, words: WordTime[], sceneStartS: number, fps: number, live: number) {
+  const parts = title.split(/\s+/).filter(Boolean);
+  const cap = Math.max(1, live * 0.85);
+  const exact: number[] = [];
+  let cursor = 0;
+  for (let i = 0; i < parts.length; i++) {
+    const w = plain(parts[i]);
+    let abs = -1;
+    for (let j = cursor; j < words.length; j++) {
+      if (plain(words[j].text) === w) { abs = words[j].start_s; cursor = j + 1; break; }
+    }
+    exact.push(abs);
+  }
+  const known = exact.map((v, i) => ({v, i})).filter(x => x.v >= 0);
+  const span = Math.max(1, parts.length - 1);
+  return exact.map((v, i) => {
+    let at = v;
+    if (at < 0) {
+      const prev = [...known].reverse().find(x => x.i < i);
+      const next = known.find(x => x.i > i);
+      if (prev && next) at = prev.v + (next.v - prev.v) * ((i - prev.i) / (next.i - prev.i));
+      else if (prev) at = prev.v + 0.11 * (i - prev.i);
+      else if (next) at = Math.max(0, next.v - 0.11 * (next.i - i));
+      else at = sceneStartS + (i / span) * (live / fps) * 0.8;
+    }
+    return Math.max(0, Math.min(cap, Math.round((at - sceneStartS) * fps)));
+  });
+}
+
+function Headline({title, words, nowS, local, appear}: {
+  title: string; words: WordTime[]; nowS: number; local: number; appear?: number[];
+}) {
+  const parts = title.split(/\s+/);
+  const inTitle = new Set(parts.map(plain));
+  const usable = (t?: string) => t && inTitle.has(plain(t)) && !FILLER.has(plain(t)) ? plain(t) : '';
   const spoken = words.find(w => nowS >= w.start_s && nowS <= w.end_s)?.text;
-  const hot = spoken && !FILLER.has(plain(spoken)) ? plain(spoken) : '';
+  const recent = [...words].filter(w => w.start_s <= nowS).reverse().find(w => usable(w.text))?.text;
+  const hot = usable(spoken) || usable(recent);
   return <div style={{display: 'flex', flexWrap: 'wrap', columnGap: 18, rowGap: 4}}>
-    {title.split(/\s+/).map((word, i) => {
+    {parts.map((word, i) => {
       const isHot = hot !== '' && plain(word) === hot;
-      return <span key={word + i} style={{display: 'inline-block', opacity: 1, color: isHot ? BRAND_YELLOW : TEXT,
+      const at = appear ? (appear[i] ?? 0) : 0;
+      const p = appear ? interpolate(local, [at, at + 5], [0, 1], clamp) : 1;
+      return <span key={word + i} style={{display: 'inline-block', opacity: p, color: isHot ? BRAND_YELLOW : TEXT,
+        transform: `translateY(${(1 - p) * 14}px)`,
         textShadow: isHot ? '0 0 28px #ffd33d55' : 'none'}}>{word}</span>;
     })}
   </div>;
@@ -196,6 +238,12 @@ function SceneLayer({scene, startFrame, endFrame, words, icons, index}: {
   const travel = startFrame === 0 ? 0 : (1 - inP) * 28;
   const move = `translate(${travel * dx - outP * 28 * dx}px, ${travel * dy - outP * 28 * dy}px)`;
   const nowS = (startFrame + local) / fps;
+  const sceneStartS = startFrame / fps;
+  // Only a card with nothing moving in it needs the word build; clips, videos, stickers, Lottie icons and
+  // typography already move on their own.
+  const still = !scene.stock_video && !scene.card_video && !scene.sticker && !scene.typography && !scene.pop_text
+    && !(scene.icon_key && icons[scene.icon_key]) && !(scene.accent_icons?.some(k => icons[k]));
+  const appear = still ? revealFrames(scene.title, words, sceneStartS, fps, Math.max(1, endFrame - startFrame)) : undefined;
 
   const headRef = React.useRef<HTMLDivElement>(null);
   const [visualTop, setVisualTop] = React.useState(405);
@@ -235,7 +283,7 @@ function SceneLayer({scene, startFrame, endFrame, words, icons, index}: {
     <div style={{color: BRAND_YELLOW, fontSize: 22, fontWeight: 800, letterSpacing: 4, textTransform: 'uppercase', marginBottom: 30}}>{scene.eyebrow ?? ''}</div>
     <div style={{fontFamily: 'Arial, sans-serif', fontSize: headlineFontSize(scene.title, true), lineHeight: 1.06,
       letterSpacing: -2.4, fontWeight: 900, maxWidth: 940}}>
-      <Headline title={scene.title} words={words} nowS={nowS} local={local} />
+      <Headline title={scene.title} words={words} nowS={nowS} local={local} appear={appear} />
     </div>
   </AbsoluteFill>;
 
@@ -247,7 +295,7 @@ function SceneLayer({scene, startFrame, endFrame, words, icons, index}: {
     <div style={{position: 'absolute', inset: 0, transform: move, padding: '114px 70px 62px', boxSizing: 'border-box'}}>
       <div style={{color: BRAND_YELLOW, fontSize: 20, fontWeight: 800, letterSpacing: 4, textTransform: 'uppercase', marginBottom: 22}}>{scene.eyebrow ?? ''}</div>
       <div ref={headRef} style={{fontFamily: 'Arial, sans-serif', fontSize: size, lineHeight: 1.02, letterSpacing: -2.4, fontWeight: 900, maxWidth: 930, minHeight: 160}}>
-        <Headline title={scene.title} words={words} nowS={nowS} local={local} />
+        <Headline title={scene.title} words={words} nowS={nowS} local={local} appear={appear} />
       </div>
       <div style={{position: 'absolute', top: visualTop, left: 80, right: 80, bottom: 74, display: 'flex', justifyContent: 'center', alignItems: 'center'}}>
         <Visual scene={scene} local={local} icons={icons} />
