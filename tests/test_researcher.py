@@ -170,3 +170,23 @@ def test_dyk_hooks_join_the_picks_with_live_month(tmp_path):
     assert 'Skip Me' not in seen_titles              # SKIP-filtered hooks stay out
     assert seen_titles.count('Blue whale') == 1      # no duplicate pick when already proposed
     assert rep['funnel']['dyk_picks'] == 1 and rep['dyk_month'] == '2026/December'
+
+
+def test_atomize_claim_drops_subordinate_and_participial_tails():
+    # E3 (GLM audit, pk-approved 2026-12-09): atomic claim = subject + number + verb.
+    assert rv.atomize_claim('The Solar System takes about 230 million years to orbit the galactic center, completing one lap since the dinosaurs.') == \
+        'The Solar System takes about 230 million years to orbit the galactic center.'
+    assert rv.atomize_claim('The deepest fish, a snailfish, lives at 8,145 meters, which scientists confirmed in 2023.') == \
+        'The deepest fish, a snailfish, lives at 8,145 meters.'
+    # already-atomic sentences stay whole; a core without the number or under 5 words falls back
+    assert rv.atomize_claim('An adult blue whale can reach a length of 30 metres in the ocean today.') == \
+        'An adult blue whale can reach a length of 30 metres in the ocean today.'
+    assert rv.atomize_claim('17 snailfish, which surprised researchers, were filmed.') == \
+        '17 snailfish, which surprised researchers, were filmed.'
+
+
+def test_claim_sentences_returns_atomic_cores():
+    text = ('Whales are big. An adult blue whale can reach a length of 30 metres in the ocean today, '
+            'which scientists confirmed with measurements. Filler about the sea and ships and waves. ' * 5)
+    claims = rv.claim_sentences(text)
+    assert claims and claims[0] == 'An adult blue whale can reach a length of 30 metres in the ocean today.'
