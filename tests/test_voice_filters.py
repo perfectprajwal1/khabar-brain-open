@@ -59,7 +59,8 @@ class VoiceFilters(unittest.TestCase):
 
     def test_middle_silence_still_shrinks(self):
         src, dst = self.clean('middle', [('tone', 1.5), ('silence', 1.5), ('tone', 1.5)])
-        self.assertLess(duration(dst), duration(src) - 1.0)
+        # long pauses shrink to a natural ~0.3 s sentence pause (not squeezed to 0.12 s)
+        self.assertLess(duration(dst), duration(src) - 0.8)
         self.assertGreater(duration(dst), 2.5)  # the tone is never eaten
 
     def test_short_pause_survives(self):
