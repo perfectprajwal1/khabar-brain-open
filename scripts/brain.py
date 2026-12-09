@@ -507,6 +507,7 @@ if MIN_SECONDS and LANG=='en':
     from two_step_script import unsupported_guarantees,digit_drift,quote_support_errors
     errors=check(script['lines'],long_form=True)+unsupported_guarantees(script['lines'],research['claims'])+digit_drift(script['lines'],research['claims'])+_drift_errs(script['lines'],research['claims'])
     if COMPOSED: errors+=_viral_composed_errors(script['lines'])
+    if COMPOSED: errors+=_viral_composed_errors(script['lines'])+_readability_errors(script['lines'])   # run 48423792547: a composed last-resort script shipped a hook line that line 2 repeated verbatim, made a voice, and died at the timeline step. Readability is shape-only, never truth, so it applies to code-built scripts too.
     elif not PINNED: errors+=_wiki_markup_errors(script['lines'])+_readability_errors(script['lines'])+_viral_writer_errors(script['lines'])+quote_support_errors(script['lines'],research['claims'],paraphrase=_PARA)  # GLM 2026-12-05: writer-path scripts only; PINNED stays pk-approved, COMPOSED is verbatim by construction
     if not COMPOSED: errors+=_fixed_lines_errors(script['lines'])
     save('writer-check.json',{'ok':not errors,'errors':errors})
