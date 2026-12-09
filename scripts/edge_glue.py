@@ -24,12 +24,26 @@ def _wc(text):
     return len(text.split())
 
 
+# A start piece before a sentence-initial determiner or pronoun must not read 'But The rings'
+# (Io and Jupiter runs 2026-12-09): the determiner is lowercased after the glue and
+# capitalized again on strip, so the verbatim core is recovered exactly.
+_LEADING_WORDS = ('The', 'A', 'An', 'These', 'This', 'Those', 'That', 'It', 'They', 'There', 'He', 'She', 'We')
+
+
+def _lower_lead(t):
+    w = t.split(' ', 1)[0]
+    return t[0].lower() + t[1:] if w in _LEADING_WORDS else t
+
+
 def strip_edge_glue(text):
     """Remove one approved edge-glue piece, restoring the original line exactly."""
     t = text
     for g in GLUE_START:
         if t.startswith(g + ' '):
-            return t[len(g) + 1:]
+            rest = t[len(g) + 1:]
+            if rest.split(' ', 1)[0] in tuple(w.lower() for w in _LEADING_WORDS):
+                rest = rest[0].upper() + rest[1:]
+            return rest
     for g in GLUE_END:
         suffix = ', ' + g
         if t.endswith(suffix):
@@ -58,7 +72,7 @@ def decorate(lines, topic=''):
             new = t[:-1] + ', ' + g
         else:
             g = GLUE_START[(seed + k) % len(GLUE_START)]
-            new = g + ' ' + t
+            new = g + ' ' + _lower_lead(t)
         add = _wc(new) - _wc(t)
         if _wc(new) > MAX_LINE_WORDS or total + add > MAX_TOTAL_WORDS:
             continue   # glue never breaks the breath or word cap; this slot stays plain
