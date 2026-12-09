@@ -106,10 +106,11 @@
     {
       "source_run": "48307207487",
       "at": "2026-12-09T18:52:45.580197+05:45",
-      "status": "attempting",
+      "status": "scheduled",
       "video_url": "https://perfectprajwal1.github.io/khabar-brain-open/run-48307207487.mp4",
       "origin": "48293132699",
-      "scheduled_for": "2026-12-09T14:15:00.000Z"
+      "scheduled_for": "2026-12-09T14:15:00.000Z",
+      "post_id": "6b1952a4adeb549163f1286f"
     }
   ]
 }
