@@ -51,7 +51,7 @@ def posts_today(ledger, now):
 
 
 def decide(mode, cfg, ledger, now, source_run, source_conclusion, caption, ai_label, channels, video, have_key,
-           voice=None, voice_ok=False, voice_approved=False):
+           voice=None, voice_ok=False, voice_approved=False, origin=None):
     """Returns (allowed, reasons). reasons lists every unmet condition."""
     why = []
     if mode != 'auto':
@@ -91,6 +91,13 @@ def decide(mode, cfg, ledger, now, source_run, source_conclusion, caption, ai_la
         why.append('daily cap of %d posts reached' % cap)
     if any(str(p.get('source_run')) == str(source_run) for p in ledger.get('posts', [])):
         why.append('this reel was already posted')
+    # the ledger's source_run is the JOIN run id, so the check above never sees a second join of the SAME top
+    # run (2026-12-08: two joins of one top run booked the same reel twice). The origin is the top run id from
+    # the join artifact's join-meta.json; one booked entry per origin, ever. A refused entry never booked a
+    # slot, so it does not block the reel the way a booked one does.
+    if origin is not None and any(str(p.get('origin')) == str(origin) and p.get('status') != 'refused'
+                                  for p in ledger.get('posts', [])):
+        why.append('this reel (top run %s) was already booked from another join run' % origin)
     if not have_key:
         why.append('BUFFER_API_KEY secret is not set on this repo')
     if voice_ok:
@@ -126,19 +133,24 @@ def main():
             voice = json.load(open(vf))
         except Exception:
             voice = None   # fail closed: an unreadable route record is unverified provenance
+    try:
+        meta = json.load(open(a.get('JOIN_META_FILE', 'reel/join-meta.json')))
+    except Exception:
+        meta = {}   # old artifact without join-meta.json: the origin check is skipped, the source_run guard still applies
+    origin = str(meta.get('top_run') or '') or None
     voice_approved = False
     try:
         approved = {str(t) for t in json.load(open('assets/voice_ok.json')).get('top_runs', [])}
-        meta = json.load(open(a.get('JOIN_META_FILE', 'reel/join-meta.json')))
         voice_approved = bool(approved) and str(meta.get('top_run', '')) in approved
     except Exception:
         voice_approved = False   # fail closed: no readable approval, no approval
     allowed, why = decide(a.get('MODE', 'preview'), cfg, ledger, datetime.datetime.now(datetime.timezone.utc),
                           a.get('SOURCE_RUN', ''), a.get('SOURCE_CONCLUSION', ''), caption,
                           a.get('AI_LABEL', cfg.get('ai_label')), a.get('CHANNELS', 'tiktok'), video, bool(a.get('HAVE_KEY')),
-                          voice=voice, voice_ok=a.get('VOICE_OK') == 'yes', voice_approved=voice_approved)
+                          voice=voice, voice_ok=a.get('VOICE_OK') == 'yes', voice_approved=voice_approved, origin=origin)
     lines = ['## Buffer upload %s' % ('ALLOWED' if allowed else 'NOT POSTED'),
              'source run: %s (conclusion: %s)' % (a.get('SOURCE_RUN', ''), a.get('SOURCE_CONCLUSION', '')),
+             'reel origin (top run): %s' % (origin or 'unknown'),
              'video: %s' % json.dumps(video), 'caption: %s' % caption,
              'TikTok AI label: %s' % a.get('AI_LABEL', cfg.get('ai_label')), 'posts today: %d of %s' % (len(posts_today(ledger, datetime.datetime.now(datetime.timezone.utc))), cfg.get('max_posts_per_day')),
              'voice route: %s' % json.dumps(voice)]
