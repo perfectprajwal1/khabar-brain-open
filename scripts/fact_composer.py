@@ -675,6 +675,7 @@ def compose(research, max_body=5):
 
         passing = []
         topic_fit = None
+        unique_fit = None   # first candidate whose hook phrase is spoken exactly once, whatever else failed
         import readability as _rd   # fail-closed hook grammar: template questions that are not real questions never enter
         candidates = [c for c in candidates if not _rd.hook_errors(c[0])] or candidates[-1:]
         for cand, also, spoken in candidates:
@@ -697,11 +698,18 @@ def compose(research, max_body=5):
             ht = _tokens(ls[0]['text']) if ls else []
             flat = [t for l in final for t in _tokens(l['text'])]
             unique = bool(ht) and sum(1 for i in range(len(flat) - len(ht) + 1) if flat[i:i + len(ht)] == ht) == 1
+            if unique and unique_fit is None:
+                # run 48423792547: nothing passed, last_resort returned a script whose line 2 repeated
+                # the hook verbatim, and the run died after the voice was made. Keep the uniqueness
+                # as the floor for the best-effort script too.
+                unique_fit = ls
             if unique and _hook_ok(ls[0]['text'] if ls else '') and not spoken_contract.check(final, long_form=True) and not viral:
                 passing.append(ls)
         # No candidate passes every pre-voice check: keep today's best-effort behavior and let
         # the downstream contract check enforce, exactly as before this change.
-        last_resort = topic_fit if topic_fit is not None else _tune(build(*candidates[-1][:2]), candidates[-1][1], candidates[-1][2])
+        last_resort = unique_fit or topic_fit
+        if last_resort is None:
+            last_resort = _tune(build(*candidates[-1][:2]), candidates[-1][1], candidates[-1][2])
         return passing, last_resort
 
     passing, last_resort = [], None
