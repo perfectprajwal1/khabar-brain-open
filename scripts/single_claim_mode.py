@@ -60,6 +60,32 @@ def build_single_ledger(fact):
             'do_not_state': fact.get('do_not_state', [])}
 
 
+def build_pack_ledger(fact):
+    """pk 2026-12-09 'Loosen it' lane: a pack fact's OWN verified claims as the evidence
+    ledger (multi-claim version of build_single_ledger). The model evidence stage kept
+    inventing unsupported claims around good pack claims (run 48247227876 crow M01:
+    model c1 paired two same-owner sources, c2/c3 were 'plain fact needs an approved
+    strong source'). Building from the fact's recorded claims+quotes spends 0 model
+    calls and changes no rule: the ledger still faces the unchanged validate_ledger."""
+    from strict_evidence import proposition_tokens
+    claims = []
+    for i, c in enumerate(fact.get('claims', []), 1):
+        want = set(proposition_tokens(c.get('text', '')))
+        srcs = []
+        for s in c.get('sources', []):
+            qs = (s.get('quotes') or ([s['quote']] if s.get('quote') else []))
+            if not qs:
+                continue
+            # One entry per (org,url): duplicate-owner entries trip the source-diversity
+            # checks. The kept quote is the one covering the most claim tokens (ties: the
+            # longer quote), deterministic.
+            best = max(qs, key=lambda q: (len(want & set(proposition_tokens(q))), len(q)))
+            srcs.append({'publisher': s.get('org', ''), 'url': s.get('url', ''), 'quote': best})
+        claims.append({'id': 'c%d' % i, 'text': c.get('text', ''), 'sources': srcs})
+    return {'topic': fact.get('topic', ''), 'claims': claims,
+            'do_not_state': fact.get('do_not_state', [])}
+
+
 def validate_single_ledger(ledger, pages, paraphrase=True):
     """The SAME per-claim checks validate_ledger runs (fact_rules.check_fact against the
     fetched pages + strict_evidence quote support + preview split), minus the 2-8 claim-count
