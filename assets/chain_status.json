@@ -1,26 +1,28 @@
 {
-  "at": "2026-12-09T03:14:33+00:00",
-  "pending_top": "47690138800",
+  "at": "2026-12-09T16:35:07+00:00",
+  "pending_top": "47680537411",
   "pending_top_polls": 1,
   "reserve_depth": 19,
-  "pending_facts": 0,
-  "posted_count": 14,
+  "pending_facts": 9,
+  "posted_count": 15,
   "latest_research_funnel": {},
   "workflows": {
     "khabar-brain-researcher-live.yml": {
       "last_completed": "failure",
-      "last_success_at": "2026-12-09T00:24:14Z"
+      "last_success_at": null
     },
     "khabar-brain-auto-start.yml": {
       "last_completed": "success",
-      "last_success_at": "2026-12-08T18:58:26Z"
+      "last_success_at": "2026-12-09T04:59:38Z"
     },
     "khabar-brain-auto-collect.yml": {
       "last_completed": "success",
-      "last_success_at": "2026-12-09T00:22:25Z"
+      "last_success_at": "2026-12-09T11:50:04Z"
     }
   },
   "alerts": [
+    "STALE: khabar-brain-researcher-live.yml has no success in the last 1560 min (its cron period). GitHub may be skipping scheduled fires.",
+    "ZERO OUTPUT: the researcher failed twice running.",
     "STALE: khabar-brain-auto-start.yml has no success in the last 180 min (its cron period). GitHub may be skipping scheduled fires.",
     "STALE: khabar-brain-auto-collect.yml has no success in the last 90 min (its cron period). GitHub may be skipping scheduled fires."
   ]
