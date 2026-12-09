@@ -237,6 +237,61 @@ def _split_line(text, target=13, max_frag=3, min_words=4):
     return sents
 
 
+_ARC = ('thoughtful', 'surprised', 'curious', 'excited', 'warm')
+
+
+def _quote_sentences(claim):
+    """Whole sentences of a claim's own verified quotes (markup stripped)."""
+    out = []
+    for src in claim.get('sources', []) or []:
+        qs = src.get('quotes') or ([src['quote']] if src.get('quote') else [])
+        for q in qs:
+            for sent in re.split(r'(?<=[.!?])\s+', _strip_header(q or '')):
+                sent = sent.strip()
+                if sent:
+                    out.append(sent)
+    return out
+
+
+def _spoken_words(ls):
+    return sum(len(str(l.get('text', '')).split()) for l in ls)
+
+
+def _quote_body_lines(ls, research, max_lines=8, min_words=75, breath=15):
+    """Add whole verified QUOTE sentences as cited body lines.
+
+    pk 2026-12-09 via main (readability gate): claim summaries total 30-48 words, far under
+    the 75-95 word band, so the old composer filled the band by cutting sentences into
+    fragments - which is exactly what read as broken speech in run 48266617582. The band is
+    filled now from the fact's own quoted sentences: verbatim, cited to their claim, whole.
+    """
+    claims = [c for c in research.get('claims', []) if c.get('text')]
+    spoken = ' '.join(str(l.get('text', '')) for l in ls).lower()
+    spoken_toks = set(re.findall(r"[a-z']+", spoken))
+    pool = []
+    for c in claims:
+        for sent in _quote_sentences(c):
+            if not (5 <= len(sent.split()) <= breath):
+                continue
+            if sent[-1] not in '.!?':
+                continue
+            toks = set(re.findall(r"[a-z']+", sent.lower()))
+            if not toks or len(toks & spoken_toks) / len(toks) > 0.6:
+                continue   # already said in other words
+            pool.append((c['id'], sent))
+    i = 0
+    while pool and len(ls) < max_lines and _spoken_words(ls) < min_words:
+        cid, sent = pool.pop(0)
+        if sent.lower().strip(' .!?') in ' '.join(str(l.get('text', '')) for l in ls).lower():
+            continue
+        idxs = [j for j, l in enumerate(ls) if cid in (l.get('claims') or [])]
+        idx = max(idxs) if idxs else len(ls) - 1
+        ls = ls[:idx + 1] + [{'n': 0, 'text': sent, 'claims': [cid],
+                              'emotion': _ARC[i % len(_ARC)], 'role': 'body'}] + ls[idx + 1:]
+        i += 1
+    return ls
+
+
 def _hook_tail(hook_text, spoken):
     """The part of the hook claim the hook line does NOT speak (GLM 2026-12-05 rank 1i):
     recovered as one extra cited verbatim body line, so the reel says more of the verified
@@ -521,9 +576,14 @@ def compose(research, max_body=5):
             # once the body has 3+ spoken lines. Nothing here adds, reorders or rewrites a word.
             # every role, not only body: a heading is never speakable (run 48266617582)
             ls = [dict(l, text=_strip_header(l['text'])) for l in ls]
+            # whole verified quote sentences fill the word band (readability gate, pk 2026-12-09)
+            ls = _quote_body_lines(ls, research)
             if not also:
                 tail = _hook_tail(hook['text'], spoken)
-                if tail:
+                # pk 2026-12-09 readability gate: a hook tail is a MID-SENTENCE remainder by
+                # construction ('by Io's forced orbital eccentricity ...'), so it is only
+                # spoken when it happens to begin a sentence.
+                if tail and tail[:1].isupper():
                     ls.insert(1, {'n': 0, 'text': tail, 'claims': [hook['id']],
                                   'emotion': 'surprised', 'role': 'body'})
             # The fixed signoff is appended by compose() after this step: aim for 7-9 lines here
