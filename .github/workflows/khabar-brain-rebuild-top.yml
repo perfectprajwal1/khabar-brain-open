@@ -11,7 +11,7 @@ permissions:
   actions: read
 jobs:
   rebuild-top:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45  # render alone takes ~25 min; 25 cancelled the 2026-11-29 rebuild mid-render
     steps:
       - uses: actions/checkout@v4
