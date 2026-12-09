@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   script:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
       KB_PRIVATE_PREVIEW: '1'
