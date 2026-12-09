@@ -106,11 +106,31 @@ def copies_wikipedia(wiki_text, ext_text=None, claim=None, quote=None):
     return bool(vs._pair_spans(vs.tokens(wiki_text), vs.tokens(ext_text), MIRROR_RUN))
 
 
+_CLAUSE_CUT = re.compile(
+    r',\s*(?:which|who|whose|whom|where|when|although|though|while|because|since|despite|after|before|unless|until)\b'
+    r'|;\s*|\s+[\u2013\u2014]\s+|,\s*(?=[a-z][a-z]+ing\b)')
+
+
+def atomize_claim(sentence):
+    """Atomic claim core (GLM audit 2026-12-09 E3, pk-approved 2026-12-09 'if it works do it'):
+    subject + numbers + verb, with relative/subordinate clauses and participial tails dropped,
+    so two independent sources can each state the claim in order (the ordered-paraphrase gate is
+    untouched - the CLAIM is what the researcher chooses to assert). Falls back to the full
+    sentence when the core would lose the numbers or shrink below 5 words."""
+    s = sentence.strip()
+    head = _CLAUSE_CUT.split(s, maxsplit=1)[0].strip().rstrip(',')
+    if re.search(r'\d', head) and len(head.split()) >= 5:
+        if not head.endswith(('.', '!', '?')):
+            head += '.'
+        return head[0].upper() + head[1:]
+    return s
+
+
 def claim_sentences(wiki_text, k=3):
     out = []
     for s in sentences(wiki_text[:4000]):
         if re.search(r'\d', s) and '[' not in s and '(' not in s and not re.search(r'\b(19|20)\d\d\b.*\b(19|20)\d\d\b', s):
-            out.append(s)
+            out.append(atomize_claim(s))
     return out[:k]
 
 
