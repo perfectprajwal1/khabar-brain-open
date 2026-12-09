@@ -1,0 +1,39 @@
+name: Khabar Brain Buffer pull (delete one scheduled post)
+
+# pk 2026-12-10 via main: "Pull it." One explicit post id, one delete, nothing else.
+# This is the only workflow that removes anything from pk's Buffer queue; the posting chain
+# itself never deletes. Run it by hand with the id from assets/posted_ledger.json.
+'on':
+  workflow_dispatch:
+    inputs:
+      post_id:
+        description: 'Buffer post id to delete (assets/posted_ledger.json -> post_id).'
+        type: string
+        required: true
+      source_run:
+        description: 'Optional: the run id whose ledger entry this pull closes (marks it pulled).'
+        type: string
+        required: false
+        default: ''
+permissions:
+  contents: write   # only the posted ledger (assets/posted_ledger.json) is committed
+concurrency:
+  group: buffer-pull
+  cancel-in-progress: false
+jobs:
+  pull:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Delete the post through Buffer's API
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_POST_ID: ${{ inputs.post_id }}
+          SOURCE_RUN: ${{ inputs.source_run }}
+        run: python scripts/buffer_pull.py
