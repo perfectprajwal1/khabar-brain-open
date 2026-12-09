@@ -23,7 +23,7 @@ def validate_ledger(ledger,pages,paraphrase=False):
   if any(s.get('url') not in pg for s in sources):errors.append('New URL outside fetched source pages')
   e,_=check_fact({'topic':ledger.get('topic',''),'claim':c.get('text',''),'sources':[{'org':s.get('publisher',''),'url':s.get('url',''),'quotes':[s.get('quote','')]} for s in sources]},pg)
   from strict_evidence import full_quote_support,full_quote_support_paraphrase
-  support=full_quote_support_paraphrase if paraphrase else full_quote_support
+  support=(lambda c,q,min_quotes=2: full_quote_support_paraphrase(c,q,min_quotes=min_quotes,allow_reorder=True)) if paraphrase else full_quote_support
   e+=support(c.get('text',''),[s.get('quote','') for s in sources],min_quotes=(1 if single_nasa(sources) else required_sources(c.get('text',''))))
   from preview_policy import split
   from fact_rules import numbers

@@ -52,14 +52,28 @@ def _ordered_subsequence(wanted,got):
  it=iter(got)
  return all(any(t==g for g in it) for t in wanted)
 
-def full_quote_support_paraphrase(claim,quotes,min_quotes=2):
+def _unordered_containment(wanted,got):
+ from collections import Counter
+ have=Counter(got)
+ return all(have[t]>=n for t,n in Counter(wanted).items())
+
+def full_quote_support_paraphrase(claim,quotes,min_quotes=2,allow_reorder=False):
  """Controlled paraphrase acceptance for discovered facts (pk 2026-12-04 'Yes lose',
  relayed by main). Each source must still support the claim with ALL of the claim's
  content tokens IN ORDER after the same lexical normalization, negation check and
  number/unit conversion checks as full_quote_support - but the tokens need not form
  one contiguous run, so a source that states the fact in its own words still counts.
- Token-set overlap without order is never acceptance. Pack and NASA-ledger facts keep
- full_quote_support; this variant is used only on the discovered-fact path."""
+ Pack and NASA-ledger facts keep full_quote_support; this variant is used only on the
+ discovered-fact path.
+
+ allow_reorder (pk 2026-12-09 'yes if need', via main; trigger: researcher runs
+ 48219214206 + 48220375297 - genuine two-source pairs died ONLY on word order):
+ a quote whose tokens contain every claim content token in ANY order also counts.
+ This is the smallest relaxation that lets genuine paraphrase pass: the two-source
+ requirement, number/quantity equality, negation match and full token presence are
+ all unchanged - a missing or extra content token, a different number or a flipped
+ negation still rejects. Without allow_reorder, token-set overlap without order is
+ never acceptance (the 2026-12-04 rule)."""
  errors=[];wanted=proposition_tokens(claim);cq=quantities(claim)
  if not wanted:return ['Empty claim']
  for i,quote in enumerate(quotes):
@@ -69,7 +83,8 @@ def full_quote_support_paraphrase(claim,quotes,min_quotes=2):
   canonical_quantities=lambda ts:{tuple(ts[j:j+2]) for j in range(len(ts)-1) if ts[j+1] in {'time_s','mass_mg','volume_ml'}}
   convertible=canonical_quantities(wanted)<=canonical_quantities(got)
   if cq-quantities(quote) and not convertible:errors.append(f'source{i+1}: number-unit pair missing or mismatched')
-  if not _ordered_subsequence(wanted,got):errors.append(f'source{i+1}: ordered proposition tokens missing (controlled paraphrase)')
+  if not _ordered_subsequence(wanted,got) and not (allow_reorder and _unordered_containment(wanted,got)):
+   errors.append(f'source{i+1}: ordered proposition tokens missing (controlled paraphrase)')
  if len(quotes)<min_quotes:errors.append(f'{min_quotes} full-proposition supporting quotes required')
  return errors
 
