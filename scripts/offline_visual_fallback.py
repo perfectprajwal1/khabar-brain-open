@@ -19,6 +19,14 @@ def apply(t):
         else:
             text=s.get('narration',s.get('title','')).strip()
             if not text:raise ValueError('No complete spoken text for fallback')
+            if ' '.join(text.lower().split())==' '.join(str(s.get('title','')).lower().split()):
+                # pk 2026-12-10 via main: this card printed the spoken line a second time under
+                # the headline, so every body card in run 48418238855 showed the same sentence
+                # twice. Same words twice is not a visual; show no box and let the headline
+                # carry the line. no_icon keeps the coverage gate honest.
+                s.pop('fallback_text',None);s['no_icon']=True
+                report.append({'scene':s['id'],'fallback':'none (the spoken line is already the headline)'})
+                continue
             s['fallback_text']=text;s.pop('no_icon',None)
             report.append({'scene':s['id'],'fallback':'exact-spoken-text-card','text':text})
     t['offline_fallback_selection']=report

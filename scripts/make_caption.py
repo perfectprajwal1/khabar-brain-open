@@ -17,6 +17,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from card_labels import clean_label   # a hashtag comes from a clean label, never from a cut sentence
+
 HOUSE_TAGS = ['#khabarminute', '#facts']
 STOP = {'the', 'a', 'an', 'of', 'on', 'in', 'is', 'are', 'was', 'were', 'and', 'or', 'to', 'at', 'by',
         'for', 'with', 'about', 'than', 'that', 'this', 'it', 'its', 'how', 'what', 'why', 'many', 'much',
@@ -70,7 +73,11 @@ def main():
     first = hook if hook and len(hook) <= 150 else topic
     src = source_orgs(research)
     middle = ['Source: ' + ' + '.join(src[:2])] if src else []
-    tags = HOUSE_TAGS + topic_tags(topic or first)
+    # pk 2026-12-10 via main: run 48418238855 shipped #results #broadly #evident #stripes. The
+    # STOP list from #30 was running; those words simply are not stop words - they came from
+    # research.topic, which was a cut sentence. Hashtags now come from the clean card label, and
+    # a topic that does not reduce to one contributes no hashtags at all (house tags only).
+    tags = HOUSE_TAGS + topic_tags(clean_label(topic))
     caption = '\n'.join([first] + middle + [' '.join(tags)])
     if len(caption) > MAX_LEN:
         caption = '\n'.join([topic[:150]] + middle + [' '.join(tags)])
