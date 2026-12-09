@@ -138,3 +138,35 @@ def test_funnel_fetched_counts_plain_wiki_fetch_failed(tmp_path):
         return (None, 'wiki fetch failed') if title != 'C' else (None, 'no numeric lead sentence')
     rep = rr.run(tmp_path, picks=picks, build=build)
     assert rep['funnel']['proposed'] == 3 and rep['funnel']['fetched'] == 1
+
+
+def test_live_month_uses_today():
+    import datetime as _dt
+    assert rr.live_month(_dt.date(2026, 12, 9)) == '2026/December'
+    assert rr.live_month(_dt.date(2027, 1, 5)) == '2027/January'
+
+
+def test_dyk_hooks_join_the_picks_with_live_month(tmp_path):
+    seen = {}
+    import research_dyk as rdk
+    orig = rdk.fetch_hooks
+    def fake_hooks(month):
+        seen['month'] = month
+        return [{'title': 'Snailfish', 'hook': 'that 17 snailfish were filmed at 7,700 m down'},
+                {'title': 'Skip Me', 'hook': 'that a footballer was born in 1990'},      # hook_ok SKIP list
+                {'title': 'Blue whale', 'hook': 'that a blue whale heart weighs 180 kilograms'}]
+    rdk.fetch_hooks = fake_hooks
+    try:
+        seen_titles = []
+        def build(title, lane):
+            seen_titles.append(title)
+            return None, 'no numeric lead sentence'
+        rep = rr.run(tmp_path, picks=[{'title': 'Blue whale', 'lane': 'animal'}], build=build,
+                     dyk=True, dyk_month=None, dyk_hooks=None, today=__import__('datetime').date(2026, 12, 9))
+    finally:
+        rdk.fetch_hooks = orig
+    assert seen['month'] == '2026/December'          # live month, not the stale hardcoded one
+    assert 'Snailfish' in seen_titles                # hook_ok DYK titles are mined
+    assert 'Skip Me' not in seen_titles              # SKIP-filtered hooks stay out
+    assert seen_titles.count('Blue whale') == 1      # no duplicate pick when already proposed
+    assert rep['funnel']['dyk_picks'] == 1 and rep['dyk_month'] == '2026/December'
