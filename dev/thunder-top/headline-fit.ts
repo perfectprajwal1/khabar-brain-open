@@ -6,11 +6,14 @@
 // Pick the largest size from the ladder whose estimated height keeps at least
 // 410px free below the headline. Words are never dropped, only shrunk.
 export const HEADLINE_MAX_H = 270; // px; 160 offset + 16 gap + 270 leaves >= 424px for the 410px visual
+// pk 2026-12-10 via main: a card with no clip is a TEXT card, so the type may own the frame
+// instead of leaving two thirds of it empty. Same fitter, bigger budget, no decoration.
+export const ROOMY_MAX_H = 620;
 export const HEADLINE_LINE_W = 930; // matches the headline maxWidth in KhabarTopPanel
 const AVG_CHAR_EM = 0.55; // conservative Arial bold average advance incl. -2.4 tracking
 const WORD_GAP = 18; // matches columnGap in the Headline component
 const LINE_HEIGHT = 1.02; // matches the headline lineHeight in KhabarTopPanel
-const LADDER = [77, 64, 56, 48, 42, 36, 30, 26, 22, 18];
+const LADDER = [124, 112, 104, 96, 88, 77, 64, 56, 48, 42, 36, 30, 26, 22, 18];
 
 // Greedy word-wrap estimate of the rendered headline height in px.
 export function estimatedHeadlineHeight(title: string, size: number): number {
@@ -25,14 +28,17 @@ export function estimatedHeadlineHeight(title: string, size: number): number {
   return lines * size * LINE_HEIGHT;
 }
 
-export function headlineFontSize(title: string): number {
+export function headlineFontSize(title: string, roomy = false): number {
   // Legacy size bands stay the starting point; only over-tall titles step down.
-  const start = title.length > 84 ? 56 : title.length > 66 ? 64 : 77;
+  const start = roomy
+    ? (title.length > 120 ? 104 : title.length > 84 ? 112 : 124)
+    : (title.length > 84 ? 56 : title.length > 66 ? 64 : 77);
+  const maxH = roomy ? ROOMY_MAX_H : HEADLINE_MAX_H;
   let size = start;
   for (const s of LADDER) {
     if (s > start) continue;
     size = s;
-    if (estimatedHeadlineHeight(title, s) <= HEADLINE_MAX_H) break;
+    if (estimatedHeadlineHeight(title, s) <= maxH) break;
   }
   return size;
 }

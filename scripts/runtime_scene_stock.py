@@ -19,14 +19,35 @@ def norm(w):
  return w[:-1] if len(w)>3 and w.endswith('s') else w
 def content_words(text):
  return [norm(w) for w in re.findall(r"[A-Za-z]+",(text or '').lower()) if w not in STOP and len(w)>2]
-def clip_relevant(words, raw_tags):
+def clip_relevant(words, raw_tags, anchor=None):
  # pk 2026-12-05 (via main): one incidental shared word is not relevance - a hi-fi speaker clip
  # tagged 'loudspeaker, sound, volume, music, membrane, loudness, ...' matched a diatom scene on
- # 'membrane' alone, a different sense of the word. A clip must corroborate: 2+ shared content
- # words, or the shared word among the clip's first 3 tags (the word is what the clip IS about).
+ # 'membrane' alone, a different sense of the word.
+ # pk 2026-12-10 (via main, run 48426583696): a test-scorecard clip sat under a magnetometer line
+ # because 'results' is in the sentence. Matching a word that merely APPEARS is not matching the
+ # subject. So: 2+ shared content words, or the story's own subject anchor (from the clean card
+ # label, never from a cut sentence) among the clip's first 5 tags. No anchor, no single-word pass.
  tags=[norm(x.strip()) for x in (raw_tags or '').lower().split(',') if x.strip()]
  shared=set(words)&set(tags)
- return bool(shared) and (len(shared)>=2 or bool(shared&set(tags[:3])))
+ if len(shared)>=2:
+  return True
+ return bool(anchor) and norm(anchor) in set(tags[:5])
+
+# pk 2026-12-10 via main: a clip carrying visible text, labels, forms or scorecards can never sit
+# under a science line - the viewer reads the words in the footage instead of listening. Pixabay
+# exposes tags, not pixels, so the conservative read is: any text/document/office vocabulary in
+# the tags means the clip probably shows words, and no clip beats a wrong clip.
+TEXTY={'text','texts','word','words','letter','letters','alphabet','font','typography','sign','signs',
+ 'signage','signboard','label','labels','labeled','form','forms','paperwork','document','documents',
+ 'clipboard','checklist','checklists','scorecard','score','scores','result','results','task','tasks',
+ 'test','tests','quiz','exam','exams','certificate','diploma','chart','charts','diagram','graph',
+ 'spreadsheet','presentation','whiteboard','blackboard','chalkboard','billboard','poster','posters',
+ 'banner','newspaper','magazine','book','books','page','pages','receipt','invoice','ticket','tickets',
+ 'keyboard','screen','monitor','laptop','computer','smartphone','phone','menu','calender','calendar',
+ 'writing','handwriting','note','notes','notebook','journal','stamp','stamps','logo','brand'}
+def carries_text(raw_tags):
+ tags={norm(x.strip()) for x in (raw_tags or '').lower().split(',') if x.strip()}
+ return bool(tags&TEXTY)
 def pick_version(hit):
  vers=[v for v in hit.get('videos',{}).values() if v.get('url') and v.get('width',0)>=640 and v.get('height',0)>=360 and v.get('size',0)<=80000000]
  if not vers:return None
@@ -82,8 +103,12 @@ def main(tl_path):
  tl_path=Path(tl_path);t=json.loads(tl_path.read_text())
  key=os.environ.get('PIXABAY_API_KEY','').strip()
  if not key:print('runtime stock: no PIXABAY_API_KEY; scenes keep existing visuals');return
- subject=content_words(t.get('topic_label',''))[:3]
- if not subject:print('runtime stock: no subject words in topic label; scenes keep existing visuals');return
+ # pk 2026-12-10 via main: the subject comes from the CLEAN card label only. The full topic is
+ # still a cut sentence ('This results in broadly evident stripes from which the past magnetic
+ # field'), and searching Pixabay for its first words is how a scorecard clip arrived. No clean
+ # label means no trustworthy subject, so the scenes keep their text cards: no clip beats a wrong clip.
+ subject=content_words(t.get('card_label') or '')[:3]
+ if not subject:print('runtime stock: no clean subject in the card label; scenes keep existing visuals');return
  outdir=ROOT/'public'/'reviewed-stock';outdir.mkdir(parents=True,exist_ok=True)
  cache=ROOT/'new-story'/'stock-cache'
  pool=[]
@@ -122,7 +147,8 @@ def main(tl_path):
     # shares no content word with the scene ('palace, drone, view' for a silica line) must
     # never be placed; the scene keeps its text/icon visual instead. One incidental shared
     # word is not enough either (the speaker-cone 'membrane' clip): corroboration required.
-    if not clip_relevant(words,h.get('tags','')):continue
+    if carries_text(h.get('tags','')):continue   # words/forms/scorecards on screen are never a science visual
+    if not clip_relevant(words,h.get('tags',''),tok):continue
     score=2*so+(2 if tok==preferred else 0)-(2 if fam==prev_fam else 0)
     if tags&LANDMARK and intent!='city':score-=3  # skyline/landmark risk, incl. wrong-city landmark
     if intent and fam==intent:score+=1
@@ -158,7 +184,8 @@ def main(tl_path):
   words=set(content_words(sc.get('title','')))
   cands=[o['stock_video'] for o in allsc if o.get('stock_video') and o['stock_video']['src']!=prev
          and use_count.get(o['stock_video']['src'],0)<2
-         and clip_relevant(words,RAWS.get(o['stock_video']['src'].split('/')[-1],''))]
+         and not carries_text(RAWS.get(o['stock_video']['src'].split('/')[-1],''))
+         and clip_relevant(words,RAWS.get(o['stock_video']['src'].split('/')[-1],''),subject[0])]
   good=[c for c in cands if TAGS.get(c['src'].split('/')[-1],set())&{'slicing','cut','knife','chopping'}]
   pick=(good or cands or [None])[-1] if len(good)<2 else good[1]
   if pick:
