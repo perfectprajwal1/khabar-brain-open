@@ -13,9 +13,15 @@ LANES={'animal':['weird animal facts','strange animal adaptations','animals with
 'plant':['plant facts amazing','trees forest facts','carnivorous plants facts','flowers and fungi facts'],
 'tech':['science experiment facts','inventions facts','physics facts shorts','chemistry facts shorts','everyday science why facts'],
 'nepal':['nepal facts','himalaya facts','mount everest facts','nepali amazing facts','नेपाल तथ्य','अचम्मको तथ्य','विज्ञान तथ्य नेपाली']}
+# GLM audit 2026-12-09 (pk 'follow everything glm last reply'): the 53 queries never rotated and
+# at 100 units each twice a day they overrun the 10,000 daily quota. Deterministic daily rotation:
+# each day runs one alternating half of every lane's queries (YT_POOL_HALF env overrides, 0/1).
+allq=[(lane,q) for lane,qs in LANES.items() for q in qs]
+half=int(os.environ.get('YT_POOL_HALF', str(datetime.datetime.utcnow().toordinal()%2)))
+sel=[x for i,x in enumerate(allq) if i%2==half]
+print('query half',half,'of 2:',len(sel),'of',len(allq),'queries this run')
 vids={};used=0
-for lane,qs in LANES.items():
-    for q in qs:
+for lane,q in sel:
         try: d=g('search',part='snippet',q=q+' shorts',type='video',videoDuration='short',order='viewCount',publishedAfter=after,maxResults=50)
         except Exception as e: print('fail',q,getattr(e,'code',e.__class__.__name__)); 
         else:
@@ -36,6 +42,6 @@ for k,v in vids.items():
     t=re.sub(r'#\w+|[^\w\u0900-\u097F ]+',' ',v['title']).lower(); t=' '.join(t.split())
     if len(t)<12 or t in seen: continue
     seen.add(t); v['id']=k; v['subs']=subs.get(v['ch'],0); v['vps']=round(v['views']/max(v['subs'],1),2); pool.append(v)
-pool.sort(key=lambda x:-x['views'])
+pool.sort(key=lambda x:(-x['vps'],-x['views']))  # GLM audit 2026-12-09: promote by views-per-subscriber (small channels with breakout velocity), views as tiebreak
 json.dump(pool,open('research-out/pool.json','w'),ensure_ascii=False,indent=1)
 print('searches',used,'raw',len(vids),'pool',len(pool),dict(collections.Counter(p['lane'] for p in pool)))

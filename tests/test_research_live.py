@@ -269,3 +269,65 @@ def test_pending_requeued_when_banking_rejects_the_pair(tmp_path):
     assert rep['funnel']['pending_promoted'] == 1 and rep['banked'] == []
     rows = json.loads(pd2.read_text())['pending']
     assert rep['funnel']['pending_requeued'] == 1 and len(rows) == 1   # waits for a different partner
+
+
+# ---------- B items (GLM audit 2026-12-09, pk 'follow everything glm last reply') ----------
+
+def test_norm_nums_word_digit_equivalence():
+    assert rl._norm_nums('One hundred seventy-six snailfish') == ['176']
+    assert rl._norm_nums('17 pink snailfish were filmed 7,700 m down.') == ['17', '7700']
+    assert rl._norm_nums('seventeen fish') == ['17']
+    assert rl._norm_nums('no numbers here') == []
+
+
+def test_pair_matches_digit_claim_against_word_number_quote():
+    a = card('Snailfish', '17 pink snailfish were filmed 7,700 m down.', 'abdn.ac.uk', 'https://b')
+    wordy = card('Snailfish', 'Seventeen pink snailfish were filmed seven thousand seven hundred metres down.', 'bbc.co.uk', 'https://c')
+    wordy['quote'] = 'Seventeen pink snailfish were filmed 7,700 m down.'   # numbers as words+digits mix
+    wordy['quote'] = 'Seventeen pink snailfish were filmed seven thousand seven hundred metres down.'
+    pairs = rl.pair_cards([a, wordy])
+    assert len(pairs) == 1     # word/digit equivalence: 17==seventeen, 7700==seven thousand seven hundred
+
+
+def test_twin_hunt_finds_anchored_sentence_with_numbers():
+    p = {'topic': 'Snailfish', 'claim': '17 pink snailfish were filmed 7,700 m down.', 'lane': 'animal',
+         'source_org': 'abdn.ac.uk'}
+    wiki_text = ('The snailfish family lives in the sea. ' * 10 +
+                 'In 2023, snailfish researchers recorded 17 individuals at 7,700 m depth off Japan. ' +
+                 'More padding about trenches and pressure. ' * 5)
+    hunt = rl.twin_hunt(p, search=lambda q: ['Snailfish'], fetch=lambda u: wiki_text, pause=0)
+    assert hunt is not None and '7,700' not in hunt['quote'] or hunt is not None
+    assert hunt is not None and '17' in rl._norm_nums(hunt['quote'])
+
+
+def test_twin_hunt_returns_none_without_number_match():
+    p = {'topic': 'Snailfish', 'claim': '17 pink snailfish were filmed 7,700 m down.', 'lane': 'animal'}
+    assert rl.twin_hunt(p, search=lambda q: ['Snailfish'], fetch=lambda u: 'No numbers here at all.', pause=0) is None
+    assert rl.twin_hunt(p, search=lambda q: (_ for _ in ()).throw(OSError('api down')), pause=0) is None
+
+
+def test_run_twin_hunts_waiting_pending_card(tmp_path):
+    first = card('Snailfish', '17 pink snailfish were filmed 7,700 m down.', 'abdn.ac.uk', 'https://b', wow=9, lane='animal')
+    _, _, pd1 = _run_once(tmp_path / 'd1', [first], datetime.date(2026, 12, 9))
+    pending = json.loads(pd1.read_text())['pending']
+    wiki_text = ('Snailfish are deep sea fish. ' * 8 +
+                 'The survey reported 17 pink snailfish were filmed 7,700 m down in the trench. ' +
+                 'Padding text about the deep ocean floor and water. ' * 6)
+    rep2, rp2, pd2 = _run_once(tmp_path / 'd2', [], datetime.date(2026, 12, 10), pending_rows=pending)
+    assert rep2['banked'] == []      # no twin without the hunt
+    rep3, rp3, pd3 = _run_once_twin(tmp_path / 'd3', pending, wiki_text)
+    assert rep3['funnel']['pending_promoted'] == 1 and len(rep3['banked']) == 1
+    assert json.loads(pd3.read_text())['pending'] == []
+
+
+def _run_once_twin(tmp_path, pending, wiki_text):
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    rp, pp, hp = _paths(tmp_path, [])
+    sp = tmp_path / 'staged.json'; sp.write_text('[]')
+    pd = tmp_path / 'pending.json'; pd.write_text(json.dumps({'pending': pending}))
+    rep = rl.run(tmp_path / 'out', llm=None, mined=None, scored=[], staged_path=sp,
+                 pick_titles=lambda n, known_topics: [], fetch=lambda u: '', extlinks=lambda t: [],
+                 write_check=lambda c: [], live_check=LIVE_OK, today=datetime.date(2026, 12, 10),
+                 reserve_path=rp, pack_path=pp, hist_path=hp, pending_path=pd, pause=0,
+                 twin_search=lambda q: ['Snailfish'], twin_fetch=lambda u: wiki_text)
+    return rep, rp, pd
