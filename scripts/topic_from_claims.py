@@ -34,7 +34,12 @@ def spoken_subset(claims, max_body=5):
 def overlap_words(discovery_topic, claim_text):
     dwords, _ = content_drift._content_words(discovery_topic or '')
     cwords, _ = content_drift._content_words(claim_text or '')
-    return dwords & cwords
+    # Inflections of a word are the same content word, exactly as
+    # content_drift._covered already treats them: an excerpted quote that says
+    # 'poops' still addresses a topic promising 'poop'. Stemmed both sides.
+    _s = content_drift._stem
+    cstems = {_s(w) for w in cwords}
+    return {w for w in dwords if w in cwords or _s(w) in cstems}
 
 
 def derive_topic(discovery_topic, claims, max_body=5, max_words=12):
