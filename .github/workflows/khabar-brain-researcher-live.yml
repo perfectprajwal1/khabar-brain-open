@@ -18,7 +18,6 @@ on:
 permissions:
   contents: write
   actions: write   # a banked fact dispatches the top run itself: workflow_run never fires for system-started runs
-  actions: write   # a banked fact dispatches the top run itself: workflow_run never fires for system-started runs
 concurrency:
   group: reserve-refill    # shared with the refill so the two never commit reserve.json at once
   cancel-in-progress: false
