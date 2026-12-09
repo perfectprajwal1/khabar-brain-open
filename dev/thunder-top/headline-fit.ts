@@ -8,7 +8,7 @@
 export const HEADLINE_MAX_H = 270; // px; 160 offset + 16 gap + 270 leaves >= 424px for the 410px visual
 // pk 2026-12-10 via main: a card with no clip is a TEXT card, so the type may own the frame
 // instead of leaving two thirds of it empty. Same fitter, bigger budget, no decoration.
-export const ROOMY_MAX_H = 620;
+export const ROOMY_MAX_H = 740; // px; the bare text card has 960 - 130 - 90 = 740 usable
 export const HEADLINE_LINE_W = 930; // matches the headline maxWidth in KhabarTopPanel
 const AVG_CHAR_EM = 0.55; // conservative Arial bold average advance incl. -2.4 tracking
 const WORD_GAP = 18; // matches columnGap in the Headline component
