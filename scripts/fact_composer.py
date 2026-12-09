@@ -334,12 +334,25 @@ def _wh_hooks(text):
                 'carries', 'finds', 'helps', 'leads', 'lives', 'starts', 'changes', 'mimics',
                 'transforms', 'imitates', 'survives', 'allows', 'causes', 'tells', 'works',
                 'happens', 'remains', 'stays', 'acts', 'serves', 'functions', 'consists',
+                # base forms too: run 48270258750 composed 'What is Flamingos get their pink for?'
+                # because 'get' was not listed while 'gets' was (pk 2026-12-09, broken grammar).
+                'get', 'come', 'take', 'make', 'build', 'form', 'use', 'give', 'show', 'turn',
+                'move', 'grow', 'hold', 'keep', 'mean', 'seem', 'become', 'produce', 'create',
+                'contain', 'need', 'go', 'do', 'carry', 'find', 'help', 'lead', 'live', 'start',
+                'change', 'mimic', 'transform', 'imitate', 'survive', 'allow', 'cause', 'tell',
+                'work', 'happen', 'remain', 'stay', 'act', 'serve', 'function', 'consist',
                 'deposits', 'absorbs', 'releases', 'stores', 'generates', 'converts', 'rotates'}
 
     def _aux(words):
         # English NP head: the first content word before an 'of'-phrase, else the last token.
         head = words[0] if 'of' in [w.lower() for w in words[1:]] else words[-1]
         return 'are' if _plural(head) else 'is'
+
+    # A noun phrase never spans a preposition or clause glue: run 48270258750 composed
+    # 'What is pink color from the food?' because the span ran through 'from'.
+    _PREP = {'from', 'of', 'in', 'with', 'for', 'to', 'by', 'at', 'on', 'into', 'about',
+             'that', 'which', 'when', 'while', 'because', 'but', 'and', 'or', 'than', 'as',
+             'their', 'its', 'his', 'her', 'your', 'our'}
 
     def _np_spans():
         spans = set()
@@ -350,7 +363,7 @@ def _wh_hooks(text):
                     span = span[1:]
                 while span and span[-1].lower() in stop:
                     span = span[:-1]
-                if span and any(len(w) >= 4 for w in span) and not any(w.lower() in _VERBISH for w in span):
+                if span and any(len(w) >= 4 for w in span) and not any(w.lower() in _VERBISH or w.lower() in _PREP for w in span):
                     spans.add(' '.join(span))
         return spans
 
@@ -482,6 +495,11 @@ def compose(research, max_body=5):
         # hook line speaks) - the third lets the tuning step recover the unspoken tail verbatim.
         candidates = []
         nh = _number_hook(hook['text']) if num else None
+        # pk 2026-12-09 via main: the question templates produced ungrammatical hooks on the
+        # composed path ('What is Flamingos get their pink for?', 'What is food they eat for?').
+        # The claim's own lead clause as a statement is a complete sentence by construction, so
+        # it is tried FIRST; the approved question forms stay as fallbacks.
+        candidates += [('%s.' % short7, False, short7), ('%s.' % short7, True, short7)]
         if nh:
             # NUMBER-FIRST hook: "About 1,350 potentially active volcanoes. How about that?"
             # qualifier + number + the quote's own following words; nothing added but the glue.
@@ -531,7 +549,7 @@ def compose(research, max_body=5):
         # STATEMENT hook from the claim's own lead clause (pk 2026-12-05 GLM rank 1 build): the
         # question form 'How about this? <clause>.' can never pass the spoken contract (2 sentences,
         # usually over 7 words); the bare clause can. Quote words only, nothing added.
-        candidates += [('%s.' % short7, False, short7), ('%s.' % short7, True, short7)]
+        # (statement hook candidates are tried first, above)
         candidates += [('How about this? %s.' % short, False, short), ('How about this? %s.' % short, True, short)]   # QUESTION hook from stopwords + quote words only
         ARC = ('thoughtful', 'surprised', 'curious', 'excited', 'warm')   # delivery arc: flat all-neutral body read like a document
 
