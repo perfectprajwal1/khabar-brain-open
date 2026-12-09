@@ -58,10 +58,17 @@ def write_stage_errors(fact, fetch_pages=None):
     import discover_facts, quote_first
     from two_step_script import validate_ledger
     fetch_pages = fetch_pages or discover_facts.fetch_pages
-    pgs = fetch_pages(fact)
-    items = pgs.items() if isinstance(pgs, dict) else ((p.get('url'), p) for p in pgs)
-    pages = [{'url': u, 'status': (p or {}).get('status', ''), 'text': (p or {}).get('text', '')} for u, p in items]
-    ok = [pg for pg in pages if pg['status'] == 'ok' and pg['text']]
+    # GLM audit 2026-12-09 (pk via main): a transient fetch failure (429, geo-block, flake)
+    # read as "source dead" and killed good facts silently (the venus failure mode). Retry the
+    # fetch ONCE before judging; a genuinely dead source still rejects after the retry.
+    ok = []
+    for _ in range(2):
+        pgs = fetch_pages(fact)
+        items = pgs.items() if isinstance(pgs, dict) else ((p.get('url'), p) for p in pgs)
+        pages = [{'url': u, 'status': (p or {}).get('status', ''), 'text': (p or {}).get('text', '')} for u, p in items]
+        ok = [pg for pg in pages if pg['status'] == 'ok' and pg['text']]
+        if len(ok) >= 2:
+            break
     if len(ok) < 2:
         return ['write-stage admission: fewer than 2 fetchable sources']
     det, qfn = quote_first.build_ledger(fact, ok)
