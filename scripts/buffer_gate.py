@@ -13,7 +13,8 @@ with automatic upload. Every safety stays. A reel is uploaded only if ALL hold:
     after listening (pk 2026-12-05: "you changed voice"), either per dispatch (voice_ok=yes, like
     share_now) or as repo state (assets/voice_ok.json lists the top run id), so the workflow chain
     itself can publish a one-off approved reel (pk 2026-12-05: "It should be publish")
-  - the caption carries the agreed AI disclosure line verbatim (per-story text and hashtags around
+  - the caption is the per-story caption built by make_caption.py (pk 2026-12-09 'remove': no AI
+    disclosure line any more; the caption names the fact's source org when the story has one)
     it are fine: pk 2026-12-01 "Captions should be different, hashtag add"), the TikTok AI label
     is 'off', the only channel is TikTok
   - the video is 1080x1920 yuv420p, 3-180 s, under the size cap
@@ -62,9 +63,9 @@ def decide(mode, cfg, ledger, now, source_run, source_conclusion, caption, ai_la
         why.append("the join run did not conclude 'success' (a gate or render check failed, or it is unfinished)")
     if not str(source_run).isdigit():
         why.append('source_run is not a run id')
-    disc = (cfg.get('caption') or '').strip()
-    if not disc or disc not in caption:
-        why.append('caption is missing the agreed AI disclosure line')
+    cap = caption.strip()
+    if not cap:
+        why.append('caption is empty (the per-story caption is required; nothing invents one at post time)')
     if len(caption) > 2000:
         why.append('caption is over 2000 characters')
     if caption.count('#') > 30:

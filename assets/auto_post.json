@@ -1,12 +1,11 @@
 {
   "enabled": true,
   "max_posts_per_day": 3,
-  "caption": "AI voiceover \u2022 fictional dialogue",
   "ai_label": "off",
   "channels": [
     "tiktok"
   ],
-  "note": "RE-ENABLED 2026-12-05 7:33 PM NPT on pk's word via main: the diatom reel (top 47514892719, join 47516221384) got no hold-or-post answer, so it is dropped (assets/dropped_joins.json) and the NEXT fresh reel runs the full automatic chain again under every gate, incl. the new voice-provenance and stock-corroboration bars. Previous note: TEMPORARY HOLD 2026-12-05 5:52 PM NPT (pk via main): hold the diatom reel from join 47516221384 until pk answers hold-or-post for the 20:00 NPT slot. Previous note: RE-ENABLED 2026-12-04 ~4:01 AM after the Lumbini join re-run succeeded (the temporary disable prevented a duplicate scheduled post; the share_now one-off is dispatched by hand).",
+  "note": "pk 2026-12-09 8:35 AM NPT via main ('remove'): the AI disclosure text is OUT of the caption completely - no 'AI voiceover', no 'fictional dialogue'; the facts are true and the caption names the fact's source org instead (GLM audit, pk-approved). make_caption fails closed without story data; buffer_post refuses to post without a per-story caption. Previous note: RE-ENABLED 2026-12-05 7:33 PM NPT on pk's word via main: the diatom reel (top 47514892719, join 47516221384) got no hold-or-post answer, so it is dropped (assets/dropped_joins.json) and the NEXT fresh reel runs the full automatic chain again under every gate, incl. the new voice-provenance and stock-corroboration bars. Previous note: TEMPORARY HOLD 2026-12-05 5:52 PM NPT (pk via main): hold the diatom reel from join 47516221384 until pk answers hold-or-post for the 20:00 NPT slot. Previous note: RE-ENABLED 2026-12-04 ~4:01 AM after the Lumbini join re-run succeeded (the temporary disable prevented a duplicate scheduled post; the share_now one-off is dispatched by hand).",
   "max_story_attempts_per_day": 14,
   "post_slots": [
     "07:30",
