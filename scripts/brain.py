@@ -292,6 +292,7 @@ if MIN_SECONDS and LANG=='en':
             # the surviving claim so the filter binds the script to the right evidence
             _kept=[fc for fc in F.get('claims',[]) if fc.get('text')==keep[0].get('text')]
             if _kept:F['claims']=_kept
+            import single_claim_mode
             errors=single_claim_mode.validate_single_ledger(expanded,pages,paraphrase=True)
     if expanded.get('insufficient_evidence'):errors.append('Model reports insufficient distinct evidence')
     save('expanded-ledger.json',{'ledger':expanded,'errors':errors,'_llm':meta,'semantic_status':'unreviewed','mode':'single-claim' if _single_mode else 'standard'})
