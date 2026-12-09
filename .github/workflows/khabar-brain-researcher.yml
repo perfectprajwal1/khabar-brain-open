@@ -23,7 +23,7 @@ jobs:
           YT_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: python scripts/niche_watch.py --out research-run-niche.json --max-searches 7
       - name: Researcher dry run
-        run: python scripts/research_run.py --out research-run --n ${{ github.event.inputs.n || '40' }}
+        run: python scripts/research_run.py --out research-run --n ${{ github.event.inputs.n || '40' }} --dyk
       - uses: actions/upload-artifact@v4
         if: always()
         with:

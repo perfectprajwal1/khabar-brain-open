@@ -18,7 +18,16 @@ import build_reserve as br
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def run(outdir, n=40, niche=None, rank=True, picks=None, build=None, write_check=None, today=None):
+def live_month(today=None):
+    """DYK archive path for the CURRENT month ('2026/December'); research_dyk.fetch_hooks'
+    own default is a stale hardcoded month (GLM audit 2026-12-09: verify the caller passes
+    a live month before wiring)."""
+    d = today or datetime.datetime.utcnow().date()
+    return '%d/%s' % (d.year, d.strftime('%B'))
+
+
+def run(outdir, n=40, niche=None, rank=True, picks=None, build=None, write_check=None, today=None,
+        dyk=False, dyk_month=None, dyk_limit=15, dyk_hooks=None):
     outdir = Path(outdir); outdir.mkdir(parents=True, exist_ok=True)
     build = build or rv.build_candidate
     write_check = write_check or br.write_stage_errors
@@ -31,6 +40,24 @@ def run(outdir, n=40, niche=None, rank=True, picks=None, build=None, write_check
     rv.STATS.clear()
     picks = picks if picks is not None else rs.pick_titles(n=n, niche_pick=None, known_topics=known_topics, rank=rank)  # niche layer is logging-only: zero weight influence
     funnel = collections.Counter(); rejects = collections.Counter(); log = []; admitted = []
+    if dyk:
+        # E2 (GLM audit 2026-12-09, pk 'follow everything glm last reply'): wire the written-but-
+        # never-called DYK stream in. Wikipedia:Did_you_know_archive/<live month> is a daily-fresh
+        # stream of pre-vetted weird facts; hook titles join the picks and face the SAME two-source
+        # build_candidate pipeline and every gate. Dry-run safe; fetch injectable for tests.
+        import research_dyk as rdk
+        month = dyk_month or live_month(today)
+        try:
+            hooks = dyk_hooks if dyk_hooks is not None else rdk.fetch_hooks(month)
+        except Exception as e:
+            rv.STATS[rv.classify(e)] += 1
+            hooks = []
+        seen = {p['title'].lower() for p in picks}
+        hook_picks = [{'title': h['title'], 'lane': 'weird', 'views': 0, 'dyk': True}
+                      for h in hooks if rdk.hook_ok(h) and h['title'].lower() not in seen][:dyk_limit]
+        funnel['dyk_hooks'] = len(hooks)
+        funnel['dyk_picks'] = len(hook_picks)
+        picks = list(picks) + hook_picks
     funnel['proposed'] = len(picks)
     for p in picks:
         row = {'title': p['title'], 'lane': p['lane'], 'views30d': p.get('views', 0)}
@@ -63,6 +90,7 @@ def run(outdir, n=40, niche=None, rank=True, picks=None, build=None, write_check
         log.append(row)
     funnel['fetched'] = funnel['proposed'] - rejects.get('wiki fetch failed', 0)  # the actual key research_verify returns (GLM audit 2026-12-09: the old 'wiki fetch failed: HTTPError' key never matched, so fetched was silently wrong)
     rep = {'fetch_and_reject_causes': dict(rv.STATS), 'date': (today or datetime.datetime.utcnow().date()).isoformat(), 'dry_run': True,
+           'dyk_month': (dyk_month or live_month(today)) if dyk else None,
            'funnel': dict(funnel), 'top_reject_reasons': rejects.most_common(5),
            'lane_counts': dict(collections.Counter(p['lane'] for p in picks)),
            'admitted_by_lane': dict(collections.Counter(c['category'] for c in admitted))}
@@ -76,4 +104,5 @@ def run(outdir, n=40, niche=None, rank=True, picks=None, build=None, write_check
 if __name__ == '__main__':
     a = sys.argv
     g = lambda k, d=None: a[a.index(k) + 1] if k in a else d
-    run(g('--out', 'research-run'), n=int(g('--n', 40)), niche=None, rank='--no-rank' not in a)
+    run(g('--out', 'research-run'), n=int(g('--n', 40)), niche=None, rank='--no-rank' not in a,
+        dyk='--dyk' in a, dyk_month=g('--dyk-month'))
