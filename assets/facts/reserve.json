@@ -1756,6 +1756,57 @@
    "reserve_since": "2026-12-08",
    "expires": "2027-03-08",
    "origin": "researcher-youtube"
+  },
+  {
+   "id": "animal-1997",
+   "topic": "Animal",
+   "claim": "In 1997 Dr Jay Vacanti and his team grew an ear on the back of a mouse Animal experiments are widely used to develop new medicines and to test the safety of other products.",
+   "category": "animal",
+   "wiki_title": "Animal",
+   "sources": [
+    {
+     "org": "bbc.co.uk",
+     "url": "https://www.bbc.co.uk/ethics/animals/using/experiments_1.shtml",
+     "quotes": [
+      "In 1997 Dr Jay Vacanti and his team grew an ear on the back of a mouse Animal experiments are widely used to develop new medicines and to test the safety of other products."
+     ]
+    },
+    {
+     "org": "en.wikipedia.org",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Facing%20the%20Animal",
+     "quotes": [
+      "Facing the Animal is the tenth studio album by Swedish guitarist Yngwie Malmsteen, released in 1997 through Pony Canyon (Japan) and Mercury Records (United States)."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "In 1997 Dr Jay Vacanti and his team grew an ear on the back of a mouse Animal experiments are widely used to develop new medicines and to test the safety of other products.",
+     "sources": [
+      {
+       "org": "bbc.co.uk",
+       "url": "https://www.bbc.co.uk/ethics/animals/using/experiments_1.shtml",
+       "quotes": [
+        "In 1997 Dr Jay Vacanti and his team grew an ear on the back of a mouse Animal experiments are widely used to develop new medicines and to test the safety of other products."
+       ]
+      },
+      {
+       "org": "en.wikipedia.org",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Facing%20the%20Animal",
+       "quotes": [
+        "Facing the Animal is the tenth studio album by Swedish guitarist Yngwie Malmsteen, released in 1997 through Pony Canyon (Japan) and Mercury Records (United States)."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [],
+   "tier": "A",
+   "discovered": true,
+   "origin": "researcher-youtube",
+   "reserve_since": "2026-12-09",
+   "expires": "2027-03-09"
   }
  ],
  "note": "Verified ahead of time by the same discovery gates as a hand-written pack fact (shape, extraction, offline audit, live evidence, writable) plus the production write-stage checks at admission (quote-first disagreement, ledger validation). Merged into the pack by autonomous_top at run start; consumption is recorded in used_history."
