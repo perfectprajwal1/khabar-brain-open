@@ -17,6 +17,8 @@ on:
     - cron: '47 2 * * *'   # 08:32 NPT daily, off the :00/:30 rush; once a day keeps the YT quota safe
 permissions:
   contents: write
+  actions: write   # a banked fact dispatches the top run itself: workflow_run never fires for system-started runs
+  actions: write   # a banked fact dispatches the top run itself: workflow_run never fires for system-started runs
 concurrency:
   group: reserve-refill    # shared with the refill so the two never commit reserve.json at once
   cancel-in-progress: false
@@ -65,3 +67,27 @@ jobs:
           git config user.email 'khabar-brain-bot@users.noreply.github.com'
           git add assets/facts/reserve.json assets/research/pending_facts.json
           git diff --cached --quiet && echo 'reserve unchanged' || { git commit -m 'Researcher live (auto): verified YouTube-derived facts banked [skip ci]'; git push || { git pull --rebase origin main && git push; } || echo 'reserve push failed, not blocking'; }
+      - name: A banked fact starts the reel chain itself (pk 2026-12-09 'it should be automated why still by hand')
+        # GitHub's cron skips fires (watchdog alerts on it daily), so the chain cannot wait
+        # for auto-start's schedule: the moment a fact banks, the top run is dispatched here.
+        # The top run starts the join itself; the 20-min collector and the watchdog stay the
+        # safety nets. Nothing banks -> nothing dispatches.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          banked=$(python3 -c "import json;print(len(json.load(open('research-run/report.json')).get('banked',[])))" 2>/dev/null || echo 0)
+          [ "$banked" != "0" ] || { echo "nothing banked this run; no top dispatched"; exit 0; }
+          gh workflow run khabar-brain-new-story-top.yml --repo ${{ github.repository }} --ref main
+          echo "Banked $banked fact(s): the top run was dispatched. It starts the join itself; collector and watchdog are the nets." | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: A banked fact starts the reel chain itself (pk 2026-12-09 'it should be automated why still by hand')
+        # GitHub's cron skips fires (watchdog alerts on it daily), so the chain cannot wait
+        # for auto-start's schedule: the moment a fact banks, the top run is dispatched here.
+        # The top run starts the join itself; the 20-min collector and the watchdog stay the
+        # safety nets. Nothing banks -> nothing dispatches.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          banked=$(python3 -c "import json;print(len(json.load(open('research-run/report.json')).get('banked',[])))" 2>/dev/null || echo 0)
+          [ "$banked" != "0" ] || { echo "nothing banked this run; no top dispatched"; exit 0; }
+          gh workflow run khabar-brain-new-story-top.yml --repo ${{ github.repository }} --ref main
+          echo "Banked $banked fact(s): the top run was dispatched. It starts the join itself; collector and watchdog are the nets." | tee -a "$GITHUB_STEP_SUMMARY"
