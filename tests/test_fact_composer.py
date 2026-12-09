@@ -86,13 +86,20 @@ class ConvoScoreTests(unittest.TestCase):
                         _convo_score('Diatoms, and their shells as diatomite, are used for polishing.'))
 
 class LineMixTests(unittest.TestCase):
-    def test_split_line_target7_makes_punch_fragments(self):
+    def test_split_line_never_cuts_inside_a_sentence(self):
+        # pk 2026-12-09 via main (readability gate): a sentence is never cut at a clause or
+        # preposition boundary - run 48266617582 shipped 'Turns out, The tidal heating produced'
+        # / 'by Io's forced orbital eccentricity ...' and it read as broken speech.
         from fact_composer import _split_line
         line = 'The silica deposition that takes place from the membrane bound vesicle in diatoms has been hypothesized'
-        frags = _split_line(line, target=7, max_frag=2)
-        self.assertGreater(len(frags), 1)
-        self.assertTrue(all(len(f.split()) >= 4 for f in frags))
-        self.assertEqual(' '.join(frags).replace(' ,', ','), line)  # words only re-spaced, never changed
+        self.assertEqual(_split_line(line, target=7, max_frag=2), [line])
+
+    def test_split_line_splits_whole_sentences_only(self):
+        from fact_composer import _split_line
+        line = 'Io has hundreds of volcanoes. Some erupt lava dozens of miles high.'
+        frags = _split_line(line, target=7, max_frag=3)
+        self.assertEqual(frags, ['Io has hundreds of volcanoes.', 'Some erupt lava dozens of miles high.'])
+        self.assertEqual(' '.join(frags), line)  # words never changed
 
     def test_concrete_claims_rank_higher(self):
         from fact_composer import _convo_score
