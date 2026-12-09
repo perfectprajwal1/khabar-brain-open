@@ -225,6 +225,16 @@ if MIN_SECONDS and LANG=='en':
         from claim_from_quote import build_ledger
         _det=build_ledger(F,pages,extra_quotes=bank.values())
         save('claim-from-quote-ledger.json',_det or {'claims':[],'note':'no verbatim cross-source span in the verified quotes'})
+    _pack_mode=False
+    if _det is None and FACT_ID and F and not _NL and _PARA and len(F.get('claims',[]))>=2:
+        # pk 2026-12-09 'Loosen it' lane: the pack fact's own verified claims ARE the
+        # ledger (0 model calls). The model evidence stage invented unsupported claims
+        # around them (run 48247227876 crow). Validation below is the unchanged
+        # validate_ledger; claims that outrun their quotes are cut, never repaired.
+        import single_claim_mode as _scm
+        _det=_scm.build_pack_ledger(F)
+        save('pack-claims-ledger.json',_det)
+        _pack_mode=True
     _detok=_det and len(_det['claims'])>=2
     # pk 2026-12-08 (GLM writer fix, pasted by pk: 'That is his go for the writer fix'): single-claim
     # researcher facts. The model evidence ledger ('pick 2-8 claims') forced invented sub-claims that
@@ -260,6 +270,29 @@ if MIN_SECONDS and LANG=='en':
             lambda prompt:llm.run('research',prompt,temperature=0.2),
             lambda value:validate_ledger(value,pages,paraphrase=_PARA)+(['Insufficient distinct evidence'] if value.get('insufficient_evidence') else []),normalize=lambda value:resolve(value,bank),log_path=out/'repair-log.json',max_repairs=2)
     errors=single_claim_mode.validate_single_ledger(expanded,pages,paraphrase=True) if _single_mode else (quote_first.validate_ledger(expanded,pages) if _qf_built else validate_ledger(expanded,pages,paraphrase=_PARA))
+    if _pack_mode and errors:
+        # Claims that outrun their own quotes are CUT, not repaired (same truth core as
+        # quote-first's disagree drop): rebuild from the passing claims only, once, and
+        # revalidate. The fact needs 2+ supported claims to ship.
+        import re as _re
+        bad={m.group(1) for e in errors for m in [_re.match(r'(c\d+):',str(e))] if m}
+        keep=[c for c in expanded['claims'] if c.get('id') not in bad]
+        if bad and len(keep)>=2:
+            save('pack-claims-cut.json',{'cut':sorted(bad),'kept':[c['id'] for c in keep]})
+            expanded={'topic':expanded.get('topic',''),'claims':keep,'do_not_state':expanded.get('do_not_state',[])}
+            errors=validate_ledger(expanded,pages,paraphrase=_PARA)
+        elif bad and len(keep)==1:
+            # One claim survived the cut: the fact degrades to pk's Dec 8 single-claim
+            # mode ('That is his go for the writer fix') - same deterministic filter and
+            # per-claim validator, minus only the claim-count rule.
+            save('pack-claims-cut.json',{'cut':sorted(bad),'kept':[keep[0]['id']],'mode':'single-claim'})
+            expanded={'topic':expanded.get('topic',''),'claims':keep,'do_not_state':expanded.get('do_not_state',[])}
+            _single_mode=True;_detok=True
+            # the downstream single-claim filter reads the fact's quotes - narrow them to
+            # the surviving claim so the filter binds the script to the right evidence
+            _kept=[fc for fc in F.get('claims',[]) if fc.get('text')==keep[0].get('text')]
+            if _kept:F['claims']=_kept
+            errors=single_claim_mode.validate_single_ledger(expanded,pages,paraphrase=True)
     if expanded.get('insufficient_evidence'):errors.append('Model reports insufficient distinct evidence')
     save('expanded-ledger.json',{'ledger':expanded,'errors':errors,'_llm':meta,'semantic_status':'unreviewed','mode':'single-claim' if _single_mode else 'standard'})
     if errors:raise SystemExit('Expanded source ledger rejected before script: '+'; '.join(errors))
