@@ -867,7 +867,7 @@ def _finish_voice():
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', str(out / 'voice.wav'), '-af', VOICE_CLEAN, str(out / 'voice_trim.wav')], check=True)
     (out / 'voice_trim.wav').replace(out / 'voice.wav')
     _post = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(out / 'voice.wav')]).decode())
-    save('voice_trim.json', {'before_s': round(_pre, 2), 'after_s': round(_post, 2), 'note': 'leading near-silence before the first word removed (hook must pop inside 1 s); silences over 0.3 s below -45 dB shortened to about 0.12 s plus the natural fade'})
+    save('voice_trim.json', {'before_s': round(_pre, 2), 'after_s': round(_post, 2), 'note': 'leading near-silence before the first word removed (hook must pop inside 1 s); silences over 0.4 s below -45 dB shortened to about 0.3 s (natural sentence pause) plus the natural fade'})
     print(f'voice trimmed: {_pre:.1f}s -> {_post:.1f}s', flush=True)
     save('lang.json', {'lang': LANG})
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', str(out / 'voice.wav'), '-ar', '44100', '-b:a', '128k', str(out / 'voice.mp3')], check=True)
