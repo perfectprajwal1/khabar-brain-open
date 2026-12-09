@@ -333,7 +333,7 @@ def reel_proof_errors(cand):
     for c in cand.get('claims', []):
         quotes = [q for s in c.get('sources', [])
                   for q in (s.get('quotes') or ([s['quote']] if s.get('quote') else []))]
-        errs += full_quote_support_paraphrase(c.get('text', ''), quotes, allow_reorder=True)
+        errs += full_quote_support_paraphrase(c.get('text', ''), quotes, allow_reorder=True, topic=cand.get('topic', ''))
     errs += [d.get('reason', str(d)) for d in disagreements(cand.get('claims', []))]
     return errs
 

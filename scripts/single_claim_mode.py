@@ -73,7 +73,7 @@ def validate_single_ledger(ledger, pages, paraphrase=True):
     if len(claims) != 1:
         return ['single-claim mode needs exactly 1 claim, got %d' % len(claims)]
     pg = {p['url']: {'status': 'ok', 'text': p['text']} for p in pages}
-    support = (lambda c, q, min_quotes=2: full_quote_support_paraphrase(c, q, min_quotes=min_quotes, allow_reorder=True)) if paraphrase else full_quote_support
+    support = (lambda c, q, min_quotes=2: full_quote_support_paraphrase(c, q, min_quotes=min_quotes, allow_reorder=True, topic=ledger.get('topic', ''))) if paraphrase else full_quote_support
     for c in claims:
         sources = c.get('sources', [])
         if any(s.get('url') not in pg for s in sources):

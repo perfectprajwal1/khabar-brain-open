@@ -90,7 +90,7 @@ def test_run_banks_staged_without_scorer_and_never_banks_unscored(tmp_path):
     rp, pp, hp = _paths(tmp_path, [])
     sp = tmp_path / 'staged.json'; sp.write_text(json.dumps([entry('staged-1')]))
     mined = {'Snailfish': {'lane': 'animal', 'found': [{'s': '17 snailfish were filmed at 7,700 m down.', 'u': 'https://a'}]}}
-    rep = rl.run(tmp_path / 'out', llm=None, mined=mined, staged_path=sp,
+    rep = rl.run(tmp_path / 'out', twin_search=lambda q: [], twin_fetch=lambda u: '', llm=None, mined=mined, staged_path=sp,
                  pick_titles=lambda n, known_topics: [], write_check=lambda c: [], live_check=LIVE_OK,
                  today=datetime.date(2026, 12, 8), reserve_path=rp, pack_path=pp, hist_path=hp)
     assert rep['banked'] == ['staged-1']                       # pk-approved fact banks with no scorer
@@ -103,7 +103,7 @@ def test_run_assembles_and_banks_two_source_facts(tmp_path):
     sp = tmp_path / 'staged.json'; sp.write_text('[]')
     scored = [card('Snailfish', '17 pink snailfish were filmed 7,700 m down.', 'abdn.ac.uk', 'https://b', wow=9, lane='animal'),
               card('Snailfish', 'Researchers said 17 pink snailfish were filmed 7,700 m down in the trench.', 'bbc.co.uk', 'https://c', wow=7, lane='animal')]
-    rep = rl.run(tmp_path / 'out', llm=None, mined={'Snailfish': {'lane': 'animal', 'found': []}},
+    rep = rl.run(tmp_path / 'out', twin_search=lambda q: [], twin_fetch=lambda u: '', llm=None, mined={'Snailfish': {'lane': 'animal', 'found': []}},
                  scored=scored, staged_path=sp, pick_titles=lambda n, known_topics: [],
                  write_check=lambda c: [], live_check=LIVE_OK, today=datetime.date(2026, 12, 8),
                  reserve_path=rp, pack_path=pp, hist_path=hp)
@@ -119,7 +119,7 @@ def test_run_uses_fallback_titles_without_pool(tmp_path):
     def pick(n, known_topics):
         seen['n'] = n
         return [{'title': 'Axolotl', 'lane': 'animal', 'views': 0}]
-    rep = rl.run(tmp_path / 'out', llm=None, mined=None, scored=[], staged_path=sp,
+    rep = rl.run(tmp_path / 'out', twin_search=lambda q: [], twin_fetch=lambda u: '', llm=None, mined=None, scored=[], staged_path=sp,
                  pick_titles=pick, fetch=lambda u: '', extlinks=lambda t: [],
                  write_check=lambda c: [], live_check=LIVE_OK, reserve_path=rp, pack_path=pp, hist_path=hp, pause=0)
     assert rep['topic_source'] == 'wikipedia-lanes-fallback' and seen['n'] > 0
@@ -201,7 +201,7 @@ def _run_once(tmp_path, scored_cards, today, pending_rows=None, reserve=None, li
     pd = tmp_path / 'pending.json'
     if pending_rows is not None:
         pd.write_text(json.dumps({'pending': pending_rows}))
-    rep = rl.run(tmp_path / 'out', llm=None, mined=None, scored=scored_cards, staged_path=sp,
+    rep = rl.run(tmp_path / 'out', twin_search=lambda q: [], twin_fetch=lambda u: '', llm=None, mined=None, scored=scored_cards, staged_path=sp,
                  pick_titles=lambda n, known_topics: [], fetch=lambda u: '', extlinks=lambda t: [],
                  write_check=lambda c: [], live_check=live_check, today=today,
                  reserve_path=rp, pack_path=pp, hist_path=hp, pending_path=pd, pause=0)
