@@ -20,7 +20,11 @@ from pathlib import Path
 HOUSE_TAGS = ['#khabarminute', '#facts']
 STOP = {'the', 'a', 'an', 'of', 'on', 'in', 'is', 'are', 'was', 'were', 'and', 'or', 'to', 'at', 'by',
         'for', 'with', 'about', 'than', 'that', 'this', 'it', 'its', 'how', 'what', 'why', 'many', 'much',
-        'percent', 'number', 'around', 'over', 'under', 'more', 'less', 'most', 'some', 'new'}
+        'percent', 'number', 'around', 'over', 'under', 'more', 'less', 'most', 'some', 'new',
+        # hedges, modals and filler are never hashtags (jupiter caption 2026-12-09 shipped #possible #could)
+        'possible', 'could', 'would', 'should', 'might', 'may', 'can', 'will', 'been', 'being', 'have', 'has',
+        'had', 'also', 'very', 'into', 'from', 'their', 'they', 'there', 'which', 'when', 'then', 'but', 'not',
+        'small', 'large', 'big', 'such', 'these', 'those', 'while', 'being', 'both', 'each', 'other', 'only'}
 MAX_TOPIC_TAGS = 4
 MAX_LEN = 2000
 
