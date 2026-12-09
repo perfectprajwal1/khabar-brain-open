@@ -190,3 +190,82 @@ def test_bank_accepts_ordered_paraphrase_quote_pair(tmp_path):
     banked, rows = rl.bank(tmp_path, [ok], write_check=lambda c: [], live_check=LIVE_OK,
                            reserve_path=rp, pack_path=pp, hist_path=hp)
     assert banked == ['fact-reelproof'] and rows[0].get('banked') is True
+
+
+# ---------- pending single-source facts (pk 2026-12-09 "Fix yourself. You know the aim") ----------
+
+def _run_once(tmp_path, scored_cards, today, pending_rows=None, reserve=None, live_check=LIVE_OK):
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    rp, pp, hp = _paths(tmp_path, reserve or [])
+    sp = tmp_path / 'staged.json'; sp.write_text('[]')
+    pd = tmp_path / 'pending.json'
+    if pending_rows is not None:
+        pd.write_text(json.dumps({'pending': pending_rows}))
+    rep = rl.run(tmp_path / 'out', llm=None, mined=None, scored=scored_cards, staged_path=sp,
+                 pick_titles=lambda n, known_topics: [], fetch=lambda u: '', extlinks=lambda t: [],
+                 write_check=lambda c: [], live_check=live_check, today=today,
+                 reserve_path=rp, pack_path=pp, hist_path=hp, pending_path=pd, pause=0)
+    return rep, rp, pd
+
+
+def test_pending_stores_unpaired_card(tmp_path):
+    one = card('Snailfish', '17 pink snailfish were filmed 7,700 m down.', 'abdn.ac.uk', 'https://b')
+    rep, rp, pd = _run_once(tmp_path, [one], datetime.date(2026, 12, 9))
+    assert rep['banked'] == [] and rep['funnel']['pending_added'] == 1
+    rows = json.loads(pd.read_text())['pending']
+    assert len(rows) == 1 and rows[0]['first_seen'] == '2026-12-09' and rows[0]['hits'] == 1
+
+
+def test_pending_never_stores_numberless_claims(tmp_path):
+    one = card('Snailfish', 'A very pink snailfish was filmed extremely deep.', 'abdn.ac.uk', 'https://b')
+    rep, rp, pd = _run_once(tmp_path, [one], datetime.date(2026, 12, 9))
+    assert rep['funnel']['pending_added'] == 0
+    assert json.loads(pd.read_text())['pending'] == []
+
+
+def test_pending_promotes_and_banks_when_second_source_lands(tmp_path):
+    first = card('Snailfish', '17 pink snailfish were filmed 7,700 m down.', 'abdn.ac.uk', 'https://b', wow=9, lane='animal')
+    rep1, rp1, pd1 = _run_once(tmp_path / 'd1', [first], datetime.date(2026, 12, 9))
+    pending = json.loads(pd1.read_text())['pending']
+    assert len(pending) == 1
+    partner = card('Snailfish', '17 snailfish at 7,700 m were filmed.', 'nature.com', 'https://c', lane='animal')
+    partner['quote'] = 'Researchers said 17 pink snailfish were filmed 7,700 m down in the trench.'
+    rep2, rp2, pd2 = _run_once(tmp_path / 'd2', [partner], datetime.date(2026, 12, 11), pending_rows=pending)
+    assert rep2['funnel']['pending_promoted'] == 1 and len(rep2['banked']) == 1
+    saved = json.loads(rp2.read_text())['facts'][0]
+    assert {s['org'] for s in saved['sources']} == {'abdn.ac.uk', 'nature.com'}
+    assert json.loads(pd2.read_text())['pending'] == []      # promoted card leaves the wait list
+
+
+def test_pending_not_promoted_by_same_org_or_missing_number(tmp_path):
+    first = card('Snailfish', '17 pink snailfish were filmed 7,700 m down.', 'abdn.ac.uk', 'https://b', lane='animal')
+    _, _, pd1 = _run_once(tmp_path / 'd1', [first], datetime.date(2026, 12, 9))
+    pending = json.loads(pd1.read_text())['pending']
+    same_org = card('Snailfish', '17 snailfish at 7,700 m, says the same university.', 'abdn.ac.uk', 'https://b2', lane='animal')
+    rep2, _, _ = _run_once(tmp_path / 'd2', [same_org], datetime.date(2026, 12, 10), pending_rows=pending)
+    assert rep2['funnel']['pending_promoted'] == 0 and rep2['banked'] == []
+    no_num = card('Snailfish', 'Pink snailfish were filmed very deep.', 'nature.com', 'https://c', lane='animal')
+    rep3, _, _ = _run_once(tmp_path / 'd3', [no_num], datetime.date(2026, 12, 10), pending_rows=pending)
+    assert rep3['funnel']['pending_promoted'] == 0 and rep3['banked'] == []
+
+
+def test_pending_expires_after_max_days(tmp_path):
+    old = card('Snailfish', '17 pink snailfish were filmed 7,700 m down.', 'abdn.ac.uk', 'https://b')
+    old['first_seen'] = '2026-11-24'; old['last_seen'] = '2026-11-24'; old['hits'] = 1
+    rep, rp, pd = _run_once(tmp_path, [], datetime.date(2026, 12, 9), pending_rows=[old])
+    assert rep['funnel']['pending_expired'] == 1
+    assert json.loads(pd.read_text())['pending'] == []
+
+
+def test_pending_requeued_when_banking_rejects_the_pair(tmp_path):
+    first = card('Snailfish', '17 pink snailfish were filmed 7,700 m down.', 'abdn.ac.uk', 'https://b', wow=9, lane='animal')
+    _, _, pd1 = _run_once(tmp_path / 'd1', [first], datetime.date(2026, 12, 9))
+    pending = json.loads(pd1.read_text())['pending']
+    partner = card('Snailfish', '17 snailfish at 7,700 m were filmed.', 'nature.com', 'https://c', lane='animal')
+    partner['quote'] = '17 pink snailfish were filmed 7,700 m down, the journal wrote.'
+    fail_live = lambda c: {'ok': False, 'reasons': [{'reason': 'quote not found live'}]}
+    rep, rp, pd2 = _run_once(tmp_path / 'd2', [partner], datetime.date(2026, 12, 10),
+                             pending_rows=pending, live_check=fail_live)
+    assert rep['funnel']['pending_promoted'] == 1 and rep['banked'] == []
+    rows = json.loads(pd2.read_text())['pending']
+    assert rep['funnel']['pending_requeued'] == 1 and len(rows) == 1   # waits for a different partner
