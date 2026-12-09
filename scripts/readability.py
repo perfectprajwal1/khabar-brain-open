@@ -33,11 +33,56 @@ def _core(text):
     return t
 
 
+_AUX = {'is', 'are', 'was', 'were'}
+_Q_BAD = {'the', 'a', 'an', 'their', 'its', 'his', 'her', 'your', 'our', 'they', 'we', 'you', 'it', 'he', 'she',
+          'this', 'that', 'these', 'those', 'from', 'with', 'by', 'to', 'at', 'on', 'into', 'about', 'when', 'while',
+          'because', 'but', 'and', 'or', 'than', 'as', 'have', 'has', 'had', 'will', 'would', 'could', 'should',
+          'can', 'does', 'do', 'did', 'get', 'gets', 'make', 'makes', 'use', 'uses', 'allow', 'allows', 'cause',
+          'causes', 'come', 'comes', 'take', 'takes', 'give', 'gives', 'form', 'forms', 'turn', 'turns', 'grow',
+          'grows', 'live', 'lives', 'eat', 'eats', 'kill', 'kills', 'maim', 'help', 'helps', 'need', 'needs',
+          'become', 'becomes', 'produce', 'produces', 'contain', 'contains', 'carry', 'carries', 'hold', 'holds',
+          'move', 'moves', 'work', 'works', 'mimic', 'mimics', 'survive', 'survives', 'rotate', 'rotates'}
+
+
+def hook_errors(text):
+    """Fail-closed grammar check for a template question hook (pk 2026-12-09 via main). Hooks such as
+    'What is prey allowing the ant for?' or 'What is Flamingos get their pink for?' are built from
+    claim fragments and are not real questions. Rule: a 'What/Which is/are ...' hook may only hold a
+    plain noun phrase after the auxiliary: no determiner mid-phrase, pronoun, preposition, clause
+    glue, verb form or -ing/-ed word. A bad hook is not repaired; the composer's statement hook is
+    the fallback. Statement hooks and other shapes are not touched. Returns a list of errors (empty = fine)."""
+    t = (text or '').strip()
+    if not t.endswith('?'):
+        return []
+    words = [w.strip('.,;:!?"\'()') for w in t.split()]
+    words = [w for w in words if w]
+    if len(words) < 3 or words[0].lower() not in ('what', 'which'):
+        return []
+    if words[0].lower() == 'what':
+        if words[1].lower() not in _AUX:
+            return []
+        body = words[2:]
+    else:
+        # 'Which {noun} {aux} {participle}?'
+        if len(words) != 4 or words[2].lower() not in _AUX:
+            return []
+        body = [words[1], words[3]]
+    if body and body[-1].lower() == 'for':
+        body = body[:-1]
+    bad = [w for w in body if w.lower() in _Q_BAD or (w.lower().endswith('ing') and len(w) > 4)
+           or (words[0].lower() == 'what' and w.lower().endswith('ed') and len(w) > 4)]
+    if bad:
+        return ['hook is not a real question (template fragment: %s): %r' % (', '.join(bad), t[:60])]
+    return []
+
+
 def line_errors(lines, fixed_lines=None):
     """Returns ['line N: reason', ...] for spoken lines that are not whole sentences."""
     fixed = {str(f).strip().lower() for f in (fixed_lines or [])}
     errs = []
     prev = None
+    for l in (lines or [])[:1]:
+        errs += ['line %s: %s' % (l.get('n', 1), e) for e in hook_errors(str(l.get('text', '') or ''))]
     for l in lines or []:
         n = l.get('n', '?')
         text = str(l.get('text', '') or '').strip()

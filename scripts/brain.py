@@ -674,7 +674,7 @@ if COMPOSED and MIN_SECONDS and LANG == 'en' and hook.get('total', 0) < 7 and sc
     for alt0 in (_other[:1] or _alts[:1]):
         alt = [dict(l) for l in alt0]
         alt_errs = (check(alt, long_form=True) + unsupported_guarantees(alt, research['claims'])
-                    + _viral_composed_errors(alt) + _drift_errs(alt, research['claims']))
+                    + _viral_composed_errors(alt) + _drift_errs(alt, research['claims']) + _readability_errors(alt))
         if alt_errs:
             save('hook-rotation.json', {'tried': True, 'swapped': False, 'alternate_errors': alt_errs})
             continue

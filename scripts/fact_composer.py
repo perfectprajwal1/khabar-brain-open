@@ -675,6 +675,8 @@ def compose(research, max_body=5):
 
         passing = []
         topic_fit = None
+        import readability as _rd   # fail-closed hook grammar: template questions that are not real questions never enter
+        candidates = [c for c in candidates if not _rd.hook_errors(c[0])] or candidates[-1:]
         for cand, also, spoken in candidates:
             ls = _tune(build(cand, also), also, spoken)
             if [w for w in content_drift.check_topic(research.get('topic', ''), ls) if w not in SAFE_TOPIC_QUESTIONS]:
