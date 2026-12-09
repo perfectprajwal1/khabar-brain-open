@@ -188,12 +188,15 @@ if MIN_SECONDS and LANG=='en':
     if not anchors:print('WARNING: no verbatim cross-source spans in the quote bank; evidence stage has no word-for-word anchors',flush=True)
     _NL=(F.get('official_ledger') or F.get('nasa_ledger')) if FACT_ID and F else None
     _pub=_NL.get('publisher','NASA') if _NL else 'NASA'
-    # pk 2026-12-04 'Yes lose' (read as 'loosen it') via main: for DISCOVERED facts only,
-    # evidence acceptance uses controlled paraphrase (validate_ledger paraphrase=True):
-    # each source's quote must carry all of the claim's content tokens IN ORDER - one
-    # contiguous verbatim run is no longer required. Negation, numbers and units stay
-    # strictly checked; pack facts and the NASA-ledger path keep full_quote_support.
-    _PARA=bool(FACT_ID and F and F.get('discovered') and not _NL)
+    # pk 2026-12-04 'Yes lose' (read as 'loosen it') via main: for DISCOVERED facts,
+    # evidence acceptance uses controlled paraphrase (validate_ledger paraphrase=True).
+    # pk 2026-12-09 'Loosen it' via main extended the same acceptance to PACK facts whose
+    # evidence is excerpted source quotes (run 48245306984: pack fact wombat died at write
+    # M01 under the strict lane while its two independent sources jointly carry the claim):
+    # the discovered/pack distinction no longer picks the evidence bar. Negation, numbers,
+    # units and the two-source minimum stay strictly checked everywhere; only the
+    # NASA/official-ledger path (pk-approved verbatim wording) keeps full_quote_support.
+    _PARA=bool(FACT_ID and F and not _NL)
     # pk 2026-12-03 'We need unlimited topic': claim-from-quote first. When the fact's
     # verified quotes already share a verbatim span across 2+ sources, build the ledger
     # from those spans deterministically (0 model calls, passes full_quote_support by
