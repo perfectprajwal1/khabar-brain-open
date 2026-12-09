@@ -36,6 +36,8 @@ import research_signals as rs
 import topic_gate
 
 STAGED = ROOT / 'assets' / 'research' / 'staged_entries.json'
+PENDING = ROOT / 'assets' / 'research' / 'pending_facts.json'
+PENDING_MAX_DAYS = 14  # a single-source card waits this long for its second source, then drops
 OUT = ROOT / 'research-out'
 RESERVE_TARGET = 30          # same target as the refill: never bank past a full reserve
 PER_TOPIC = 4                # max sentences kept per topic
@@ -156,6 +158,83 @@ def assemble_entry(primary, second):
             'origin': 'researcher-youtube'}
 
 
+# ---------- pending single-source facts ----------
+
+def load_pending(path):
+    """Single-source scored cards kept for a later second source (pk 2026-12-09 'Fix yourself.
+    You know the aim'). The file is researcher state, never a pack: a pending card is NOT a
+    banked fact and reaches the reserve only through the full banking gates after promotion."""
+    try:
+        rows = json.loads(Path(path).read_text())
+        return rows.get('pending', []) if isinstance(rows, dict) else rows
+    except Exception:
+        return []
+
+
+def save_pending(path, pending):
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    Path(path).write_text(json.dumps({'pending': pending}, indent=1, ensure_ascii=False))
+
+
+def _pairable(c):
+    """pair_cards only pairs number-bearing primaries (number-set equality is the independence
+    check), so only number-bearing cards are worth keeping pending."""
+    return bool(_nums(c.get('claim', '')))
+
+
+def promote_pending(pending, scored):
+    """Each waiting card pairs with a freshly mined card on the same topic from a DIFFERENT
+    source org whose quote carries every number of the waiting claim - pair_cards' own rule,
+    the waiting card as primary. Returns (promotions, still_pending)."""
+    promotions, still = [], []
+    for p in pending:
+        nums = _nums(p.get('claim', ''))
+        partner = None
+        for c in scored:
+            if c.get('topic') != p.get('topic') or c.get('source_org') == p.get('source_org'):
+                continue
+            if nums and all(n in _nums(c.get('quote', '')) for n in nums):
+                partner = c
+                break
+        if partner is not None:
+            promotions.append((p, partner))
+        else:
+            still.append(p)
+    return promotions, still
+
+
+def update_pending(pending, unpaired, today, max_days=PENDING_MAX_DAYS):
+    """Add today's unpaired pairable cards, refresh re-seen ones, drop the expired.
+    Returns (pending, added, expired)."""
+    by_id = {p['id']: p for p in pending}
+    added = 0
+    for c in unpaired:
+        if not _pairable(c) or c.get('id') is None:
+            continue
+        row = by_id.get(c['id'])
+        if row is None:
+            row = dict(c)
+            row['first_seen'] = str(today)
+            row['hits'] = 0
+            by_id[c['id']] = row
+            added += 1
+        row['last_seen'] = str(today)
+        row['hits'] = row.get('hits', 0) + 1
+        row['wow'] = max(row.get('wow', 0), c.get('wow', 0))
+    kept, expired = [], 0
+    for p in by_id.values():
+        try:
+            age = (today - datetime.date.fromisoformat(str(p.get('first_seen', today)))).days
+        except Exception:
+            age = 0
+        if age >= max_days:
+            expired += 1
+        else:
+            kept.append(p)
+    kept.sort(key=lambda p: (-p.get('wow', 0), p.get('topic', '')))
+    return kept, added, expired
+
+
 # ---------- banking through the refill's own gates ----------
 
 def reel_proof_errors(cand):
@@ -255,7 +334,7 @@ def bank(outdir, candidates, max_bank=MAX_BANK, target=RESERVE_TARGET, today=Non
 def run(outdir, max_topics=80, max_bank=MAX_BANK, today=None, llm=None, fetch=None,
         extlinks=None, write_check=None, live_check=None, reel_check=None, pick_titles=None,
         mined=None, scored=None, reserve_path=None, pack_path=None, hist_path=None,
-        staged_path=None, pause=0.3):
+        staged_path=None, pending_path=None, pause=0.3):
     outdir = Path(outdir); outdir.mkdir(parents=True, exist_ok=True)
     funnel = collections.Counter(); report = {'date': str(today or datetime.datetime.utcnow().date())}
     candidates = []
@@ -296,10 +375,53 @@ def run(outdir, max_topics=80, max_bank=MAX_BANK, today=None, llm=None, fetch=No
     funnel['two_source_pairs'] = len(pairs)
     candidates += [assemble_entry(p, s) for p, s in pairs]
 
+    # 3b. Pending single-source facts (pk 2026-12-09 "Fix yourself. You know the aim"): a strong
+    # sentence with no second source TODAY waits in pending_facts.json; when a later run mines an
+    # independent second source for it, the pair assembles and faces the full banking gates like
+    # any candidate - nothing loosened, the wait replaces the discard. The YouTube pool barely
+    # drifts day to day, so without this every good one-source sentence was lost the same day.
+    today_d = today or datetime.datetime.utcnow().date()
+    pending_path = pending_path or PENDING
+    paired_ids = {c['id'] for pair in pairs for c in pair if c.get('id') is not None}
+    promotions, waiting = promote_pending(load_pending(pending_path), scored)
+    funnel['pending_promoted'] = len(promotions)
+    promo_card_by_entry_id = {}
+    for p, s in promotions:
+        e = assemble_entry(p, s)
+        promo_card_by_entry_id[e['id']] = p
+        candidates.append(e)
+    unpaired = [c for c in scored
+                if c.get('id') is not None and c['id'] not in paired_ids
+                and all(c['id'] != p['id'] for p, _ in promotions)]
+    waiting, added, expired = update_pending(waiting, unpaired, today_d)
+    save_pending(pending_path, waiting)
+    funnel['pending_added'] = added
+    funnel['pending_expired'] = expired
+    funnel['pending_total'] = len(waiting)
+
     # 4. bank through the refill's gates
     banked, rows = bank(outdir, candidates, max_bank=max_bank, today=today,
                         write_check=write_check, live_check=live_check, reel_check=reel_check,
                         reserve_path=reserve_path, pack_path=pack_path, hist_path=hist_path)
+
+    # A promoted pending card that banking rejected keeps waiting for a DIFFERENT second source
+    # (its gates ran on this pair's quotes, not on the waiting claim alone) - unless the
+    # rejection is permanent for this reserve/pack: already banked, or a known-topic duplicate.
+    requeued = 0
+    for row in rows:
+        p = promo_card_by_entry_id.get(row.get('id'))
+        if p is None or not row.get('rejected'):
+            continue
+        reason = row.get('rejected', '')
+        if reason.startswith('offline gate: id already in the pack') or reason == 'duplicate of known topic':
+            continue
+        p['last_seen'] = str(today_d)
+        waiting.append(p)
+        requeued += 1
+    if requeued:
+        save_pending(pending_path, waiting)
+        funnel['pending_total'] = len(waiting)
+    funnel['pending_requeued'] = requeued
     report['funnel'] = dict(funnel)
     report['banked'] = banked
     report['rejected'] = [r for r in rows if r.get('rejected')]
