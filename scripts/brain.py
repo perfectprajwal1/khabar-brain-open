@@ -212,7 +212,12 @@ if MIN_SECONDS and LANG=='en':
         import quote_first
         _det,_qfn=quote_first.build_ledger(F,pages)
         save('quote-first-ledger.json',_det or {'claims':[],'note':_qfn})
-        if _det is None and _qfn=='disagree':
+        if _det is None and _qfn=='disagree' and F.get('discovered'):
+            # pk 2026-12-04 'do that' scoped this hard drop to DISCOVERED facts. Pack facts
+            # (pk 2026-12-09 'Loosen it' lane) fall through to claim-from-quote and the model
+            # evidence ledger instead: a number-word mismatch between the two picked sentences
+            # (run 48246737081 crow: 'five years ago' vs 'five sites') must not kill a fact
+            # whose sources genuinely agree on the claim itself.
             from bounded_repair import StageRejected
             raise StageRejected('Topic dropped by quote-first: the two sources picked sentences disagree on numbers, dates or negation (pk 2026-12-04); the chain tries the next story')
         _qf_built=_det is not None
