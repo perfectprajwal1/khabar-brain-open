@@ -60,3 +60,26 @@ class ValidateLedgerParaphraseFlag(unittest.TestCase):
   self.assertTrue(validate_ledger(bad,PAGES,paraphrase=True))
 
 if __name__=='__main__':unittest.main()
+
+class ReorderRelaxation(unittest.TestCase):
+ # pk 2026-12-09 'yes if need' via main, trigger: runs 48219214206/48220375297 -
+ # genuine two-source pairs (solar-system, m87, mars, animal-1997) died ONLY on
+ # token order. allow_reorder keeps two-source, numbers, negation, full token
+ # presence; only the word order requirement relaxes. Default stays strict.
+ def test_reorder_accepts_genuine_paraphrase(self):
+  claim='The Solar System takes about 230 million years to orbit the galactic center.'
+  q='It takes the Solar System about 230 million years to complete an orbit of the galactic center, astronomers say.'
+  self.assertTrue(full_quote_support_paraphrase(claim,[q,q]))                      # strict order still rejects
+  self.assertEqual(full_quote_support_paraphrase(claim,[q,q],allow_reorder=True),[]) # reorder accepts
+ def test_reorder_still_rejects_missing_tokens(self):
+  claim='The Solar System takes about 230 million years to orbit the galactic center.'
+  q='It takes the Solar System ages to complete an orbit of the galaxy.'
+  self.assertTrue(full_quote_support_paraphrase(claim,[q,q],allow_reorder=True))
+ def test_reorder_still_rejects_number_mismatch(self):
+  claim='The Solar System takes about 230 million years to orbit the galactic center.'
+  q='It takes the Solar System about 240 million years to complete an orbit of the galactic center.'
+  self.assertTrue(full_quote_support_paraphrase(claim,[q,q],allow_reorder=True))  # 230 not in quote: containment fails
+ def test_reorder_still_rejects_negation_flip(self):
+  claim='The Solar System does not take 230 million years to orbit the galactic center.'
+  q='It takes the Solar System about 230 million years to complete an orbit of the galactic center.'
+  self.assertTrue(any('negation' in x for x in full_quote_support_paraphrase(claim,[q,q],allow_reorder=True)))
