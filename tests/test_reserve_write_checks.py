@@ -58,3 +58,28 @@ class WriteStageAdmissionTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class FetchRetryTests(unittest.TestCase):
+    def test_one_transient_fetch_failure_retried_once(self):
+        # GLM audit 2026-12-09: a transient 429/geo-block read as "source dead" and killed good
+        # facts silently. One retry before judging; the earth fixture passes on the second call.
+        calls = {'n': 0}
+        good = fake_pages(FIX['earth_pages'])
+        def flaky(fact):
+            calls['n'] += 1
+            if calls['n'] == 1:
+                return {u: {'status': 'HTTPError: 429', 'text': ''} for u in FIX['earth_pages']}
+            return good(fact)
+        errs = build_reserve.write_stage_errors(FIX['earth_fact'], flaky)
+        self.assertEqual(errs, [])
+        self.assertEqual(calls['n'], 2)
+
+    def test_genuinely_dead_source_still_rejected_after_retry(self):
+        calls = {'n': 0}
+        def dead(fact):
+            calls['n'] += 1
+            return {'https://a.example': {'status': 'HTTPError: 404', 'text': ''}}
+        errs = build_reserve.write_stage_errors(FIX['earth_fact'], dead)
+        self.assertTrue(any('fewer than 2 fetchable' in e for e in errs), errs)
+        self.assertEqual(calls['n'], 2)

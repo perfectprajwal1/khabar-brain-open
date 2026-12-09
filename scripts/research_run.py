@@ -61,7 +61,7 @@ def run(outdir, n=40, niche=None, rank=True, picks=None, build=None, write_check
         if row.get('rejected'):
             rejects[row['rejected'].split(':')[0] if row['rejected'].startswith(('offline', 'write', 'error')) else row['rejected']] += 1
         log.append(row)
-    funnel['fetched'] = funnel['proposed'] - rejects.get('wiki fetch failed: HTTPError', 0)
+    funnel['fetched'] = funnel['proposed'] - rejects.get('wiki fetch failed', 0)  # the actual key research_verify returns (GLM audit 2026-12-09: the old 'wiki fetch failed: HTTPError' key never matched, so fetched was silently wrong)
     rep = {'fetch_and_reject_causes': dict(rv.STATS), 'date': (today or datetime.datetime.utcnow().date()).isoformat(), 'dry_run': True,
            'funnel': dict(funnel), 'top_reject_reasons': rejects.most_common(5),
            'lane_counts': dict(collections.Counter(p['lane'] for p in picks)),

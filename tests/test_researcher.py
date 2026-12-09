@@ -128,3 +128,13 @@ def test_propose():
     g = lambda p: '{"items":[{"title":"Octopus","claim":"Octopuses have three hearts in total."}]}'
     cards, fn = rp.true_cards(g, extlinks=lambda t: ['https://www.bbc.com/a'], fetch=lambda u: 'Octopuses have three hearts in total, and blue blood too. ' * 20, pause=0)
     assert fn['proposed'] == 1
+
+
+def test_funnel_fetched_counts_plain_wiki_fetch_failed(tmp_path):
+    # GLM audit 2026-12-09: research_verify returns 'wiki fetch failed' but the funnel
+    # subtracted 'wiki fetch failed: HTTPError' - fetched was silently wrong (always == proposed).
+    picks = [{'title': 'A', 'lane': 'x'}, {'title': 'B', 'lane': 'x'}, {'title': 'C', 'lane': 'x'}]
+    def build(title, lane):
+        return (None, 'wiki fetch failed') if title != 'C' else (None, 'no numeric lead sentence')
+    rep = rr.run(tmp_path, picks=picks, build=build)
+    assert rep['funnel']['proposed'] == 3 and rep['funnel']['fetched'] == 1
