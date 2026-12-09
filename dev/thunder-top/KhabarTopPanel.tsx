@@ -42,6 +42,10 @@ export type MotionBeat = {at_s: number; scene_id: string; cue: string; target: s
 export type KhabarTopPanelProps = {
   duration_s: number;
   topic_label: string;
+  // What the header prints. pk 2026-12-10 via main: a card label is a short clean phrase or
+  // nothing at all - run 48418238855 printed a cut sentence there on every frame. Absent means
+  // the full topic is shown (older timelines); an empty string means no label is drawn.
+  card_label?: string;
   scenes: Scene[];
   motion_beats: MotionBeat[];
   word_times?: WordTime[];
@@ -57,6 +61,8 @@ const SLIDE_FRAMES = 12;
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
 const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+// Same words twice on one card reads as broken (pk 2026-12-10 via main, run 48418238855).
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
 // Function words never take the spoken-word highlight.
 const FILLER = new Set('a an the of to in on for with by at as and or but so it its is are was were do does did this that these those we you i they he she us them our your their his her turn turns out also be been being has have had can will would could just still like from into than then there here if not no more most some any very much what which who when where how why ones one get gets got'.split(' '));
 
@@ -107,7 +113,7 @@ function Visual({scene, local, icons}: {scene: Scene; local: number; icons: Reco
       <div style={{position: 'absolute', bottom: 8, right: 14, fontSize: 15, color: '#ffffffcc'}}>Illustrative stock · {scene.stock_video.credit}</div>
     </div>;
   }
-  if (scene.fallback_text) {
+  if (scene.fallback_text && norm(scene.fallback_text) !== norm(scene.title)) {
     return <div style={{width: 820, minHeight: 290, borderLeft: `8px solid ${BRAND_YELLOW}`, borderRadius: 24, padding: '36px 40px', boxSizing: 'border-box',
       background: 'linear-gradient(135deg,#53151dcc,#190b10)', display: 'flex', alignItems: 'center'}}>
       <div style={{fontFamily: 'Arial, sans-serif', fontSize: 44, fontWeight: 800, lineHeight: 1.15}}>{scene.fallback_text}</div>
@@ -272,7 +278,7 @@ function Cue({beat}: {beat: MotionBeat}) {
   return null;
 }
 
-export const KhabarTopPanel: React.FC<KhabarTopPanelProps> = ({duration_s, topic_label, scenes, motion_beats, word_times = [], icons = {}}) => {
+export const KhabarTopPanel: React.FC<KhabarTopPanelProps> = ({duration_s, topic_label, card_label, scenes, motion_beats, word_times = [], icons = {}}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const total = Math.round(duration_s * fps);
@@ -299,7 +305,7 @@ export const KhabarTopPanel: React.FC<KhabarTopPanelProps> = ({duration_s, topic
         <div style={{width: 38, height: 38, borderRadius: 11, display: 'grid', placeItems: 'center', background: BRAND_RED, fontSize: 17, fontWeight: 900}}>KM</div>
         <span style={{color: '#E9E0E1', letterSpacing: 3, fontSize: 15, fontWeight: 800}}>KHABAR MINUTE</span>
       </div>
-      <div style={{color: BRAND_YELLOW, fontSize: 14, letterSpacing: 3, fontWeight: 800, textTransform: 'uppercase'}}>{topic_label}</div>
+      {!!(card_label ?? topic_label) && <div style={{color: BRAND_YELLOW, fontSize: 14, letterSpacing: 3, fontWeight: 800, textTransform: 'uppercase'}}>{card_label ?? topic_label}</div>}
     </div>
     <div style={{position: 'absolute', top: 94, left: 70, right: 70, height: 3, background: '#ffffff1c', borderRadius: 5, zIndex: 5}}>
       <div style={{width: `${progress}%`, height: '100%', background: `linear-gradient(90deg, ${BRAND_RED}, ${BRAND_YELLOW})`, borderRadius: 5}} />

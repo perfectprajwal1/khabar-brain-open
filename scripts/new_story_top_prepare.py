@@ -4,6 +4,7 @@ from pathlib import Path
 R=Path(__file__).resolve().parent.parent;sys.path.insert(0,str(R/'engine'))
 from scene_timeline import build_timeline
 from auto_typography import apply_auto_text
+from card_labels import clean_label, fact_numbers
 p=Path('new-story');v=json.loads((p/'validation.json').read_text())
 if not v['ok']:raise SystemExit('Draft rejected')
 lines=json.loads((p/'script_humanized.json').read_text())['lines']
@@ -12,13 +13,16 @@ _wa=p/'words_aligned.json';words=json.loads((_wa if _wa.exists() else p/'words.j
 dur=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(p/'voice.wav')]))
 from preview_policy import enabled
 if dur<30 and not enabled():raise SystemExit('New-story voice must be at least30 seconds; no silent padding')
+_facts=fact_numbers(lines)   # only claim-carrying lines are facts (pk 2026-12-10 via main)
 scenes=[]
 for i,line in enumerate(lines):
  ws=[w for w in words if w['line']==line['n']]
  if not ws:raise SystemExit('Missing line timing')
  title=line['text'].strip()
  # Preserve original whole sentence as caption/detail, never invent extra fact.
- eyebrow='THE FACT' if line.get('role')=='hook' else 'YOUR TURN' if line.get('role')=='takeaway' else 'FACT %d OF %d'%(i,len(lines)-2)
+ # The old counter numbered every line, so a re-hook or a glue line shipped as a fact
+ # ('FACT 2 OF 4', run 48418238855). A line with no verified claim carries no number now.
+ eyebrow='THE FACT' if line.get('role')=='hook' else 'YOUR TURN' if line.get('role')=='takeaway' else ('FACT %d OF %d'%_facts[i] if i in _facts else '')
  scenes.append(dict(id='s'+str(i),at_s=0 if i==0 else ws[0]['start'],kind='icon',title=title,detail=line['text'],narration=line['text'],eyebrow=eyebrow,visual_intent={'kind':'text'},claim_ids=line.get('claims',[]),evidence_locked=bool(line.get('claims')),kinetic_role='hook' if i==0 else 'final' if i==len(lines)-1 else 'key' if i==1 else None))
 t=build_timeline(dict(duration_s=dur,fps=30,topic=research['topic'],auto_text=True,word_times=words,scenes=scenes))
 t=apply_auto_text(t)
@@ -26,6 +30,10 @@ if not t['scenes'][0].get('typography'):
  if not enabled():raise SystemExit('Opening kinetic text required; exact hook did not meet safe fit/timing rules')
  t['preview_warnings']=['Opening typography fit/timing warning: complete spoken text retained as regular caption; review required']
 t['topic_label']=research['topic']  # story topic, not the hook line, on every card (main 2026-11-29 frame review)
+# What a viewer READS at the top of the card (pk 2026-12-10 via main): a short clean phrase, or
+# nothing. Run 48418238855 printed a cut sentence there on every frame. The full topic stays in
+# topic_label for stock search and the visual coverage gate.
+t['card_label']=clean_label(research['topic'])
 # pk 2026-11-26 frame review: no duplicated sentence across headline/card/footer,
 # and the header label must match the story, not the pack topic. The footer detail
 # repeats the headline verbatim when both came from the same spoken line; drop it.

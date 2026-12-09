@@ -55,5 +55,7 @@ if __name__=='__main__':
  p=Path(sys.argv[1]);t=apply(json.loads(p.read_text()),p.parent/'asset-cache');p.write_text(json.dumps(t,indent=2))
  # Caption is part of the output, never a posting instruction.
  (p.parent/'asset-credits.txt').write_text('\n\n'.join(t['asset_credits']))
- (p.parent/'caption.txt').write_text(t.get('topic_label','')+'\n\n'+'\n\n'.join(t['asset_credits']))
+ # The credits file opens with the card label (clean, or absent - pk 2026-12-10 via main).
+ _label=t.get('card_label',t.get('topic_label',''))
+ (p.parent/'caption.txt').write_text((_label+'\n\n' if _label else '')+'\n\n'.join(t['asset_credits']))
  (p.parent/'visual-asset-manifest.json').write_text(json.dumps(t['visual_asset_selection'],indent=2))
