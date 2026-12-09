@@ -1,4 +1,9 @@
 name: Khabar Brain auto chain (top -> join -> Buffer gate)
+# 2026-12-09 (GLM audit E1 via main): the two success-path steps this workflow used to have
+# ("Top run passed -> start the join" and "Join passed -> run the Buffer gate") were removed:
+# workflow_run never fires for GITHUB_TOKEN dispatches, so they were inert for automation, and
+# the 20-minute collector already starts the join and the gate for every run, manual ones too.
+# What remains is the failure path (auto_retry on a failed run), still live for hand-dispatched runs.
 'on':
   workflow_run:
     workflows:
@@ -27,19 +32,6 @@ jobs:
         id: sw
         run: |
           python3 -c "import json;print('on=' + ('true' if json.load(open('assets/auto_post.json')).get('enabled') is True else 'false'))" >> "$GITHUB_OUTPUT"
-      - name: Top run passed -> start the join (the one Kaggle GPU job)
-        if: steps.sw.outputs.on == 'true' && env.WF == 'New story autonomous CPU top preview' && env.CONCLUSION == 'success'
-        run: gh workflow run khabar-brain-join-test.yml --repo ${{ github.repository }} --ref main -f source_run="$RUN_ID" -f push=push
-      - name: Join passed -> run the Buffer gate (uploads only if every gate holds)
-        if: steps.sw.outputs.on == 'true' && env.WF == 'Khabar Brain new-story join test' && env.CONCLUSION == 'success'
-        run: |
-          mkdir -p chk
-          gh run download "$RUN_ID" --repo ${{ github.repository }} -n join-test -D chk || true
-          if [ -s chk/draft_reel.mp4 ]; then
-            gh workflow run khabar-brain-buffer-upload.yml --repo ${{ github.repository }} --ref main -f source_run="$RUN_ID" -f mode=auto
-          else
-            echo "Join run $RUN_ID has no reel yet: Kaggle was still pending. Collect it with join-test push=collect source_run=<top run id>. Nothing uploaded." | tee -a "$GITHUB_STEP_SUMMARY"
-          fi
       - name: A run failed -> nothing is uploaded; maybe pick a new story
         if: steps.sw.outputs.on == 'true' && env.CONCLUSION == 'failure'
         id: retry
