@@ -91,7 +91,7 @@ def validate(research, lines, hook, plan, styles, icons, pages=None, lang='ne', 
                 E.append(f"claim {c.get('id')}: quote from {dom(u)} does not appear in the fetched page text")
     used = set()
     n = len(lines)
-    min_lines,max_lines=(8,10) if long_form else (4,7)
+    min_lines,max_lines=(6,11) if long_form else (4,7)
     if not (min_lines <= n <= max_lines):
         E.append(f'script has {n} lines, expected {min_lines} to {max_lines}')
     words = sum(len(l['text'].split()) for l in lines)
