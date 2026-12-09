@@ -83,3 +83,24 @@ class ReorderRelaxation(unittest.TestCase):
   claim='The Solar System does not take 230 million years to orbit the galactic center.'
   q='It takes the Solar System about 230 million years to complete an orbit of the galactic center.'
   self.assertTrue(any('negation' in x for x in full_quote_support_paraphrase(claim,[q,q],allow_reorder=True)))
+
+class UnionCoverage(unittest.TestCase):
+ # pk 2026-12-09 'Loosen it' via main: excerpted quotes never repeat a whole claim,
+ # so under allow_reorder the UNION of independent sources' quotes may carry every
+ # proposition token; the topic anchors the subject; connectives carry no truth.
+ # Numbers, negation, the two-source minimum and per-quote checks are untouched.
+ W_CLAIM='Wombats poop cubes, and their intestines shape the cubes.'
+ W_Q=['has block-like poops because of the shape of its intestines',
+      'The cube shape is formed within the intestines']
+ def test_union_of_excerpts_supports_claim(self):
+  self.assertEqual(full_quote_support_paraphrase(self.W_CLAIM,self.W_Q,allow_reorder=True,topic='Wombats poop cubes'),[])
+ def test_union_default_still_strict(self):
+  self.assertTrue(full_quote_support_paraphrase(self.W_CLAIM,self.W_Q))  # no allow_reorder: untouched
+ def test_union_still_rejects_uncarried_predicate(self):
+  claim='Sea otters sleep close together, and sometimes hold paws, to avoid drifting apart.'
+  q=['sea otters sometimes hold hands while sleeping so they don\'t drift away from their raft',
+     'even hold paws while sleeping to prevent themselves from drifting apart']
+  self.assertTrue(full_quote_support_paraphrase(claim,q,allow_reorder=True,topic='Sea otters hold paws'))  # close/together/avoid uncarried
+ def test_union_still_rejects_number_mismatch(self):
+  claim='Wombats poop 90 cubes a day.'
+  self.assertTrue(full_quote_support_paraphrase(claim,self.W_Q,allow_reorder=True,topic='Wombats poop cubes'))

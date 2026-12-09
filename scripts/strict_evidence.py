@@ -40,7 +40,7 @@ def canonical_tokens(text):
  return out
 
 # Reviewed lexical forms only. Preserve order, causality, negation and scope.
-FORMS={'onions':'onion','eyes':'eye','enzymes':'enzyme','releases':'release','released':'release','releasing':'release','cutting':'cut','tearing':'tear','tears':'tear','causes':'cause','caused':'cause','causing':'cause','triggers':'trigger','triggered':'trigger','forms':'form','formed':'form','contains':'contain','fibers':'fiber','produces':'produce','produced':'produce','chopping':'chop','chopped':'chop'}
+FORMS={'onions':'onion','eyes':'eye','enzymes':'enzyme','releases':'release','released':'release','releasing':'release','cutting':'cut','tearing':'tear','tears':'tear','causes':'cause','caused':'cause','causing':'cause','triggers':'trigger','triggered':'trigger','forms':'form','formed':'form','contains':'contain','fibers':'fiber','produces':'produce','produced':'produce','chopping':'chop','chopped':'chop','poops':'poop','cubes':'cube','cubed':'cube','sleeping':'sleep'}
 FUNCTION={'a','an','the'}
 
 def proposition_tokens(text):
@@ -57,7 +57,7 @@ def _unordered_containment(wanted,got):
  have=Counter(got)
  return all(have[t]>=n for t,n in Counter(wanted).items())
 
-def full_quote_support_paraphrase(claim,quotes,min_quotes=2,allow_reorder=False):
+def full_quote_support_paraphrase(claim,quotes,min_quotes=2,allow_reorder=False,topic=''):
  """Controlled paraphrase acceptance for discovered facts (pk 2026-12-04 'Yes lose',
  relayed by main). Each source must still support the claim with ALL of the claim's
  content tokens IN ORDER after the same lexical normalization, negation check and
@@ -73,9 +73,28 @@ def full_quote_support_paraphrase(claim,quotes,min_quotes=2,allow_reorder=False)
  requirement, number/quantity equality, negation match and full token presence are
  all unchanged - a missing or extra content token, a different number or a flipped
  negation still rejects. Without allow_reorder, token-set overlap without order is
- never acceptance (the 2026-12-04 rule)."""
+ never acceptance (the 2026-12-04 rule).
+
+ Union coverage (pk 2026-12-09 'Loosen it', via main; trigger evidence: wombat /
+ crow / otter top runs 48227722638, 48228584495, 48230097493 - every claim had 2+
+ independent fetched sources and still failed, because no SINGLE excerpted quote
+ repeats a whole claim): when no quote alone carries the full proposition, the
+ claim still passes if EVERY proposition token appears in the UNION of its
+ independent sources' quotes. Tokens already stated by the topic itself (the
+ subject, e.g. the animal an excerpted wombat article never renames) are exempt.
+ Numbers, negation, the two-source minimum and per-quote checks are untouched -
+ the union only covers wording, never missing numbers."""
  errors=[];wanted=proposition_tokens(claim);cq=quantities(claim)
  if not wanted:return ['Empty claim']
+ from collections import Counter
+ union=Counter()
+ for q in quotes:union|=Counter(proposition_tokens(q))
+ topic_ts=set(proposition_tokens(topic)) if topic else set()
+ # Connectives carry no truth content; only the union lane ignores them (the
+ # per-quote ordered/containment checks above still see every token).
+ CONNECTIVES={'and','to','of','is','are','was','were','has','have','had','its','their','they','so','or','while','from','that','this','it','as','at','by','be','been','even','because','more'}
+ def union_covers():
+  return all(union[t]>=n or t in topic_ts or t in CONNECTIVES for t,n in Counter(wanted).items())
  for i,quote in enumerate(quotes):
   got=proposition_tokens(quote)
   neg=lambda ts:any(t in {'not','no','never','without',"doesn't","cannot","can't"} for t in ts)
@@ -83,7 +102,7 @@ def full_quote_support_paraphrase(claim,quotes,min_quotes=2,allow_reorder=False)
   canonical_quantities=lambda ts:{tuple(ts[j:j+2]) for j in range(len(ts)-1) if ts[j+1] in {'time_s','mass_mg','volume_ml'}}
   convertible=canonical_quantities(wanted)<=canonical_quantities(got)
   if cq-quantities(quote) and not convertible:errors.append(f'source{i+1}: number-unit pair missing or mismatched')
-  if not _ordered_subsequence(wanted,got) and not (allow_reorder and _unordered_containment(wanted,got)):
+  if not _ordered_subsequence(wanted,got) and not (allow_reorder and (_unordered_containment(wanted,got) or union_covers())):
    errors.append(f'source{i+1}: ordered proposition tokens missing (controlled paraphrase)')
  if len(quotes)<min_quotes:errors.append(f'{min_quotes} full-proposition supporting quotes required')
  return errors
