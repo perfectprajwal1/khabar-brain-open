@@ -116,6 +116,50 @@ def _nums(text):
     return [n.rstrip('.').replace(',', '') for n in re.findall(r'\d[\d,.]*', text)]
 
 
+_WORD_NUM = {'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8,
+             'nine': 9, 'ten': 10, 'eleven': 11, 'twelve': 12, 'thirteen': 13, 'fourteen': 14,
+             'fifteen': 15, 'sixteen': 16, 'seventeen': 17, 'eighteen': 18, 'nineteen': 19,
+             'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50, 'sixty': 60, 'seventy': 70,
+             'eighty': 80, 'ninety': 90}
+
+
+def _word_numbers(text):
+    """Word-form numbers ('one hundred seventy-six', 'seven thousand seven hundred') as int
+    strings (GLM audit 2026-12-09 B: '176' vs 'one hundred seventy-six' killed valid pairs at
+    number-set equality). Group semantics: hundred multiplies the current group, thousand
+    closes it into the total."""
+    total, group, out = 0, 0, []
+    def flush():
+        nonlocal total, group
+        v = total + group
+        if v:
+            out.append(str(v))
+        total, group = 0, 0
+    for w in re.findall(r"[a-z]+(?:-[a-z]+)?", text.lower()):
+        parts = w.split('-')
+        if all(pt in _WORD_NUM or pt == 'hundred' for pt in parts):
+            for pt in parts:
+                if pt == 'hundred':
+                    group = max(group, 1) * 100
+                else:
+                    group += _WORD_NUM[pt]
+        elif w == 'thousand':
+            total += max(group, 1) * 1000
+            group = 0
+        elif w == 'and' and (group or total):
+            continue
+        else:
+            flush()
+    flush()
+    return out
+
+
+def _norm_nums(text):
+    """Digit and word-form numbers, normalized to int strings; word/digit equivalence for
+    number-set comparisons (pairing, pending promotion, twin-hunt)."""
+    return sorted(set(_nums(text)) | set(_word_numbers(text)))
+
+
 def pair_cards(scored):
     """Group scored cards by topic; pair the best card with a supporting card from a DIFFERENT
     source whose sentence carries every number of the primary claim. Returns [(primary, second)]."""
@@ -126,13 +170,13 @@ def pair_cards(scored):
     for topic, cs in by_topic.items():
         cs.sort(key=lambda c: -c.get('wow', 0))
         for primary in cs:
-            pnums = _nums(primary['claim'])
+            pnums = _norm_nums(primary['claim'])
             if not pnums:
                 continue
             for other in cs:
                 if other is primary or other['source_org'] == primary['source_org']:
                     continue
-                if all(n in _nums(other['quote']) for n in pnums):
+                if all(n in _norm_nums(other['quote']) for n in pnums):
                     pairs.append((primary, other))
                     break
             else:
@@ -145,7 +189,7 @@ def assemble_entry(primary, second):
     """Reserve-format tier-A entry, same shape as the researcher's staged entries."""
     srcs = [{'org': primary['source_org'], 'url': primary['source_url'], 'quotes': [primary['quote']]},
             {'org': second['source_org'], 'url': second['source_url'], 'quotes': [second['quote']]}]
-    return {'id': rv.slug(primary['topic'] + '-' + (_nums(primary['claim']) or ['fact'])[0]),
+    return {'id': rv.slug(primary['topic'] + '-' + (_norm_nums(primary['claim']) or ['fact'])[0]),
             'topic': primary['topic'],
             'claim': primary['claim'],
             'category': primary.get('lane', ''),
@@ -179,7 +223,7 @@ def save_pending(path, pending):
 def _pairable(c):
     """pair_cards only pairs number-bearing primaries (number-set equality is the independence
     check), so only number-bearing cards are worth keeping pending."""
-    return bool(_nums(c.get('claim', '')))
+    return bool(_norm_nums(c.get('claim', '')))
 
 
 def promote_pending(pending, scored):
@@ -188,12 +232,12 @@ def promote_pending(pending, scored):
     the waiting card as primary. Returns (promotions, still_pending)."""
     promotions, still = [], []
     for p in pending:
-        nums = _nums(p.get('claim', ''))
+        nums = _norm_nums(p.get('claim', ''))
         partner = None
         for c in scored:
             if c.get('topic') != p.get('topic') or c.get('source_org') == p.get('source_org'):
                 continue
-            if nums and all(n in _nums(c.get('quote', '')) for n in nums):
+            if nums and all(n in _norm_nums(c.get('quote', '')) for n in nums):
                 partner = c
                 break
         if partner is not None:
@@ -233,6 +277,43 @@ def update_pending(pending, unpaired, today, max_days=PENDING_MAX_DAYS):
             kept.append(p)
     kept.sort(key=lambda p: (-p.get('wow', 0), p.get('topic', '')))
     return kept, added, expired
+
+
+WIKI_SEARCH = ('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=%s'
+               '&format=json&formatversion=2&srlimit=3')
+TWIN_HUNT_MAX = 5  # Wikipedia search calls per run stay trivially inside free limits
+
+
+def twin_hunt(p, search=None, fetch=None, pause=0.3):
+    """Active twin-hunt (GLM audit 2026-12-09 B, pk 'follow everything glm last reply'): instead of
+    waiting passively for a second source, query the free Wikipedia search API with the pending
+    card's topic + claim numbers, fetch the top hits, and take the first topic-anchored sentence
+    carrying every claim number as the second source. Returns a card or None.
+    search(query)->[titles] and fetch(url)->text are injectable for offline tests."""
+    import urllib.parse
+    import sourcepack
+    if search is None:
+        search = lambda q: [r.get('title', '') for r in json.loads(
+            sourcepack.get(WIKI_SEARCH % urllib.parse.quote(q))).get('query', {}).get('search', [])]
+    fetch = fetch or df.fetch
+    nums = _norm_nums(p.get('claim', ''))
+    if not nums or not p.get('topic'):
+        return None
+    q = '%s %s' % (p['topic'], ' '.join(nums[:3]))
+    try:
+        titles = search(q)
+    except Exception:
+        return None
+    for t in titles[:3]:
+        time.sleep(pause)
+        try:
+            text = fetch(df.wiki_url(t))
+        except Exception:
+            continue
+        for sent in rv.sentences(text):
+            if all(n in _norm_nums(sent) for n in nums) and rv.anchored(p['topic'], sent):
+                return rc.make_true_card(p['topic'], p['claim'], sent, df.wiki_url(t), p.get('lane', ''))
+    return None
 
 
 # ---------- banking through the refill's own gates ----------
@@ -334,7 +415,7 @@ def bank(outdir, candidates, max_bank=MAX_BANK, target=RESERVE_TARGET, today=Non
 def run(outdir, max_topics=80, max_bank=MAX_BANK, today=None, llm=None, fetch=None,
         extlinks=None, write_check=None, live_check=None, reel_check=None, pick_titles=None,
         mined=None, scored=None, reserve_path=None, pack_path=None, hist_path=None,
-        staged_path=None, pending_path=None, pause=0.3):
+        staged_path=None, pending_path=None, pause=0.3, twin_search=None, twin_fetch=None):
     outdir = Path(outdir); outdir.mkdir(parents=True, exist_ok=True)
     funnel = collections.Counter(); report = {'date': str(today or datetime.datetime.utcnow().date())}
     candidates = []
@@ -384,6 +465,20 @@ def run(outdir, max_topics=80, max_bank=MAX_BANK, today=None, llm=None, fetch=No
     pending_path = pending_path or PENDING
     paired_ids = {c['id'] for pair in pairs for c in pair if c.get('id') is not None}
     promotions, waiting = promote_pending(load_pending(pending_path), scored)
+    hunted = 0
+    still = []
+    for p in waiting[:TWIN_HUNT_MAX] + waiting[TWIN_HUNT_MAX:]:
+        if hunted >= TWIN_HUNT_MAX:
+            still.append(p)
+            continue
+        twin = twin_hunt(p, search=twin_search, fetch=twin_fetch)
+        hunted += 1
+        if twin is not None:
+            promotions.append((p, twin))
+        else:
+            still.append(p)
+    waiting = still
+    funnel['pending_twinhunted'] = sum(1 for p, s in promotions if s.get('id', '').startswith('w-') and s not in scored)
     funnel['pending_promoted'] = len(promotions)
     promo_card_by_entry_id = {}
     for p, s in promotions:
