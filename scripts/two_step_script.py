@@ -41,7 +41,7 @@ def _source_quotes(c):
   else:out+=s.get('quotes') or []
  return out
 
-def quote_support_errors(lines,claims,paraphrase=False):
+def quote_support_errors(lines,claims,paraphrase=False,topic=''):
  # GLM 2026-12-05 (pk: "Ask glm how to fix it for any new reel in future"): the writer and
  # the humanizer now face the SAME per-cited-claim quote-support check. paraphrase=True
  # (discovered-fact path) uses quote_first.line_supported: strict on numbers, units, dates,
@@ -59,7 +59,7 @@ def quote_support_errors(lines,claims,paraphrase=False):
    quotes=_source_quotes(c)
    if paraphrase:
     import quote_first
-    errs+=['line %s quote support: %s'%(l.get('n','?'),e) for e in quote_first.line_supported(l['text'],quotes)]
+    errs+=['line %s quote support: %s'%(l.get('n','?'),e) for e in quote_first.line_supported(l['text'],quotes,topic=topic)]
    else:
     from strict_evidence import full_quote_support
     errs+=['line %s quote support: %s'%(l.get('n','?'),e) for e in full_quote_support(l['text'],quotes,min_quotes=1)]

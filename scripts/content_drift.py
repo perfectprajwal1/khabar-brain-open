@@ -64,10 +64,15 @@ def _quote_pool(line, claims_by_id):
     return pool.lower()
 
 
-def check_lines(lines, claims):
+def check_lines(lines, claims, topic=''):
     """Returns [(line_n, missing_words)] for cited lines whose content words are
-    absent from their cited claims' quotes."""
+    absent from their cited claims' quotes. Topic content words are exempt:
+    excerpted quotes never rename the subject they are about, so the reel may
+    always name its own topic (same principle as the evidence union lane's
+    topic-token exemption). Numbers stay strict."""
     claims_by_id = {c['id']: c for c in claims}
+    twords, _ = _content_words(topic)
+    tstems = {_stem(w) for w in twords}
     problems = []
     for line in lines:
         if not line.get('claims'):
@@ -77,7 +82,7 @@ def check_lines(lines, claims):
         # strip it so only the verbatim quoted core faces the cited-quote word check.
         from edge_glue import strip_edge_glue
         words, nums = _content_words(strip_edge_glue(line.get('text', '')))
-        missing = sorted(w for w in nums if w not in pool) + sorted(w for w in words if not _covered(w, pool))
+        missing = sorted(w for w in nums if w not in pool) + sorted(w for w in words if not _covered(w, pool) and _stem(w) not in tstems)
         if missing:
             problems.append((line.get('n'), missing))
     return problems
@@ -97,7 +102,9 @@ def run(out_dir):
     ledger = json.loads((out / 'expanded-ledger.json').read_text())
     claims = ledger.get('ledger', ledger).get('claims', [])
     lines = script.get('lines', [])
-    line_problems = check_lines(lines, claims)
+    _topic = (ledger.get('ledger', ledger).get('topic')
+              or json.loads((out / 'research.json').read_text()).get('topic', '')) if (out / 'research.json').exists() else ledger.get('ledger', ledger).get('topic', '')
+    line_problems = check_lines(lines, claims, topic=_topic or '')
     topic_missing = check_topic(ledger.get('ledger', ledger).get('topic', ''), lines)
     problems = (['line %s drifts from cited evidence: %s' % (n, ', '.join(miss)) for n, miss in line_problems]
                 + (['script never addresses topic words: %s' % ', '.join(topic_missing)] if topic_missing else []))

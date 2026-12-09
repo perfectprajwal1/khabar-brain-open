@@ -171,7 +171,7 @@ def _viral_composed_errors(lines):
 def _drift_errs(lines,claims):
     if FACT_ID and F and F.get('category')=='space':return []  # pk 2026-11-27 (relayed by main): drift is a warning, not a block, for the space niche only
     import content_drift
-    return ['line %s drift: words not in the cited quotes: %s'%(n,', '.join(ws)) for n,ws in content_drift.check_lines(lines,claims)]
+    return ['line %s drift: words not in the cited quotes: %s'%(n,', '.join(ws)) for n,ws in content_drift.check_lines(lines,claims,topic=research.get('topic',''))]
 
 # New-story step1: expand source evidence BEFORE any prose request.
 if MIN_SECONDS and LANG=='en':
@@ -430,9 +430,9 @@ else:
             # (quote_support_errors, controlled paraphrase on the discovered path). Unsupported
             # words are repaired here, while the topic still has call budget, instead of killing
             # the story at the humanizer fallback (run 47374278688 M01: 'only','first','about','Earth').
-            errs=check(value['lines'],long_form=True)+unsupported_guarantees(value['lines'],research['claims'])+digit_drift(value['lines'],research['claims'])+_drift_errs(value['lines'],research['claims'])+quote_support_errors(value['lines'],research['claims'],paraphrase=_PARA)+_viral_writer_errors(value['lines'])+_fixed_lines_errors(value['lines'])
+            errs=check(value['lines'],long_form=True)+unsupported_guarantees(value['lines'],research['claims'])+digit_drift(value['lines'],research['claims'])+_drift_errs(value['lines'],research['claims'])+quote_support_errors(value['lines'],research['claims'],paraphrase=_PARA,topic=research.get('topic',''))+_viral_writer_errors(value['lines'])+_fixed_lines_errors(value['lines'])
             if _single_mode:
-                errs+=['single-claim: '+e for e in single_claim_mode.filter_errors(value['lines'],_single_quotes)]
+                errs+=['single-claim: '+e for e in single_claim_mode.filter_errors(value['lines'],_single_quotes,topic=research.get('topic',''))]
             if force_hook and chosen_hook and value['lines'] and value['lines'][0].get('text','').strip()!=chosen_hook['text']:
                 errs+=['line 1: hook must be the chosen fan-out hook exactly']
             return errs
@@ -486,7 +486,7 @@ if MIN_SECONDS and LANG=='en':
     from two_step_script import unsupported_guarantees,digit_drift,quote_support_errors
     errors=check(script['lines'],long_form=True)+unsupported_guarantees(script['lines'],research['claims'])+digit_drift(script['lines'],research['claims'])+_drift_errs(script['lines'],research['claims'])
     if COMPOSED: errors+=_viral_composed_errors(script['lines'])
-    elif not PINNED: errors+=_viral_writer_errors(script['lines'])+quote_support_errors(script['lines'],research['claims'],paraphrase=_PARA)  # GLM 2026-12-05: writer-path scripts only; PINNED stays pk-approved, COMPOSED is verbatim by construction
+    elif not PINNED: errors+=_viral_writer_errors(script['lines'])+quote_support_errors(script['lines'],research['claims'],paraphrase=_PARA,topic=research.get('topic',''))  # GLM 2026-12-05: writer-path scripts only; PINNED stays pk-approved, COMPOSED is verbatim by construction
     if not COMPOSED: errors+=_fixed_lines_errors(script['lines'])
     save('writer-check.json',{'ok':not errors,'errors':errors})
     if errors:raise SystemExit('Writer rejected before humanizer/voice: '+'; '.join(errors))
@@ -545,7 +545,7 @@ else:
             # _viral_writer_errors, so the introductions died at the post-humanizer contract
             # block (M02) with no repair loop left. Same fix-1 principle: the stage that can
             # still repair faces the check; the post-humanizer gate is unchanged.
-            errors=check(value['lines'],long_form=True)+unsupported_guarantees(value['lines'],research['claims'])+digit_drift(value['lines'],research['claims'])+_drift_errs(value['lines'],research['claims'])+quote_support_errors(value['lines'],research['claims'],paraphrase=_PARA)+_viral_writer_errors(value['lines'])+_fixed_lines_errors(value['lines'])
+            errors=check(value['lines'],long_form=True)+unsupported_guarantees(value['lines'],research['claims'])+digit_drift(value['lines'],research['claims'])+_drift_errs(value['lines'],research['claims'])+quote_support_errors(value['lines'],research['claims'],paraphrase=_PARA,topic=research.get('topic',''))+_viral_writer_errors(value['lines'])+_fixed_lines_errors(value['lines'])
             if len(value['lines'])!=len(script['lines']):return errors+['Humanizer changed line count']
             for original,new in zip(script['lines'],value['lines']):
                 if original['claims']!=new['claims']:errors.append('Humanizer changed claim IDs')

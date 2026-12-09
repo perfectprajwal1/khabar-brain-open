@@ -136,7 +136,7 @@ def _line_entities(text):
     return out
 
 
-def filter_errors(lines, quotes):
+def filter_errors(lines, quotes, topic=''):
     """Deterministic pre-validator filter for single-claim mode. Numbers, qualifiers and
     entities on EVERY line - hooks and takeaways included - must come from the claim's own
     quotes (GLM: the three subset rules apply to hooks too; glue words are free). The
@@ -146,6 +146,7 @@ def filter_errors(lines, quotes):
     import content_drift
     q_text, q_nums, q_quals = quote_vocabulary(quotes)
     q_content = {content_drift._stem(w) for w in content_drift._content_words(' '.join(quotes))[0]}
+    tstems = {content_drift._stem(w) for w in content_drift._content_words(topic)[0]} if topic else set()
     errs = []
     for l in lines:
         t = l.get('text', '')
@@ -157,11 +158,11 @@ def filter_errors(lines, quotes):
         for w in sorted(_line_qualifiers(t) - q_quals):
             bits.append("qualifier '%s' not in the source quotes" % w)
         for e in _line_entities(t):
-            if e.lower() not in q_text:
+            if e.lower() not in q_text and content_drift._stem(e.lower()) not in tstems:
                 bits.append("entity '%s' not in the source quotes" % e)
         if l.get('claims'):
             for w in sorted(content_drift._stem(x) for x in content_drift._content_words(t)[0]):
-                if w not in q_content:
+                if w not in q_content and w not in tstems:
                     bits.append("word '%s' not in the source quotes" % w)
         if bits:
             errs.append('line %s: %s' % (l.get('n', '?'), '; '.join(bits[:6])))

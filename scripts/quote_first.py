@@ -61,11 +61,17 @@ def features(text):
             'hedges': HEDGES & set(ts), 'absolutes': ABSOLUTES & set(ts)}
 
 
-def line_supported(line, sentences):
+def line_supported(line, sentences, topic=''):
     """Every checked feature of a spoken line must be backed by at least one picked sentence.
     Strict on numbers (normalized), units, dates, names, negation, hedges, absolutes;
-    relaxed on filler and word order (pk 2026-12-04)."""
+    relaxed on filler and word order (pk 2026-12-04). Names that are the reel's own
+    topic words are exempt: excerpted sources never rename the subject they are about
+    (same principle as the evidence union lane's topic-token exemption)."""
     lf, sf = features(line), features(' '.join(sentences))
+    if topic:
+        import content_drift as _cd
+        tstems = {_cd._stem(w) for w in _cd._content_words(topic)[0]}
+        lf['names'] = {n for n in lf['names'] if _cd._stem(n.lower()) not in tstems}
     errs = []
     for k, label in [('quantities', 'number/unit'), ('numbers', 'number'), ('number_words', 'number'),
                      ('years', 'year'), ('names', 'name')]:
