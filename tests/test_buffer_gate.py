@@ -3,12 +3,12 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'scripts'))
 import buffer_gate as g
 
 V = {'width': 1080, 'height': 1920, 'pix_fmt': 'yuv420p', 'duration': 29.5, 'bytes': 8_000_000}
-CFG = {'enabled': True, 'max_posts_per_day': 3, 'ai_label': 'off', 'channels': ['tiktok'],
+CFG = {'enabled': True, 'max_posts_per_day': 3, 'ai_label': 'on', 'channels': ['tiktok'],
        'post_slots': ['07:30', '16:00', '20:00']}
 NOW = datetime.datetime(2026, 11, 30, 10, 0, tzinfo=datetime.timezone.utc)
 VOICE_PRIMARY = {'used': 'km', 'primary': 'km', 'fell_back': False}
 OK = dict(mode='auto', cfg=CFG, ledger={'posts': []}, now=NOW, source_run='123', source_conclusion='success',
-          caption='cap', ai_label='off', channels='tiktok', video=V, have_key=True, voice=VOICE_PRIMARY, voice_ok=False)
+          caption='cap', ai_label='on', channels='tiktok', video=V, have_key=True, voice=VOICE_PRIMARY, voice_ok=False)
 
 
 def run(**kw):
@@ -37,7 +37,7 @@ def test_failed_or_unfinished_join_never_uploads():
 
 
 def test_content_rules_block():
-    for kw in [dict(caption=''), dict(ai_label='on'), dict(channels='tiktok,youtube'), dict(video=None),
+    for kw in [dict(caption=''), dict(ai_label='off'), dict(channels='tiktok,youtube'), dict(video=None),
                dict(have_key=False), dict(source_run='abc'), dict(video=dict(V, width=720)), dict(video=dict(V, duration=1))]:
         assert not run(**kw)[0], kw
 
