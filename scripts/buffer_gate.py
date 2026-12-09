@@ -70,8 +70,10 @@ def decide(mode, cfg, ledger, now, source_run, source_conclusion, caption, ai_la
         why.append('caption is over 2000 characters')
     if caption.count('#') > 30:
         why.append('caption has over 30 hashtags')
-    if ai_label != 'off' or cfg.get('ai_label') != 'off':
-        why.append("TikTok AI label setting is not 'off'")
+    # pk 2026-12-09 ('ok' to turning the label on, via main): the TikTok AI label must be ON for
+    # AI-voiced reels (GLM audit: label-off on true-fact AI voiceover is the policy risk).
+    if ai_label != 'on' or cfg.get('ai_label') != 'on':
+        why.append("TikTok AI label setting is not 'on'")
     if [c.strip().lower() for c in channels.split(',') if c.strip()] != ['tiktok'] or cfg.get('channels') != ['tiktok']:
         why.append('channels must be exactly: tiktok')
     if video:
