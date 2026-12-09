@@ -116,9 +116,15 @@ function Headline({title, words, nowS, local, appear}: {
   const spoken = words.find(w => nowS >= w.start_s && nowS <= w.end_s)?.text;
   const recent = [...words].filter(w => w.start_s <= nowS).reverse().find(w => usable(w.text))?.text;
   const hot = usable(spoken) || usable(recent);
+  // Light only the occurrence actually being spoken: a title can repeat a word ("rate ... rate") and
+  // both used to light at once.
+  const hotOrd = hot ? Math.max(0, words.filter(w => w.start_s <= nowS && plain(w.text) === hot).length - 1) : -1;
+  const ords: number[] = [];
+  let seen = 0;
+  for (const word of parts) ords.push(hot !== '' && plain(word) === hot ? seen++ : -1);
   return <div style={{display: 'flex', flexWrap: 'wrap', columnGap: 18, rowGap: 4}}>
     {parts.map((word, i) => {
-      const isHot = hot !== '' && plain(word) === hot;
+      const isHot = hot !== '' && ords[i] === hotOrd;
       const at = appear ? (appear[i] ?? 0) : 0;
       const p = appear ? interpolate(local, [at, at + 5], [0, 1], clamp) : 1;
       return <span key={word + i} style={{display: 'inline-block', opacity: p, color: isHot ? BRAND_YELLOW : TEXT,
