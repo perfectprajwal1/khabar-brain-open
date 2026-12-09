@@ -1,7 +1,7 @@
 import shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'scripts'))
-from runtime_scene_stock import chroma_screen, clip_relevant, content_words
+from runtime_scene_stock import carries_text, chroma_screen, clip_relevant, content_words
 
 def clip(path, color):
     subprocess.run(['ffmpeg', '-nostats', '-v', 'error', '-f', 'lavfi', '-i',
@@ -50,9 +50,26 @@ class ClipRelevanceTests(unittest.TestCase):
         words = content_words('silica deposition inside the diatom shell')
         assert clip_relevant(words, 'diatom, microscope, silica, algae, plankton')
 
-    def test_single_word_in_first_three_tags_accepts(self):
-        words = content_words('silica deposition inside the diatom shell')
-        assert clip_relevant(words, 'diatom, algae, plankton, microscope')
+    def test_a_word_in_the_sentence_alone_no_longer_passes(self):
+        # pk 2026-12-10 via main: run 48426583696 put a test-scorecard clip under a magnetometer
+        # line because 'results' is in the sentence. One shared word is not the subject.
+        words = content_words('this results in broadly evident stripes from the past magnetic field')
+        assert not clip_relevant(words, 'results, task, competent, clipboard, form')
+
+    def test_the_story_subject_anchor_still_passes_alone(self):
+        words = content_words('silica deposition inside the shell')
+        assert clip_relevant(words, 'diatom, algae, plankton, microscope', anchor='diatom')
+
+    def test_an_anchor_absent_from_the_tags_does_not_pass(self):
+        words = content_words('spreading rate widens the basin')
+        assert not clip_relevant(words, 'results, task, competent, clipboard', anchor='seafloor')
+
+    def test_a_clip_carrying_words_is_rejected_outright(self):
+        # the actual clip from run 48426583696: a scorecard reading Results / Task 1-5 / Competent
+        assert carries_text('results, task, competent, clipboard, form, paper, office')
+        assert carries_text('sign, shop, label, street')
+        assert not carries_text('seafloor, ocean, underwater, rocks, geology')
+        assert not carries_text('')
 
     def test_no_shared_word_rejected(self):
         words = content_words('silica uptake and deposition')

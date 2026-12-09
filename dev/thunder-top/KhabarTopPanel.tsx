@@ -226,6 +226,19 @@ function SceneLayer({scene, startFrame, endFrame, words, icons, index}: {
   // No stock clip: the exact spoken line pops in word by word instead of a static card.
   if (scene.pop_text && !scene.stock_video) return centred(scene.pop_text, scene.eyebrow ?? '', false);
 
+  // pk 2026-12-10 via main: a card with no clip and no visual is a TEXT card, not a broken one.
+  // Use the frame - bigger type, centred - and add no icons, borders or filler art.
+  const bare = scene.no_icon === true && !scene.stock_video && !scene.card_video && !scene.typography
+    && !scene.pop_text && !scene.sticker && !scene.svg_markup && !(scene.icon_key && icons[scene.icon_key]);
+  if (bare) return <AbsoluteFill style={{transform: move, padding: '130px 70px 90px', boxSizing: 'border-box',
+    display: 'flex', flexDirection: 'column', justifyContent: 'center'}}>
+    <div style={{color: BRAND_YELLOW, fontSize: 22, fontWeight: 800, letterSpacing: 4, textTransform: 'uppercase', marginBottom: 30}}>{scene.eyebrow ?? ''}</div>
+    <div style={{fontFamily: 'Arial, sans-serif', fontSize: headlineFontSize(scene.title, true), lineHeight: 1.06,
+      letterSpacing: -2.4, fontWeight: 900, maxWidth: 940}}>
+      <Headline title={scene.title} words={words} nowS={nowS} local={local} />
+    </div>
+  </AbsoluteFill>;
+
   // Shrink long titles so the stock visual below never covers the text (headline-fit.ts).
   const size = headlineFontSize(scene.title);
   const showDetail = scene.detail && scene.detail !== scene.title && !['source', 'metric', 'orbit', 'diagram'].includes(scene.kind);
