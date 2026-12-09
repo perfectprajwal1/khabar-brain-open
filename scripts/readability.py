@@ -68,7 +68,11 @@ def hook_errors(text):
             return []
         body = [words[1], words[3]]
     if body and body[-1].lower() == 'for':
-        body = body[:-1]
+        # dangling preposition: 'What is internal mechanism for?' is not a real question
+        return ['hook is not a real question (dangling preposition): %r' % t[:60]]
+    if words[0].lower() == 'what' and words[1].lower() in ('is', 'was') and len(body) >= 2:
+        # bare singular multi-word noun phrase with no determiner ('What is internal mechanism?')
+        return ['hook is not a real question (singular noun phrase with no determiner): %r' % t[:60]]
     bad = [w for w in body if w.lower() in _Q_BAD or (w.lower().endswith('ing') and len(w) > 4)
            or (words[0].lower() == 'what' and w.lower().endswith('ed') and len(w) > 4)]
     if bad:

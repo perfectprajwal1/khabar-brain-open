@@ -3,7 +3,7 @@ sys.path.insert(0,os.path.join(os.path.dirname(__file__),'..','scripts'))
 import readability as r
 
 BAD=["What is prey allowing the ant for?","What is maim the prey allowing for?",
-     "What is Flamingos get their pink for?","What is pink color from the food?","What is food they eat for?"]
+     "What is Flamingos get their pink for?","What is pink color from the food?","What is food they eat for?","What is internal mechanism for?","What is internal mechanism?"]
 GOOD=["What are diatom genes?","Which octopus is mimicked?","Mercury's year lasts 88 Earth days.","Jaws snap shut fast."]
 
 class HookGrammar(unittest.TestCase):
