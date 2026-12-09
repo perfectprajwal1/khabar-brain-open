@@ -8,8 +8,8 @@ Two generic jobs:
     gate refused the reel. -40 dB is gentler than a hard speech cut so a soft
     first phoneme survives; start_duration 0.04 s keeps the cut to the lead-in.
  2. MIDDLE_TRIM shortens long TTS pauses (1.4-1.8 s measured on the Venus v1)
-    to short breaths.
+    to natural sentence pauses (kept at about 0.3 s; squeezing to 0.12 s made speech rushed, 2026-12-09).
 """
 LEAD_TRIM = 'silenceremove=start_periods=1:start_duration=0.04:start_threshold=-40dB'
-MIDDLE_TRIM = 'silenceremove=stop_periods=-1:stop_duration=0.30:stop_threshold=-45dB:stop_silence=0.12'
+MIDDLE_TRIM = 'silenceremove=stop_periods=-1:stop_duration=0.40:stop_threshold=-45dB:stop_silence=0.30'
 VOICE_CLEAN = LEAD_TRIM + ',' + MIDDLE_TRIM
