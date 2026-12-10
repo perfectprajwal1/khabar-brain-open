@@ -817,6 +817,30 @@ if not v['ok']:
     sys.exit(2)
 if llm.FAILOVER_FROM:
     summary(f"## FAILOVER: {llm.FAILOVER_FROM} was unavailable (429/5xx). The WHOLE text sequence ran on {llm.WRITER}. Reviewer is the same model family, so the hook and icon review is NOT independent. Voice is still Gemini TTS.")
+# 6b. Nepali post-language stage (pk 2026-12-10 via main: "Let's post nepali").
+# The English lines above are the evidence unit and they have already passed the evidence, writer,
+# contract, drift, hook and validator gates. This stage only re-voices them in Nepali with the same
+# claim ids per line, and it refuses the reel if any line cannot be traced to a quoted claim or if a
+# number moves. Nothing is relaxed for Nepali; it is the same verified content in the other language.
+POST_LANG = arg('--post-lang', '')
+assert POST_LANG in ('', 'en', 'ne'), POST_LANG
+if POST_LANG and POST_LANG != LANG:
+    import nepali_pass
+    _ne_lines, _ne_report = nepali_pass.translate(lines, research['claims'], llm.run,
+                                                  topic=research['topic'], log_path=out / 'nepali-pass.json')
+    if _ne_report.get('errors'):
+        raise SystemExit('Nepali stage rejected (a Nepali line that cannot be traced to a verified claim does not ship): '
+                         + '; '.join(_ne_report['errors']))
+    lines[:] = _ne_lines
+    script['lines'] = lines
+    save('script.json', script)          # make_caption reads this, so the caption follows the spoken language
+    _v_ne = validate(research, lines, hook, plan, STYLES, ICONS, pages, lang=POST_LANG, long_form=bool(MIN_SECONDS))
+    save('nepali-validate.json', _v_ne)
+    if not _v_ne['ok']:
+        raise SystemExit('Nepali stage failed the validator: ' + '; '.join(_v_ne['errors']))
+    LANG = POST_LANG
+    summary('## Nepali stage\n' + '\n'.join('%s. %s' % (l['n'], l['text']) for l in lines))
+
 summary(f"## Draft passed the validator\nTopic: **{research['topic']}**, hook score {hook['total']}/10, Gemini requests so far: {gemini.COUNT[0]}\n" +
         '\n'.join(f"{l['n']}. [{l['emotion']}] {l['text']}" for l in lines))
 
