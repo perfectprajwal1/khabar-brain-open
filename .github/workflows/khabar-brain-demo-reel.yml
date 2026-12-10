@@ -28,8 +28,9 @@ jobs:
           npx remotion browser ensure
       - name: Voice processing and word timing (voice files are in the branch, no network)
         run: |
-          mkdir -p public/voice_in
+          mkdir -p public/voice_in public/clips
           cp demo/voice_in/c0*.wav public/voice_in/
+          cp demo/clips/*.mp4 public/clips/
           cp demo/story.json public/story.json
           python3 scripts/make_sfx.py public/sfx
           python3 scripts/tts.py public/story.json public
