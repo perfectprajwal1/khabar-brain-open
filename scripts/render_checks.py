@@ -97,7 +97,77 @@ def check_glyphs(text, font_path):
     return []
 
 
-def run_all(video, loudness=True, expect_size=None):
+def _frame_stats(video, t, crop, size=(320, 320)):
+    """Colour statistics of one frame at time t, cropped (W:H:X:Y) and area-scaled to size.
+
+    Two numbers matter here: the plain channel means, and the chroma of the colourful pixels only
+    (mean R-B where the pixel is not near-grey). The second one is the one that catches a channel
+    swap: a purple face inside a neutral newspaper background barely moves the plain means, which is
+    exactly why a plain-mean version of this check let the purple reel through.
+
+    No numpy on purpose: render_checks runs with the standard library plus fontTools only.
+    """
+    vf = (('crop=' + crop + ',') if crop else '') + 'scale=%d:%d:flags=area' % size
+    cmd = ['ffmpeg', '-v', 'error', '-ss', str(t), '-i', str(video), '-frames:v', '1',
+           '-vf', vf, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-']
+    raw = subprocess.run(cmd, capture_output=True, timeout=180).stdout
+    px = size[0] * size[1]
+    if len(raw) < px * 3:
+        return None
+    raw = raw[:px * 3]
+    s = 0.0
+    n = 0
+    for i in range(0, px * 3, 3):
+        r, g, b = raw[i], raw[i + 1], raw[i + 2]
+        if max(r, g, b) - min(r, g, b) > 20:      # a colourful pixel, not the neutral paper
+            s += r - b
+            n += 1
+    return {'mean': (sum(raw[0::3]) / px, sum(raw[1::3]) / px, sum(raw[2::3]) / px),
+            'chroma': (s / n) if n else 0.0, 'coloured': n}
+
+
+def check_colour(video, source, reel_crop='1080:960:0:960', src_crop=None, samples=6,
+                 swap_margin=6.0, drift_tol=25.0, max_reported=4):
+    """The reel's face must carry the source's colours, not a channel-swapped version of them.
+
+    2026-12-10: the full Real-ESRGAN pass shipped a purple face and every other check passed. The
+    frames pass flipped the model output to BGR before PIL wrote it, so the 65% ESRGAN half had red
+    and blue swapped while the 35% lanczos half stayed correct: a tint, not an inversion, which is
+    why nothing noticed.
+
+    reel_crop is W:H:X:Y inside the reel (default the bottom half, where a joined face sits);
+    src_crop is the matching crop of the source frame (None = the whole source frame).
+    """
+    out = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of',
+                          'csv=p=0', str(video)], capture_output=True, text=True, timeout=60)
+    try:
+        dur = float(out.stdout.strip())
+    except ValueError:
+        return ['colour: cannot read the reel duration']
+    problems = []
+    for i in range(samples):
+        t = dur * (i + 1) / (samples + 1)
+        rs = _frame_stats(video, t, reel_crop)
+        ss = _frame_stats(source, t, src_crop)
+        if not rs or not ss:
+            continue
+        if (abs(ss['chroma']) >= swap_margin and abs(rs['chroma']) >= swap_margin
+                and (ss['chroma'] > 0) != (rs['chroma'] > 0)):
+            problems.append('colour at %.1fs: red and blue look swapped (source R-B %+.1f over %d '
+                            'colourful px, reel R-B %+.1f over %d)'
+                            % (t, ss['chroma'], ss['coloured'], rs['chroma'], rs['coloured']))
+        drift = max(abs(rs['mean'][k] - ss['mean'][k]) for k in range(3))
+        if drift > drift_tol:
+            problems.append('colour at %.1fs: a channel mean is %.1f levels off (source %.0f/%.0f/%.0f, '
+                            'reel %.0f/%.0f/%.0f)' % (t, drift, ss['mean'][0], ss['mean'][1],
+                                                      ss['mean'][2], rs['mean'][0], rs['mean'][1],
+                                                      rs['mean'][2]))
+        if len(problems) >= max_reported:
+            break
+    return problems
+
+
+def run_all(video, loudness=True, expect_size=None, colour=None):
     problems = []
     for name, fn in [('black', check_black), ('freeze', check_freeze), ('silence', check_silence),
                      ('audio', check_audio_present)]:
@@ -109,6 +179,10 @@ def run_all(video, loudness=True, expect_size=None):
     if loudness:
         for p in check_loudness(video):
             problems.append('loudness: ' + p)
+    if colour:
+        source, reel_crop, src_crop = colour
+        for p in check_colour(video, source, reel_crop=reel_crop, src_crop=src_crop):
+            problems.append(p)
     return problems
 
 
@@ -117,8 +191,13 @@ if __name__ == '__main__':
     expect = None
     if '--expect-size' in sys.argv:
         expect = sys.argv[sys.argv.index('--expect-size') + 1]
+    colour = None
+    if '--color-source' in sys.argv:
+        colour = (sys.argv[sys.argv.index('--color-source') + 1],
+                  sys.argv[sys.argv.index('--color-crop') + 1] if '--color-crop' in sys.argv else '1080:960:0:960',
+                  sys.argv[sys.argv.index('--color-source-crop') + 1] if '--color-source-crop' in sys.argv else None)
     out_path = sys.argv[3] if len(sys.argv) > 3 and sys.argv[2] == '--json' else None
-    problems = run_all(video, expect_size=expect)
+    problems = run_all(video, expect_size=expect, colour=colour)
     report = {'video': video, 'ok': not problems, 'problems': problems}
     if out_path:
         open(out_path, 'w').write(json.dumps(report, indent=2))
