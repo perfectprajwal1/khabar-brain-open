@@ -11,6 +11,12 @@ export const HEADLINE_MAX_H = 270; // px; 160 offset + 16 gap + 270 leaves >= 42
 export const ROOMY_MAX_H = 740; // px; the bare text card has 960 - 130 - 90 = 740 usable
 export const HEADLINE_LINE_W = 930; // matches the headline maxWidth in KhabarTopPanel
 const AVG_CHAR_EM = 0.55; // conservative Arial bold average advance incl. -2.4 tracking
+// pk 2026-12-10 via main ('Let's post nepali'): a Devanagari headline is set in Mukta, whose clusters run
+// wider than Latin at the same size, and it is set with near-zero tracking because matras collide at -2.4.
+// The fitter has to know which script it is fitting, or a Nepali title overflows the band it was sized for.
+const AVG_CHAR_EM_DEVANAGARI = 0.62;
+export function isDevanagari(text: string): boolean { return /[\u0900-\u097F]/.test(text || ''); }
+export function headlineTracking(text: string): number { return isDevanagari(text) ? -0.6 : -2.4; }
 const WORD_GAP = 18; // matches columnGap in the Headline component
 const LINE_HEIGHT = 1.02; // matches the headline lineHeight in KhabarTopPanel
 const LADDER = [124, 112, 104, 96, 88, 77, 64, 56, 48, 42, 36, 30, 26, 22, 18];
@@ -18,7 +24,7 @@ const LADDER = [124, 112, 104, 96, 88, 77, 64, 56, 48, 42, 36, 30, 26, 22, 18];
 // Greedy word-wrap estimate of the rendered headline height in px.
 export function estimatedHeadlineHeight(title: string, size: number): number {
   const words = title.split(/\s+/).filter(Boolean);
-  const charW = size * AVG_CHAR_EM;
+  const charW = size * (isDevanagari(title) ? AVG_CHAR_EM_DEVANAGARI : AVG_CHAR_EM);
   let lines = 1, used = 0;
   for (const word of words) {
     const ww = word.length * charW;
