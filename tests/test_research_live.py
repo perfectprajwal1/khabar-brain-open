@@ -331,3 +331,19 @@ def _run_once_twin(tmp_path, pending, wiki_text):
                  reserve_path=rp, pack_path=pp, hist_path=hp, pending_path=pd, pause=0,
                  twin_search=lambda q: ['Snailfish'], twin_fetch=lambda u: wiki_text)
     return rep, rp, pd
+
+
+def test_mine_topic_takes_one_sentence_per_source_page(monkeypatch):
+    # Two runs in a row banked nothing because every sentence for a topic came from one page, so
+    # pair_cards had no second source to pair with. The budget is spread across pages instead.
+    import research_live as rl
+    monkeypatch.setattr(rl.rv, 'sentences', lambda txt: [txt])
+    monkeypatch.setattr(rl.rv, 'anchored', lambda title, s: True)
+    monkeypatch.setattr(rl.rc, 'true_weird_ok', lambda s, q, u, sw: (True, ''))
+    monkeypatch.setattr(rl.rc, 'source_tier', lambda u: 'major')
+    links = ['https://a.example/1', 'https://b.example/2', 'https://c.example/3',
+             'https://d.example/4', 'https://e.example/5', 'https://f.example/6']
+    out = rl.mine_topic('Some topic', 'money', fetch=lambda u: 'page ' + u + ' says 42 things',
+                        extlinks=lambda t: links, pause=0, per_topic=4)
+    assert len(out['found']) == 4
+    assert len({g['u'] for g in out['found']}) == 4, 'four slots must come from four different pages'
