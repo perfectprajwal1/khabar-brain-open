@@ -64,7 +64,10 @@ const OUT = Easing.bezier(0.16, 1, 0.3, 1);
 const SLIDE_FRAMES = 12;
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
-const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+// Devanagari has no a-z0-9 characters, so the old ASCII-only strip reduced every Nepali word to an empty
+// string: word timing could not align and the spoken word never turned amber (pk 2026-12-10 via main:
+// the amber spoken word is part of "everything same").
+const plain = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 // Same words twice on one card reads as broken (pk 2026-12-10 via main, run 48418238855).
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
 // Function words never take the spoken-word highlight.
