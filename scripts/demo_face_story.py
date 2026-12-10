@@ -45,7 +45,7 @@ for i, (card, tcard) in enumerate(zip(cards, timing['cards'])):
         eyebrow = 'FACT %d OF %d' % (i, len(cards) - 2)
     # pk 2026-12-10 via main: "sometimes art emoji sticker animations". Only the hook and two facts carry
     # one, so the panel is not decorated on every card. Tabler (MIT) glyphs live in dev/thunder-top/stickerArt.ts.
-    art = {0: 'bolt', 2: 'currency-rupee', 3: 'gauge'}.get(i)
+    art = {0: 'bolt', 2: 'rupee-np', 3: 'gauge'}.get(i)
     scenes.append(dict(id='s%d' % i, at_s=round(at_ms / 1000, 3), kind='icon', title=text, detail=text,
                        no_icon=True,
                        **({'art': {'icon': art}} if art else {}),
