@@ -23,7 +23,7 @@ jobs:
       - name: Build a short test clip from the demo voice
         run: |
           mkdir -p geom_in
-          ffmpeg -y -v error -ss 5.0 -t 3.6 -i new-story-demo/voice.mp3 -ac 1 -ar 16000 -b:a 64k geom_in/voice.mp3
+          ffmpeg -y -v error -ss 5.0 -t 3.6 -i assets/voice/voice.mp3 -ac 1 -ar 16000 -b:a 64k geom_in/voice.mp3
           ffprobe -v error -show_entries format=duration -of csv=p=0 geom_in/voice.mp3
           python3 -c "from PIL import Image; print('photo', Image.open('assets/face/photo_1080.jpg').size)"
       - name: Push ONE geometry session (guarded, never retries, never cancels)
