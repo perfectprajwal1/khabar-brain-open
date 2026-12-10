@@ -1,23 +1,6 @@
 {
  "pending": [
   {
-   "id": "w-f8152f540b",
-   "tier": "true_weird",
-   "lang": "ne",
-   "lane": "asia",
-   "topic": "Mount Everest",
-   "text": "According to smithsonianmag.com, nepalese Expedition Seeks to Find Out if an Earthquake Shrunk Mount Everest Nepal's first solo mission to measure its iconic peak will determine whether Mount Everest lost some of its height after an earthquake in 2015.",
-   "claim": "Nepalese Expedition Seeks to Find Out if an Earthquake Shrunk Mount Everest Nepal's first solo mission to measure its iconic peak will determine whether Mount Everest lost some of its height after an earthquake in 2015.",
-   "source_url": "https://www.smithsonianmag.com/smart-news/nepalese-expedtion-wants-find-out-if-earthquake-shrunk-mount-everest-180971963/",
-   "source_org": "smithsonianmag.com",
-   "quote": "Nepalese Expedition Seeks to Find Out if an Earthquake Shrunk Mount Everest Nepal's first solo mission to measure its iconic peak will determine whether Mount Everest lost some of its height after an earthquake in 2015.",
-   "verified_on_page": true,
-   "wow": 10,
-   "first_seen": "2026-12-09",
-   "hits": 2,
-   "last_seen": "2026-12-10"
-  },
-  {
    "id": "w-7c42409ba6",
    "tier": "true_weird",
    "lang": "ne",
@@ -324,6 +307,23 @@
    "last_seen": "2026-12-10"
   },
   {
+   "id": "w-a959adcc66",
+   "tier": "true_weird",
+   "lang": "ne",
+   "lane": "nepal",
+   "topic": "Michael Ward (mountaineer)",
+   "text": "According to nytimes.com, \"We reckoned there must be a route up Everest from Nepal.\" Michael Phelps Ward was born in London on March 26, 1925.",
+   "claim": "\"We reckoned there must be a route up Everest from Nepal.\" Michael Phelps Ward was born in London on March 26, 1925.",
+   "source_url": "https://www.nytimes.com/2005/10/25/world/europe/michael-ward-80-doctor-on-53-everest-climb-dies.html",
+   "source_org": "nytimes.com",
+   "quote": "\"We reckoned there must be a route up Everest from Nepal.\" Michael Phelps Ward was born in London on March 26, 1925.",
+   "verified_on_page": true,
+   "wow": 7,
+   "first_seen": "2026-12-10",
+   "hits": 1,
+   "last_seen": "2026-12-10"
+  },
+  {
    "id": "w-cdd59ff295",
    "tier": "true_weird",
    "lang": "ne",
@@ -406,6 +406,23 @@
    "wow": 7,
    "first_seen": "2026-12-10",
    "hits": 1,
+   "last_seen": "2026-12-10"
+  },
+  {
+   "id": "w-f8152f540b",
+   "tier": "true_weird",
+   "lang": "ne",
+   "lane": "asia",
+   "topic": "Mount Everest",
+   "text": "According to smithsonianmag.com, nepalese Expedition Seeks to Find Out if an Earthquake Shrunk Mount Everest Nepal's first solo mission to measure its iconic peak will determine whether Mount Everest lost some of its height after an earthquake in 2015.",
+   "claim": "Nepalese Expedition Seeks to Find Out if an Earthquake Shrunk Mount Everest Nepal's first solo mission to measure its iconic peak will determine whether Mount Everest lost some of its height after an earthquake in 2015.",
+   "source_url": "https://www.smithsonianmag.com/smart-news/nepalese-expedtion-wants-find-out-if-earthquake-shrunk-mount-everest-180971963/",
+   "source_org": "smithsonianmag.com",
+   "quote": "Nepalese Expedition Seeks to Find Out if an Earthquake Shrunk Mount Everest Nepal's first solo mission to measure its iconic peak will determine whether Mount Everest lost some of its height after an earthquake in 2015.",
+   "verified_on_page": true,
+   "wow": 10,
+   "first_seen": "2026-12-09",
+   "hits": 2,
    "last_seen": "2026-12-10"
   }
  ]
