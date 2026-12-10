@@ -40,8 +40,8 @@ PENDING = ROOT / 'assets' / 'research' / 'pending_facts.json'
 PENDING_MAX_DAYS = 14  # a single-source card waits this long for its second source, then drops
 OUT = ROOT / 'research-out'
 RESERVE_TARGET = 30          # same target as the refill: never bank past a full reserve
-PER_TOPIC = 4                # max sentences kept per topic
-TOPIC_TIMEOUT = 40           # seconds; one slow topic never stalls the run
+PER_TOPIC = 8                # max sentences kept per topic
+TOPIC_TIMEOUT = 75           # seconds; one slow topic never stalls the run
 MAX_BANK = 5                 # a single run never floods the pool
 
 
@@ -68,7 +68,7 @@ def mine_topic(title, lane, fetch=None, extlinks=None, pause=0.3, per_topic=PER_
     fetch = fetch or df.fetch
     extlinks = extlinks or (lambda t: df.wiki_extlinks(t, domains=None, limit=40))
     got = []
-    links = [u for u in extlinks(title) if rc.source_tier(u) == 'major'][:6]
+    links = [u for u in extlinks(title) if rc.source_tier(u) == 'major'][:15]
     for u in links:
         if len(got) >= per_topic:
             break
