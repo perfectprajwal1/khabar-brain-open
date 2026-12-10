@@ -95,7 +95,14 @@ def validate(research, lines, hook, plan, styles, icons, pages=None, lang='ne', 
     if not (min_lines <= n <= max_lines):
         E.append(f'script has {n} lines, expected {min_lines} to {max_lines}')
     words = sum(len(l['text'].split()) for l in lines)
-    low,high=(75,95) if long_form else (35,70) if lang=='en' else (30,75)
+    # pk 2026-12-10 via main: the 75-95 band is an English word count, so Nepali gets its own band that
+    # lands at or above his 30 s floor. Measured on the shipped voice (gemini speech_km, Sadachbia, lang
+    # 'ne'): 79 Nepali words came back as 39.33 s, i.e. 0.498 s per word. 65 words = 32.4 s (floor met
+    # with headroom) and 85 words = 42.3 s. English keeps its own numbers untouched.
+    if lang=='ne':
+        low,high=(65,85) if long_form else (45,70)
+    else:
+        low,high=(75,95) if long_form else (35,70)
     if not low <= words <= high:
         E.append(f'script has {words} words, expected {low} to {high}')
     for l in lines:
