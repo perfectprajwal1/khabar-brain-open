@@ -83,6 +83,11 @@ def main():
         if st == 'COMPLETE':
             Path(outdir).mkdir(parents=True, exist_ok=True)
             print(kg('kernels', 'output', SLUG, '-p', outdir, '--file-pattern', r'esrgan_strip_1080x960\.mp4$'), flush=True)
+            strip = Path(outdir) / 'esrgan_strip_1080x960.mp4'
+            if not strip.exists() or strip.stat().st_size < 100000:
+                note('ESRGAN session COMPLETE but produced no usable strip: the kernel ran with no clip. ' +
+                     'Nothing downloaded. See the kernel log in the same output.')
+                sys.exit(1)
             note('ESRGAN strip collected in ' + outdir)
             return
         note('ESRGAN frames session `%s` is %s. Nothing downloaded yet.' % (SLUG, st))
@@ -94,8 +99,15 @@ def main():
         note('An ESRGAN frames session is already %s on the free Kaggle GPU (one job at a time). Nothing pushed, nothing lost.' % st.lower())
         return
     work = tempfile.mkdtemp()
-    clip = fetch_clip(work)
-    upload_dataset(clip, work)
+    # 2026-12-10: the clip now comes from the private lip-sync KERNEL output (kernel_sources below).
+    # The dataset upload is kept only as a second mount, and a failure there is no longer fatal: in
+    # kernel v1 the dataset was never created (403 on its status call), /kaggle/input was empty, and
+    # the pass encoded 0 frames while the kernel still reported success.
+    try:
+        clip = fetch_clip(work)
+        upload_dataset(clip, work)
+    except SystemExit:
+        print('dataset source unavailable; relying on the kernel source for the clip', flush=True)
     tpl = (HERE / 'kaggle' / 'esrgan_frames_template.py').read_text()
     d = Path(work) / 'k'
     d.mkdir(parents=True, exist_ok=True)
@@ -104,7 +116,7 @@ def main():
         'id': SLUG, 'title': 'khabar-brain-esrgan-frames',
         'code_file': 'khabar-esrgan-frames.py', 'language': 'python',
         'kernel_type': 'script', 'is_private': True, 'enable_gpu': True,
-        'enable_internet': True, 'dataset_sources': [DATASET], 'kernel_sources': [],
+        'enable_internet': True, 'dataset_sources': [DATASET], 'kernel_sources': [SRC_KERNEL],
         'competition_sources': [], 'model_sources': []}, indent=2))
     print(kg('kernels', 'push', '-p', str(d)), flush=True)
     t0 = time.time()
