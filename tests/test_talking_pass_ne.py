@@ -37,6 +37,18 @@ class Frozen(unittest.TestCase):
         self.assertEqual(report[0]['kept'], 'frozen')
 
 
+class RegisterDebt(unittest.TestCase):
+    def test_frozen_line_that_trips_a_rule_is_reported_not_blocked(self):
+        rep = [{'n': 1, 'kept': 'frozen', 'text': 'यो नियमले खर्च निर्धारण गर्छ।'},
+               {'n': 2, 'kept': 'frozen', 'text': 'तपाईंको घरमा यस्तै छ?'},
+               {'n': 3, 'kept': 'rewritten', 'text': 'यो नियमले खर्च निर्धारण गर्छ।'}]
+        debt = tp.register_debt(rep)
+        self.assertEqual(len(debt), 1)                 # only the frozen line, and it is named
+        self.assertIn('line 1', debt[0])
+        self.assertIn('officialese', debt[0])
+        self.assertTrue(all('line 3' not in d for d in debt))   # a rewritten line is the pass's own problem
+
+
 class Register(unittest.TestCase):
     def test_officialese_shapes_main_flagged(self):
         self.assertTrue(tp.blocking_hits('यो नियमले खर्च निर्धारण गर्छ।'))
