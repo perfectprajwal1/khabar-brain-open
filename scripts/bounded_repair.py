@@ -2,6 +2,11 @@
 import json,os
 from pathlib import Path
 class StageRejected(Exception):pass
+
+def note(msg):
+ # Every quiet fallback in this file announces itself (main 2026-12-10): a validator that crashed inside a repair
+ # attempt used to surface only as 'Output schema error: TypeError', which hid a real bug for a whole afternoon.
+ print('bounded_repair: '+str(msg)[:400],flush=True)
 MAX_REPAIRS=3
 MAX_TOTAL_CALLS=12
 TOPIC_CALL_BUDGET=int(os.environ.get('TOPIC_CALL_BUDGET','3'))
@@ -40,7 +45,8 @@ def generate(stage,prompt,request,validate,normalize=lambda x:x,log_path=None,ma
   try:
    value=normalize(value);errors=validate(value)
   except (TypeError,KeyError,ValueError,AttributeError) as e:
-   errors=['Output schema error: '+type(e).__name__] # do not send private traceback to provider
+   note('validator crashed in stage '+stage+' on attempt '+str(attempt)+': '+type(e).__name__+': '+str(e)[:240])
+   errors=['Output schema error: '+type(e).__name__+': '+str(e)[:200]] # do not send private traceback to provider
   if not errors:
    history.append({'attempt':attempt,'status':'passed'});record();return value,meta
   for e in errors:
@@ -69,7 +75,8 @@ def salvage(original_lines, last_value, validate):
   trial = list(mix); trial[i] = dict(line)
   try:
    bad = validate({'lines': trial})
-  except Exception:
+  except Exception as e:
+   note('salvage: validator crashed on line '+str(i+1)+': '+type(e).__name__+': '+str(e)[:200])
    bad = ['validator error']
   if not bad:
    mix = trial; kept += 1

@@ -577,14 +577,16 @@ def compose(research, max_body=5):
                 import viral_rules
                 if viral_rules.hook_errors(text):
                     return False
-            except Exception:
-                pass   # validator unavailable: writer-check still enforces downstream
+            except Exception as e:
+                print('fact_composer: hook validator unavailable (%s: %s); writer-check still enforces downstream'
+                      % (type(e).__name__, str(e)[:160]), flush=True)
             try:
                 if spoken_contract.check([{'n': 1, 'text': text, 'claims': [],
                                            'emotion': 'curious', 'role': 'hook'}], long_form=False):
                     return False
-            except Exception:
-                pass
+            except Exception as e:
+                print('fact_composer: spoken-contract check unavailable for the hook (%s: %s); writer-check still enforces downstream'
+                      % (type(e).__name__, str(e)[:160]), flush=True)
             return True
 
         def _tune(ls, also, spoken):
