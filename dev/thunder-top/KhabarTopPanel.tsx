@@ -4,7 +4,11 @@ import {
   AbsoluteFill, OffthreadVideo, staticFile, Easing, Sequence, interpolate, useCurrentFrame, useVideoConfig,
 } from 'remotion';
 import {Lottie, type LottieAnimationData} from '@remotion/lottie';
-import {headlineFontSize} from './headline-fit';
+import {headlineFontSize, headlineTracking} from './headline-fit';
+
+// Mukta is the Nepali face the reel already ships (loaded in dev/thunder-top/index.tsx); Arial stays the
+// Latin fallback, so English tops look exactly as they did.
+const FONT_STACK = 'Mukta, Arial, sans-serif';
 
 export type WordTime = {text: string; start_s: number; end_s: number};
 export type Scene = {
@@ -164,7 +168,7 @@ function Visual({scene, local, icons}: {scene: Scene; local: number; icons: Reco
   if (scene.fallback_text && norm(scene.fallback_text) !== norm(scene.title)) {
     return <div style={{width: 820, minHeight: 290, borderLeft: `8px solid ${BRAND_YELLOW}`, borderRadius: 24, padding: '36px 40px', boxSizing: 'border-box',
       background: 'linear-gradient(135deg,#53151dcc,#190b10)', display: 'flex', alignItems: 'center'}}>
-      <div style={{fontFamily: 'Arial, sans-serif', fontSize: 44, fontWeight: 800, lineHeight: 1.15}}>{scene.fallback_text}</div>
+      <div style={{fontFamily: FONT_STACK, fontSize: 44, fontWeight: 800, lineHeight: 1.15}}>{scene.fallback_text}</div>
     </div>;
   }
   if (scene.no_icon) return null;
@@ -287,8 +291,8 @@ function SceneLayer({scene, startFrame, endFrame, words, icons, index}: {
   if (bare) return <AbsoluteFill style={{transform: move, padding: '130px 70px 90px', boxSizing: 'border-box',
     display: 'flex', flexDirection: 'column', justifyContent: 'center'}}>
     <div style={{color: BRAND_YELLOW, fontSize: 22, fontWeight: 800, letterSpacing: 4, textTransform: 'uppercase', marginBottom: 30}}>{scene.eyebrow ?? ''}</div>
-    <div style={{fontFamily: 'Arial, sans-serif', fontSize: headlineFontSize(scene.title, true), lineHeight: 1.06,
-      letterSpacing: -2.4, fontWeight: 900, maxWidth: 940}}>
+    <div style={{fontFamily: FONT_STACK, fontSize: headlineFontSize(scene.title, true), lineHeight: 1.06,
+      letterSpacing: headlineTracking(scene.title), fontWeight: 900, maxWidth: 940}}>
       <Headline title={scene.title} words={words} nowS={nowS} local={local} appear={appear} />
     </div>
   </AbsoluteFill>;
@@ -300,7 +304,7 @@ function SceneLayer({scene, startFrame, endFrame, words, icons, index}: {
   return <AbsoluteFill style={{clipPath: 'inset(102px 0px 0px 0px)'}}>
     <div style={{position: 'absolute', inset: 0, transform: move, padding: '114px 70px 62px', boxSizing: 'border-box'}}>
       <div style={{color: BRAND_YELLOW, fontSize: 20, fontWeight: 800, letterSpacing: 4, textTransform: 'uppercase', marginBottom: 22}}>{scene.eyebrow ?? ''}</div>
-      <div ref={headRef} style={{fontFamily: 'Arial, sans-serif', fontSize: size, lineHeight: 1.02, letterSpacing: -2.4, fontWeight: 900, maxWidth: 930, minHeight: 160}}>
+      <div ref={headRef} style={{fontFamily: FONT_STACK, fontSize: size, lineHeight: 1.02, letterSpacing: headlineTracking(scene.title), fontWeight: 900, maxWidth: 930, minHeight: 160}}>
         <Headline title={scene.title} words={words} nowS={nowS} local={local} appear={appear} />
       </div>
       <div style={{position: 'absolute', top: visualTop, left: 80, right: 80, bottom: 74, display: 'flex', justifyContent: 'center', alignItems: 'center'}}>

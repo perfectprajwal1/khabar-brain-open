@@ -8,7 +8,7 @@ export const KineticText:React.FC<{spec:TypographySpec}> = ({spec}) => {
   let index=0;
   // More than 5 wrapped lines (a long spoken hook) shrink so the stack always fits the panel.
   const shrink=spec.lines.length>5?5/spec.lines.length:1;
-  return <div style={{width:900,display:'flex',flexDirection:'column',alignItems:'center',gap:4,fontFamily:'Arial, sans-serif',fontWeight:900,lineHeight:1.02,textAlign:'center'}}>
+  return <div style={{width:900,display:'flex',flexDirection:'column',alignItems:'center',gap:4,fontFamily:'Mukta, Arial, sans-serif',fontWeight:900,lineHeight:1.02,textAlign:'center'}}>
    {spec.lines.map((line,i)=><div key={i} style={{display:'flex',justifyContent:'center',gap:26*shrink,fontSize:(line.length>15?78:line.length>10?96:124)*shrink,whiteSpace:'nowrap'}}>
     {line.split(/\s+/).map((word,j)=>{
      const n=index++;const onset=spec.word_at_s?.[n]??n*.13;const f=frame-Math.round(onset*fps);const t=Math.max(0,f/fps);
@@ -25,7 +25,7 @@ export const KineticText:React.FC<{spec:TypographySpec}> = ({spec}) => {
    </div>)}
   </div>;
  }
- return <div style={{width:900,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:18,textAlign:'center',fontFamily:'Arial, "Noto Sans Devanagari", sans-serif',fontWeight:900,lineHeight:1.13}}>
+ return <div style={{width:900,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:18,textAlign:'center',fontFamily:'Mukta, "Noto Sans Devanagari", Arial, sans-serif',fontWeight:900,lineHeight:1.13}}>
  {spec.lines.map((text,i)=>{
   const f=frame-i*Math.round(fps*.085);
   const enter=interpolate(f,[0,Math.round(fps*.34)],[0,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp',easing:Easing.bezier(.16,1,.3,1)});
