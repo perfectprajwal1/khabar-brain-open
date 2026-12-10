@@ -20,6 +20,7 @@ public/voice/
 public/voice_in/
 public/sfx/*.wav
 *.mp4
+!demo/clips/*.mp4
 *.mkv
 __pycache__/
 
