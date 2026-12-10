@@ -25,7 +25,9 @@ def pick(text, role=''):
     return None
 
 
-MAX_TITLE = 70          # a longer card fills the panel with type, so a sticker would sit over the words
+# The bare card caps its type at 96px (headline-fit.ts ROOMY_MAX_SIZE), which wraps to about five lines at
+# 130 characters and leaves the sticker's 196px clear at the bottom. Past that the type reaches the sticker.
+MAX_TITLE = 130
 
 
 def attach(scenes, limit_facts=2):

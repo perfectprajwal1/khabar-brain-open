@@ -9,6 +9,9 @@ export const HEADLINE_MAX_H = 270; // px; 160 offset + 16 gap + 270 leaves >= 42
 // pk 2026-12-10 via main: a card with no clip is a TEXT card, so the type may own the frame
 // instead of leaving two thirds of it empty. Same fitter, bigger budget, no decoration.
 export const ROOMY_MAX_H = 740; // px; the bare text card has 960 - 130 - 90 = 740 usable
+// main 2026-12-10 frame review: type that fills the panel edge to edge reads as a wall and leaves no
+// room for a sticker, so a bare card caps lower than the budget it is allowed to use.
+export const ROOMY_MAX_SIZE = 96;
 export const HEADLINE_LINE_W = 930; // matches the headline maxWidth in KhabarTopPanel
 const AVG_CHAR_EM = 0.55; // conservative Arial bold average advance incl. -2.4 tracking
 // pk 2026-12-10 via main ('Let's post nepali'): a Devanagari headline is set in Mukta, whose clusters run
@@ -37,7 +40,7 @@ export function estimatedHeadlineHeight(title: string, size: number): number {
 export function headlineFontSize(title: string, roomy = false): number {
   // Legacy size bands stay the starting point; only over-tall titles step down.
   const start = roomy
-    ? (title.length > 120 ? 104 : title.length > 84 ? 112 : 124)
+    ? Math.min(ROOMY_MAX_SIZE, title.length > 120 ? 104 : title.length > 84 ? 112 : 124)
     : (title.length > 84 ? 56 : title.length > 66 ? 64 : 77);
   const maxH = roomy ? ROOMY_MAX_H : HEADLINE_MAX_H;
   let size = start;
