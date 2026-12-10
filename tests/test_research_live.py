@@ -337,7 +337,7 @@ def test_mine_topic_takes_one_sentence_per_source_page(monkeypatch):
     # Two runs in a row banked nothing because every sentence for a topic came from one page, so
     # pair_cards had no second source to pair with. The budget is spread across pages instead.
     import research_live as rl
-    monkeypatch.setattr(rl.rv, 'sentences', lambda txt: [txt])
+    monkeypatch.setattr(rl.rv, 'sentences', lambda txt: [txt] * 6)   # a prose page, not a stub
     monkeypatch.setattr(rl.rv, 'anchored', lambda title, s: True)
     monkeypatch.setattr(rl.rc, 'true_weird_ok', lambda s, q, u, sw: (True, ''))
     monkeypatch.setattr(rl.rc, 'source_tier', lambda u: 'major')
@@ -347,3 +347,18 @@ def test_mine_topic_takes_one_sentence_per_source_page(monkeypatch):
                         extlinks=lambda t: links, pause=0, per_topic=4)
     assert len(out['found']) == 4
     assert len({g['u'] for g in out['found']}) == 4, 'four slots must come from four different pages'
+
+def test_mine_topic_skips_database_stub_pages(monkeypatch):
+    # Most reference links for these topics are one-line abstracts; they can never carry an
+    # anchored sentence, so the per-topic budget goes to prose pages instead.
+    import research_live as rl
+    pages = {'https://a.example/stub': ['one short abstract line'],
+             'https://b.example/prose': ['sentence %d about 42 things' % i for i in range(8)]}
+    monkeypatch.setattr(rl.rv, 'sentences', lambda txt: pages[txt])
+    monkeypatch.setattr(rl.rv, 'anchored', lambda title, s: True)
+    monkeypatch.setattr(rl.rc, 'true_weird_ok', lambda s, q, u, sw: (True, ''))
+    monkeypatch.setattr(rl.rc, 'source_tier', lambda u: 'major')
+    links = list(pages)
+    out = rl.mine_topic('Some topic', 'money', fetch=lambda u: u, extlinks=lambda t: links, pause=0, per_topic=4)
+    assert out['found'], 'prose page must yield a sentence'
+    assert all(g['u'] == 'https://b.example/prose' for g in out['found'])

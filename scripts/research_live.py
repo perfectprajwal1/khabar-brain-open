@@ -43,6 +43,8 @@ RESERVE_TARGET = 30          # same target as the refill: never bank past a full
 PER_TOPIC = 8                # max sentences kept per topic
 TOPIC_TIMEOUT = 75           # seconds; one slow topic never stalls the run
 MAX_BANK = 5                 # a single run never floods the pool
+MAX_PAGES = 30               # candidate reference pages per topic (most are database stubs)
+STUB_SENTENCES = 5           # a page with fewer sentences is an abstract/record stub, not prose
 
 
 # ---------- sentence mining (research_onesrc.py logic, importable) ----------
@@ -68,7 +70,7 @@ def mine_topic(title, lane, fetch=None, extlinks=None, pause=0.3, per_topic=PER_
     fetch = fetch or df.fetch
     extlinks = extlinks or (lambda t: df.wiki_extlinks(t, domains=None, limit=40))
     got = []
-    links = [u for u in extlinks(title) if rc.source_tier(u) == 'major'][:15]
+    links = [u for u in extlinks(title) if rc.source_tier(u) == 'major'][:MAX_PAGES]
     for u in links:
         if len(got) >= per_topic:
             break
@@ -77,7 +79,10 @@ def mine_topic(title, lane, fetch=None, extlinks=None, pause=0.3, per_topic=PER_
             txt = fetch(u)
         except Exception:
             continue
-        for s in rv.sentences(txt):
+        sents = list(rv.sentences(txt))
+        if len(sents) < STUB_SENTENCES:
+            continue       # abstract/database stub: cannot carry a topic-anchored sentence
+        for s in sents:
             if (re.search(r'\d', s) and rv.anchored(title, s)
                     and rc.true_weird_ok(s, s, u, list(rv.subject_words(title)))[0]
                     and len(got) < per_topic and not any(s == g['s'] for g in got)):
