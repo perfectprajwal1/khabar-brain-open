@@ -48,6 +48,9 @@ REGISTER = [
     ('उक्त', re.compile(r'उक्त')),
     ('सम्बन्धमा', re.compile(r'सम्बन्धमा')),
     ('officialese', re.compile(r'सार्वजनिक गर्छ|लागू हुन्छ|लागू गरिन्छ|उपभोक्ता|सूचित गरिन्छ|सम्पन्न भयो')),
+    # main 2026-12-10: the नाम-plus-क्रिया shape a person never says, and the written "in quantity" phrase
+    ('officialese (noun + कर)', re.compile(r'निर्धारण\s*(?:गर्छ|गरिन्छ|गरिने|हुन्छ|भयो)|निर्धारित\s*(?:गर्छ|गरिन्छ|हुन्छ)|गणना\s*गर्छ|व्यवस्था\s*गर्छ')),
+    ('written phrase', re.compile(r'धेरै\s*मात्रामा|ठूलो\s*मात्रामा|मात्रामा\s*बढ|बढेर\s*आउँछ')),
     # main 2026-12-10: a sentence that promises the viewer's reaction ("you will be amazed") is the same species as
     # "let that sink in". The feeling has to come from the fact, not from a claim about it.
     ('promised reaction', re.compile(r'(दङ्ग|अचम्म(?:मा)?|छक्क|चकित|आश्चर्य(?:मा)?|हैरान)\s*(?:पर्नुहुन्छ|पर्नुहुनेछ|पर्नेछ|पर्छ|पर्नेछन्)')),
@@ -215,7 +218,7 @@ def audio_duration(path):
     return float(out)
 
 
-def talk(lines, run, log_path=None, max_repairs=2, keep_digits=False):
+def _talk_subset(lines, run, log_path=None, max_repairs=2, keep_digits=False):
     """lines: [{'n','text','claims',...}]. Returns (rewritten lines, report).
 
     Blocking failures are never shipped: the line reverts to its original and the reason is logged as
@@ -254,6 +257,33 @@ def talk(lines, run, log_path=None, max_repairs=2, keep_digits=False):
     return out['lines'], report
 
 
+def talk(lines, run, log_path=None, max_repairs=2, keep_digits=False, approved=None):
+    """Approved lines are frozen: their exact text is kept and never sent to the model (main 2026-12-10).
+
+    A daily pipeline that rewrites approved copy drifts the sound, so once pk approves a line its words stay. Only
+    the lines he marks, or the lines with no approved text yet, go through the rewrite.
+    approved: {n: text}
+    """
+    approved = {str(k): v for k, v in (approved or {}).items()}
+    keep = [l for l in lines if str(l['n']) in approved]
+    work = [l for l in lines if str(l['n']) not in approved]
+    out_by_n, rep_by_n = {}, {}
+    for l in keep:
+        out_by_n[l['n']] = dict(l, text=approved[str(l['n'])])
+        rep_by_n[l['n']] = {'n': l['n'], 'kept': 'frozen', 'reason': 'approved text, not rewritten',
+                            'text': approved[str(l['n'])]}
+    if work:
+        sub_out, sub_rep = _talk_subset(work, run, log_path=log_path, max_repairs=max_repairs,
+                                        keep_digits=keep_digits)
+        for l in sub_out:
+            out_by_n[l['n']] = l
+        for r in sub_rep:
+            rep_by_n[r['n']] = r
+    if len(out_by_n) != len(lines):
+        raise SystemExit('talking pass lost a line while merging frozen and rewritten lines')
+    return [out_by_n[l['n']] for l in lines], [rep_by_n[l['n']] for l in lines]
+
+
 def why(text):
     b = blocking_hits(text, keep_digits=False)
     r = retry_hits([{'text': text}])
@@ -272,7 +302,12 @@ def main(argv):
              for i, c in enumerate(story.get('cards') or [], 1)]
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import llm
-    rewritten, report = talk(lines, llm.run, log_path='/tmp/ne-talking-log.json')
+    approved = {}
+    if '--approved' in argv:
+        approved = json.loads(Path(argv[argv.index('--approved') + 1]).read_text(encoding='utf-8'))
+        print('talking pass: %d approved line(s) frozen, %d line(s) will be derived'
+              % (len(approved), len([l for l in lines if str(l['n']) not in {str(k) for k in approved}])), flush=True)
+    rewritten, report = talk(lines, llm.run, log_path='/tmp/ne-talking-log.json', approved=approved)
     rows = []
     for o, r in zip(lines, report):
         rows.append({'n': o['n'], 'before': o['text'], 'after': r['text'], 'kept': r['kept'],
@@ -283,6 +318,12 @@ def main(argv):
                'audio_s': dur, 'duration_ok': dur_ok, 'duration_band': DURATION_BAND}
     if out_path:
         out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding='utf-8')
+    if '--freeze' in argv:
+        # freeze what was just produced as the approved text: pass it back with --approved next run
+        freeze_path = Path(argv[argv.index('--freeze') + 1])
+        freeze_path.write_text(json.dumps({str(r['n']): r['after'] for r in rows}, ensure_ascii=False, indent=1),
+                               encoding='utf-8')
+        print('talking pass: approved text written to %s' % freeze_path, flush=True)
     for row in rows:
         print('--- line %d (%s)' % (row['n'], row['kept']))
         print('  BEFORE: %s' % row['before'])
