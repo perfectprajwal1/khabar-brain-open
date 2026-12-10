@@ -1,6 +1,12 @@
 name: Khabar Brain Real-ESRGAN full pass (never posts)
 'on':
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "'collect' only reads the session status and downloads the strip when it is COMPLETE. 'push' starts ONE session, and only when none is queued or running."
+        type: string
+        required: true
+        default: 'collect'
 
 permissions:
   contents: read
@@ -22,9 +28,18 @@ jobs:
       - name: Push ONE ESRGAN frames session (guarded, never retries, never cancels)
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          MODE: ${{ inputs.mode }}
         run: |
           python -m pip install --disable-pip-version-check kaggle==2.2.5 six
-          python scripts/kaggle_esrgan_frames.py kaggle_out_esrgan_frames --max-wait-min 90
+          # 2026-12-10: the 19:26 session sat QUEUED on the free Kaggle GPU for the whole 90 minute wait
+          # and produced nothing, so the run went green with no strip. Collect mode makes the wait
+          # re-checkable without ever starting a second session: it only reads the status and downloads
+          # a COMPLETE output. The script itself refuses to push while a session is queued or running.
+          if [ "$MODE" = "collect" ]; then
+            python scripts/kaggle_esrgan_frames.py kaggle_out_esrgan_frames --collect
+          else
+            python scripts/kaggle_esrgan_frames.py kaggle_out_esrgan_frames --max-wait-min 90
+          fi
       - name: Keep the ESRGAN strip
         if: always()
         uses: actions/upload-artifact@v4
