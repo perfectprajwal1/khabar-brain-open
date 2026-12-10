@@ -1,15 +1,27 @@
 # Full Real-ESRGAN 2x pass over the lip-sync clip, saved as the 1080x960 strip the composite eats.
 # Same recipe as the single frame that was shown: ESRGAN 2x, blended 65/35 with lanczos, fine grain,
 # then resized to 1080x1080 and centre-cropped to 1080x960. One session, no retries, no posting.
+import glob
 import json
 import os
 import subprocess
 import sys
 import time
 
-SRC = '/kaggle/input/khabar-lipsync-in/lipsync.mp4'
 W = '/kaggle/working'
 OUT = W + '/esrgan_strip_1080x960.mp4'
+# 2026-12-10: the first full pass (kernel v1) completed with FRAMES 0 because the private input dataset
+# was never mounted: /kaggle/input/khabar-lipsync-in did not exist, so the clip was missing and the
+# encoder wrote nothing while the kernel still exited green. The clip is now found wherever the mount
+# puts it (a kernel source or the dataset, either one), and a pass that encodes no frame fails loudly.
+CANDS = sorted(glob.glob('/kaggle/input/**/lipsync.mp4', recursive=True))
+SRC = CANDS[0] if CANDS else ''
+if not SRC:
+    print('mounted inputs: ' + json.dumps(sorted(glob.glob('/kaggle/input/*'))), flush=True)
+    print('NO_CLIP: no lipsync.mp4 anywhere under /kaggle/input', flush=True)
+    print('KERNEL_FAILED_STAGE=no-input-clip', flush=True)
+    sys.exit(1)
+print('CLIP ' + SRC, flush=True)
 
 
 def sh(c, check=True, tail=1500):
@@ -25,7 +37,7 @@ def sh(c, check=True, tail=1500):
 
 
 sh('nvidia-smi --query-gpu=name,memory.total --format=csv', check=False)
-sh('ls -la /kaggle/input/khabar-lipsync-in/ || true', check=False)
+sh('ls -la ' + os.path.dirname(SRC) + ' || true', check=False)
 sh('ffprobe -v error -show_entries stream=width,height,r_frame_rate,nb_frames:format=duration -of default=nw=1 ' + SRC, check=False)
 sh('pip install -q spandrel')
 sh('wget -q https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.1/RealESRGAN_x2plus.pth -O ' + W + '/x2.pth && ls -la ' + W + '/x2.pth')
@@ -36,7 +48,7 @@ import numpy as np, torch, cv2
 from PIL import Image
 from spandrel import ModelLoader
 
-SRC = "/kaggle/input/khabar-lipsync-in/lipsync.mp4"
+SRC = "__SRC__"
 OUT = "/kaggle/working/esrgan_strip_1080x960.mp4"
 W = "/kaggle/working"
 STRIP_W, STRIP_H = 1080, 960
@@ -86,11 +98,17 @@ enc.stdin.close()
 rc = enc.wait()
 dt = time.time() - t0
 print("ENCODED", i, "frames rc", rc, "in %.1fs (%.2f s/frame)" % (dt, dt / max(1, i)), flush=True)
+if i == 0:
+    print("NO_FRAMES: the clip produced no frame, so there is no strip", flush=True)
+    sys.exit(1)
 print("ESRGAN_FRAMES " + json.dumps({"frames": i, "fps": fps, "secs": round(dt, 1),
       "secs_per_frame": round(dt / max(1, i), 3), "out": OUT}), flush=True)
 '''
-open(W + '/run_frames.py', 'w').write(code)
+open(W + '/run_frames.py', 'w').write(code.replace('__SRC__', SRC))
 sh('python ' + W + '/run_frames.py', check=False, tail=3000)
 sh('ls -la ' + OUT, check=False)
 sh('ffprobe -v error -show_entries stream=codec_type,width,height,nb_frames,r_frame_rate:format=duration -of default=nw=1 ' + OUT, check=False)
+if not os.path.exists(OUT) or os.path.getsize(OUT) < 100000:
+    print('KERNEL_FAILED_STAGE=no-strip-written', flush=True)
+    sys.exit(1)
 print('KERNEL_DONE', flush=True)
