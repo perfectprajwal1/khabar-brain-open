@@ -57,12 +57,21 @@ def _alarm(*_):
 
 def mine_topic(title, lane, fetch=None, extlinks=None, pause=0.3, per_topic=PER_TOPIC):
     """Exact sentences with a number, naming the topic, from the article's major/official
-    reference pages. fetch(url)->text and extlinks(title)->[urls] injectable."""
+    reference pages. fetch(url)->text and extlinks(title)->[urls] injectable.
+
+    One sentence per source page, not per_topic sentences from whichever page answered first.
+    pk 2026-12-10 via main, on the two-source wall: pair_cards can only pair a claim with a second
+    source on the SAME topic, so a run that fills every slot from one page can never produce a pair.
+    Two runs in a row mined 35 sentences across 60 topics and banked nothing, with 0 pairs. The same
+    budget spread over distinct pages costs nothing and makes a pair possible at all.
+    """
     fetch = fetch or df.fetch
     extlinks = extlinks or (lambda t: df.wiki_extlinks(t, domains=None, limit=40))
     got = []
     links = [u for u in extlinks(title) if rc.source_tier(u) == 'major'][:6]
     for u in links:
+        if len(got) >= per_topic:
+            break
         time.sleep(pause)
         try:
             txt = fetch(u)
@@ -73,6 +82,7 @@ def mine_topic(title, lane, fetch=None, extlinks=None, pause=0.3, per_topic=PER_
                     and rc.true_weird_ok(s, s, u, list(rv.subject_words(title)))[0]
                     and len(got) < per_topic and not any(s == g['s'] for g in got)):
                 got.append({'s': s, 'u': u})
+                break          # this page gave its sentence; move to the next source page
     return {'lane': lane, 'found': got}
 
 
