@@ -48,6 +48,10 @@ REGISTER = [
     ('उक्त', re.compile(r'उक्त')),
     ('सम्बन्धमा', re.compile(r'सम्बन्धमा')),
     ('officialese', re.compile(r'सार्वजनिक गर्छ|लागू हुन्छ|लागू गरिन्छ|उपभोक्ता|सूचित गरिन्छ|सम्पन्न भयो')),
+    # main 2026-12-10: a sentence that promises the viewer's reaction ("you will be amazed") is the same species as
+    # "let that sink in". The feeling has to come from the fact, not from a claim about it.
+    ('promised reaction', re.compile(r'(दङ्ग|अचम्म(?:मा)?|छक्क|चकित|आश्चर्य(?:मा)?|हैरान)\s*(?:पर्नुहुन्छ|पर्नुहुनेछ|पर्नेछ|पर्छ|पर्नेछन्)')),
+    ('promised feeling', re.compile(r'तपाईंलाई[^।?]{0,24}(?:लाग्नेछ|लाग्नुहुनेछ)')),
 ]
 HEAVY = re.compile(r'यही कारणले|त्यसकारण|तसर्थ|अतः|यसैगरी|तथापि|साथै')
 HEAVY_OPENERS = re.compile(r'^(तर|यही कारणले|त्यसकारण|तसर्थ|अतः|यसैगरी|तथापि|साथै)\s')
@@ -59,8 +63,11 @@ DIGIT = re.compile(r'[0-9०-९]')
 # ---------------------------------------------------------------- RETRY: rhythm and shape
 SPOKEN_GLUE = ['त्यसैले', 'अनि', 'हैन', 'नि', 'हेर्नुस्', 'किनभने', 'भने पनि', 'जस्तो', 'अब']
 SPOKEN_GLUE_RE = re.compile('|'.join(re.escape(w) for w in SPOKEN_GLUE))
+HYPE = re.compile(r'अचम्मको कुरा|यस्तो कुरा सुनाउँछु|पक्कै दङ्ग|विश्वासै नहुने')
 SLOGAN = re.compile(r'फलो|लाइक|सब्सक्राइब|शेयर गर्नुहोस्|कमेन्ट गर्नुहोस्')
-NUMWORD_RE = re.compile(r'\b(एक|दुई|तीन|चार|पाँच|छ|सात|आठ|नौ|दस|आधा|सय|हजार|लाख|करोड)\b')
+# 'एक' and 'छ' are left out on purpose: 'एक' is the indefinite article ("एक कुरा") and 'छ' is the verb "is", so
+# counting them as numbers rejected good rewrites (main 2026-12-10). Only words that can only mean a number here.
+NUMWORD_RE = re.compile(r'\b(दुई|तीन|चार|पाँच|सात|आठ|नौ|दस|एघार|बाह्र|तेह्र|चौध|पन्ध्र|सोह्र|सत्र|अठार|उन्नाइस|बीस|तीस|चालीस|पचास|साठी|सत्तरी|असी|नब्बे|सय|हजार|लाख|करोड|प्रतिशत)\b')
 NUMBER_WORD_EN = re.compile(r'\b(one|two|three|four|five|six|seven|eight|nine|ten|hundred|thousand|lakh|crore)\b', re.I)
 
 
@@ -128,6 +135,17 @@ def retry_hits(lines):
                 break
     if texts and SLOGAN.search(texts[-1]):
         hits.append('slogan after the close')
+    if texts:
+        # main 2026-12-10, the hook pair: its second sentence has to add the thing that makes the question worth
+        # answering. Another question there adds nothing, so the hook is one line, not two. Body cards are free.
+        sents = split_sentences(texts[0])
+        if len(sents) > 1 and (sents[1].strip().endswith('?') or re.match(r'^(किन|के|कसरी|कहिले|कहाँ)', sents[1].strip())):
+            hits.append('hook second sentence is another question, it adds nothing ("%s"); the hook is one line'
+                        % sents[1][:30])
+    for t in texts:
+        if HYPE.search(t):
+            hits.append('hype instead of information ("%s"); the second sentence of a line has to earn its place' % t[:30])
+            break
     total = sum(len(words(t)) for t in texts)
     if not (TOTAL_WORDS[0] - 2 <= total <= TOTAL_WORDS[1] + 3):
         hits.append('script is %d spoken words, the reel needs %d to %d to fill its length'
@@ -175,6 +193,9 @@ Register, checked by code and blocking if broken:
 Shape, checked by code and asked for again if broken:
 - One idea per sentence, main clause before the subordinate one. At most %d words per sentence.
 - A line may hold two short sentences, each still under that ceiling. Never three.
+- If a line has a second sentence, it must add information the first sentence did not have. Never spend a sentence
+  telling the viewer how they will feel: no "you will be amazed", no "this will shock you", no promised reaction.
+  The feeling has to come from the fact itself. If nothing informational fits, the line is one sentence.
 - The whole script should come to %d to %d spoken words, so it still fills the reel's length. Short sentences, not a shorter reel.
 - At least one line of %d words or fewer, somewhere in the script (somewhere, not on every card).
 - At most one number per sentence.
