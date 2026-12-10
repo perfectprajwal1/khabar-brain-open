@@ -1,7 +1,7 @@
 {
  "_note": "Emotion name -> short English style string for Gemini TTS speech_metadata.style. Add pace/volume words freely. Keep strings short; the model reads them as directions, not words.",
  "neutral": "calm, clear, natural",
- "conversational": "relaxed, friendly, like talking to a friend",
+ "conversational": "relaxed, friendly, easy",
  "excited": "excited, energetic, upbeat",
  "cheerful": "cheerful and friendly",
  "hopeful": "hopeful, warm, gently optimistic",

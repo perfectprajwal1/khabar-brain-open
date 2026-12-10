@@ -612,14 +612,14 @@ for a, b in zip(script['lines'], lines):          # do not launder altered metad
     if re.findall(r'\d+(?:\.\d+)?',a['text']) != re.findall(r'\d+(?:\.\d+)?',b['text']):
         raise SystemExit('Humanizer changed numeric wording; no voice')
     b['emotion'], b['role'] = a['emotion'], a.get('role', '')
-EMO_FIX = {'friendly': 'conversational', 'warm': 'warm', 'playful': 'cheerful', 'amazed': 'surprised', 'wonder': 'curious', 'upbeat': 'excited', 'calm': 'neutral', 'enthusiastic': 'excited', 'casual': 'conversational'}
-emo_warn = []
-for l in lines:
-    if l['emotion'] not in STYLES:
-        new = EMO_FIX.get(l['emotion'], 'conversational')
-        new = new if new in STYLES else 'conversational'
-        emo_warn.append(f"line {l['n']}: emotion {l['emotion']!r} is not in the allowed list, replaced by {new!r}")
-        l['emotion'] = new
+# pk 2026-12-10: an unknown emotion key is a hard stop, not a silent remap (the old EMO_FIX map is gone).
+# The arc rules are repaired offline first; whatever still breaks them stops the run before any voice.
+from emotion_rules import enforce as _enforce_emotions, names_from_claims as _names_from_claims
+lines, _emo_report = _enforce_emotions(lines, STYLES, names=_names_from_claims(research.get('claims')))
+save('emotions-check.json', _emo_report)
+emo_warn = ['emotion line %s: %s -> %s (%s)' % (c['n'], c['from'], c['to'], c['why']) for c in _emo_report['changes']]
+if emo_warn:
+    summary('## Emotion pass\n' + '\n'.join(emo_warn))
 if LANG == 'en':
     from spoken_contract import check
     contract_errors=check(lines, long_form=bool(MIN_SECONDS))
