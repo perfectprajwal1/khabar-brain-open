@@ -6,6 +6,16 @@ admitted story failed (reasons in failure-log + topic_attempts)."""
 import sys,json,runpy,re
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
+# pk 2026-12-10 via main (settled: every reel Nepali, English kept as a switch): the top builds the
+# language the post config allows instead of always English. The English pipeline and every gate still
+# run (--lang en); --post-lang only re-voices the verified lines afterwards, so the Nepali reel carries the
+# same claim ids and the same word-for-word match behind them.
+try:
+ _post_lang=str(json.loads((ROOT/'assets/auto_post.json').read_text()).get('language') or 'ne')
+except Exception:
+ _post_lang='ne'
+if _post_lang not in ('en','ne'):
+ _post_lang='ne'
 sys.path.insert(0,str(ROOT/'scripts'))
 from pick_fact import pick
 from evidence_gate import evaluate
@@ -147,7 +157,7 @@ for topic_index,(score,fid) in enumerate(ranked,1):
  bounded_repair.begin_topic()
  model_topics+=1
  attempt=out/('attempt-'+str(topic_index)+'-'+fid);attempt.mkdir(exist_ok=True)
- sys.argv=['brain.py',str(attempt),'--fact',fid,'--lang','en','--min-seconds','30']
+ sys.argv=['brain.py',str(attempt),'--fact',fid,'--lang','en','--min-seconds','30','--post-lang',_post_lang]
  try:
   runpy.run_path(str(ROOT/'scripts/brain.py'),run_name='__main__')
  except StageRejected as exc:

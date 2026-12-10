@@ -59,6 +59,10 @@ jobs:
           python scripts/autonomous_top.py
       - name: Align words to the real voice (scene cuts must follow the audio, not the char-count estimate)
         run: |
+          # The reel's language comes from the reel (new-story/lang.json, written by brain.py), never from a
+          # runner default: whisper aligning Nepali audio as English gives word timings that do not exist.
+          export KB_LANG=$(python3 -c "import json,os;p='new-story/lang.json';print(json.load(open(p)).get('lang','en') if os.path.exists(p) else 'en')")
+          echo "aligning in language: $KB_LANG"
           python scripts/align_words.py new-story/voice.mp3 new-story/words.json new-story/words_aligned.json || cp new-story/words.json new-story/words_aligned.json
           python scripts/trim_voice_lead.py new-story
           python scripts/retime_icons.py new-story/words.json new-story/words_aligned.json new-story/icons.json
