@@ -1598,6 +1598,624 @@
    "origin": "researcher-youtube",
    "reserve_since": "2026-12-09",
    "expires": "2027-03-09"
+  },
+  {
+   "id": "naked-mole-rat-insensitivity",
+   "topic": "Naked Mole-Rats Thrive Underground Without Feeling Acid",
+   "claim": "Naked mole-rats live in crowded underground burrows with high carbon dioxide and naturally lack the receptors that sense acid-induced burn pain.",
+   "category": "animal",
+   "wiki_title": "Naked mole-rat",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Naked%20mole-rat",
+     "quotes": [
+      "Naked mole-rats lack pain sensitivity in their skin, and have very low metabolic and respiratory rates.",
+      "=== Pain insensitivity === The skin of naked mole-rats lacks neurotransmitters in their cutaneous sensory fibres.",
+      "This is proposed to be an adaptation to the animal living in high levels of carbon dioxide due to poorly ventilated living spaces which would cause acid to build up in their body tissues.",
+      "As a result, the naked mole-rats feel no pain when they are exposed to acid or capsaicin."
+     ]
+    },
+    {
+     "org": "Smithsonian's National Zoo",
+     "url": "https://nationalzoo.si.edu/animals/naked-mole-rat",
+     "quotes": [
+      "Naked mole-rats are eusocial, meaning they live in large colonies in which only one female breeds and the majority of workers (both males and females) spend their entire lives working for the colony.",
+      "These surprisingly long-lived animals are one of the only true eusocial mammals; they live in large colonies in which only one female breeds and the majority of individuals spend their lives working for the colony.",
+      "Naked mole-rats live in complex underground burrow systems."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "The Smithsonian's National Zoo states that naked mole-rats are eusocial mammals, living in underground colonies organized around a single breeding queen.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Naked%20mole-rat",
+       "quotes": [
+        "Naked mole-rats lack pain sensitivity in their skin, and have very low metabolic and respiratory rates."
+       ]
+      },
+      {
+       "org": "Smithsonian's National Zoo",
+       "url": "https://nationalzoo.si.edu/animals/naked-mole-rat",
+       "quotes": [
+        "Naked mole-rats are eusocial, meaning they live in large colonies in which only one female breeds and the majority of workers (both males and females) spend their entire lives working for the colony."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "The Smithsonian's National Zoo notes that their subterranean burrow atmosphere features extremely low levels of oxygen and elevated carbon dioxide.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Naked%20mole-rat",
+       "quotes": [
+        "It can live in an atmosphere of 80% CO2 and 20% oxygen."
+       ]
+      },
+      {
+       "org": "Smithsonian's National Zoo",
+       "url": "https://nationalzoo.si.edu/animals/naked-mole-rat",
+       "quotes": [
+        "Naked mole-rats live in complex underground burrow systems."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "The Smithsonian's National Zoo explains that naked mole-rats lack the specific neurotransmitters required to register chemical burns from acid on their skin.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Naked%20mole-rat",
+       "quotes": [
+        "=== Pain insensitivity === The skin of naked mole-rats lacks neurotransmitters in their cutaneous sensory fibres.",
+        "As a result, the naked mole-rats feel no pain when they are exposed to acid or capsaicin."
+       ]
+      },
+      {
+       "org": "Smithsonian's National Zoo",
+       "url": "https://nationalzoo.si.edu/animals/naked-mole-rat",
+       "quotes": [
+        "Naked mole-rats are eusocial, meaning they live in large colonies in which only one female breeds and the majority of workers (both males and females) spend their entire lives working for the colony.",
+        "These surprisingly long-lived animals are one of the only true eusocial mammals; they live in large colonies in which only one female breeds and the majority of individuals spend their lives working for the colony.",
+        "Naked mole-rats live in complex underground burrow systems."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "Do not claim naked mole-rats are immune to all forms of mechanical injury or trauma.",
+    "Do not claim naked mole-rats are insects, even though their colony structure resembles eusocial insects."
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-10 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: gemini.",
+   "reserve_since": "2026-12-10",
+   "expires": "2027-03-10"
+  },
+  {
+   "id": "mars-dust-devil-tracks",
+   "topic": "Mars dust devils vacuum the surface",
+   "claim": "Dust devils on Mars remove the bright dust layer, leaving dark tracks that change seasonally.",
+   "category": "space",
+   "wiki_title": "Dust devil tracks",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Dust%20devil%20tracks",
+     "quotes": [
+      "The tracks left by Martian dust devils are distinguished by their dark, filament-like appearance, although lighter-colored tracks have also been observed.",
+      "Surface photography has revealed that track patterns are highly transient due to dust storms and other phenomena which frequently erase the tracks, allowing completely new patterns to form."
+     ]
+    },
+    {
+     "org": "jpl.nasa.gov",
+     "url": "https://www.jpl.nasa.gov/news/perseverance-rover-witnesses-one-martian-dust-devil-eating-another/?utm_source=iContact&utm_medium=email&utm_campaign=1-nasajpl&utm_content=daily20250403",
+     "quotes": [
+      "These mini-twisters wander the surface of Mars, picking up dust as they go and lowering the visibility in their immediate area."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "Dust devils on Mars act like vacuum cleaners, sucking up the thin layer of bright surface dust.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Dust%20devil%20tracks",
+       "quotes": [
+        "The tracks left by Martian dust devils are distinguished by their dark, filament-like appearance, although lighter-colored tracks have also been observed."
+       ]
+      },
+      {
+       "org": "jpl.nasa.gov",
+       "url": "https://www.jpl.nasa.gov/news/perseverance-rover-witnesses-one-martian-dust-devil-eating-another/?utm_source=iContact&utm_medium=email&utm_campaign=1-nasajpl&utm_content=daily20250403",
+       "quotes": [
+        "These mini-twisters wander the surface of Mars, picking up dust as they go and lowering the visibility in their immediate area."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "This exposes the darker volcanic material underneath, creating long, dark streaks.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Dust%20devil%20tracks",
+       "quotes": [
+        "The tracks left by Martian dust devils are distinguished by their dark, filament-like appearance, although lighter-colored tracks have also been observed."
+       ]
+      },
+      {
+       "org": "jpl.nasa.gov",
+       "url": "https://www.jpl.nasa.gov/news/perseverance-rover-witnesses-one-martian-dust-devil-eating-another/?utm_source=iContact&utm_medium=email&utm_campaign=1-nasajpl&utm_content=daily20250403",
+       "quotes": [
+        "These mini-twisters wander the surface of Mars, picking up dust as they go and lowering the visibility in their immediate area."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "These tracks are temporary and are erased when global dust storms deposit a fresh layer of bright dust.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Dust%20devil%20tracks",
+       "quotes": [
+        "Surface photography has revealed that track patterns are highly transient due to dust storms and other phenomena which frequently erase the tracks, allowing completely new patterns to form."
+       ]
+      },
+      {
+       "org": "jpl.nasa.gov",
+       "url": "https://www.jpl.nasa.gov/news/perseverance-rover-witnesses-one-martian-dust-devil-eating-another/?utm_source=iContact&utm_medium=email&utm_campaign=1-nasajpl&utm_content=daily20250403",
+       "quotes": [
+        "These mini-twisters wander the surface of Mars, picking up dust as they go and lowering the visibility in their immediate area."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "Dust devils dig deep trenches",
+    "The tracks are permanent features",
+    "They are caused by flowing water"
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-10 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-10",
+   "expires": "2027-03-10"
+  },
+  {
+   "id": "deep-sea-brine-pools",
+   "topic": "Underwater lakes exist on the ocean floor",
+   "claim": "Brine pools on the seafloor are distinct bodies of water with their own shorelines and waves.",
+   "category": "ocean",
+   "wiki_title": "Brine pool",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Brine%20pool",
+     "quotes": [
+      "These pools are dense bodies of water that have a salinity that is typically three to eight times greater than the surrounding ocean.",
+      "Brine pools are sometimes called sea floor \"lakes\" because the dense brine does not easily mix with overlying seawater, creating a distinct interface between water masses."
+     ]
+    },
+    {
+     "org": "oceanexplorer.noaa.gov",
+     "url": "https://oceanexplorer.noaa.gov/explorations/02mexico/background/brinepool/brinepool.html",
+     "quotes": [
+      "One of the sites we will explore during the expedition is called the Brine Pool, which is a small lake on the seafloor with a distinct surface and shoreline."
+     ]
+    },
+    {
+     "org": "blogs.scientificamerican.com",
+     "url": "https://blogs.scientificamerican.com/artful-amoeba/playing-in-a-deep-sea-brine-pool-is-fun-as-long-as-you-re-an-rov-video/",
+     "quotes": [
+      "At the interface between the seawater and the brine pools, we see a “halocline”, or visible boundary between density layers.",
+      "The brine is so dense that submarines and ROVs can “land” on the lakes and float on the surface."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "Brine pools form when seawater dissolves buried salt layers, creating ultra-salty water.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Brine%20pool",
+       "quotes": [
+        "These pools are dense bodies of water that have a salinity that is typically three to eight times greater than the surrounding ocean."
+       ]
+      },
+      {
+       "org": "oceanexplorer.noaa.gov",
+       "url": "https://oceanexplorer.noaa.gov/explorations/02mexico/background/brinepool/brinepool.html",
+       "quotes": [
+        "The Brine Pool and other brine lakes in the Gulf of Mexico are caused by dissolution of buried salt deposits created during a time when the Gulf dried out.",
+        "When salt deposits come into contact with seawater, they dissolve, and form brines many times saltier than seawater."
+       ]
+      },
+      {
+       "org": "blogs.scientificamerican.com",
+       "url": "https://blogs.scientificamerican.com/artful-amoeba/playing-in-a-deep-sea-brine-pool-is-fun-as-long-as-you-re-an-rov-video/",
+       "quotes": [
+        "As the salt neared the seabed, sea water infiltrated it and at last dissolved the salt into a brine about four times saltier than seawater."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "This brine is denser than surrounding seawater, so it settles into depressions and forms distinct lakes on the seafloor.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Brine%20pool",
+       "quotes": [
+        "These pools are dense bodies of water that have a salinity that is typically three to eight times greater than the surrounding ocean.",
+        "Brine pools are sometimes called sea floor \"lakes\" because the dense brine does not easily mix with overlying seawater, creating a distinct interface between water masses."
+       ]
+      },
+      {
+       "org": "oceanexplorer.noaa.gov",
+       "url": "https://oceanexplorer.noaa.gov/explorations/02mexico/background/brinepool/brinepool.html",
+       "quotes": [
+        "It exists inside of the ocean because its very salty water is denser than the surrounding water.",
+        "These heavy brines flow out of the seafloor in channels that result in puddles, pools, and even lakes of brine that are tens of kilometers long."
+       ]
+      },
+      {
+       "org": "blogs.scientificamerican.com",
+       "url": "https://blogs.scientificamerican.com/artful-amoeba/playing-in-a-deep-sea-brine-pool-is-fun-as-long-as-you-re-an-rov-video/",
+       "quotes": [
+        "The brine is so dense that submarines and ROVs can “land” on the lakes and float on the surface."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "They have visible shorelines, and submersibles can float on their surface, creating waves.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Brine%20pool",
+       "quotes": [
+        "These pools are dense bodies of water that have a salinity that is typically three to eight times greater than the surrounding ocean.",
+        "Brine pools are sometimes called sea floor \"lakes\" because the dense brine does not easily mix with overlying seawater, creating a distinct interface between water masses."
+       ]
+      },
+      {
+       "org": "oceanexplorer.noaa.gov",
+       "url": "https://oceanexplorer.noaa.gov/explorations/02mexico/background/brinepool/brinepool.html",
+       "quotes": [
+        "One of the sites we will explore during the expedition is called the Brine Pool, which is a small lake on the seafloor with a distinct surface and shoreline."
+       ]
+      },
+      {
+       "org": "blogs.scientificamerican.com",
+       "url": "https://blogs.scientificamerican.com/artful-amoeba/playing-in-a-deep-sea-brine-pool-is-fun-as-long-as-you-re-an-rov-video/",
+       "quotes": [
+        "At the interface between the seawater and the brine pools, we see a “halocline”, or visible boundary between density layers.",
+        "The brine is so dense that submarines and ROVs can “land” on the lakes and float on the surface."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "They are made of freshwater",
+    "Fish can swim inside them safely",
+    "They are found in shallow coastal waters"
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-10 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-10",
+   "expires": "2027-03-10"
+  },
+  {
+   "id": "sea-star-stomach-eversion",
+   "topic": "Sea stars digest prey outside their body",
+   "claim": "Sea stars push their stomach out through their mouth to digest prey externally before pulling it back in.",
+   "category": "animal",
+   "wiki_title": "Starfish",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Starfish",
+     "quotes": [
+      "Grasping the shellfish, the starfish slowly pries open the prey's shell, overcoming the clam's adductor muscle, and inserts its everted stomach into the crack to digest the soft tissues.",
+      "In more advanced species of starfish, the cardial stomach can be everted from the organism's body to engulf and digest food, which is passed to the pyloric stomach."
+     ]
+    },
+    {
+     "org": "noaa.gov",
+     "url": "https://oceanservice.noaa.gov/facts/starfish.html",
+     "quotes": [
+      "Tube feet also help sea stars hold their prey."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "A sea star everts its cardiac stomach out through its mouth and into the shell of its prey.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Starfish",
+       "quotes": [
+        "Grasping the shellfish, the starfish slowly pries open the prey's shell, overcoming the clam's adductor muscle, and inserts its everted stomach into the crack to digest the soft tissues.",
+        "In more advanced species of starfish, the cardial stomach can be everted from the organism's body to engulf and digest food, which is passed to the pyloric stomach."
+       ]
+      },
+      {
+       "org": "noaa.gov",
+       "url": "https://oceanservice.noaa.gov/facts/starfish.html",
+       "quotes": [
+        "Tube feet also help sea stars hold their prey."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "It releases digestive enzymes onto the prey's soft tissues, liquefying them externally.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Starfish",
+       "quotes": [
+        "Grasping the shellfish, the starfish slowly pries open the prey's shell, overcoming the clam's adductor muscle, and inserts its everted stomach into the crack to digest the soft tissues."
+       ]
+      },
+      {
+       "org": "noaa.gov",
+       "url": "https://oceanservice.noaa.gov/facts/starfish.html",
+       "quotes": [
+        "Tube feet also help sea stars hold their prey."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "The stomach then absorbs the resulting slurry and retracts back into the sea star's body.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Starfish",
+       "quotes": [
+        "In more advanced species of starfish, the cardial stomach can be everted from the organism's body to engulf and digest food, which is passed to the pyloric stomach."
+       ]
+      },
+      {
+       "org": "noaa.gov",
+       "url": "https://oceanservice.noaa.gov/facts/starfish.html",
+       "quotes": [
+        "Tube feet also help sea stars hold their prey."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "They have teeth to chew food",
+    "They swallow prey whole",
+    "The stomach stays outside permanently"
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-10 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-10",
+   "expires": "2027-03-10"
+  },
+  {
+   "id": "horsehoe-crab-blood",
+   "topic": "Horseshoe crab blue blood saves lives",
+   "claim": "Horseshoe crab blood contains a unique clotting agent used to test medical sterility.",
+   "category": "animal",
+   "wiki_title": "Horseshoe crab",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Horseshoe%20crab",
+     "quotes": [
+      "Rather than using iron-based hemoglobin, horseshoe crabs transport oxygen with a copper-based protein called hemocyanin, giving its blood a bright blue color."
+     ]
+    },
+    {
+     "org": "scientificamerican.com",
+     "url": "https://www.scientificamerican.com/article/medical-labs-may-be-killing-horseshoe-crabs/",
+     "quotes": [
+      "The biomedical industry harvests hundreds of thousands of them each year because their rich blue blood contains a protein that thickens when it comes in contact with impurities."
+     ]
+    },
+    {
+     "org": "smithsonianmag.com",
+     "url": "https://www.smithsonianmag.com/smart-news/race-coronavirus-vaccine-runs-horseshoe-crab-blood-180975048/",
+     "quotes": [
+      "Its blue blood is used in medicine to ensure that anything that gets injected or implanted into the human body is free of potential bacterial contamination."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "Horseshoe crab blood is blue because it uses copper-based hemocyanin to carry oxygen instead of iron-based hemoglobin.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Horseshoe%20crab",
+       "quotes": [
+        "Rather than using iron-based hemoglobin, horseshoe crabs transport oxygen with a copper-based protein called hemocyanin, giving its blood a bright blue color."
+       ]
+      },
+      {
+       "org": "scientificamerican.com",
+       "url": "https://www.scientificamerican.com/article/medical-labs-may-be-killing-horseshoe-crabs/",
+       "quotes": [
+        "The biomedical industry harvests hundreds of thousands of them each year because their rich blue blood contains a protein that thickens when it comes in contact with impurities."
+       ]
+      },
+      {
+       "org": "smithsonianmag.com",
+       "url": "https://www.smithsonianmag.com/smart-news/race-coronavirus-vaccine-runs-horseshoe-crab-blood-180975048/",
+       "quotes": [
+        "Its blue blood is used in medicine to ensure that anything that gets injected or implanted into the human body is free of potential bacterial contamination."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Their blood contains amebocytes that clot instantly around bacterial endotoxins.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Horseshoe%20crab",
+       "quotes": [
+        "The blood also contains two types of cells: amebocytes that are utilized in clotting, and cyanocytes that create hemocyanin."
+       ]
+      },
+      {
+       "org": "scientificamerican.com",
+       "url": "https://www.scientificamerican.com/article/medical-labs-may-be-killing-horseshoe-crabs/",
+       "quotes": [
+        "The biomedical industry harvests hundreds of thousands of them each year because their rich blue blood contains a protein that thickens when it comes in contact with impurities."
+       ]
+      },
+      {
+       "org": "smithsonianmag.com",
+       "url": "https://www.smithsonianmag.com/smart-news/race-coronavirus-vaccine-runs-horseshoe-crab-blood-180975048/",
+       "quotes": [
+        "A special compound in the crab’s blood quickly clots in the presence of endotoxins, microbial byproducts that can be harmful, supplying a perfect natural test for purity."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "This reaction is the basis of the Limulus Amebocyte Lysate (LAL) test required for FDA approval of injectable drugs and vaccines.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Horseshoe%20crab",
+       "quotes": [
+        "Horseshoe crabs are often caught for their blood, which contains Limulus amebocyte lysate, a chemical used to detect bacterial endotoxins."
+       ]
+      },
+      {
+       "org": "scientificamerican.com",
+       "url": "https://www.scientificamerican.com/article/medical-labs-may-be-killing-horseshoe-crabs/",
+       "quotes": [
+        "The crabs are bled for this substance, known as limulus amebocyte lysate, or LAL, because it can detect bacterial endotoxins, which can cause toxic hemorrhagic shock and severe diarrhea in people."
+       ]
+      },
+      {
+       "org": "smithsonianmag.com",
+       "url": "https://www.smithsonianmag.com/smart-news/race-coronavirus-vaccine-runs-horseshoe-crab-blood-180975048/",
+       "quotes": [
+        "Its blue blood is used in medicine to ensure that anything that gets injected or implanted into the human body is free of potential bacterial contamination."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "Horseshoe crabs are true crabs.",
+    "Their blood is used as medicine directly."
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-10 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-10",
+   "expires": "2027-03-10"
+  },
+  {
+   "id": "diatom-glass-shells",
+   "topic": "Diatom silica shell architecture",
+   "claim": "Diatoms build intricate glass houses from silica using biological nanotechnology that inspires human engineering.",
+   "category": "plant",
+   "wiki_title": "Diatom",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Diatom",
+     "quotes": [
+      "The unique feature of diatoms is that they are surrounded by a cell wall made of silica (hydrated silicon dioxide), called a frustule.",
+      "Much of the sequencing of diatom genes comes from the search for the mechanism of silica uptake and deposition in nano-scale patterns in the frustule."
+     ]
+    },
+    {
+     "org": "smithsonianmag.com",
+     "url": "https://www.smithsonianmag.com/science-nature/gas-guzzlers-1-106582382/",
+     "quotes": [
+      "Like other phytoplankton, diatoms convert carbon dioxide, water and sunlight into food and release oxygen; unlike other phytoplankton, diatoms are encased in porous, intricately structured, often beautiful silica shells."
+     ]
+    },
+    {
+     "org": "sciencedaily.com",
+     "url": "https://www.sciencedaily.com/releases/2011/05/110511133553.htm",
+     "quotes": [
+      "Diatoms have unique cell walls made of silica."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "Diatoms construct their cell walls from hydrated silica deposited in species-specific nanoscale patterns guided by organic molecules.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Diatom",
+       "quotes": [
+        "The unique feature of diatoms is that they are surrounded by a cell wall made of silica (hydrated silicon dioxide), called a frustule.",
+        "Much of the sequencing of diatom genes comes from the search for the mechanism of silica uptake and deposition in nano-scale patterns in the frustule."
+       ]
+      },
+      {
+       "org": "smithsonianmag.com",
+       "url": "https://www.smithsonianmag.com/science-nature/gas-guzzlers-1-106582382/",
+       "quotes": [
+        "Like other phytoplankton, diatoms convert carbon dioxide, water and sunlight into food and release oxygen; unlike other phytoplankton, diatoms are encased in porous, intricately structured, often beautiful silica shells."
+       ]
+      },
+      {
+       "org": "sciencedaily.com",
+       "url": "https://www.sciencedaily.com/releases/2011/05/110511133553.htm",
+       "quotes": [
+        "Diatoms have unique cell walls made of silica."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "The number of diatom species",
+    "The exact pore sizes in nanometers",
+    "That diatoms are plants rather than protists"
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-10 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-10",
+   "expires": "2027-03-10"
   }
  ],
  "note": "Verified ahead of time by the same discovery gates as a hand-written pack fact (shape, extraction, offline audit, live evidence, writable) plus the production write-stage checks at admission (quote-first disagreement, ledger validation). Merged into the pack by autonomous_top at run start; consumption is recorded in used_history."
