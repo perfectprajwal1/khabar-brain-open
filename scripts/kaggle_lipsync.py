@@ -24,7 +24,13 @@ HERE = Path(__file__).resolve().parent.parent
 
 
 def kg(*args, check=True):
-    r = subprocess.run(['kaggle', *args], capture_output=True, text=True)
+    # The kaggle console script is not always executable in a plain python env (local runs answered
+    # PermissionError: 'kaggle'), so fall back to the same CLI through its module entry point.
+    try:
+        r = subprocess.run(['kaggle', *args], capture_output=True, text=True)
+    except (FileNotFoundError, PermissionError):
+        r = subprocess.run([sys.executable, '-c', 'import sys,kaggle.cli; kaggle.cli.main()', *args],
+                           capture_output=True, text=True)
     out = (r.stdout or '') + (r.stderr or '')
     if check and r.returncode != 0:
         print('kaggle', ' '.join(args), 'failed:\n', out[-1500:], flush=True)
