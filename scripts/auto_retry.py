@@ -8,6 +8,13 @@ import os
 import re
 import sys
 
+SAY = {
+    'retry': 'RETRY: the last pick failed for a reason a fresh pick can fix, so the chain tries another story.',
+    'stop-provider': 'TEXT PROVIDER LIMIT: the model answered 429/quota, so no reel was produced, this slot is missed and nothing was posted. Not a quiet day.',
+    'stop-no-stories': 'NO STORIES LEFT: every ranked candidate has been tried, so no reel was produced and this slot is missed.',
+    'stop-cap': 'DAILY CAP: the maximum number of story attempts for today is used up, so this slot is missed.',
+}
+
 PROVIDER = re.compile(r'429|quota|rate.?limit|resource_exhausted|too many requests|limit reached', re.I)
 
 
@@ -44,6 +51,11 @@ def main():
     untried = untried_from(art) if art and os.path.isdir(art) else None
     out = decide(attempts, cap, text, untried)
     print(out)
+    line = SAY.get(out, out)
+    print(line)
+    summary = os.environ.get('GITHUB_STEP_SUMMARY')
+    if summary:
+        open(summary, 'a').write('**%s**\n\n' % line)
     o = os.environ.get('GITHUB_OUTPUT')
     if o:
         open(o, 'a').write('decision=%s\n' % out)

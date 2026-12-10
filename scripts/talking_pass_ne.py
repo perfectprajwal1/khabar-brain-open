@@ -29,6 +29,8 @@ import sys
 from pathlib import Path
 
 MAX_WORDS = 12          # per sentence, one breath
+HOOK_MAX_WORDS = 24     # engine/auto_typography.py fits 24 words on the hook card
+HOOK_MAX_CHARS = 140    # and 140 characters; the writer must respect the live builder, not the other way round
 SHORT_LINE = 4          # at least one line this short, somewhere in the script
 TOTAL_WORDS = (70, 75)  # spoken words the whole script needs to fill the 26-35 s band at a talking pace
 TARGET_S = 30.0
@@ -145,6 +147,9 @@ def retry_hits(lines):
         if len(sents) > 1 and (sents[1].strip().endswith('?') or re.match(r'^(किन|के|कसरी|कहिले|कहाँ)', sents[1].strip())):
             hits.append('hook second sentence is another question, it adds nothing ("%s"); the hook is one line'
                         % sents[1][:30])
+        if len(words(sents[0])) > HOOK_MAX_WORDS or len(texts[0].strip()) > HOOK_MAX_CHARS:
+            hits.append('hook is %d words / %d characters; the hook card fits %d words and %d characters, shorten the hook'
+                        % (len(words(sents[0])), len(texts[0].strip()), HOOK_MAX_WORDS, HOOK_MAX_CHARS))
     for t in texts:
         if HYPE.search(t):
             hits.append('hype instead of information ("%s"); the second sentence of a line has to earn its place' % t[:30])

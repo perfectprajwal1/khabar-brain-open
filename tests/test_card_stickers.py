@@ -27,6 +27,12 @@ class Stickers(unittest.TestCase):
         self.assertEqual(cs.pick('प्रयोग बढ्दा खपत बढ्छ।'), 'gauge')
         self.assertIsNone(cs.pick('आज म एउटा कुरा सुनाउँछु।'))
 
+    def test_long_card_gets_no_sticker(self):
+        long_text = 'नेपाल विद्युत् प्राधिकरणले हरेक वर्ष नयाँ महसुल दर सार्वजनिक गर्छ र त्यो दर सबै उपभोक्तालाई लागू हुन्छ'
+        scenes = [scene('किन बढ्छ?', 'hook'), scene(long_text), scene('अन्त्य', 'final')]
+        cs.attach(scenes)
+        self.assertNotIn('art', scenes[1])
+
     def test_every_id_has_a_glyph(self):
         src = (Path(__file__).resolve().parents[1] / 'dev/thunder-top/stickerArt.ts').read_text()
         for icon in cs.AVAILABLE:
