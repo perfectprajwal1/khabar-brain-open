@@ -18,6 +18,10 @@ with automatic upload. Every safety stays. A reel is uploaded only if ALL hold:
     it are fine: pk 2026-12-01 "Captions should be different, hashtag add"), the TikTok AI label
     is 'off', the only channel is TikTok
   - the video is 1080x1920 yuv420p, 3-180 s, under the size cap
+  - the reel's own language matches auto_post.json 'language'. pk 2026-12-10 via main ("Let's post
+    nepali"): automation stays on, but only a reel in the configured language may post. The join
+    artifact records the language in join-meta.json / lang.json; a reel that does not say its
+    language is unverified and does not post. A missed slot is the correct outcome here.
   - fewer than max_posts_per_day posts today (Asia/Kathmandu) in assets/posted_ledger.json, and this
     source run was not posted before
   - the BUFFER_API_KEY secret exists
@@ -52,7 +56,7 @@ def posts_today(ledger, now):
 
 
 def decide(mode, cfg, ledger, now, source_run, source_conclusion, caption, ai_label, channels, video, have_key,
-           voice=None, voice_ok=False, voice_approved=False, origin=None):
+           voice=None, voice_ok=False, voice_approved=False, origin=None, reel_lang=None):
     """Returns (allowed, reasons). reasons lists every unmet condition."""
     why = []
     if mode != 'auto':
@@ -101,6 +105,16 @@ def decide(mode, cfg, ledger, now, source_run, source_conclusion, caption, ai_la
     if origin is not None and any(str(p.get('origin')) == str(origin) and p.get('status') != 'refused'
                                   for p in ledger.get('posts', [])):
         why.append('this reel (top run %s) was already booked from another join run' % origin)
+    # pk 2026-12-10 via main ("Let's post nepali"): auto stays on, the content does not. Only a reel
+    # whose recorded language is the configured language may post; anything else leaves the slot
+    # empty. Fail closed: a reel that does not record its language cannot prove it is the right one.
+    want = str(cfg.get('language') or '').strip()
+    if want:
+        got = str(reel_lang or '').strip()
+        if not got:
+            why.append("the reel does not record its language (no lang.json in the join artifact) but auto_post.json requires '%s'" % want)
+        elif got != want:
+            why.append("the reel language is '%s' but auto_post.json requires '%s': a reel in another language never posts" % (got, want))
     if not have_key:
         why.append('BUFFER_API_KEY secret is not set on this repo')
     if voice_ok:
@@ -141,6 +155,13 @@ def main():
     except Exception:
         meta = {}   # old artifact without join-meta.json: the origin check is skipped, the source_run guard still applies
     origin = str(meta.get('top_run') or '') or None
+    reel_lang = meta.get('lang')
+    lf = a.get('LANG_FILE', 'reel/lang.json')
+    if not reel_lang and os.path.exists(lf):
+        try:
+            reel_lang = json.load(open(lf)).get('lang')
+        except Exception:
+            reel_lang = None   # fail closed: an unreadable language record is unverified
     voice_approved = False
     try:
         approved = {str(t) for t in json.load(open('assets/voice_ok.json')).get('top_runs', [])}
@@ -150,10 +171,12 @@ def main():
     allowed, why = decide(a.get('MODE', 'preview'), cfg, ledger, datetime.datetime.now(datetime.timezone.utc),
                           a.get('SOURCE_RUN', ''), a.get('SOURCE_CONCLUSION', ''), caption,
                           a.get('AI_LABEL', cfg.get('ai_label')), a.get('CHANNELS', 'tiktok'), video, bool(a.get('HAVE_KEY')),
-                          voice=voice, voice_ok=a.get('VOICE_OK') == 'yes', voice_approved=voice_approved, origin=origin)
+                          voice=voice, voice_ok=a.get('VOICE_OK') == 'yes', voice_approved=voice_approved, origin=origin,
+                          reel_lang=reel_lang)
     lines = ['## Buffer upload %s' % ('ALLOWED' if allowed else 'NOT POSTED'),
              'source run: %s (conclusion: %s)' % (a.get('SOURCE_RUN', ''), a.get('SOURCE_CONCLUSION', '')),
              'reel origin (top run): %s' % (origin or 'unknown'),
+             'reel language: %s (required: %s)' % (reel_lang or 'unknown', cfg.get('language') or 'any'),
              'video: %s' % json.dumps(video), 'caption: %s' % caption,
              'TikTok AI label: %s' % a.get('AI_LABEL', cfg.get('ai_label')), 'posts today: %d of %s' % (len(posts_today(ledger, datetime.datetime.now(datetime.timezone.utc))), cfg.get('max_posts_per_day')),
              'voice route: %s' % json.dumps(voice)]
