@@ -1,5 +1,5 @@
 import React from 'react';
-import {Img, staticFile} from 'remotion';
+import {Img, OffthreadVideo, staticFile} from 'remotion';
 import {K, L} from '../theme';
 import {MS, prog, E} from '../motion';
 import {ne} from '../fmt';
@@ -25,6 +25,23 @@ export const Strip: React.FC = () => {
     <div style={{position:'absolute',left:0,top:0,width:1080,height:2,background:'linear-gradient(90deg,rgba(243,237,227,.08),rgba(243,237,227,.40) 12%,rgba(243,237,227,.40) 88%,rgba(243,237,227,.08))',boxShadow:'0 0 10px rgba(243,237,227,.10)',opacity:1-exitP,clipPath:`inset(0 ${(1-prog(frame,t0,320,E.wipe))*100}% 0 0)`}} />
     <div style={{position:'absolute',left:0,top:0,width:L.W,height:safeH,overflow:'hidden',opacity:enter*(1-exitP),transform:`translateY(${(1-enter)*24-exitP*18}px)`}}>{child}</div>
   </div>;
+  if (s.kind === 'clip') {
+    return wrap(<>
+      <OffthreadVideo src={staticFile(`clips/${s.file}`)} muted
+        style={{position:'absolute',left:0,top:0,width:1080,height:safeH,objectFit:'cover',
+          transform:lite?undefined:`scale(${1+0.02*frame/Math.max(1,durF)})`}} />
+      <div style={{position:'absolute',left:0,top:0,width:1080,height:safeH,
+        background:`linear-gradient(180deg,${K.ink} 0%, rgba(17,15,15,0) 26%, rgba(17,15,15,0) 64%, ${K.ink} 100%)`}} />
+      {labelNode}</>);
+  }
+  if (s.kind === 'plate') {
+    return wrap(<>
+      <div style={{position:'absolute',inset:0,background:'linear-gradient(135deg,#1b1717 0%,#241a1a 58%,#2b1c1c 100%)'}} />
+      <div style={{position:'absolute',left:80,top:132,width:14,height:300,borderRadius:7,background:K.red,opacity:.92}} />
+      <div style={{position:'absolute',left:132,top:132,width:820,font:'800 92px/1.18 Mukta',color:K.paper}}>{ne(s.text||'')}</div>
+      <div style={{position:'absolute',left:132,top:452,width:820,height:4,borderRadius:2,background:'rgba(243,237,227,.35)'}} />
+    </>);
+  }
   if (s.kind === 'photo' || s.kind === 'graphic') {
     const offset = 0;
     return wrap(<>{s.kind === 'photo' && !s.anim ? <><Img src={staticFile(`strips/strip_${nn}.png`)} style={{position:'absolute',left:0,top:offset,width:1080,height:safeH-offset,objectFit:'cover',borderRadius:0,

@@ -23,7 +23,7 @@ export const MS = {
   strip: 600, stripDelay: 240, bar: 700, barStagger: 90, dot: 14, dotCap: 900, marker: 420,
   drift: 12, push: 0.03, kenBurns: 0.05,
   stageDrift: 26, stageHz: 0.7, stagePush: 0.035,          // engage stage numbers, on global time (continuous across cuts)
-  capLead: 80, capMaxWords: 3, capMaxChars: 24, capMorph: 160, capFade: 120,
+  capLead: 80, capMaxWords: 1, capMaxChars: 24, capMorph: 160, capFade: 120,
   lastHold: 600, minCard: 1600, msPerWordEstimate: 430,
 };
 // Hook (card 1 with "hero"): ms from card start. Restrained slam: no shake, short overshoot.
