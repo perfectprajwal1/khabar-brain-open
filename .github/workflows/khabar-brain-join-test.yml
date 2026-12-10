@@ -102,7 +102,8 @@ jobs:
       - name: Record what this join run did (the 20-minute collector reads this)
         if: always()
         run: |
-          python3 -c "import json,os;json.dump({'top_run':'${{ inputs.source_run }}','mode':'${{ inputs.push }}','reel':os.path.exists('draft_reel.mp4')},open('join-meta.json','w'))"
+          python3 -c "import json,os;p='parts/lang.json';l=json.load(open(p)).get('lang') if os.path.exists(p) else None;json.dump({'top_run':'${{ inputs.source_run }}','mode':'${{ inputs.push }}','reel':os.path.exists('draft_reel.mp4'),'lang':l},open('join-meta.json','w'))"
+          cp parts/lang.json lang.json 2>/dev/null || echo 'no lang.json in the top artifact; the Buffer gate then fails closed on language'
           cp parts/caption_post.txt caption_post.txt 2>/dev/null || echo 'no caption_post.txt in the top artifact (old run); the gate falls back to the fixed disclosure caption'
           cp parts/tts-route.json tts-route.json 2>/dev/null || echo 'no tts-route.json in the top artifact (old run); the Buffer gate then fails closed: voice provenance unverified'
           cp parts/selection.json selection.json 2>/dev/null || echo 'no selection.json in the top artifact (old run); the post step then cannot mark the fact used'
@@ -114,6 +115,7 @@ jobs:
             draft_reel.mp4
             join-render-checks.json
             join-meta.json
+            lang.json
             caption_post.txt
             selection.json
             tts-route.json
