@@ -7,7 +7,7 @@ Writes OUTDIR/: research.json script.json hook.json plan.json validation.json (+
 Text requests per run: research, script, humanizer (writer provider), hook, director (reviewer provider) = 5, plus 1 Gemini TTS request.
 Exit: 0 passed, 2 validator/hook rejected the draft (nothing sent to the GPU), 1 error or Gemini limit.
 """
-import json, re, subprocess, sys
+import json, os, re, subprocess, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -614,6 +614,17 @@ for a, b in zip(script['lines'], lines):          # do not launder altered metad
     b['emotion'], b['role'] = a['emotion'], a.get('role', '')
 if str(m.get('provider')) == 'fallback' or 'writer-failure fallback' in str(m.get('note', '')):
     summary('Script fallback fired: ' + str(m.get('note', ''))[:300])
+# pk 2026-12-10 (main, "wire everything"): the Nepali spoken pass is a normal writer step for every Nepali reel,
+# not an optional extra. Approved lines stay frozen: only lines with no approved text are re-derived.
+if LANG == 'ne':
+    import talking_pass_ne
+    _appr_path = Path(os.environ.get('KB_NE_APPROVED', str(HERE / 'assets/voice/approved_lines.json')))
+    _appr = json.loads(_appr_path.read_text(encoding='utf-8')) if _appr_path.exists() else {}
+    _ne_lines, _ne_report = talking_pass_ne.talk(lines, llm.run, approved=_appr, log_path=str(out / 'repair-log-ne.json'))
+    lines = _ne_lines
+    save('talking-pass-ne.json', {'report': _ne_report, 'approved': sorted(_appr, key=str)})
+    summary('## Nepali talking pass\n' + '\n'.join('%s. [%s] %s' % (r['n'], r['kept'], r['text']) for r in _ne_report))
+
 # pk 2026-12-10: an unknown emotion key is a hard stop, not a silent remap (the old EMO_FIX map is gone).
 # The arc rules are repaired offline first; whatever still breaks them stops the run before any voice.
 from emotion_rules import enforce as _enforce_emotions, names_from_claims as _names_from_claims
