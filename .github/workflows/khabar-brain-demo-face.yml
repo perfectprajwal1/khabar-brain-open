@@ -7,6 +7,11 @@ name: Khabar Brain Nepali face reel (look test, never posts)
         type: string
         required: true
         default: 'push'
+      top_only:
+        description: '"yes" renders the top panel on its own and skips Kaggle entirely (never touches the session)'
+        type: string
+        required: false
+        default: 'no'
 
 permissions:
   contents: read
@@ -56,7 +61,7 @@ jobs:
           ffprobe -v error -show_entries stream=width,height:format=duration -of default=nw=1 new-story-demo/top-voiced.mp4
       - name: Push ONE Kaggle lipsync session (guarded, never retries a push)
         id: kpush
-        if: inputs.push == 'push'
+        if: inputs.top_only != 'yes' && inputs.push == 'push'
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
@@ -64,7 +69,7 @@ jobs:
           python scripts/kaggle_lipsync.py assets/face/photo.jpg new-story-demo/voice.mp3 kaggle_out --max-wait-min 15
       - name: Collect the existing Kaggle session (never pushes)
         id: kcollect
-        if: inputs.push == 'collect'
+        if: inputs.top_only != 'yes' && inputs.push == 'collect'
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
@@ -77,18 +82,18 @@ jobs:
           if [ "$code" != "0" ] && [ "$code" != "4" ]; then exit "$code"; fi
       - name: Push ONE fresh session when the finished one was stale
         id: kpush2
-        if: inputs.push == 'collect' && steps.kcollect.outputs.stale == 'true'
+        if: inputs.top_only != 'yes' && inputs.push == 'collect' && steps.kcollect.outputs.stale == 'true'
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           python -m pip install --disable-pip-version-check kaggle==2.2.5 six
           python scripts/kaggle_lipsync.py assets/face/photo.jpg new-story-demo/voice.mp3 kaggle_out --max-wait-min 15
       - name: Kaggle session still pending (not an error, nothing lost)
-        if: (inputs.push == 'push' || inputs.push == 'collect') && !(steps.kpush.outputs.done == 'true' || steps.kcollect.outputs.done == 'true' || steps.kpush2.outputs.done == 'true')
+        if: inputs.top_only != 'yes' && (inputs.push == 'push' || inputs.push == 'collect') && !(steps.kpush.outputs.done == 'true' || steps.kcollect.outputs.done == 'true' || steps.kpush2.outputs.done == 'true')
         run: |
           echo "::notice::Kaggle lipsync is not finished yet. The session is NOT cancelled. Re-run with push=collect. Never push a second job."
       - name: Join top and face into 1080x1920 with burned Nepali captions
-        if: (inputs.push == 'push' || inputs.push == 'collect') && (steps.kpush.outputs.done == 'true' || steps.kcollect.outputs.done == 'true' || steps.kpush2.outputs.done == 'true')
+        if: inputs.top_only != 'yes' && (inputs.push == 'push' || inputs.push == 'collect') && (steps.kpush.outputs.done == 'true' || steps.kcollect.outputs.done == 'true' || steps.kpush2.outputs.done == 'true')
         run: |
           sudo apt-get update && sudo apt-get install -y libraqm0 fonts-noto-color-emoji
           export KB_LANG=ne
