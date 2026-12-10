@@ -30,9 +30,10 @@ jobs:
           python-version: '3.12'
       - name: Install render requirements
         run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-color-emoji libraqm0
+          python -m pip install --disable-pip-version-check numpy scipy pillow==12.3.0
           npm ci --no-audit --no-fund
-          python -m pip install --disable-pip-version-check pillow==12.3.0
-          if ! command -v ffmpeg >/dev/null 2>&1; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+          npx remotion browser ensure
       - name: Voice and word timing for the demo story (no network, files are in the branch)
         run: |
           mkdir -p public/voice_in
