@@ -98,7 +98,7 @@ def stale(outdir, sha):
 
 def finish(outdir, sha):
     Path(outdir).mkdir(parents=True, exist_ok=True)
-    print(kg('kernels', 'output', SLUG, '-p', outdir, '--file-pattern', r'lipsync(-source)?\.(mp4|txt)$'), flush=True)
+    print(kg('kernels', 'output', SLUG, '-p', outdir, '--file-pattern', r'(lipsync(-source)?\.(mp4|txt)|heard\.json)$'), flush=True)
     mp4 = Path(outdir) / 'lipsync.mp4'
     if not mp4.exists() or mp4.stat().st_size < 10000:
         print('No lipsync.mp4 in output:', list(Path(outdir).iterdir()))

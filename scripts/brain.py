@@ -623,6 +623,10 @@ if LANG == 'ne':
     _ne_lines, _ne_report = talking_pass_ne.talk(lines, llm.run, approved=_appr, log_path=str(out / 'repair-log-ne.json'))
     lines = _ne_lines
     save('talking-pass-ne.json', {'report': _ne_report, 'approved': sorted(_appr, key=str)})
+    _debt = talking_pass_ne.register_debt(_ne_report)
+    if _debt:
+        summary('## Register debt (approved copy)\n' + '\n'.join(_debt))
+        print('\n'.join(_debt), flush=True)
     summary('## Nepali talking pass\n' + '\n'.join('%s. [%s] %s' % (r['n'], r['kept'], r['text']) for r in _ne_report))
 
 # pk 2026-12-10: an unknown emotion key is a hard stop, not a silent remap (the old EMO_FIX map is gone).

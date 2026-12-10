@@ -289,6 +289,18 @@ def talk(lines, run, log_path=None, max_repairs=2, keep_digits=False, approved=N
     return [out_by_n[l['n']] for l in lines], [rep_by_n[l['n']] for l in lines]
 
 
+def register_debt(report):
+    """Frozen approved lines that would trip a register rule (main 2026-12-10: approved copy is exempt by
+    design, a human sign-off beats a regex, but the debt has to stay visible in the run summary)."""
+    debt = []
+    for r in report or []:
+        if r.get('kept') != 'frozen':
+            continue
+        for h in blocking_hits(r.get('text', '')):
+            debt.append('register debt: line %s is approved copy and not rewritten, but it trips %s' % (r.get('n'), h))
+    return debt
+
+
 def why(text):
     b = blocking_hits(text, keep_digits=False)
     r = retry_hits([{'text': text}])

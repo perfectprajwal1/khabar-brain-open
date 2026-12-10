@@ -48,6 +48,20 @@ snapshot('Soul-AILab/SoulX-FlashHead-1_3B', 'models/SoulX-FlashHead-1_3B')
 snapshot('facebook/wav2vec2-base-960h', 'models/wav2vec2-base-960h')
 r = sh('python generate_video.py --ckpt_dir models/SoulX-FlashHead-1_3B --wav2vec_dir models/wav2vec2-base-960h --model_type lite --cond_image ' + W + '/photo.jpg --audio_path ' + W + '/voice16k.wav --save_file ' + W + '/lipsync.mp4 --use_face_crop True', check=False)
 sh('ls -la ' + W + '/*.mp4', check=False)
+# main 2026-12-10: the amber spoken word needs real word timing, and this GPU is already paid for.
+# Runs after the lip-sync so a whisper problem can never cost the video.
+sh('pip install -q faster-whisper', check=False)
+try:
+    import json as _json
+    from faster_whisper import WhisperModel
+    _m = WhisperModel('small', device='cuda', compute_type='float16')
+    _segs, _ = _m.transcribe(W + '/voice16k.wav', language='ne', word_timestamps=True, beam_size=5)
+    _w = [{'w': x.word.strip(), 'start': round(x.start, 3), 'end': round(x.end, 3)}
+          for _s in _segs for x in _s.words if x.word.strip()]
+    _json.dump(_w, open(W + '/heard.json', 'w'), ensure_ascii=False)
+    print('HEARD_WORDS ' + str(len(_w)), flush=True)
+except Exception as _e:
+    print('KERNEL_WHISPER_FAILED ' + type(_e).__name__ + ': ' + str(_e)[:200], flush=True)
 print('KERNEL_DONE rc=' + str(r.returncode), flush=True)
 open(W + '/lipsync-source.txt', 'w').write('@@AUDIOSHA@@')
 sys.exit(r.returncode)

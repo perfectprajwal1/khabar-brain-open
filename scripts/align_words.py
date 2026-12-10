@@ -22,13 +22,24 @@ def fallback(why):
     sys.exit(0)
 
 
-try:
-    from faster_whisper import WhisperModel
-    seg, _ = WhisperModel(model, device='cpu', compute_type='int8').transcribe(voice, language=os.environ.get('KB_LANG', 'en'), word_timestamps=True, beam_size=5)
-    heard = [(w.word.strip(), w.start, w.end) for s in seg for w in s.words if w.word.strip()]
-except Exception as e:
-    import traceback; traceback.print_exc()
-    fallback('faster-whisper failed: ' + type(e).__name__ + ': ' + str(e)[:200])
+_heard_path = sys.argv[sys.argv.index('--heard') + 1] if '--heard' in sys.argv else None
+if _heard_path:
+    # main 2026-12-10: word timings measured by whisper on the Kaggle GPU session, so this CPU never has to
+    # transcribe. Same list shape the local model gives.
+    try:
+        heard = [(x['w'], float(x['start']), float(x['end'])) for x in json.loads(Path(_heard_path).read_text())]
+        rep['model'] = 'kaggle-gpu-whisper-small'
+        rep['heard_from'] = _heard_path
+    except Exception as e:
+        fallback('heard file unreadable: ' + type(e).__name__ + ': ' + str(e)[:200])
+else:
+    try:
+        from faster_whisper import WhisperModel
+        seg, _ = WhisperModel(model, device='cpu', compute_type='int8').transcribe(voice, language=os.environ.get('KB_LANG', 'en'), word_timestamps=True, beam_size=5)
+        heard = [(w.word.strip(), w.start, w.end) for s in seg for w in s.words if w.word.strip()]
+    except Exception as e:
+        import traceback; traceback.print_exc()
+        fallback('faster-whisper failed: ' + type(e).__name__ + ': ' + str(e)[:200])
 rep['heard_words'] = len(heard)
 n, m = len(est), len(heard)
 if m == 0 or abs(m - n) > 0.25 * n:
