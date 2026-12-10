@@ -1,10 +1,9 @@
 {
- "note": "Researcher lanes: Wikipedia categories to draw page titles from (page-first, no model-guessed URLs). Weights only change how many candidates each lane gets; no fact gate reads this file.",
+ "note": "Researcher lanes: Wikipedia categories to draw page titles from (page-first, no model-guessed URLs). Weights only change how many candidates each lane gets; no fact gate reads this file. pk 2026-12-10 via main: the evergreen science/animal lane stops being the default source; the lane is now facts that hit the viewer directly - money, body, Nepal - with the civil-engineering angle where it fits. Weights sum to 1.",
  "lanes": {
-  "animal": {"weight": 0.4, "categories": ["Deep sea fish", "Venomous animals", "Marsupials", "Cephalopods", "Bioluminescent animals"]},
-  "earth": {"weight": 0.2, "categories": ["Earthquakes", "Volcanoes", "Dinosaurs"]},
-  "space": {"weight": 0.15, "categories": ["Moons of Jupiter", "Moons of Saturn"]},
-  "plant": {"weight": 0.1, "categories": ["Carnivorous plants"]},
-  "asia": {"weight": 0.15, "categories": ["Himalayas", "Mountains of Nepal"]}
+  "money": {"weight": 0.3, "categories": ["Personal finance", "Economy of Nepal", "Energy in Nepal", "Taxation", "Remittance", "Electricity pricing"]},
+  "nepal": {"weight": 0.28, "categories": ["Roads in Nepal", "Transport in Nepal", "Water supply and sanitation in Nepal", "Irrigation in Nepal", "Mount Everest", "Geography of Nepal"]},
+  "body": {"weight": 0.22, "categories": ["Human physiology", "Nutrition", "Sleep", "Circulatory system", "Hypertension", "Public health"]},
+  "infra": {"weight": 0.2, "categories": ["Civil engineering", "Road surface", "Bridges", "Retaining walls", "Drainage", "Hydropower"]}
  }
 }

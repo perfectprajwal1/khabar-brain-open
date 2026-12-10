@@ -16,9 +16,13 @@ jobs:
           python-version: '3.12'
       - name: Probe the candidate sources
         run: python scripts/source_probe.py source_probe.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Check every lane category from the runner
+        run: python scripts/lane_probe.py lane_probe.json | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: source-probe
-          path: source_probe.json
+          path: |
+            source_probe.json
+            lane_probe.json
           if-no-files-found: ignore

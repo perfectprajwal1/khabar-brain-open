@@ -11,7 +11,7 @@ sel=top[:60]+random.sample(small,min(60,len(small)))
 topics={}
 for i in range(0,len(sel),30):
     chunk=sel[i:i+30]
-    P='For each YouTube Short title, give the single best English Wikipedia article title for its factual subject (an animal, place, object, body part, natural phenomenon, spacecraft or science concept). Use null if it is entertainment, a person, a product, a joke or has no clear subject.\nReturn ONLY JSON {"items":[{"n":1,"wiki":"Title or null"}]}\n'+'\n'.join('%d. %s'%(j+1,c['title'][:90]) for j,c in enumerate(chunk))
+    P='For each YouTube Short title, give the single best English Wikipedia article title for its factual subject (a concrete subject: an animal, place, object, body part or process, a natural phenomenon, a spacecraft or science concept, or something that hits the viewer directly such as a household bill, price, tax, tariff, income, remittance, bank, road, bridge, drain, dam, water supply, food, or a health and body topic). Use null if it is entertainment, a person, a product, a joke or has no clear subject.\nReturn ONLY JSON {"items":[{"n":1,"wiki":"Title or null"}]}\n'+'\n'.join('%d. %s'%(j+1,c['title'][:90]) for j,c in enumerate(chunk))
     try:
         items=json.loads(re.search(r'\{.*\}',llm(P),re.S).group(0))['items']
     except Exception as e: print('fail',e); continue
