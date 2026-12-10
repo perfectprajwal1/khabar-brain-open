@@ -25,6 +25,9 @@ def pick(text, role=''):
     return None
 
 
+MAX_TITLE = 70          # a longer card fills the panel with type, so a sticker would sit over the words
+
+
 def attach(scenes, limit_facts=2):
     """Set scene['art'] on the hook and at most `limit_facts` fact scenes. Never on the closing card.
 
@@ -39,6 +42,8 @@ def attach(scenes, limit_facts=2):
         if i == len(scenes) - 1:
             continue                      # the closing card stays clean
         text = s.get('narration') or s.get('title') or ''
+        if len((s.get('title') or text).strip()) > MAX_TITLE:
+            continue                      # never over the words: a long card leaves no empty space
         role = s.get('kinetic_role') or ('hook' if i == 0 else '')
         icon = pick(text, role)
         if not icon or icon not in AVAILABLE:

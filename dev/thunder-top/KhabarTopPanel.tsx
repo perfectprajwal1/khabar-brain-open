@@ -303,6 +303,8 @@ function SceneLayer({scene, startFrame, endFrame, words, icons, index}: {
     <div style={{position: 'absolute', inset: '230px 70px 120px', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
       <KineticText spec={spec} />
     </div>
+    {/* pk 2026-12-10 via main: sticker art also lands on typography cards; without this the hook's art was silently dropped. */}
+    {scene.art && <Sticker art={scene.art} local={local} />}
   </AbsoluteFill>;
   if (scene.typography) return centred(scene.typography, scene.eyebrow ?? '', true);
   // No stock clip: the exact spoken line pops in word by word instead of a static card.

@@ -1,7 +1,7 @@
 """Opt-in conservative role-based kinetic text, no model calls or rewritten claims."""
 import re
 
-def tokens(text):return re.findall(r"[a-z]+(?:'[a-z]+)?|[0-9]+",text.lower())
+def tokens(text):return re.findall(r"[a-z]+(?:'[a-z]+)?|[0-9]+|[\u0900-\u097F]+",text.lower())
 
 def apply_auto_text(timeline):
  if not timeline.get('auto_text'):return timeline
