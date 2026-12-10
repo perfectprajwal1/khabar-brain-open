@@ -24,6 +24,9 @@ for i,line in enumerate(lines):
  # ('FACT 2 OF 4', run 48418238855). A line with no verified claim carries no number now.
  eyebrow='THE FACT' if line.get('role')=='hook' else 'YOUR TURN' if line.get('role')=='takeaway' else ('FACT %d OF %d'%_facts[i] if i in _facts else '')
  scenes.append(dict(id='s'+str(i),at_s=0 if i==0 else ws[0]['start'],kind='icon',title=title,detail=line['text'],narration=line['text'],eyebrow=eyebrow,visual_intent={'kind':'text'},claim_ids=line.get('claims',[]),evidence_locked=bool(line.get('claims')),kinetic_role='hook' if i==0 else 'final' if i==len(lines)-1 else 'key' if i==1 else None))
+# pk 2026-12-10 via main: optional sticker on the hook and up to two fact cards, never on every card.
+import card_stickers
+_stickers=card_stickers.attach(scenes)
 t=build_timeline(dict(duration_s=dur,fps=30,topic=research['topic'],auto_text=True,word_times=words,scenes=scenes))
 t=apply_auto_text(t)
 if not t['scenes'][0].get('typography'):
