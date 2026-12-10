@@ -1,33 +1,18 @@
-"""Check the researcher lanes from a runner: does each Wikipedia category exist and hold articles?
+"""Check the researcher lanes from a runner, through the same code the pipeline uses.
 
 pk 2026-12-10 lane change via main. assets/research/lanes.json decides which Wikipedia categories the
-researcher draws page titles from. A category name that is wrong or empty silently starves a lane, so
-this prints, per lane and category, the member count and two example articles. Read-only.
+researcher draws page titles from, and research_signals.category_titles is what actually turns a
+category into candidate titles (direct members plus one level of subcategories). A category name that
+is wrong or empty silently starves a lane, so this calls that exact function and prints the title count
+and two examples per category. Read-only; it never banks a fact.
 """
 import json
 import sys
-import time
-import urllib.parse
-import urllib.request
+
+sys.path.insert(0, 'scripts')
+import research_signals as rs
 
 ROOT_LANES = 'assets/research/lanes.json'
-UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36 khabar-brain-lane-probe'
-
-
-def members(cat, tries=3):
-    url = ('https://en.wikipedia.org/w/api.php?action=query&list=categorymembers&cmtitle=%s'
-           '&cmlimit=500&format=json' % urllib.parse.quote('Category:' + cat))
-    for n in range(tries):
-        try:
-            req = urllib.request.Request(url, headers={'User-Agent': UA})
-            with urllib.request.urlopen(req, timeout=20) as r:
-                d = json.loads(r.read().decode('utf-8', 'replace'))
-            rows = d.get('query', {}).get('categorymembers', [])
-            return [x['title'] for x in rows if x.get('ns') == 0], None
-        except Exception as e:
-            err = '%s: %s' % (type(e).__name__, str(e)[:80])
-            time.sleep(1.5 * (n + 1))
-    return [], err
 
 
 def main(out='lane_probe.json'):
@@ -35,17 +20,24 @@ def main(out='lane_probe.json'):
     report = []
     for lane, spec in lanes.items():
         for cat in spec.get('categories', []):
-            arts, err = members(cat)
+            try:
+                titles = rs.category_titles(cat)
+                err = None
+            except Exception as e:
+                titles, err = [], '%s: %s' % (type(e).__name__, str(e)[:80])
             row = {'lane': lane, 'weight': spec.get('weight'), 'category': cat,
-                   'articles': len(arts), 'examples': arts[:2], 'error': err}
+                   'titles': len(titles), 'examples': titles[:2], 'error': err}
             report.append(row)
-            print('%-8s %-6s %-40s articles=%-4d %s%s' % (lane, spec.get('weight'), cat, len(arts),
-                                                          ', '.join(arts[:2])[:70], (' ERR ' + err) if err else ''))
-            time.sleep(0.6)
+            print('%-8s %-6s %-40s titles=%-4d %s%s' % (lane, spec.get('weight'), cat, len(titles),
+                                                         ', '.join(titles[:2])[:70], (' ERR ' + err) if err else ''))
     with open(out, 'w', encoding='utf-8') as fh:
         json.dump(report, fh, ensure_ascii=False, indent=1)
-    live = sum(1 for r in report if r['articles'])
-    print('lane probe: %d of %d categories hold articles' % (live, len(report)))
+    live = sum(1 for r in report if r['titles'])
+    per_lane = {}
+    for r in report:
+        per_lane[r['lane']] = per_lane.get(r['lane'], 0) + r['titles']
+    print('lane probe: %d of %d categories yield titles' % (live, len(report)))
+    print('lane totals: %s' % per_lane)
     return 0
 
 
