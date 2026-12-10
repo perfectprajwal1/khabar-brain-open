@@ -6,13 +6,10 @@ def g(path,**p):
     p['key']=key
     return json.load(urllib.request.urlopen('https://www.googleapis.com/youtube/v3/'+path+'?'+urllib.parse.urlencode(p),timeout=30))
 after=(datetime.datetime.utcnow()-datetime.timedelta(days=60)).strftime('%Y-%m-%dT00:00:00Z')
-LANES={'animal':['weird animal facts','strange animal adaptations','animals with unusual abilities','deadliest animals facts','bird facts amazing','insect facts shocking','ocean creatures facts','reptile snake facts','animal mimicry camouflage','baby animals facts'],
-'space':['space facts mind blowing','planet facts shorts','black hole facts','solar system scale','astronaut facts','moon facts','mars facts','universe size facts','stars and galaxies facts','space mission facts'],
-'earth':['volcano facts','earthquake facts shorts','ocean deep sea facts','weather extreme facts','mountains facts everest','rivers and caves facts','desert and ice facts','geology rocks minerals facts','natural wonders facts','climate and glaciers facts'],
-'body':['human body facts','brain facts shorts','sleep facts','senses and eyes facts','newborn baby body facts','bones muscles facts','blood and heart facts','digestion and food science facts'],
-'plant':['plant facts amazing','trees forest facts','carnivorous plants facts','flowers and fungi facts'],
-'tech':['science experiment facts','inventions facts','physics facts shorts','chemistry facts shorts','everyday science why facts'],
-'nepal':['nepal facts','himalaya facts','mount everest facts','nepali amazing facts','नेपाल तथ्य','अचम्मको तथ्य','विज्ञान तथ्य नेपाली']}
+LANES={'money':['electricity bill nepal explained','why electricity bill is high','nepal load shedding facts','remittance nepal facts','salary tax nepal explained','cost of living kathmandu','inflation nepal explained','बिजुली महसुल','रेमिट्यान्स तथ्य','तलब कर नेपाल'],
+'nepal':['nepal road condition monsoon','why nepal roads crack','kathmandu road flooding','everest height growing','melamchi water supply','drinking water problem nepal','सडक किन बिग्रिन्छ','काठमाडौं बाढी','खानेपानी समस्या'],
+'body':['why you feel tired after eating','blood pressure facts body','sleep facts body','salt and blood pressure','drinking water body facts','शरीर तथ्य','निद्रा तथ्य'],
+'infra':['why roads crack monsoon','how bridges are built','retaining wall landslide','city drainage system','hydropower nepal facts','पुल कसरी बन्छ','बाढी drainage']}
 # GLM audit 2026-12-09 (pk 'follow everything glm last reply'): the 53 queries never rotated and
 # at 100 units each twice a day they overrun the 10,000 daily quota. Deterministic daily rotation:
 # each day runs one alternating half of every lane's queries (YT_POOL_HALF env overrides, 0/1).
