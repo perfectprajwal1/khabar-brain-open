@@ -78,11 +78,10 @@ class Repair(unittest.TestCase):
         self.assertEqual(er.check(fixed, STYLES, names=['नेपाल विद्युत् प्राधिकरण']), [])
         self.assertTrue(report['changes'])
 
-    def test_fact_line_and_closing_use_only_safe_tags(self):
+    def test_fact_lines_use_only_safe_tags(self):
         fixed, _ = er.enforce(self._reel(), STYLES, names=['नेपाल विद्युत् प्राधिकरण'])
         self.assertIn(fixed[4]['emotion'], er.FACT_SAFE)   # carries १५ प्रतिशत
         self.assertIn(fixed[2]['emotion'], er.FACT_SAFE)   # carries the org name
-        self.assertIn(fixed[5]['emotion'], er.FACT_SAFE)   # closing line
 
     def test_one_laugh_max(self):
         lines = [line(1, 'किन बढ्छ?', 'excited', 'hook'), line(2, 'दर बढ्यो।', 'laughing'),
@@ -139,3 +138,30 @@ class ConflictingRules(unittest.TestCase):
                  line(4, 'तपाईंलाई कस्तो लाग्यो?', 'confident', 'takeaway')]
         fixed, report = er.enforce(lines, STYLES)
         self.assertEqual(report['after'], [])
+
+
+class HouseStyle(unittest.TestCase):
+    def test_curious_hook_is_high_energy(self):
+        self.assertIn('curious', er.HIGH_ENERGY)
+        lines = [line(1, 'नेपालमा मूल्य किन बढ्छ?', 'curious', 'hook'),
+                 line(2, 'एक छिन सोच्नुस्।', 'thoughtful'),
+                 line(3, 'दर हरेक वर्ष फेरिन्छ।', 'serious'),
+                 line(4, 'बिल १५ प्रतिशत बढ्यो।', 'neutral'),
+                 line(5, 'तपाईंको घरमा पनि यस्तै भयो?', 'curious', 'takeaway')]
+        fixed, report = er.enforce(lines, STYLES)
+        self.assertEqual(report['changes'], [])
+        self.assertEqual([l['emotion'] for l in fixed], [l['emotion'] for l in lines])
+
+    def test_question_closing_may_stay_curious(self):
+        lines = [line(1, 'किन बढ्छ?', 'curious', 'hook'), line(2, 'सोच्नुस्।', 'thoughtful'),
+                 line(3, 'दर फेरिन्छ।', 'serious'), line(4, 'बिल बढ्यो।', 'neutral'),
+                 line(5, 'तपाईंलाई कस्तो लाग्यो?', 'curious', 'takeaway')]
+        _, report = er.enforce(lines, STYLES)
+        self.assertEqual(report['changes'], [])
+
+    def test_question_closing_with_a_number_is_still_fact_safe(self):
+        lines = [line(1, 'किन बढ्छ?', 'curious', 'hook'), line(2, 'सोच्नुस्।', 'thoughtful'),
+                 line(3, 'दर फेरिन्छ।', 'serious'), line(4, 'बिल बढ्यो।', 'neutral'),
+                 line(5, 'तपाईंको बिल १५ प्रतिशत बढ्यो?', 'curious', 'takeaway')]
+        fixed, _ = er.enforce(lines, STYLES)
+        self.assertIn(fixed[4]['emotion'], er.FACT_SAFE)
