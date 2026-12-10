@@ -612,6 +612,8 @@ for a, b in zip(script['lines'], lines):          # do not launder altered metad
     if re.findall(r'\d+(?:\.\d+)?',a['text']) != re.findall(r'\d+(?:\.\d+)?',b['text']):
         raise SystemExit('Humanizer changed numeric wording; no voice')
     b['emotion'], b['role'] = a['emotion'], a.get('role', '')
+if str(m.get('provider')) == 'fallback' or 'writer-failure fallback' in str(m.get('note', '')):
+    summary('Script fallback fired: ' + str(m.get('note', ''))[:300])
 # pk 2026-12-10: an unknown emotion key is a hard stop, not a silent remap (the old EMO_FIX map is gone).
 # The arc rules are repaired offline first; whatever still breaks them stops the run before any voice.
 from emotion_rules import enforce as _enforce_emotions, names_from_claims as _names_from_claims

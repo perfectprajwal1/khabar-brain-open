@@ -30,6 +30,7 @@ from pathlib import Path
 
 MAX_WORDS = 12          # per sentence, one breath
 SHORT_LINE = 4          # at least one line this short, somewhere in the script
+TOTAL_WORDS = (70, 75)  # spoken words the whole script needs to fill the 26-35 s band at a talking pace
 TARGET_S = 30.0
 DURATION_BAND = (26.0, 35.0)
 
@@ -127,6 +128,10 @@ def retry_hits(lines):
                 break
     if texts and SLOGAN.search(texts[-1]):
         hits.append('slogan after the close')
+    total = sum(len(words(t)) for t in texts)
+    if not (TOTAL_WORDS[0] - 2 <= total <= TOTAL_WORDS[1] + 3):
+        hits.append('script is %d spoken words, the reel needs %d to %d to fill its length'
+                    % (total, TOTAL_WORDS[0], TOTAL_WORDS[1]))
     for t in texts:
         # triads: three items joined by commas inside one sentence
         for s in split_sentences(t):
@@ -169,7 +174,9 @@ Register, checked by code and blocking if broken:
 
 Shape, checked by code and asked for again if broken:
 - One idea per sentence, main clause before the subordinate one. At most %d words per sentence.
-- At least one line of %d words or fewer, somewhere in the script.
+- A line may hold two short sentences, each still under that ceiling. Never three.
+- The whole script should come to %d to %d spoken words, so it still fills the reel's length. Short sentences, not a shorter reel.
+- At least one line of %d words or fewer, somewhere in the script (somewhere, not on every card).
 - At most one number per sentence.
 - Repeat the key term rather than cycling synonyms. No triad lists. No slogan or recap after the close.
 - Do not open two lines the same way, and do not make every line the same length.
@@ -195,7 +202,7 @@ def talk(lines, run, log_path=None, max_repairs=2, keep_digits=False):
     """
     from bounded_repair import generate, StageRejected
     orig = json.loads(json.dumps(lines))
-    prompt = PROMPT % (MAX_WORDS, SHORT_LINE, len(orig),
+    prompt = PROMPT % (MAX_WORDS, TOTAL_WORDS[0], TOTAL_WORDS[1], SHORT_LINE, len(orig),
                        json.dumps([{'n': l['n'], 'text': l['text']} for l in orig], ensure_ascii=False))
     try:
         out, meta = generate('humanizer', prompt, lambda p: run('humanizer', p, temperature=0.5),
