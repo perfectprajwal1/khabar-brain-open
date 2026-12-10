@@ -25,15 +25,16 @@ def pick(text, role=''):
     return None
 
 
-# The bare card caps its type at 96px (headline-fit.ts ROOMY_MAX_SIZE), which wraps to about five lines at
-# 130 characters and leaves the sticker's 196px clear at the bottom. Past that the type reaches the sticker.
+# Cheap pre-filter only. The authority is the renderer, which measures the laid-out type and drops the
+# sticker unless the tile keeps STICKER_MIN_GAP below the last line (KhabarTopPanel.tsx).
 MAX_TITLE = 130
 
 
-def attach(scenes, limit_facts=2):
+def attach(scenes, limit_facts=2, fits=None):
     """Set scene['art'] on the hook and at most `limit_facts` fact scenes. Never on the closing card.
 
     scenes: the timeline scene dicts, in order, each with 'title'/'narration' and 'kinetic_role'.
+    fits: optional callable(scene) -> bool, the measured-clearance check (sticker_clearance.fits on a probe).
     Returns the number of stickers placed.
     """
     if not scenes:
@@ -50,6 +51,8 @@ def attach(scenes, limit_facts=2):
         icon = pick(text, role)
         if not icon or icon not in AVAILABLE:
             continue
+        if fits is not None and not fits(s):
+            continue                      # measured clearance: no sticker rather than a tile on a word
         if i == 0:
             s['art'] = {'icon': icon}
             placed += 1
