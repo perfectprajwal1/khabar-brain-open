@@ -27,6 +27,7 @@ HIGH_ENERGY = {
     'excited', 'cheerful', 'enthusiastic', 'joyful', 'delighted', 'surprised', 'shocked', 'urgent', 'proud',
     'inspiring', 'motivational', 'triumphant', 'heroic', 'cheering', 'commanding', 'announcer', 'shouting',
     'yelling', 'rushed', 'fast', 'gasping', 'awe', 'determined', 'hopeful',
+    'curious',   # pk 2026-12-10: the hooks are questions, a curious question hook is the house style
 }
 LOW_ENERGY = {
     'whisper', 'sad', 'tired', 'sleepy', 'calm', 'soothing', 'bedtime', 'intimate', 'heartbroken', 'disappointed',
@@ -92,6 +93,14 @@ def direction_hits(text):
     return [p for p in DIRECTION_PATTERNS if re.search(p, low)]
 
 
+def is_question(text):
+    """A closing that asks something: '?' anywhere, or the Nepali question endings."""
+    t = (text or '').strip()
+    if '?' in t:
+        return True
+    return t.rstrip('।').rstrip().endswith(('कि', 'छैन', 'किन', 'होला', 'हो त'))
+
+
 def number_hits(text):
     t = text or ''
     found = []
@@ -137,9 +146,14 @@ def restricted(lines, i, names, closing_index, key_fact_index):
     The hook is exempt: "hook in the high-energy set" and "a number line uses only neutral, confident or warm" collide
     whenever the opening carries a number, and the opening has to pull. Fact-safe applies from line 2 on."""
     l = lines[i]
+    text = l.get('text') or ''
     if i == 0:
         return ''
     if i == closing_index:
+        # pk 2026-12-10: a closing that asks something sounds like an invitation, not a report.
+        # It is exempt from the confident-only rule; a number, price or name on that line still binds it.
+        if is_question(text) and not number_hits(text) and not any(nm and nm in text for nm in names or ()):
+            return ''
         return 'closing line'
     nh = number_hits(l.get('text'))
     if nh:

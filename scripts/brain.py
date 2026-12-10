@@ -615,7 +615,11 @@ for a, b in zip(script['lines'], lines):          # do not launder altered metad
 # pk 2026-12-10: an unknown emotion key is a hard stop, not a silent remap (the old EMO_FIX map is gone).
 # The arc rules are repaired offline first; whatever still breaks them stops the run before any voice.
 from emotion_rules import enforce as _enforce_emotions, names_from_claims as _names_from_claims
-lines, _emo_report = _enforce_emotions(lines, STYLES, names=_names_from_claims(research.get('claims')))
+try:
+    lines, _emo_report = _enforce_emotions(lines, STYLES, names=_names_from_claims(research.get('claims')))
+except SystemExit as _emo_stop:
+    summary('Emotion plan blocked the run: ' + str(_emo_stop)[:600])
+    raise
 save('emotions-check.json', _emo_report)
 emo_warn = ['emotion line %s: %s -> %s (%s)' % (c['n'], c['from'], c['to'], c['why']) for c in _emo_report['changes']]
 if emo_warn:
