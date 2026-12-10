@@ -26,8 +26,7 @@ for i,line in enumerate(lines):
  eyebrow='THE FACT' if line.get('role')=='hook' else 'YOUR TURN' if line.get('role')=='takeaway' else ('FACT %d OF %d'%(_bidx[line['n']],_nb) if _nb else '')
  scenes.append(dict(id='s'+str(i),at_s=0 if i==0 else ws[0]['start'],kind='icon',title=title,detail=line['text'],narration=line['text'],eyebrow=eyebrow,no_icon=True,visual_intent={'kind':'text'},claim_ids=line.get('claims',[]),evidence_locked=bool(line.get('claims')),kinetic_role='hook' if i==0 else 'final' if i==len(lines)-1 else 'key' if i==1 else None))
 # pk 2026-12-10 via main: optional sticker on the hook and up to two fact cards, never on every card.
-import card_stickers
-_stickers=card_stickers.attach(scenes)
+# Placed after the timeline exists, because the clearance check measures a real render (see the end).
 t=build_timeline(dict(duration_s=dur,fps=30,topic=research['topic'],auto_text=True,word_times=words,scenes=scenes))
 t=apply_auto_text(t)
 if not t['scenes'][0].get('typography'):
@@ -57,3 +56,28 @@ if cv.exists():
  else:
   t.setdefault('preview_warnings',[]).append('Designed card skipped: free tail after the last word is under %.1fs' % 3.0)
 (p/'timeline.json').write_text(json.dumps(t,indent=2))
+
+# main 2026-12-10 frame review: a sticker tile that touches the last line is a collision, not a gap. Render
+# the card without any sticker, measure where the type really ends, and place the tile only where it keeps
+# sticker_clearance.MIN_GAP of empty pixels below. No sticker is fine; a sticker on a word is not.
+import card_stickers, sticker_clearance
+def _measured_fit(scene):
+ # near the end of the card, so every word of the line is on screen: an early frame measures a half-built
+ # headline and would pass a card that is actually full.
+ _i=t['scenes'].index(scene); _end=t['scenes'][_i+1]['at_s'] if _i+1<len(t['scenes']) else t['duration_s']
+ # the last frame of the card: the line builds word by word and slides up on entry, so its lowest point is
+ # at the end. Measuring anywhere earlier can pass a card whose type still has room to grow downward.
+ fr=max(int(round(scene['at_s']*30))+1,int(round(_end*30))-3)
+ out=str(p/('probe_%s.png'%scene['id']))
+ try:
+  subprocess.run(['npx','remotion','still','dev/thunder-top/index.tsx','ThunderTop',out,
+                  '--frame=%d'%fr,'--props=%s'%(p/'timeline.json')],check=True,capture_output=True,timeout=240)
+ except Exception as e:
+  print('Sticker clearance %s: probe render failed (%s), so no sticker there'%(scene['id'],type(e).__name__))
+  return False
+ g=sticker_clearance.gap(out)
+ print('Sticker clearance %s: type ends at %s px, gap to the tile %s px (need %d)'%(scene['id'],sticker_clearance.type_bottom(out),g,sticker_clearance.MIN_GAP))
+ return g is not None and g>=sticker_clearance.MIN_GAP
+_placed=card_stickers.attach(t['scenes'],fits=_measured_fit)
+if _placed:(p/'timeline.json').write_text(json.dumps(t,indent=2))
+print('Stickers placed: %d'%_placed)
