@@ -5,6 +5,7 @@ import {
 } from 'remotion';
 import {Lottie, type LottieAnimationData} from '@remotion/lottie';
 import {headlineFontSize, headlineTracking} from './headline-fit';
+import {STICKER_ART} from './stickerArt';
 
 // Mukta is the Nepali face the reel already ships (loaded in dev/thunder-top/index.tsx); Arial stays the
 // Latin fallback, so English tops look exactly as they did.
@@ -30,6 +31,10 @@ export type Scene = {
   asset_source?: string;
   sticker?: {sprite: string; frames: number; durations_ms: number[]};
   no_icon?: boolean;
+  // pk 2026-12-10 via main: "sometimes art emoji sticker animations". Optional and empty by default, so
+  // every other reel renders exactly as before. The sticker pops in as the card enters and idles in the
+  // empty space under the headline; it never sits over the type and never moves the headline layout.
+  art?: {icon: string};
   accent_icons?: string[];
   fallback_text?: string;
   stock_video?: {src: string; credit: string};
@@ -238,6 +243,22 @@ function Visual({scene, local, icons}: {scene: Scene; local: number; icons: Reco
 
 const SLIDE_DIRS: [number, number][] = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 
+// A sticker landing: quick overshoot pop as the card enters, then a slow idle tilt so it is not dead.
+function Sticker({art, local}: {art: {icon: string}; local: number}) {
+  const svg = STICKER_ART[art.icon];
+  if (!svg) return null;
+  const pop = interpolate(local, [0, 7, 11], [0, 1.12, 1], {...clamp, easing: OUT});
+  const lift = interpolate(local, [0, 8], [26, 0], {...clamp, easing: OUT});
+  const rot = -8 + Math.sin(local / 17) * 3;
+  return <div style={{position: 'absolute', right: 54, bottom: 22, width: 196, height: 196, zIndex: 3,
+    transform: `translateY(${lift + Math.sin(local / 13) * 4}px) scale(${pop}) rotate(${rot}deg)`,
+    borderRadius: 52, display: 'grid', placeItems: 'center',
+    background: 'radial-gradient(circle at 34% 28%, #40141c 0%, #200d12 62%, #140a0e 100%)',
+    border: '2px solid #ffdc0055', boxShadow: '0 18px 44px #00000066, inset 0 1px 0 #ffffff14'}}>
+    <div style={{width: 104, height: 104, color: BRAND_YELLOW}} dangerouslySetInnerHTML={{__html: svg}} />
+  </div>;
+}
+
 function SceneLayer({scene, startFrame, endFrame, words, icons, index}: {
   scene: Scene; startFrame: number; endFrame: number; words: WordTime[]; icons: Record<string, LottieAnimationData>; index: number;
 }) {
@@ -298,6 +319,7 @@ function SceneLayer({scene, startFrame, endFrame, words, icons, index}: {
       letterSpacing: headlineTracking(scene.title), fontWeight: 900, maxWidth: 940}}>
       <Headline title={scene.title} words={words} nowS={nowS} local={local} appear={appear} />
     </div>
+    {scene.art && <Sticker art={scene.art} local={local} />}
   </AbsoluteFill>;
 
   // Shrink long titles so the stock visual below never covers the text (headline-fit.ts).
@@ -320,6 +342,7 @@ function SceneLayer({scene, startFrame, endFrame, words, icons, index}: {
               <Lottie animationData={icons[key]} loop style={{width: 100, height: 100}} /></div>
           : null)}
       </div>}
+      {scene.art && <Sticker art={scene.art} local={local} />}
       {scene.asset_credit && <div style={{position: 'absolute', right: 80, bottom: 75, fontSize: 16, color: SOFT}}>{scene.asset_credit}</div>}
       {showDetail && <div style={{position: 'absolute', left: 82, bottom: 42, color: SOFT, fontSize: 22}}>{scene.detail}</div>}
     </div>
