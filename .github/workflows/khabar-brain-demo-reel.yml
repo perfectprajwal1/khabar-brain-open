@@ -1,0 +1,45 @@
+name: Khabar Brain Nepali demo reel (look test, never posts)
+# pk 2026-12-10 via main: "Full top reel show me" - a look test of the Nepali voice and the
+# Devanagari cards, built from the six sample lines, NOT a fact reel and NOT postable.
+# This workflow renders and uploads an artifact. It has no Buffer step, no ledger write, no
+# auto_post read: it cannot post anything.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install render requirements
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-color-emoji libraqm0
+          python -m pip install --disable-pip-version-check numpy
+          npm ci
+          npx remotion browser ensure
+      - name: Voice processing and word timing (voice files are in the branch, no network)
+        run: |
+          mkdir -p public/voice_in
+          cp demo/voice_in/c0*.wav public/voice_in/
+          cp demo/story.json public/story.json
+          python3 scripts/make_sfx.py public/sfx
+          python3 scripts/tts.py public/story.json public
+      - name: Render the reel
+        run: |
+          python3 -c "import json;json.dump({'story':json.load(open('public/story.json')),'timing':json.load(open('public/timing.json')),'lite':False},open('props.json','w'),ensure_ascii=False)"
+          npx remotion render src/index.ts Reel demo_ne.mp4 --props=props.json --concurrency=4 --pixel-format=yuv420p --codec=h264 --crf=18 --audio-codec=aac --gl=swangle
+          ffprobe -v error -show_entries stream=width,height:format=duration -of default=nw=1 demo_ne.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-reel
+          path: demo_ne.mp4
+          retention-days: 3
