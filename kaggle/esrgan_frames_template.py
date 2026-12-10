@@ -78,7 +78,12 @@ with torch.no_grad():
             break
         x = torch.from_numpy(frame[:, :, ::-1].copy()).float().div(255).permute(2, 0, 1)[None].cuda().half()
         y = model(x).clamp(0, 1)
-        esr = (y[0].permute(1, 2, 0).float().cpu().numpy()[:, :, ::-1] * 255.0)
+        # 2026-12-10: PIL reads an array as RGB, so the model output must NOT be flipped to BGR here.
+        # The single-frame test could flip because it wrote with cv2.imwrite (BGR); this pass writes with
+        # PIL, and the flip left the ESRGAN contribution red/blue swapped: the face came out purple while
+        # the lanczos part stayed correct, which is exactly what the strip's channel means showed
+        # (face patch RGB 94.7/91.6/106.9 against the source's 119.2/91.7/79.3).
+        esr = (y[0].permute(1, 2, 0).float().cpu().numpy() * 255.0)
         esr_im = Image.fromarray(esr.round().astype(np.uint8))
         lanc = Image.fromarray(frame[:, :, ::-1]).resize((1024, 1024), Image.LANCZOS)
         a = np.asarray(esr_im, dtype=np.float32)
