@@ -1,0 +1,41 @@
+name: Khabar Brain lip-sync geometry test (never posts)
+'on':
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+# One GPU job at a time across the whole repo.
+concurrency:
+  group: kaggle-lipsync
+  cancel-in-progress: false
+
+jobs:
+  geom-test:
+    name: Largest geometry the lip-sync model accepts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build a short test clip from the demo voice
+        run: |
+          mkdir -p geom_in
+          ffmpeg -y -v error -ss 5.0 -t 3.6 -i new-story-demo/voice.mp3 -ac 1 -ar 16000 -b:a 64k geom_in/voice.mp3
+          ffprobe -v error -show_entries format=duration -of csv=p=0 geom_in/voice.mp3
+          python3 -c "from PIL import Image; print('photo', Image.open('assets/face/photo_1080.jpg').size)"
+      - name: Push ONE geometry session (guarded, never retries, never cancels)
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          python -m pip install --disable-pip-version-check kaggle==2.2.5 six pillow
+          python scripts/kaggle_geom_test.py assets/face/photo_1080.jpg geom_in/voice.mp3 kaggle_out_geom --max-wait-min 45
+      - name: Keep the ladder result and the frames
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: geom-test-result
+          path: kaggle_out_geom/
+          if-no-files-found: warn
