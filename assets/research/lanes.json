@@ -1,9 +1,49 @@
 {
- "note": "Researcher lanes: Wikipedia categories to draw page titles from (page-first, no model-guessed URLs). Weights only change how many candidates each lane gets; no fact gate reads this file. pk 2026-12-10 via main: the evergreen science/animal lane stops being the default source; the lane is now facts that hit the viewer directly - money, body, Nepal - with the civil-engineering angle where it fits. Weights sum to 1.",
+ "note": "Researcher lanes: Wikipedia categories to draw page titles from (page-first, no model-guessed URLs). Weights only change how many candidates each lane gets; no fact gate reads this file. pk 2026-12-10 via main: the evergreen science/animal lane stops being the default source; the lane is now facts that hit the viewer directly - money, body, Nepal - with the civil-engineering angle where it fits. Weights sum to 1. 2026-12-10: the lane probe (run 48451612221) measured 0 direct pages for Taxation, Remittance, Electricity pricing, Road surface and Retaining walls, so those five were replaced by categories measured the same way: Inflation 88, Microfinance 44, Minimum wage 20, Landslides 14, Flood control 35.",
  "lanes": {
-  "money": {"weight": 0.3, "categories": ["Personal finance", "Economy of Nepal", "Energy in Nepal", "Taxation", "Remittance", "Electricity pricing"]},
-  "nepal": {"weight": 0.28, "categories": ["Roads in Nepal", "Transport in Nepal", "Water supply and sanitation in Nepal", "Irrigation in Nepal", "Mount Everest", "Geography of Nepal"]},
-  "body": {"weight": 0.22, "categories": ["Human physiology", "Nutrition", "Sleep", "Circulatory system", "Hypertension", "Public health"]},
-  "infra": {"weight": 0.2, "categories": ["Civil engineering", "Road surface", "Bridges", "Retaining walls", "Drainage", "Hydropower"]}
+  "money": {
+   "weight": 0.3,
+   "categories": [
+    "Personal finance",
+    "Economy of Nepal",
+    "Energy in Nepal",
+    "Inflation",
+    "Microfinance",
+    "Minimum wage"
+   ]
+  },
+  "nepal": {
+   "weight": 0.28,
+   "categories": [
+    "Roads in Nepal",
+    "Transport in Nepal",
+    "Water supply and sanitation in Nepal",
+    "Irrigation in Nepal",
+    "Mount Everest",
+    "Geography of Nepal"
+   ]
+  },
+  "body": {
+   "weight": 0.22,
+   "categories": [
+    "Human physiology",
+    "Nutrition",
+    "Sleep",
+    "Circulatory system",
+    "Hypertension",
+    "Public health"
+   ]
+  },
+  "infra": {
+   "weight": 0.2,
+   "categories": [
+    "Civil engineering",
+    "Bridges",
+    "Drainage",
+    "Hydropower",
+    "Landslides",
+    "Flood control"
+   ]
+  }
  }
 }
