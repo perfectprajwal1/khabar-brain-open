@@ -1,0 +1,111 @@
+name: Khabar Brain publish a hand-built reel (join-test artifact only, never posts itself)
+# pk 2026-12-10 via main: the reel built by hand (Real-ESRGAN face, constant-30fps top) has to go out
+# the same way an automatic reel does. The automatic uploader (khabar-brain-buffer-upload.yml) downloads
+# a join-test artifact from a successful run and runs scripts/buffer_gate.py on it, so this workflow is
+# the missing piece: it puts the finished reel and its own metadata where that gate expects them.
+#
+# It posts nothing, writes no ledger entry and never reads or changes auto_post.json. Every posting rule
+# stays in scripts/buffer_gate.py and scripts/buffer_post.py, unchanged, and buffer-upload runs them.
+on:
+  workflow_dispatch:
+    inputs:
+      video_url:
+        description: 'https URL of the finished 1080x1920 reel (the reels branch copy)'
+        required: true
+        type: string
+      caption:
+        description: 'the per-story caption built by scripts/make_caption.py, verbatim'
+        required: true
+        type: string
+      lang:
+        description: 'the reel language recorded in the artifact'
+        required: true
+        default: 'ne'
+        type: string
+      voice_used:
+        description: 'TTS route that made the voice (km = Gemini, the approved primary)'
+        required: true
+        default: 'km'
+        type: string
+      voice_fell_back:
+        description: 'yes only if the voice came from a fallback route'
+        required: false
+        default: 'no'
+        type: string
+      built_from:
+        description: 'one line naming what built this reel, recorded in join-meta.json'
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg (the runner image has no ffprobe)
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Fetch the finished reel
+        env:
+          VIDEO_URL: ${{ inputs.video_url }}
+        run: |
+          mkdir -p reel
+          curl -fsSL --retry 3 -o reel/draft_reel.mp4 "$VIDEO_URL"
+          ls -l reel/draft_reel.mp4
+          test "$(stat -c %s reel/draft_reel.mp4)" -gt 100000 || { echo 'fetched file is too small to be the reel'; exit 1; }
+      - name: Write the reel's own metadata and caption
+        env:
+          CAPTION: ${{ inputs.caption }}
+          LANG_IN: ${{ inputs.lang }}
+          VOICE_USED: ${{ inputs.voice_used }}
+          VOICE_FELL_BACK: ${{ inputs.voice_fell_back }}
+          BUILT_FROM: ${{ inputs.built_from }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          lang = os.environ['LANG_IN']
+          used = os.environ['VOICE_USED']
+          fell = os.environ['VOICE_FELL_BACK'] == 'yes'
+          json.dump({'lang': lang}, open('reel/lang.json', 'w'))
+          json.dump({'top_run': os.environ['GITHUB_RUN_ID'], 'lang': lang,
+                     'built_from': os.environ['BUILT_FROM'],
+                     'hand_built': True,
+                     'published_by': 'khabar-brain-publish-reel.yml'},
+                    open('reel/join-meta.json', 'w'), ensure_ascii=False, indent=1)
+          # the route record the Buffer gate reads: primary is the approved route, used is what made
+          # this voice, fell_back is only true when they differ
+          json.dump({'used': used, 'primary': 'km', 'fell_back': fell},
+                    open('reel/tts-route.json', 'w'))
+          print(open('reel/join-meta.json').read())
+          PY
+          printf '%s\n' "$CAPTION" > reel/caption_post.txt
+          echo '--- caption ---'
+          cat reel/caption_post.txt
+      - name: Probe the reel (size, pixel format, duration)
+        run: |
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,pix_fmt,r_frame_rate -show_entries format=duration -of json reel/draft_reel.mp4 | tee reel/probe.json
+          python3 - <<'PY'
+          import json
+          j = json.load(open('reel/probe.json'))
+          s, f = j['streams'][0], j['format']
+          got = (int(s['width']), int(s['height']))
+          print('size', got, 'pix_fmt', s.get('pix_fmt'), 'fps', s.get('r_frame_rate'), 'duration', f['duration'])
+          bad = []
+          if got != (1080, 1920):
+              bad.append('size %s is not 1080x1920' % (got,))
+          if s.get('pix_fmt') not in ('yuv420p', 'yuvj420p'):
+              bad.append('pix_fmt %s is not yuv420p' % s.get('pix_fmt'))
+          if not (3 <= float(f['duration']) <= 180):
+              bad.append('duration %s outside 3-180 s' % f['duration'])
+          if bad:
+              raise SystemExit('; '.join(bad))
+          PY
+      - name: Render checks (same script the chain runs)
+        run: python3 scripts/render_checks.py reel/draft_reel.mp4 --json reel/render-checks.json --expect-size 1080x1920
+      - name: Upload the join-test artifact the Buffer uploader downloads
+        uses: actions/upload-artifact@v4
+        with:
+          name: join-test
+          path: reel/
+          retention-days: 7
