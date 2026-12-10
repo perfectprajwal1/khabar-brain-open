@@ -50,8 +50,10 @@ for i, (card, tcard) in enumerate(zip(cards, timing['cards'])):
                        kinetic_role='hook' if i == 0 else 'final' if i == len(cards) - 1 else 'key'))
     at_ms += tcard['ms']
 
+# pk 2026-12-10 via main: the posted 07:30 reel's top panel carries only the logo lockup, the rule,
+# the kicker and the headline, so the demo top leaves the topic label empty ("nothing else in the panel").
 payload = dict(duration_s=round(dur, 3), fps=30, topic='नेपालमा बिजुलीको मूल्य',
-               topic_label='बिजुली / मूल्य',
+               topic_label='',
                auto_text=True, word_times=words, scenes=scenes)
 t = build_timeline(payload)
 t = apply_auto_text(t)
