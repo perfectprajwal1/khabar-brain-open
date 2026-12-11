@@ -1,0 +1,153 @@
+"""The chain's own clock, inside Actions (main 2026-12-11).
+
+GitHub's scheduled workflows are best-effort and this repo gets a fraction of them: the collector's
+20-minute cron fired 11 times in 5.2 days and auto-start's 2-hour cron about twice a day, so a build
+started only when a fire happened to land before a slot. A workflow_dispatch is not throttled, and a
+GitHub-hosted job may run for 6 hours (docs: Actions limits), so the chain can hold its own clock:
+
+  tick(until): sleep to `until`, arm the tick for the next slot, then dispatch the guarded build.
+
+A gap longer than one job can sleep is covered by a hop: sleep MAX_SLEEP_MIN, then dispatch the same
+target again. The longest gap here is 11.5 h (20:00 to 07:30), so a hop covers it in three jobs. The
+next slot is armed BEFORE the build is dispatched, so a failed build cannot stop the clock, and a failed
+tick arms itself again. The chain watchdog restarts the clock if it ever stops.
+
+Standard GitHub-hosted runners are free in public repositories, so the sleeping jobs cost nothing.
+The tick never touches Kaggle and never posts: it starts khabar-brain-auto-start.yml, which keeps every
+guard it already has (auto on, one chain run at a time, no pending Kaggle session, daily post cap,
+retry cap).
+"""
+import datetime
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import post_slots
+
+REPO = 'perfectprajwal1/khabar-brain-open'
+CONFIG = 'assets/auto_post.json'
+# A build needs about 1.5 to 2.5 h from dispatch to the Buffer booking (measured: bookings landed 35 to
+# 80 minutes before their slot, and the top -> join -> gate chain ran 1.5 to 2.5 h before that).
+LEAD_MIN = 180
+# A GitHub-hosted job is terminated at 6 h. 5 h of sleeping leaves room for setup and the dispatch.
+MAX_SLEEP_MIN = 300
+
+
+def next_target(now, slots, lead_min=LEAD_MIN):
+    """When the next build should start: the next posting slot minus the lead, strictly after now.
+
+    A slot whose lead has already passed is skipped, because a build started now would land after it."""
+    slot = post_slots.next_slot(now, slots)
+    for _ in range(8):
+        candidate = slot - datetime.timedelta(minutes=lead_min)
+        if candidate > now:
+            return candidate
+        slot = post_slots.next_slot(slot, slots)
+    raise AssertionError('no slot found ahead')
+
+
+def plan(now, until, max_sleep=MAX_SLEEP_MIN):
+    """What this tick does: sleep then build, or sleep the maximum then hand the same target on."""
+    remaining = int((until - now).total_seconds())
+    if remaining <= 0:
+        return {'action': 'build', 'sleep': 0, 'remaining': remaining}
+    if remaining <= max_sleep * 60:
+        return {'action': 'build', 'sleep': remaining, 'remaining': remaining}
+    return {'action': 'hop', 'sleep': max_sleep * 60, 'remaining': remaining}
+
+
+def _gh(*args, attempts=3):
+    last = ''
+    for i in range(attempts):
+        r = subprocess.run(['gh', *args], capture_output=True, text=True)
+        if r.returncode == 0:
+            return True, (r.stdout or '').strip()[:200]
+        last = ((r.stderr or '') + (r.stdout or '')).strip()[:300]
+        time.sleep(15 * (i + 1))
+    return False, last
+
+
+def dispatch_tick(until):
+    return _gh('workflow', 'run', 'khabar-brain-tick.yml', '--repo', REPO, '--ref', 'main',
+               '-f', 'until=%s' % until.strftime('%Y-%m-%dT%H:%M:%SZ'))
+
+
+def dispatch_build():
+    return _gh('workflow', 'run', 'khabar-brain-auto-start.yml', '--repo', REPO, '--ref', 'main')
+
+
+def _slots():
+    cfg = json.loads(Path(CONFIG).read_text())
+    return cfg.get('post_slots') or []
+
+
+def cmd_plan(until_arg):
+    now = datetime.datetime.now(datetime.timezone.utc)
+    until = (datetime.datetime.strptime(until_arg, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc)
+             if until_arg else next_target(now, _slots()))
+    p = plan(now, until)
+    print('until=%s' % until.strftime('%Y-%m-%dT%H:%M:%SZ'))
+    print('action=%s' % p['action'])
+    print('sleep=%d' % p['sleep'])
+    print('now=%s remaining_min=%d' % (now.strftime('%Y-%m-%dT%H:%M:%SZ'), p['remaining'] // 60), file=sys.stderr)
+
+
+def cmd_sleep(seconds):
+    target = time.time() + int(seconds)
+    last = 0
+    while True:
+        left = int(target - time.time())
+        if left <= 0:
+            return
+        if int(seconds) - left - last >= 900:
+            last = int(seconds) - left
+            print('slept %d of %d min' % (last // 60, int(seconds) // 60), flush=True)
+        time.sleep(min(left, 60))
+
+
+def cmd_act(action, until_arg):
+    now = datetime.datetime.now(datetime.timezone.utc)
+    if action == 'hop':
+        ok, msg = dispatch_tick(until_arg)
+        print('hop: dispatched the same target %s: %s %s' % (until_arg, ok, msg))
+        return 0 if ok else 1
+    # arm the next slot BEFORE the build, so a failed build cannot stop the clock
+    nxt = next_target(now, _slots())
+    armed, amsg = dispatch_tick(nxt)
+    print('armed the next slot at %s: %s %s' % (nxt.strftime('%Y-%m-%dT%H:%M:%SZ'), armed, amsg))
+    built, bmsg = dispatch_build()
+    print('started the guarded build (auto-start): %s %s' % (built, bmsg))
+    if not built:
+        return 1
+    return 0
+
+
+def cmd_arm_next(until_arg):
+    """Failure net: a tick that died before acting still leaves a tick behind for the same target."""
+    now = datetime.datetime.now(datetime.timezone.utc)
+    until = (datetime.datetime.strptime(until_arg, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc)
+             if until_arg else now)
+    target = until if until > now else next_target(now, _slots())
+    ok, msg = dispatch_tick(target)
+    print('failure net: dispatched a tick for %s: %s %s' % (target.strftime('%Y-%m-%dT%H:%M:%SZ'), ok, msg))
+    return 0 if ok else 1
+
+
+if __name__ == '__main__':
+    argv = sys.argv[1:]
+    cmd = argv[0] if argv else ''
+    def arg(name, default=''):
+        return argv[argv.index('--' + name) + 1] if ('--' + name) in argv else default
+    if cmd == 'plan':
+        cmd_plan(arg('until'))
+    elif cmd == 'sleep':
+        cmd_sleep(arg('seconds', '0'))
+    elif cmd == 'act':
+        raise SystemExit(cmd_act(arg('action', 'build'), arg('until')))
+    elif cmd == 'arm-next':
+        raise SystemExit(cmd_arm_next(arg('until')))
+    else:
+        print('usage: chain_tick.py plan|sleep|act|arm-next [--until ISO] [--seconds N] [--action build|hop]')
+        raise SystemExit(2)

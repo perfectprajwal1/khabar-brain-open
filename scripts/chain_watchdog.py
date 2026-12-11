@@ -182,6 +182,31 @@ def main():
             print('collect dispatch: skipped (in flight: %s, last for this top: %s)'
                   % (len(in_flight), dispatch.get('at') if str(dispatch.get('top_run')) == str(top) else 'none'))
 
+    # The chain's own clock (scripts/chain_tick.py): if no tick is alive the clock has stopped and the slots are
+    # back on GitHub's cron, which fires hours apart. The watchdog restarts it; the tick then holds the slots by
+    # itself. One restart attempt per COLLECT_EVERY_MIN, and never while a tick is queued or running.
+    tick = status.get('tick_dispatch') or {}
+    auto_cfg = load('assets/auto_post.json', {}) or {}
+    if auto_cfg.get('enabled') is True:
+        alive = [r for r in runs('khabar-brain-tick.yml', 5) if r.get('status') in ('queued', 'in_progress')]
+        last_age = age_minutes(tick.get('at'))
+        if alive:
+            print('clock: %d tick(s) alive' % len(alive))
+        elif last_age is None or last_age >= COLLECT_EVERY_MIN:
+            target, ok, msg = None, False, ''
+            try:
+                import chain_tick
+                target = chain_tick.next_target(now, auto_cfg.get('post_slots') or [])
+                ok, msg = chain_tick.dispatch_tick(target)
+            except Exception as exc:
+                msg = repr(exc)[:300]
+            tick = {'at': now.isoformat(timespec='seconds'), 'ok': ok, 'note': msg,
+                    'until': target.strftime('%Y-%m-%dT%H:%M:%SZ') if target else None}
+            alerts.append(('CLOCK RESTARTED: no tick was alive, so one was dispatched for %s. The chain holds its '
+                           'own clock and the slots no longer depend on GitHub cron.'
+                           % (tick['until'] or 'the next slot')) if ok else
+                          ('CLOCK RESTART FAILED: no tick was alive and the dispatch failed: %s' % msg))
+
     reserve = load('assets/facts/reserve.json', {})
     pending_facts = load('assets/research/pending_facts.json', {})
     ledger = load('assets/posted_ledger.json', {})
@@ -209,6 +234,7 @@ def main():
         'posted_count': len(ledger.get('posts', [])),
         'latest_research_funnel': latest_funnel(),
         'collect_dispatch': dispatch,
+        'tick_dispatch': tick,
         'workflows': per_wf, 'alerts': alerts,
     })
     save(STATUS, status)

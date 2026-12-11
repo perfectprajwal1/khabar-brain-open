@@ -1,0 +1,38 @@
+name: Khabar Brain chain clock (sleeps to the next slot, then starts the guarded build)
+# main 2026-12-11: GitHub's cron is best-effort and this repo gets a fraction of it (the collector's
+# 20-minute cron fired 11 times in 5.2 days), so the pipeline only started when a fire happened to land.
+# A workflow_dispatch is not throttled and a job may run for 6 hours, so the chain holds its own clock:
+# sleep to just before the next posting slot, arm the tick for the next slot, then start the guarded
+# build. A gap longer than one job can sleep is covered by a hop. The chain watchdog restarts this clock
+# if it ever stops. It never touches Kaggle, never posts, and starts only auto-start, which keeps every
+# guard it has.
+'on':
+  workflow_dispatch:
+    inputs:
+      until:
+        description: 'UTC time the build must start, yyyy-mm-ddThh:mm:ssZ. Empty: the next slot minus the lead.'
+        type: string
+        required: false
+permissions:
+  contents: read
+  actions: write
+jobs:
+  tick:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      UNTIL: ${{ inputs.until }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Work out when this tick sleeps to
+        id: plan
+        run: python3 scripts/chain_tick.py plan --until "$UNTIL" >> "$GITHUB_OUTPUT"
+      - name: Sleep to the target
+        run: python3 scripts/chain_tick.py sleep --seconds "${{ steps.plan.outputs.sleep }}"
+      - name: Arm the next slot, then start the build
+        run: python3 scripts/chain_tick.py act --action "${{ steps.plan.outputs.action }}" --until "${{ steps.plan.outputs.until }}"
+      - name: Keep the clock alive when this tick fails
+        if: failure()
+        run: python3 scripts/chain_tick.py arm-next --until "${{ steps.plan.outputs.until }}"
