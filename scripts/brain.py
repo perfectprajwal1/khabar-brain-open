@@ -321,6 +321,15 @@ if MIN_SECONDS and LANG=='en':
             expanded,meta=_gen('evidence',ledger_prompt(research['topic'],pages,research.get('do_not_state',[]),bank,anchors),
                 lambda prompt:llm.run('research',prompt,temperature=0.2),
                 lambda value:validate_ledger(value,pages,paraphrase=_PARA)+(['Insufficient distinct evidence'] if value.get('insufficient_evidence') else []),normalize=lambda value:resolve(value,bank),log_path=out/'repair-log.json',max_repairs=2)
+    # main 2026-12-11: the bar does not move, the material gets fixed. A pack claim that cannot pass strict_evidence
+    # is rewritten once to a sentence from its own verified quote, or dropped. A fact that loses too many claims to
+    # fill the body does not ship, and that is a supply outcome rather than an error.
+    if _pack_claims:
+        import claim_repair as _cr
+        _kept, _rlog = _cr.repair_ledger(expanded.get('claims') or [], research['topic'])
+        save('claim-repair.json', {'kept': [c.get('id') for c in _kept], 'dropped': len(expanded.get('claims') or []) - len(_kept),
+                                   'log': _rlog})
+        expanded['claims'] = _kept
     errors=single_claim_mode.validate_single_ledger(expanded,pages,paraphrase=True) if _single_mode else (quote_first.validate_ledger(expanded,pages) if _qf_built else validate_ledger(expanded,pages,paraphrase=_PARA))
     if _pack_mode and errors:
         # Claims that outrun their own quotes are CUT, not repaired (same truth core as
