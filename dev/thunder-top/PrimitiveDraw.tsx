@@ -107,8 +107,8 @@ export const PrimitiveDraw: React.FC<{kind: PrimitiveKind; local: number; width?
       // fades in the settle, a teardrop head whose rear matches the taper's final swell, 2 frames of
       // anticipation, a 6px overshoot for 2 frames, one gold pulse ring at the terminus, and an off-axis
       // rest: the drawing owns the left two thirds and points out.
-      const W0 = 22, W1 = 36, RISE = 62;
-      const xs = [34, 232, 400, 528, 620];
+      const W0 = 22, W1 = 36, RISE = 55;
+      const xs = [40, 170, 300, 430, 560];
       // centred in the box rather than bottom-anchored, so the drawing sits left and mid, pointing out
       const ys = [322, 322 - RISE, 322 - 2 * RISE, 322 - 3 * RISE];
       const segs: {x1: number; y1: number; x2: number; y2: number}[] = [];
@@ -187,9 +187,9 @@ export const PrimitiveDraw: React.FC<{kind: PrimitiveKind; local: number; width?
           <circle cx={endX} cy={endY} r={18 + ring * 46} fill="none" stroke={BRAND_YELLOW} strokeWidth={3}
                   opacity={interpolate(local, [DRAW_END + 4, DRAW_END + 20], [0.55, 0], clamp)} />
           <g transform={`translate(${endX} ${endY}) scale(${headAt})`}>
-            <path d={`M 0 ${-W1 / 2} C ${W1 * 1.1} ${-W1 / 2} ${W1 * 2.2} ${-W1 * 0.52} ${W1 * 4.1} 0 C ${W1 * 2.2} ${W1 * 0.52} ${W1 * 1.1} ${W1 / 2} 0 ${W1 / 2} Z`}
+            <path d={`M 0 ${-W1 / 2} C ${W1 * 1.1} ${-W1 / 2} ${W1 * 0.95} ${-W1 * 0.44} ${W1 * 1.7} 0 C ${W1 * 0.95} ${W1 * 0.44} ${W1 * 0.5} ${W1 / 2} 0 ${W1 / 2} Z`}
                   fill="url(#kbHot)" />
-            <path d={`M ${W1 * 0.2} ${-W1 * 0.3} C ${W1 * 1.2} ${-W1 * 0.34} ${W1 * 2.1} ${-W1 * 0.2} ${W1 * 2.8} ${-W1 * 0.06} L ${W1 * 0.2} ${-W1 * 0.06} Z`}
+            <path d={`M ${W1 * 0.2} ${-W1 * 0.3} C ${W1 * 0.6} ${-W1 * 0.3} ${W1 * 1.1} ${-W1 * 0.18} ${W1 * 1.4} ${-W1 * 0.05} L ${W1 * 0.15} ${-W1 * 0.05} Z`}
                   fill="#FF8A7A" fillOpacity={0.4} />
           </g>
         </g>
