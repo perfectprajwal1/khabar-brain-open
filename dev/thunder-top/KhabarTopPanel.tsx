@@ -157,7 +157,7 @@ function PulseMark({local}: {local: number}) {
   </svg>;
 }
 
-function Visual({scene, local, icons}: {scene: Scene; local: number; icons: Record<string, LottieAnimationData>}) {
+function Visual({scene, local, icons, midP}: {scene: Scene; local: number; icons: Record<string, LottieAnimationData>; midP: number}) {
   const intro = interpolate(local, [0, 26], [0, 1], {...clamp, easing: OUT});
   if (scene.sticker) {
     const s = scene.sticker;
@@ -193,8 +193,11 @@ function Visual({scene, local, icons}: {scene: Scene; local: number; icons: Reco
     </div>;
   }
   if (scene.kind === 'metric') {
+    // The one mid-card event on a metric card: the disc leans forward once and settles. sin(pi*p) is 0 at both
+    // ends, so the card is exactly where it started when the event is over.
+    const pulse = 1 + 0.05 * Math.sin(Math.PI * midP);
     return <div style={{...card, display: 'flex', alignItems: 'center', gap: 30}}>
-      <div style={{width: 230, height: 230, borderRadius: '50%', display: 'grid', placeItems: 'center',
+      <div style={{width: 230, height: 230, borderRadius: '50%', display: 'grid', placeItems: 'center', transform: `scale(${pulse})`,
         background: `radial-gradient(circle at 35% 30%, #f4544d, ${BRAND_RED} 62%, #741018)`}}>
         <span style={{fontSize: 94, fontWeight: 900, letterSpacing: -5, color: TEXT}}>{scene.metric}</span>
       </div>
@@ -214,21 +217,25 @@ function Visual({scene, local, icons}: {scene: Scene; local: number; icons: Reco
           <span style={{fontSize: 26, fontWeight: 800}}>{r.value}</span>
         </div>
         <div style={{height: 18, borderRadius: 20, background: '#ffffff12', overflow: 'hidden'}}>
-          <div style={{width: `${interpolate(intro, [0, 1], [4, r.share * 100])}%`, height: '100%', borderRadius: 20, background: `linear-gradient(90deg, ${BRAND_RED}, ${BRAND_YELLOW})`}} />
+          {/* The second bar is the card's one mid-card event: the first bar lands on entry, the second lands in
+              the middle, so the comparison arrives as a comparison instead of both at once. */}
+          <div style={{width: `${i === 0 ? interpolate(intro, [0, 1], [4, r.share * 100]) : Math.max(4, r.share * 100 * midP)}%`, height: '100%', borderRadius: 20, background: `linear-gradient(90deg, ${BRAND_RED}, ${BRAND_YELLOW})`}} />
         </div>
       </div>)}
     </div>;
   }
   if (scene.kind === 'stamp') {
     const pop = interpolate(local, [0, 15, 25], [0.45, 1.08, 1], {...clamp, easing: OUT});
-    return <div style={{transform: `rotate(-7deg) scale(${pop})`, border: `8px solid ${BRAND_RED}`, background: 'linear-gradient(120deg,#f12832,#b90c18)',
+    // Stamp: enters tilted further over, then squares up once at the card's middle.
+    return <div style={{transform: `rotate(${-7 - 5 * (1 - midP)}deg) scale(${pop})`, border: `8px solid ${BRAND_RED}`, background: 'linear-gradient(120deg,#f12832,#b90c18)',
       padding: '24px 38px', borderRadius: 22, fontSize: 62, fontWeight: 900}}>{scene.metric ?? scene.title}</div>;
   }
   if (scene.kind === 'source') {
     const list = scene.sources ?? [{publisher: 'SOURCE', title: scene.source_title ?? scene.detail ?? '', url: scene.source_url ?? ''}];
     return <div style={{...card, width: 760}}>
       <div style={{color: BRAND_YELLOW, fontSize: 17, letterSpacing: 3, fontWeight: 800, marginBottom: 11}}>SOURCE NOTES</div>
-      {list.slice(0, 2).map(s => <div key={s.url} style={{marginTop: 8}}>
+      {list.slice(0, 2).map((s, i) => <div key={s.url} style={{marginTop: 8,
+        opacity: i === 0 ? 1 : midP, transform: `translateY(${i === 0 ? 0 : (1 - midP) * 14}px)`}}>
         <span style={{fontSize: 19, fontWeight: 800}}>{s.publisher} · {s.title}</span>
         <div style={{color: SOFT, fontSize: 15, marginTop: 3}}>{s.url}</div>
       </div>)}
@@ -243,15 +250,16 @@ function Visual({scene, local, icons}: {scene: Scene; local: number; icons: Reco
 
 const SLIDE_DIRS: [number, number][] = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 
-// A sticker landing: quick overshoot pop as the card enters, then a slow idle tilt so it is not dead.
+// A sticker landing: one quick overshoot pop as the card enters, then it holds. pk 2026-12-11 via main (GLM):
+// the idle float and tilt read as a wobbling badge and put a second, permanent motion on the card.
 function Sticker({art, local}: {art: {icon: string}; local: number}) {
   const svg = STICKER_ART[art.icon];
   if (!svg) return null;
   const pop = interpolate(local, [0, 7, 11], [0, 1.12, 1], {...clamp, easing: OUT});
   const lift = interpolate(local, [0, 8], [26, 0], {...clamp, easing: OUT});
-  const rot = -8 + Math.sin(local / 17) * 3;
+  const rot = -8;
   return <div style={{position: 'absolute', right: 54, bottom: 22, width: 196, height: 196, zIndex: 3,
-    transform: `translateY(${lift + Math.sin(local / 13) * 4}px) scale(${pop}) rotate(${rot}deg)`,
+    transform: `translateY(${lift}px) scale(${pop}) rotate(${rot}deg)`,
     borderRadius: 52, display: 'grid', placeItems: 'center',
     background: 'radial-gradient(circle at 34% 28%, #40141c 0%, #200d12 62%, #140a0e 100%)',
     border: '2px solid #ffdc0055', boxShadow: '0 18px 44px #00000066, inset 0 1px 0 #ffffff14'}}>
@@ -268,13 +276,23 @@ function SceneLayer({scene, startFrame, endFrame, words, icons, index}: {
   const live = Math.max(1, endFrame - startFrame);
   // Scenes stay opaque; they slide a short way in and out, so there is never a blank or ghosted frame at a cut.
   const inP = interpolate(local, [0, SLIDE_FRAMES], [0, 1], {...clamp, easing: OUT});
-  const outP = interpolate(local, [Math.max(0, live - SLIDE_FRAMES), live], [0, 1], {...clamp, easing: OUT});
+  // pk 2026-12-11 via main (GLM visual review): the exit slide spent 12 frames of every card sliding a card the
+  // eye had already read. A hard cut costs nothing: the next card is opaque from its first frame, so the frame at
+  // the cut is never blank or ghosted, and no frame is added or removed.
+  const outP = 0;
+  // Every card gets exactly one motion event in its middle: 20 frames, timed off the card's own span, on an
+  // element that is already drawn. One element moves once. Nothing new is added and no frame is added.
+  const MID_FRAMES = 20;
+  const midAt = Math.round(live * 0.45);
+  const midP = interpolate(local, [midAt, midAt + MID_FRAMES], [0, 1], {...clamp, easing: OUT});
   const travel = startFrame === 0 ? 0 : (1 - inP) * 28;
   const move = `translate(${travel * dx - outP * 28 * dx}px, ${travel * dy - outP * 28 * dy}px)`;
   const nowS = (startFrame + local) / fps;
   const sceneStartS = startFrame / fps;
   // Only a card with nothing moving in it needs the word build; clips, videos, stickers, Lottie icons and
   // typography already move on their own.
+  const accentKeys = (scene.accent_icons ?? []).filter((k, n) => !(scene.kind === 'icon' && !scene.icon_key && n === 0));
+  const accentOne = accentKeys[0] ? icons[accentKeys[0]] : undefined;
   const still = !scene.stock_video && !scene.card_video && !scene.sticker && !scene.typography && !scene.pop_text
     && !(scene.icon_key && icons[scene.icon_key]) && !(scene.accent_icons?.some(k => icons[k]));
   const appear = still ? revealFrames(scene.title, words, sceneStartS, fps, Math.max(1, endFrame - startFrame)) : undefined;
@@ -305,6 +323,12 @@ function SceneLayer({scene, startFrame, endFrame, words, icons, index}: {
     </div>
     {/* pk 2026-12-10 via main: sticker art also lands on typography cards; without this the hook's art was silently dropped. */}
     {scene.art && <Sticker art={scene.art} local={local} />}
+    {/* One accent at most, and it holds still: the Lottie plays, the badge does not drift. pk 2026-12-11 via main
+        (GLM): two accents and a wobbling badge on every card is decoration, not information. */}
+    {accentOne && <div style={{position: 'absolute', right: 56, top: 540, zIndex: 3}}>
+      <div style={{width: 100, height: 100, padding: 10, borderRadius: 24, background: '#210b10e8', border: '1px solid #ffdc0066'}}>
+        <Lottie animationData={accentOne} loop style={{width: 100, height: 100}} /></div>
+    </div>}
   </AbsoluteFill>;
   if (scene.typography) return centred(scene.typography, scene.eyebrow ?? '', true);
   // No stock clip: the exact spoken line pops in word by word instead of a static card.
@@ -321,6 +345,10 @@ function SceneLayer({scene, startFrame, endFrame, words, icons, index}: {
       letterSpacing: headlineTracking(scene.title), fontWeight: 900, maxWidth: 940}}>
       <Headline title={scene.title} words={words} nowS={nowS} local={local} appear={appear} />
     </div>
+    {/* A text card's one mid-card event: a single rule draws itself under the headline at the card's middle, so
+        the card has something arrive after its words rather than only a word build that stops. */}
+    <div style={{height: 8, marginTop: 26, width: 700 * midP, borderRadius: 9, opacity: 0.9,
+      background: `linear-gradient(90deg, ${BRAND_RED}, ${BRAND_YELLOW})`}} />
     {scene.art && <Sticker art={scene.art} local={local} />}
   </AbsoluteFill>;
 
@@ -335,14 +363,11 @@ function SceneLayer({scene, startFrame, endFrame, words, icons, index}: {
         <Headline title={scene.title} words={words} nowS={nowS} local={local} appear={appear} />
       </div>
       <div style={{position: 'absolute', top: visualTop, left: 80, right: 80, bottom: 74, display: 'flex', justifyContent: 'center', alignItems: 'center'}}>
-        <Visual scene={scene} local={local} icons={icons} />
+        <Visual scene={scene} local={local} icons={icons} midP={midP} />
       </div>
-      {!!scene.accent_icons?.length && !scene.stock_video && <div style={{position: 'absolute', right: 56, top: 540, display: 'flex', gap: 16, zIndex: 3}}>
-        {scene.accent_icons.filter((key, n) => !(scene.kind === 'icon' && !scene.icon_key && n === 0)).map((key, n) => icons[key]
-          ? <div key={key} style={{width: 100, height: 100, padding: 10, borderRadius: 24, background: '#210b10e8', border: '1px solid #ffdc0066',
-              transform: `translateY(${Math.sin(local / 11 + n) * 5}px) rotate(${Math.sin(local / 19 + n) * 4}deg)`}}>
-              <Lottie animationData={icons[key]} loop style={{width: 100, height: 100}} /></div>
-          : null)}
+      {accentOne && !scene.stock_video && <div style={{position: 'absolute', right: 56, top: 540, zIndex: 3}}>
+        <div style={{width: 100, height: 100, padding: 10, borderRadius: 24, background: '#210b10e8', border: '1px solid #ffdc0066'}}>
+          <Lottie animationData={accentOne} loop style={{width: 100, height: 100}} /></div>
       </div>}
       {scene.art && <Sticker art={scene.art} local={local} />}
       {scene.asset_credit && <div style={{position: 'absolute', right: 80, bottom: 75, fontSize: 16, color: SOFT}}>{scene.asset_credit}</div>}
@@ -383,6 +408,11 @@ export const KhabarTopPanel: React.FC<KhabarTopPanelProps> = ({duration_s, topic
   const total = Math.round(duration_s * fps);
   const progress = interpolate(frame, [0, total], [0, 100], clamp);
   const ordered = [...scenes].sort((a, b) => a.at_s - b.at_s);
+  // pk 2026-12-11 via main (GLM): a bar that fills all the way through is a timer, not a story. It marks the hook
+  // and the close and leaves the body alone.
+  const activeIdx = ordered.findIndex((s, i) => frame >= Math.round(s.at_s * fps)
+    && (i + 1 === ordered.length || frame < Math.round(ordered[i + 1].at_s * fps)));
+  const barOn = activeIdx <= 0 || activeIdx === ordered.length - 1;
   // Diatom run 47497427057: every stop sat under the render-check blackdetect pixel floor
   // (pix_th 0.10 ~= luminance 25.5), so a sparse one-word scene read as a 0.3 s 'black stretch'
   // and failed the reel. Stops lifted just above the floor; the dark-maroon look is unchanged.
@@ -406,7 +436,8 @@ export const KhabarTopPanel: React.FC<KhabarTopPanelProps> = ({duration_s, topic
       </div>
       {!!(card_label ?? topic_label) && <div style={{color: BRAND_YELLOW, fontSize: 14, letterSpacing: 3, fontWeight: 800, textTransform: 'uppercase'}}>{card_label ?? topic_label}</div>}
     </div>
-    <div style={{position: 'absolute', top: 94, left: 70, right: 70, height: 3, background: '#ffffff1c', borderRadius: 5, zIndex: 5}}>
+    <div style={{position: 'absolute', top: 94, left: 70, right: 70, height: 3, background: '#ffffff1c', borderRadius: 5, zIndex: 5,
+      opacity: barOn ? 1 : 0}}>
       <div style={{width: `${progress}%`, height: '100%', background: `linear-gradient(90deg, ${BRAND_RED}, ${BRAND_YELLOW})`, borderRadius: 5}} />
     </div>
   </AbsoluteFill>;
