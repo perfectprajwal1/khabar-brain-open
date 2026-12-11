@@ -71,6 +71,11 @@ def main(argv):
     ap.add_argument('--route', choices=['interactions', 'km'], default='interactions',
                     help='interactions = Gemini 3.x with the per-line style field; km = the 2.5 path with the wrapper')
     ap.add_argument('--voice', default='Sadachbia')
+    # main 2026-12-11: pk asked for casual everyday Nepali, and gemini.speech_km has carried a 'friend'
+    # register since 2026-11-29 that production never used. Comparing the two needs the same story through
+    # the same route with only the register changed, so expose it here; presenter stays the default and
+    # every existing call keeps its behaviour.
+    ap.add_argument('--register', choices=['presenter', 'friend'], default='presenter')
     ap.add_argument('--out-dir', default='/tmp/voice-route-check')
     ap.add_argument('--band', default='%s,%s' % BAND)
     ap.add_argument('--emotions', default='', help='comma list, one per card, for a story file that has no emotion keys')
@@ -100,7 +105,7 @@ def main(argv):
     out_dir.mkdir(parents=True, exist_ok=True)
     turns = [{'text': l['text'], 'emotion': l['emotion'], 'style': styles[l['emotion']]} for l in fixed]
     if a.route == 'km':
-        pcm, rate = gemini.speech_km(turns)
+        pcm, rate = gemini.speech_km(turns, register=a.register)
         with wave.open(str(out_dir / 'voice.wav'), 'wb') as w:
             w.setnchannels(1)
             w.setsampwidth(2)
@@ -111,7 +116,7 @@ def main(argv):
         (out_dir / 'voice.wav').write_bytes(data if isinstance(data, (bytes, bytearray)) else bytes(data))
 
     dur, rate = wav_duration(out_dir / 'voice.wav')
-    report.update({'duration_s': round(dur, 2), 'sample_rate': rate, 'route': a.route})
+    report.update({'duration_s': round(dur, 2), 'sample_rate': rate, 'route': a.route, 'register': a.register})
     if not (band[0] <= dur <= band[1]):
         problems.append('duration %.2f s is outside the %s to %s s band' % (dur, band[0], band[1]))
     report['ok'] = not problems
