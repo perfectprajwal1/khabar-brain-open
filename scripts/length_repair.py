@@ -101,7 +101,15 @@ def add_lines(script: dict, research: dict, llm_run, line_errors, band_floor: in
         except Exception as e:                     # a failed request is a failed repair, never a crash
             notes.append('request failed: %s: %s' % (type(e).__name__, str(e)[:120]))
             break
-        text = (reply or {}).get('text', '') if isinstance(reply, dict) else ''
+        text = ''
+        if isinstance(reply, dict):
+            text = reply.get('text') or ''
+            if not text and reply.get('lines'):
+                # the model often answers with a whole script shape; take the one new line it offers
+                first = reply['lines'][0] if isinstance(reply['lines'], list) and reply['lines'] else {}
+                text = (first or {}).get('text', '') if isinstance(first, dict) else str(first)
+            if not text and reply.get('line'):
+                text = str(reply.get('line'))
         line = {'n': 0, 'text': str(text).strip(), 'claims': [claim.get('id')], 'emotion': 'curious', 'role': 'body'}
         if not line['text']:
             notes.append('empty line returned')

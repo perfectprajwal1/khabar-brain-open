@@ -629,7 +629,7 @@ if MIN_SECONDS and LANG=='en':
                 return e
 
             script, _added, _notes = length_repair.add_lines(
-                script, research, lambda pr: llm.run('script', pr), _line_errors,
+                script, research, lambda pr: llm.run('script', pr, shape='{"text":"","claims":["c1"]}'), _line_errors,
                 band_floor=_wb.band(LANG)[0], save=lambda sc: save('length-repair.json', sc))
             save('length-repair-log.json', {'added': _added, 'notes': _notes,
                                             'words': length_repair.word_count(script['lines'])})

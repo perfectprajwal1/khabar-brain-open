@@ -61,6 +61,14 @@ def test_a_line_that_fails_the_checks_is_refused_and_the_script_is_untouched():
     assert 'refused' in notes[0]
 
 
+def test_a_reply_in_the_script_shape_still_yields_one_line():
+    script = SCRIPT()
+    reply = {'lines': [{'n': 1, 'text': 'Venus is the second planet from the Sun and our neighbour'}]}
+    out, added, _ = length_repair.add_lines(script, RESEARCH, lambda p: reply, lambda l: [], band_floor=75)
+    assert added == 1
+    assert out['lines'][-2]['text'] == reply['lines'][0]['text']
+
+
 def test_it_stops_after_two_added_lines():
     script = SCRIPT((10, 10, 10, 10, 10, 10))
     out, added, notes = length_repair.add_lines(
