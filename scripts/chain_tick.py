@@ -28,6 +28,7 @@ import post_slots
 
 REPO = 'perfectprajwal1/khabar-brain-open'
 CONFIG = 'assets/auto_post.json'
+LEDGER = 'assets/posted_ledger.json'
 # A build needs about 1.5 to 2.5 h from dispatch to the Buffer booking (measured: bookings landed 35 to
 # 80 minutes before their slot, and the top -> join -> gate chain ran 1.5 to 2.5 h before that).
 LEAD_MIN = 180
@@ -83,6 +84,31 @@ def _slots():
     return cfg.get('post_slots') or []
 
 
+def load_posts():
+    try:
+        return json.loads(Path(LEDGER).read_text()).get('posts', [])
+    except Exception:
+        return []
+
+
+def slot_covered(until, lead_min, posts, window_min=90):
+    """Whether the slot this tick is aiming at already has a post booked for it.
+
+    Without this, a tick at slot-3 h starts a build for a slot the previous reel already filled, which spends a
+    whole GPU session on a reel that then books a later slot the next tick was going to fill anyway."""
+    slot = until + datetime.timedelta(minutes=lead_min)
+    for p in posts or []:
+        if str(p.get('status')) != 'scheduled':
+            continue
+        try:
+            at = datetime.datetime.fromisoformat(str(p.get('scheduled_for')).replace('Z', '+00:00'))
+        except Exception:
+            continue
+        if abs((at - slot).total_seconds()) <= window_min * 60:
+            return True
+    return False
+
+
 def cmd_plan(until_arg):
     now = datetime.datetime.now(datetime.timezone.utc)
     until = (datetime.datetime.strptime(until_arg, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc)
@@ -113,13 +139,20 @@ def cmd_act(action, until_arg):
         ok, msg = dispatch_tick(until_arg)
         print('hop: dispatched the same target %s: %s %s' % (until_arg, ok, msg))
         return 0 if ok else 1
+    until = (datetime.datetime.strptime(until_arg, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc)
+             if until_arg else now)
     # arm the next slot BEFORE the build, so a failed build cannot stop the clock
     nxt = next_target(now, _slots())
     armed, amsg = dispatch_tick(nxt)
     print('armed the next slot at %s: %s %s' % (nxt.strftime('%Y-%m-%dT%H:%M:%SZ'), armed, amsg))
+    if slot_covered(until, LEAD_MIN, load_posts()):
+        print('the slot at %s already has a post booked, so no build is started'
+              % (until + datetime.timedelta(minutes=LEAD_MIN)).strftime('%Y-%m-%dT%H:%M:%SZ'))
+        # the clock must still say so loudly when the arm failed, or the chain dies on a green run
+        return 0 if armed else 1
     built, bmsg = dispatch_build()
     print('started the guarded build (auto-start): %s %s' % (built, bmsg))
-    if not built:
+    if not built or not armed:
         return 1
     return 0
 

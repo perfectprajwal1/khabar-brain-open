@@ -58,6 +58,10 @@ def apply(en_lines, ne_lines):
     Keyed by the English text, so a fixed line lands correctly wherever the composer put it. Returns
     (lines, frozen ns): the caller records which lines it froze so the repair pass leaves them alone.
     """
+    if len(en_lines) != len(ne_lines):
+        # zip would silently drop the tail, which would ship a reel missing its facts. Fail closed instead.
+        raise ValueError('frozen-line substitution needs one Nepali line per English line, got %d and %d'
+                         % (len(en_lines), len(ne_lines)))
     out, frozen = [], []
     for en, ne in zip(en_lines, ne_lines):
         value = frozen_ne(en.get('text'))

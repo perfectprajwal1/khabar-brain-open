@@ -41,11 +41,17 @@ COLLECT_EVERY_MIN = 15
 # A session that has produced nothing for this long is treated as expired and the chain moves on.
 PENDING_MAX_MIN = 6 * 60
 # workflow file -> minutes after which a missing success is stale (its cron period, rounded up)
+# Only the researcher still runs on a cron nobody has replaced. auto-start and auto-collect are gone from this
+# list on purpose: GitHub fires their crons hours apart by design (measured 2026-12-11), the watchdog dispatches
+# the collect itself and the tick holds the clock, so their cron staleness is not a stop signal any more and
+# alerting on it would leave this workflow red all day.
 STALE_AFTER = {
     'khabar-brain-researcher-live.yml': 26 * 60,  # daily 08:32 NPT
-    'khabar-brain-auto-start.yml': 3 * 60,        # every 2 h
-    'khabar-brain-auto-collect.yml': 90,          # every 20 min
 }
+# An alert with one of these prefixes means the chain cannot continue by itself. Those fail this run, because a
+# red run is the only notification path this repo has; everything else is recorded in the status file only.
+BLOCKING = ('DISPATCH FAILED', 'CLOCK RESTART FAILED', 'SELF-HEAL', 'ZERO OUTPUT', 'NOTHING BOOKED')
+BOOKED_WINDOW_H = 24
 
 
 def gh(*args):
@@ -106,6 +112,27 @@ def dispatch_collect(top):
     r = subprocess.run(['gh', 'workflow', 'run', 'khabar-brain-join-test.yml', '--repo', REPO, '--ref', 'main',
                         '-f', 'source_run=%s' % top, '-f', 'push=collect'], capture_output=True, text=True)
     return r.returncode == 0, ((r.stderr or '') + (r.stdout or '')).strip()[:300]
+
+
+def blocking(alerts):
+    """The alerts that mean the chain has stopped and needs a hand."""
+    return [a for a in alerts or [] if str(a).startswith(BLOCKING)]
+
+
+def nothing_booked(now, posts, hours=BOOKED_WINDOW_H):
+    """True when no reel has been booked in the window: with auto on, that is the pipeline having stopped.
+
+    A refused post is not a booking (the language guard or a gate refused it), so it does not count."""
+    for p in posts or []:
+        if str(p.get('status')) == 'refused':
+            continue
+        try:
+            at = datetime.datetime.fromisoformat(str(p.get('at')))
+        except Exception:
+            continue
+        if (now - at).total_seconds() < hours * 3600:
+            return False
+    return True
 
 
 def pending_expired(since, limit_min=PENDING_MAX_MIN):
@@ -207,6 +234,11 @@ def main():
                            % (tick['until'] or 'the next slot')) if ok else
                           ('CLOCK RESTART FAILED: no tick was alive and the dispatch failed: %s' % msg))
 
+    if auto_cfg.get('enabled') is True and nothing_booked(now, ledger.get('posts')):
+        alerts.append('NOTHING BOOKED: auto is on and no reel has been booked in %d h. The chain has stopped '
+                      'producing: check the clock (khabar-brain-tick.yml), the reserve facts and the newest '
+                      'build runs.' % BOOKED_WINDOW_H)
+
     reserve = load('assets/facts/reserve.json', {})
     pending_facts = load('assets/research/pending_facts.json', {})
     ledger = load('assets/posted_ledger.json', {})
@@ -247,6 +279,12 @@ def main():
         print('ALERT: ' + a)
     if not alerts:
         print('no alerts')
+    # A red run is the only notification this repo has (GitHub mails the run's owner on failure), so an alert
+    # that means the chain has stopped must fail the run instead of sitting quietly in the status file.
+    hard = blocking(alerts)
+    if hard:
+        print('BLOCKING: ' + ' | '.join(hard))
+        raise SystemExit(1)
 
 
 if __name__ == '__main__':
