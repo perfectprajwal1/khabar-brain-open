@@ -607,7 +607,10 @@ if MIN_SECONDS and LANG=='en':
     # 2026-12-12: a draft that is ONLY short gets one or two evidence-backed lines added by code, because the
     # writer's own word count is fabricated (it reported 82 and 86 while writing 72). Every other error still
     # refuses immediately, and each added line faces the same per-line checks the writer faces.
-    if not COMPOSED and not PINNED and errors:
+    # 2026-12-12 (run 48869687339): the 72-word draft is the COMPOSER's, not the writer's. The writer was
+    # rejected twice (fixed-line and sign-off rules, then 98 words on the retry) and the composed fallback
+    # lands at 72 every time, so the repair has to cover composed scripts too.
+    if not PINNED and errors:
         import length_repair
         if length_repair.is_short_band_error(errors):
             from spoken_contract import check as _band_check
@@ -616,7 +619,7 @@ if MIN_SECONDS and LANG=='en':
             def _line_errors(line):
                 one = dict(script)
                 one['lines'] = [line]
-                e = (check([line], long_form=True)
+                e = (check([line], long_form=True) + (_viral_composed_errors([line]) if COMPOSED else [])
                      + unsupported_guarantees([line], research['claims'])
                      + digit_drift([line], research['claims'])
                      + _drift_errs([line], research['claims'])
