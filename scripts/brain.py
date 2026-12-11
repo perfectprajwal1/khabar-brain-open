@@ -617,21 +617,23 @@ if MIN_SECONDS and LANG=='en':
             import word_band as _wb
 
             def _line_errors(line):
-                one = dict(script)
-                one['lines'] = [line]
-                # script-level rules (the word band, the line count, the opening shape) cannot be judged on a
-                # single line, so they are filtered out here; the whole script faces them again below
-                _script_level = ('words before voice', 'contain6-11 lines', 'Opening must be',
-                                 'Opening exceeds', 'last line must be the fixed sign-off')
-                e = ([x for x in check([line], long_form=True) if not any(k in str(x) for k in _script_level)]
-                     + (_viral_composed_errors([line]) if COMPOSED else [])
-                     + unsupported_guarantees([line], research['claims'])
-                     + digit_drift([line], research['claims'])
-                     + _drift_errs([line], research['claims'])
-                     + _readability_errors([line])
-                     + _wiki_markup_errors([line])
-                     + quote_support_errors([line], research['claims'], paraphrase=_PARA))
-                return e
+                # Judge the line INSIDE the script it will live in: a whole-script rule (the fixed sign-off,
+                # the opening shape, the band) is only meaningful against the whole script, and the script
+                # already fails one of them (that is why we are here). So the line is refused only for an
+                # error it INTRODUCES, plus the band, which the repair exists to fix.
+                candidate = length_repair.insert_line(script, line)
+                e = (check(candidate['lines'], long_form=True)
+                     + unsupported_guarantees(candidate['lines'], research['claims'])
+                     + digit_drift(candidate['lines'], research['claims'])
+                     + _drift_errs(candidate['lines'], research['claims'])
+                     + _readability_errors(candidate['lines'])
+                     + _wiki_markup_errors(candidate['lines'])
+                     + quote_support_errors(candidate['lines'], research['claims'], paraphrase=_PARA)
+                     + (_viral_composed_errors(candidate['lines']) if COMPOSED else [])
+                     + ([] if COMPOSED else _fixed_lines_errors(candidate['lines'])))
+                before = {str(x) for x in errors}
+                return [str(x) for x in e
+                        if str(x) not in before and 'words before voice' not in str(x)]
 
             script, _added, _notes = length_repair.add_lines(
                 script, research, lambda pr: llm.run('script', pr, shape='{"text":"","claims":["c1"]}'), _line_errors,
