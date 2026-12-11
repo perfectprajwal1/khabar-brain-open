@@ -40,3 +40,12 @@ def test_the_ledger_keeps_what_passes_and_logs_every_decision():
     assert [c["id"] for c in kept] == ["ok"]
     assert [r["id"] for r in log] == ["ok", "bad"]
     assert all(r["note"] for r in log)
+
+
+def test_the_build_repairs_every_claim_not_only_pack_claims():
+    """The writer paraphrases too. The repair has to run on whatever produced the wording."""
+    src = (Path(__file__).resolve().parent.parent / "scripts" / "brain.py").read_text()
+    assert "repair_ledger(expanded.get('claims')" in src
+    # and it must not sit inside the pack-only branch
+    block = src[src.index("repair_ledger(expanded.get('claims')") - 900:src.index("repair_ledger(expanded.get('claims')")]
+    assert "if _pack_claims:" not in block.split("import claim_repair")[-1]

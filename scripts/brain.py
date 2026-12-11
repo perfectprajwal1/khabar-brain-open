@@ -327,12 +327,17 @@ if MIN_SECONDS and LANG=='en':
     # main 2026-12-11: the bar does not move, the material gets fixed. A pack claim that cannot pass strict_evidence
     # is rewritten once to a sentence from its own verified quote, or dropped. A fact that loses too many claims to
     # fill the body does not ship, and that is a supply outcome rather than an error.
-    if _pack_claims:
-        import claim_repair as _cr
-        _kept, _rlog = _cr.repair_ledger(expanded.get('claims') or [], research['topic'])
-        save('claim-repair.json', {'kept': [c.get('id') for c in _kept], 'dropped': len(expanded.get('claims') or []) - len(_kept),
-                                   'log': _rlog})
-        expanded['claims'] = _kept
+    # main 2026-12-11: this runs on EVERY claim, not only on stored pack claims. The writer paraphrases freely,
+    # the claim is measured against its own quote, and a paraphrase fails; so the same repair applies to whatever
+    # produced the wording. A claim that cannot be rewritten to a supported sentence, keeping its numbers and the
+    # 60 percent proposition-token floor, is dropped and logged. This is the last of the five places where one
+    # stage produced wording the next stage refused.
+    import claim_repair as _cr
+    _kept, _rlog = _cr.repair_ledger(expanded.get('claims') or [], research['topic'])
+    save('claim-repair.json', {'kept': [c.get('id') for c in _kept],
+                               'dropped': len(expanded.get('claims') or []) - len(_kept),
+                               'pack': bool(_pack_claims), 'log': _rlog})
+    expanded['claims'] = _kept
     errors=single_claim_mode.validate_single_ledger(expanded,pages,paraphrase=True) if _single_mode else (quote_first.validate_ledger(expanded,pages) if _qf_built else validate_ledger(expanded,pages,paraphrase=_PARA))
     if _pack_mode and errors:
         # Claims that outrun their own quotes are CUT, not repaired (same truth core as
