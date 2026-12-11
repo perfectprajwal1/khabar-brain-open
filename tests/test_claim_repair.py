@@ -49,3 +49,12 @@ def test_the_build_repairs_every_claim_not_only_pack_claims():
     # and it must not sit inside the pack-only branch
     block = src[src.index("repair_ledger(expanded.get('claims')") - 900:src.index("repair_ledger(expanded.get('claims')")]
     assert "if _pack_claims:" not in block.split("import claim_repair")[-1]
+
+
+def test_a_claim_whose_numbers_are_not_in_its_quotes_is_dropped_not_reworded():
+    q = "Bengal tigers number about 2500 in the wild."
+    c = {"id": "c1", "text": "About 100 tigers remain in one reserve and 2500 in the wild.",
+         "sources": [{"quotes": [q]}]}
+    fixed, note = cr.repair(c, "tigers")
+    assert fixed is None
+    assert "numbers its own quotes do not" in note

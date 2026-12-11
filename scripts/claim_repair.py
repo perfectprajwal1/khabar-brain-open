@@ -23,7 +23,14 @@ def _sentences(text: str) -> list[str]:
 
 
 def _numbers(text: str) -> set[str]:
-    return set(re.findall(r'\d[\d,.]*', text or ''))
+    """The numbers a text states, normalised: trailing punctuation dropped, thousands commas removed, so 206 in a
+    sentence and 206. at the end of one are the same number."""
+    out = set()
+    for m in re.findall(r'\d[\d,.]*', text or ''):
+        m = m.rstrip('.,').replace(',', '')
+        if m:
+            out.add(m)
+    return out
 
 
 # A rewrite that keeps the gate happy but loses the claim's meaning is worse than dropping the claim. The repaired
@@ -37,6 +44,12 @@ def repair(claim: dict, topic: str = '') -> tuple[dict | None, str]:
     quotes = claim_quotes(claim)
     if not text or not quotes:
         return None, 'no text or no quote to repair from'
+    # The ledger applies more than the support check: every number a claim states must appear in its own quotes.
+    # A claim whose numbers are not in its sources cannot be repaired by rewording, because the rewrite would have
+    # to invent them (run 48750804535: bengal-tiger-india wanted 100 and 2500, nepal-flag-unique wanted 1962).
+    missing = _numbers(text) - _numbers(' '.join(quotes))
+    if missing:
+        return None, 'claim states numbers its own quotes do not: %s' % ', '.join(sorted(missing))
     if not full_quote_support_paraphrase(text, quotes, min_quotes=1, allow_reorder=True, topic=topic):
         return claim, 'already passes'
     wanted = _numbers(text)
