@@ -68,7 +68,10 @@ jobs:
           KB_FORCE_HOOK: ${{ inputs.hook }}
           # A reel that is re-voiced in Nepali must draft near the bottom of the English window:
           # 65-85 in Nepali from an 85-word English draft is what missed the ceiling four times.
-          KB_WORD_TARGET: '78'
+          # 2026-12-12: 78 was set for the Nepali ceiling and the writer undershot it by six every time
+          # (three runs, 72 words, refused at the 75 floor). 82 leaves room for the same undershoot to land
+          # inside the band, and 82 English comes out about 83 in Nepali, still under the 65-85 ceiling.
+          KB_WORD_TARGET: '82'
         run: |
           python -m pip install --disable-pip-version-check faster-whisper==1.2.1 numpy==2.2.6 onnxruntime==1.23.2 av==17.1.0 tokenizers==0.23.3 ctranslate2==4.9.1
           python scripts/autonomous_top.py
