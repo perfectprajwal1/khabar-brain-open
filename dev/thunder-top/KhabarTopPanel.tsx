@@ -119,6 +119,22 @@ function revealFrames(title: string, words: WordTime[], sceneStartS: number, fps
   });
 }
 
+// pk 2026-12-11 via main (GLM visual review): on a text card the rule used to start drawing at the card's middle,
+// which lands while the words are still building. Read back, that is decoration racing the type. It now starts 8
+// frames after the last word lands, and it is dropped entirely when the build itself runs past 80% of the card,
+// because a card that spends four fifths of its life building has no room for a second event. A rule that cannot
+// finish before the card ends is also dropped rather than shown half drawn.
+const RULE_DELAY = 8;
+const RULE_FRAMES = 16;
+function ruleProgress(appear: number[] | undefined, local: number, live: number) {
+  if (!appear || !appear.length) return 0;
+  const buildEnd = Math.max(...appear) + 5;
+  if (buildEnd > live * 0.8) return 0;
+  const at = buildEnd + RULE_DELAY;
+  if (at + RULE_FRAMES > live) return 0;
+  return interpolate(local, [at, at + RULE_FRAMES], [0, 1], {...clamp, easing: OUT});
+}
+
 function Headline({title, words, nowS, local, appear}: {
   title: string; words: WordTime[]; nowS: number; local: number; appear?: number[];
 }) {
@@ -297,6 +313,7 @@ function SceneLayer({scene, startFrame, endFrame, words, icons, index}: {
     && !(scene.icon_key && icons[scene.icon_key]) && !(scene.accent_icons?.some(k => icons[k]));
   const appear = still ? revealFrames(scene.title, words, sceneStartS, fps, Math.max(1, endFrame - startFrame)) : undefined;
 
+  const ruleP = ruleProgress(appear, local, live);
   const headRef = React.useRef<HTMLDivElement>(null);
   const [visualTop, setVisualTop] = React.useState(405);
   React.useLayoutEffect(() => {
@@ -345,10 +362,10 @@ function SceneLayer({scene, startFrame, endFrame, words, icons, index}: {
       letterSpacing: headlineTracking(scene.title), fontWeight: 900, maxWidth: 940}}>
       <Headline title={scene.title} words={words} nowS={nowS} local={local} appear={appear} />
     </div>
-    {/* A text card's one mid-card event: a single rule draws itself under the headline at the card's middle, so
-        the card has something arrive after its words rather than only a word build that stops. */}
-    <div style={{height: 8, marginTop: 26, width: 700 * midP, borderRadius: 9, opacity: 0.9,
-      background: `linear-gradient(90deg, ${BRAND_RED}, ${BRAND_YELLOW})`}} />
+    {/* A text card's one event: a single rule draws itself under the headline once the words have landed
+        (see ruleProgress). It is absent when the build runs too late, which is the expected case on long titles. */}
+    {ruleP > 0 && <div style={{height: 8, marginTop: 26, width: 700 * ruleP, borderRadius: 9, opacity: 0.9,
+      background: `linear-gradient(90deg, ${BRAND_RED}, ${BRAND_YELLOW})`}} />}
     {scene.art && <Sticker art={scene.art} local={local} />}
   </AbsoluteFill>;
 
@@ -408,18 +425,26 @@ function Cue({beat}: {beat: MotionBeat}) {
 // them audible belongs to the join, which owns the mix, so the level is set in one place and not two. pk 2026-12-11 via main (GLM): this was the one visual-package item that
 // needed new work.
 const SFX_FRAMES = 36; // 1.2 s at 30 fps: longer than the longest wav, so a sound is never cut off
+// The same swipe on every landing is what makes a card change sound like a loop, so the landing rotates between
+// three takes (make_sfx.py paper_swipe, _b, _c: same family, same peak, different noise draw and band).
+const SWIPES = ['sfx/paper_swipe.wav', 'sfx/paper_swipe_b.wav', 'sfx/paper_swipe_c.wav'];
+// A tick marks a second piece of information arriving. That is the compare card's second bar, the source card's
+// second row, and the close. The metric card's pulse is one number getting slightly bigger, which is not new
+// information, so it gets no tick.
+const TICKS = new Set(['compare', 'source']);
 const CardSounds: React.FC<{scenes: Scene[]; fps: number; total: number}> = ({scenes, fps, total}) => <>
   {scenes.map((s, i) => {
     const start = Math.round(s.at_s * fps);
     const next = i + 1 < scenes.length ? Math.round(scenes[i + 1].at_s * fps) : total;
     const mid = start + Math.round(Math.max(1, next - start) * 0.45);
+    const tick = TICKS.has(s.kind) || i === scenes.length - 1;
     return <React.Fragment key={'sfx-' + s.id}>
       <Sequence from={start} durationInFrames={Math.min(SFX_FRAMES, Math.max(1, total - start))} layout="none">
-        <Audio src={staticFile('sfx/paper_swipe.wav')} volume={1} />
+        <Audio src={staticFile(SWIPES[i % SWIPES.length])} volume={1} />
       </Sequence>
-      <Sequence from={mid} durationInFrames={Math.min(SFX_FRAMES, Math.max(1, total - mid))} layout="none">
+      {tick && <Sequence from={mid} durationInFrames={Math.min(SFX_FRAMES, Math.max(1, total - mid))} layout="none">
         <Audio src={staticFile('sfx/tick.wav')} volume={1} />
-      </Sequence>
+      </Sequence>}
     </React.Fragment>;
   })}
 </>;

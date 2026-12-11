@@ -1,0 +1,71 @@
+"""Guards on the shipped card panel's motion and sound rules.
+
+These read dev/thunder-top/KhabarTopPanel.tsx as source, because the panel is TSX rendered by Remotion and this
+repo has no JS test runner. That is weaker than executing it (the render evidence lives in the review package),
+but it catches the two failure modes that actually cost runs: an sfx asset the render needs but git does not
+carry, and a rule silently re-tied to the card's middle.
+
+pk 2026-12-11 via main.
+"""
+from __future__ import annotations
+
+import re
+import subprocess
+from pathlib import Path
+
+PANEL = Path("dev/thunder-top/KhabarTopPanel.tsx")
+
+
+def _src() -> str:
+    return PANEL.read_text(encoding="utf-8")
+
+
+def test_every_sfx_the_panel_plays_is_tracked_in_git():
+    """public/sfx/*.wav is gitignored and only some workflows bake them.
+
+    The ThunderTop render never ran scripts/make_sfx.py, so a referenced wav that is not committed makes the
+    render fail on a missing static asset. Anything staticFile('sfx/...') names must be in the index.
+    """
+    names = sorted(set(re.findall(r"sfx/[A-Za-z0-9_]+\.wav", _src())))
+    assert names, "panel no longer references any sfx asset"
+    tracked = subprocess.run(
+        ["git", "ls-files", *[f"public/{n}" for n in names]],
+        capture_output=True, text=True, check=True,
+    ).stdout.split()
+    missing = [n for n in names if f"public/{n}" not in tracked]
+    assert not missing, f"panel plays assets git does not carry: {missing}"
+
+
+def test_text_card_rule_fires_after_the_word_build_not_at_mid():
+    src = _src()
+    # the bare (text) branch draws the rule from ruleP, not from the generic mid-card pulse
+    bare = src.split("if (bare) return", 1)[1].split("// Shrink long titles", 1)[0]
+    assert "ruleP" in bare, "text card no longer draws its rule from ruleP"
+    assert "midP" not in bare, "text card rule is tied to the mid-card pulse again"
+
+
+def test_text_card_rule_is_dropped_when_the_build_runs_late():
+    src = _src()
+    body = src.split("function ruleProgress", 1)[1].split("\n}", 1)[0]
+    assert "0.8" in body, "the 80% drop rule is gone"
+    assert "RULE_DELAY" in body and "RULE_FRAMES" in body
+    # a rule that cannot finish inside the card is dropped, not shown half drawn
+    assert "at + RULE_FRAMES > live" in body
+
+
+def test_tick_only_marks_where_information_lands():
+    src = _src()
+    m = re.search(r"const TICKS = new Set\(\[([^\]]*)\]\)", src)
+    assert m, "TICKS set is gone"
+    kinds = set(re.findall(r"'([a-z_]+)'", m.group(1)))
+    assert kinds == {"compare", "source"}, f"tick kinds changed: {sorted(kinds)}"
+    assert "metric" not in kinds, "the metric pulse is not new information and must not tick"
+
+
+def test_card_landing_rotates_between_distinct_takes():
+    src = _src()
+    m = re.search(r"const SWIPES = \[([^\]]*)\]", src)
+    assert m, "SWIPES list is gone"
+    files = re.findall(r"'sfx/([A-Za-z0-9_]+)\.wav'", m.group(1))
+    assert len(files) >= 2, "a single swipe on every landing is what sounded like a loop"
+    assert len(set(files)) == len(files)
