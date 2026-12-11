@@ -621,7 +621,8 @@ if MIN_SECONDS and LANG=='en':
                 one['lines'] = [line]
                 # script-level rules (the word band, the line count, the opening shape) cannot be judged on a
                 # single line, so they are filtered out here; the whole script faces them again below
-                _script_level = ('words before voice', 'contain6-11 lines', 'Opening must be')
+                _script_level = ('words before voice', 'contain6-11 lines', 'Opening must be',
+                                 'Opening exceeds', 'last line must be the fixed sign-off')
                 e = ([x for x in check([line], long_form=True) if not any(k in str(x) for k in _script_level)]
                      + (_viral_composed_errors([line]) if COMPOSED else [])
                      + unsupported_guarantees([line], research['claims'])
