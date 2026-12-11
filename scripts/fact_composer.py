@@ -37,8 +37,10 @@ def _rehook_pos(ls, n_final):
 # Approved fact-free reaction lines (GLM glm10 Decision 1, 2026-12-05). Each passes
 # viral_rules.uncited_errors (<=12 words, no digit, no number word) and carries no scope word,
 # name, date, cause or claim. Inserted ONLY when the workflow sets KB_FIXED_LINES=1.
+# pk 2026-12-11 dropped 'That detail is worth a pause.': it repeated the picture-that line in other words and
+# has no short Nepali equivalent, so it has no frozen Nepali and must not be emitted.
 FIXED_LIBRARY = ('And that is the strange part.', 'It does not stop there.',
-                 'Picture that for a moment.', 'That detail is worth a pause.', 'And there is more.')
+                 'Picture that for a moment.', 'And there is more.')
 
 SUPERLATIVES = ('largest', 'biggest', 'first', 'oldest', 'deadliest', 'deepest', 'most',
                 'smallest', 'fastest', 'strongest', 'highest', 'longest')

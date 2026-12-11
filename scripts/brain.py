@@ -155,12 +155,15 @@ def _fixed_lines_errors(lines):
         return []
     import viral_rules as _vr
     from fact_composer import FIXED_LIBRARY as _FL
-    ok = {_vr.REHOOK, _vr.SIGNOFF} | set(_FL)
+    import frozen_lines_ne as _fz
+    # pk 2026-12-11 via main: the fixed lines are frozen in Nepali too, keyed by the English string, so the
+    # allowlist has to hold both languages or a Nepali reel fails this check on its own designed lines.
+    ok = {_vr.REHOOK, _vr.SIGNOFF} | set(_FL) | set(_fz.NE_VALUES)
     errs = []
     for l in lines[1:]:
         if not l.get('claims') and l.get('text', '').strip() not in ok:
             errs.append('line %s: uncited line is not one of the approved fixed lines; cite it or use an approved fixed line' % l.get('n'))
-    if lines and lines[-1].get('text', '').strip() != _vr.SIGNOFF:
+    if lines and lines[-1].get('text', '').strip() not in {_vr.SIGNOFF, _fz.SIGNOFF_NE}:
         errs.append('last line: must be the fixed sign-off, word for word')
     return errs
 
@@ -885,6 +888,7 @@ POST_LANG = arg('--post-lang', '')
 assert POST_LANG in ('', 'en', 'ne'), POST_LANG
 if POST_LANG and POST_LANG != LANG:
     import nepali_pass
+    import frozen_lines_ne
     # pk's content-drift gate (scripts/content_drift.py) checks every content word of every line against its cited
     # quotes and every content word of the pack topic against the script, and on this path all of that is English.
     # Run 48691787662 failed with "script never addresses topic words: because, exists, inside, ocean, salty, very,
@@ -900,11 +904,18 @@ if POST_LANG and POST_LANG != LANG:
     _ne_hint = ''
     _ne_accepted = None
     _ne_seen = []
+    _ne_frozen = []
     for _ne_try in range(_NE_TRIES):
         _ne_lines, _ne_report = nepali_pass.translate(
             lines, research['claims'], llm.run, topic=research['topic'],
             log_path=out / ('nepali-pass.json' if _ne_try == 0 else 'nepali-pass-%d.json' % (_ne_try + 1)),
             word_hint=_ne_hint)
+        # pk 2026-12-11 via main: the fixed lines are the same words on every reel, so they are substituted
+        # from their English key after the rewrite and never translated again. Keyed by text, not by position,
+        # because a fixed line lands on a different line number on every reel.
+        _ne_lines, _ne_frozen = frozen_lines_ne.apply(lines, _ne_lines)
+        if _ne_frozen:
+            summary('## Frozen Nepali fixed lines\n' + ', '.join('line %s' % n for n in _ne_frozen))
         if _ne_report.get('errors'):
             raise SystemExit('Nepali stage rejected (a Nepali line that cannot be traced to a verified claim does not ship): '
                              + '; '.join(_ne_report['errors']))
@@ -974,7 +985,7 @@ if POST_LANG and POST_LANG != LANG:
     # left alone; a line with hits gets its long sentences split and its heavy opener dropped, then is checked
     # again. Still dirty after the bounded rounds means the fact, not the wording, and the run fails closed.
     import nepali_repair
-    _rep_lines, _rep = nepali_repair.repair_lines(lines, keep_digits=True)
+    _rep_lines, _rep = nepali_repair.repair_lines(lines, keep_digits=True, protect=_ne_frozen)
     save('nepali-repair.json', _rep)
     if _rep['changed']:
         lines[:] = _rep_lines
