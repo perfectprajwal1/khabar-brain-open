@@ -229,8 +229,14 @@ def cmd_sleep(seconds):
 def cmd_act(action, until_arg):
     now = datetime.datetime.now(datetime.timezone.utc)
     if action == 'hop':
-        ok, msg = dispatch_tick(until_arg)
-        print('hop: dispatched the same target %s: %s %s' % (until_arg, ok, msg))
+        # 2026-12-11 live: the hop passed the CLI string straight to dispatch_tick, which calls strftime, so
+        # every hop died with AttributeError and the always() net re-armed the same target instead. Same
+        # outcome, one red run, and the hop had never run before tonight to show it.
+        target = (datetime.datetime.strptime(until_arg, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc)
+                  if isinstance(until_arg, str) else until_arg)
+        ok, msg = dispatch_tick(target)
+        print('hop: dispatched the same target %s: %s %s'
+              % (target.strftime('%Y-%m-%dT%H:%M:%SZ'), ok, msg))
         return 0 if ok else 1
     until = (datetime.datetime.strptime(until_arg, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc)
              if until_arg else now)
