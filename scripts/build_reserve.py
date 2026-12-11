@@ -262,4 +262,5 @@ if __name__ == '__main__':
     target = int(sys.argv[sys.argv.index('--target') + 1]) if '--target' in sys.argv else 30
     rounds = int(sys.argv[sys.argv.index('--rounds') + 1]) if '--rounds' in sys.argv else 5
     span_first = '--span-first' in sys.argv
-    refill(outdir, target=target, rounds=rounds, span_first=span_first)
+    maxn = int(sys.argv[sys.argv.index('--maxn') + 1]) if '--maxn' in sys.argv else 6
+    refill(outdir, target=target, rounds=rounds, span_first=span_first, maxn=maxn)

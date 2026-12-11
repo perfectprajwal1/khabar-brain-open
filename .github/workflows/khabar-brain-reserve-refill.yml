@@ -17,6 +17,10 @@ on:
         description: 'Discovery rounds to run (default 5)'
         type: string
         default: '5'
+      maxn:
+        description: 'Candidates asked for per propose pass (default 6)'
+        type: string
+        default: '6'
   schedule:
     - cron: '23 */6 * * *'   # every 6h, off the :00/:30 rush
 permissions:
@@ -41,6 +45,7 @@ jobs:
         run: |
           python scripts/build_reserve.py --out reserve-run \
             --target "${{ inputs.target || '30' }}" --rounds "${{ inputs.rounds || '5' }}" \
+            --maxn "${{ inputs.maxn || '6' }}" \
             ${{ inputs.span_first && '--span-first' || '' }}
       - uses: actions/upload-artifact@v4
         with:
