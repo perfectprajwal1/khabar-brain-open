@@ -17,6 +17,7 @@ runs up to the voice:
   the report instead of being guessed at.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -99,6 +100,33 @@ def typography_problems(lines):
     return problems, advisory
 
 
+def register_hits(lines):
+    """The Nepali register list from talking_pass_ne, as a warning (main 2026-12-11, GLM R3).
+
+    main's rollout decision: record every hit in the artifact for the next few reels and do not block on
+    it yet - it would refuse scripts that ship today, and the point is to see what it says about real
+    output before it starts stopping builds. keep_digits=True because nepali_pass requires digit identity,
+    and retry_hits is deliberately not used here: its 70-75 word band and hook budget contradict
+    validate_draft's 65-85 band and the typography budget.
+    """
+    if not any(re.search('[\u0900-\u097F]', (l.get('text') or '')) for l in lines):
+        return []
+    try:
+        import talking_pass_ne
+    except Exception as exc:
+        return ['register check could not run: %r' % (exc,)]
+    hits = []
+    for line in lines:
+        text = (line.get('text') or '').strip()
+        try:
+            found = talking_pass_ne.blocking_hits(text, keep_digits=True)
+        except Exception as exc:
+            return ['register check could not run: %r' % (exc,)]
+        for h in found:
+            hits.append('line %s: %s' % (line.get('n'), h))
+    return hits
+
+
 def run(attempt_dir, fact=None):
     """All pre-voice problems for one attempt. Empty blocking list means the gates are clean.
 
@@ -118,6 +146,7 @@ def run(attempt_dir, fact=None):
     lines = json.loads((attempt / 'script_humanized.json').read_text()).get('lines', [])
     blocking, advisory = typography_problems(lines)
     problems += ['typography: ' + p for p in blocking]
+    advisory += ['register: ' + h for h in register_hits(lines)]
     return problems, ['typography: ' + p for p in advisory]
 
 

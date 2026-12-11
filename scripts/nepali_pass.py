@@ -93,6 +93,16 @@ def _prompt(english_lines, topic, previous_errors=None, word_hint=''):
          '- Add nothing: no new fact, no example, no joke, no opinion, no call to follow.\n'
          '- Keep each line short enough to say in one breath.\n'
          'Reply ONLY JSON: ' + json.dumps(shape) + '\n\n')
+    # main 2026-12-11 (GLM R3): name the written shapes at the prompt, so the translator stops producing
+    # them instead of being repaired afterwards. Same list the register check measures.
+    try:
+        from talking_pass_ne import REGISTER as _NE_REGISTER
+        _shapes = ', '.join(name for name, _rx in _NE_REGISTER)
+    except Exception:
+        _shapes = 'भएको छ, रहेको छ, हुनेछ, उक्त, सम्बन्धमा'
+    p += ('Never use these written Nepali shapes, a person does not say them out loud: ' + _shapes + '\n'
+          'Write the way someone talks to a friend: short spoken sentences, the main thing first, '
+          'the explanation after it.\n\n')
     if previous_errors:
         p += ('Your previous attempt was rejected for these reasons. Fix them and translate again:\n- '
               + '\n- '.join(previous_errors[:8]) + '\n\n')
