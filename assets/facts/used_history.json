@@ -33,47 +33,210 @@
   "note": "History seeded from completed private previews through run45286934018. earthquake added 2026-11-29 (joined reel delivered to pk, run 46229311948). Now updated automatically at the end of each successful new-story-top run by scripts/mark_used_fact.py; the picker excludes completed_preview_topics.",
   "gate_blocked_topics": [
     "axolotl",
-    "bengal-tiger-india",
     "bhutan-unclimbed-mountain",
-    "bones",
     "crow",
     "everest-new-height",
-    "flamingo",
     "glass-sponge-fiber",
     "glass-sponge-fiber-optics",
     "mars",
     "mercury",
-    "nepal-flag-unique",
     "otter",
     "shrimp-sonic-boom",
     "star-death-gold",
     "sunlight",
     "tree-communication",
     "trees-communicate",
-    "wombat",
-    "yangtze-longest-china"
+    "wombat"
   ],
   "gate_blocked_note": "Topics that failed the gates in 2+ runs are blocked here so discovery stops re-proposing them; remove one only after its sources are fixed. 2026-12-04: added 6 discovery-candidate slugs (4 unique topics, model renames included) that looped across runs 47220472946, 47226906976, 47237132235 - star-death-gold is a permanent banned-word reject, the others failed source/quote audits twice.",
   "gate_blocked_since": {
-    "axolotl": "2026-12-05",
-    "bengal-tiger-india": "2026-12-05",
-    "bhutan-unclimbed-mountain": "2026-12-05",
-    "bones": "2026-12-05",
-    "crow": "2026-12-05",
-    "everest-new-height": "2026-12-05",
-    "flamingo": "2026-12-05",
+    "axolotl": "2026-12-11",
+    "bhutan-unclimbed-mountain": "2026-12-11",
+    "crow": "2026-12-11",
+    "everest-new-height": "2026-12-11",
     "glass-sponge-fiber": "2026-12-05",
     "glass-sponge-fiber-optics": "2026-12-05",
-    "mars": "2026-12-05",
-    "mercury": "2026-12-05",
-    "nepal-flag-unique": "2026-12-05",
-    "otter": "2026-12-05",
+    "mars": "2026-12-11",
+    "mercury": "2026-12-11",
+    "otter": "2026-12-11",
     "shrimp-sonic-boom": "2026-12-05",
     "star-death-gold": "2026-12-05",
-    "sunlight": "2026-12-05",
+    "sunlight": "2026-12-11",
     "tree-communication": "2026-12-05",
     "trees-communicate": "2026-12-05",
-    "wombat": "2026-12-05",
-    "yangtze-longest-china": "2026-12-05"
+    "wombat": "2026-12-11"
+  },
+  "gate_blocked_record": {
+    "wombat": {
+      "status": "re-blocked",
+      "at": "2026-12-11",
+      "reason": "failed a gate on probation: evidence:C02:needs N or more sources"
+    },
+    "lightning": {
+      "status": "unblocked",
+      "at": "2026-12-11",
+      "reason": "verify_facts approved today; on probation, one gate failure re-blocks"
+    },
+    "bones": {
+      "status": "unblocked",
+      "at": "2026-12-11",
+      "reason": "verify_facts approved today; on probation, one gate failure re-blocks"
+    },
+    "flamingo": {
+      "status": "unblocked",
+      "at": "2026-12-11",
+      "reason": "verify_facts approved today; on probation, one gate failure re-blocks"
+    },
+    "nepal-flag-unique": {
+      "status": "unblocked",
+      "at": "2026-12-11",
+      "reason": "verify_facts approved today; on probation, one gate failure re-blocks"
+    },
+    "yangtze-longest-china": {
+      "status": "unblocked",
+      "at": "2026-12-11",
+      "reason": "verify_facts approved today; on probation, one gate failure re-blocks"
+    },
+    "bengal-tiger-india": {
+      "status": "unblocked",
+      "at": "2026-12-11",
+      "reason": "verify_facts approved today; on probation, one gate failure re-blocks"
+    },
+    "sunlight": {
+      "status": "blocked",
+      "at": "2026-12-11",
+      "reason": "UNVERIFIED howthingsfly.si.edu: page not fetched with real text (ok); claim c1: UNVERIFIED howthingsfly.si.edu: page not fetched with real text (ok)"
+    },
+    "otter": {
+      "status": "blocked",
+      "at": "2026-12-11",
+      "reason": "UNVERIFIED seaottersavvy.org: page not fetched with real text (ok); claim c3: UNVERIFIED seaottersavvy.org: page not fetched with real text (ok)"
+    },
+    "axolotl": {
+      "status": "blocked",
+      "at": "2026-12-11",
+      "reason": "UNVERIFIED mbl.edu: page not fetched with real text (HTTP Error 403: Forbidden); claim c1: UNVERIFIED mbl.edu: page not fetched with real text (HTTP Error 403: Forbidden); claim c2: UNVERIFIED mbl.edu: page not fetched with real text (HTTP Error 403: Forbidden)"
+    },
+    "crow": {
+      "status": "blocked",
+      "at": "2026-12-11",
+      "reason": "yalebooks.yale.edu: claim number(s) ['one'] not in this source quotes; newscientist.com: claim number(s) ['one'] not in this source quotes; theconversation.com: claim number(s) ['one'] not in this source quotes; washington.edu: claim number(s) ['one'] not in this source quotes"
+    },
+    "mercury": {
+      "status": "blocked",
+      "at": "2026-12-11",
+      "reason": "science.nasa.gov: claim says 'smallest' but this source's quote does not"
+    },
+    "mars": {
+      "status": "blocked",
+      "at": "2026-12-11",
+      "reason": "planetary.org: claim number(s) ['two'] not in this source quotes"
+    },
+    "everest-new-height": {
+      "status": "blocked",
+      "at": "2026-12-11",
+      "reason": "claim c1: en.wikipedia.org: quote not found verbatim in the fetched page: Its height was most recently measured in 2020 through a join"
+    },
+    "bhutan-unclimbed-mountain": {
+      "status": "blocked",
+      "at": "2026-12-11",
+      "reason": "claim c1: en.wikipedia.org: quote not found verbatim in the fetched page: In the Dzongkha language, its name means \"White Peak of the "
+    }
+  },
+  "gate_unblocked": {
+    "lightning": {
+      "unblocked_at": "2026-12-11",
+      "probation": true,
+      "verified_at": "2026-12-11T07:42Z",
+      "pages": {
+        "https://www.noaa.gov/jetstream/lightning/sound-of-thunder": {
+          "status": "ok",
+          "chars": 3481
+        },
+        "https://lightning.nsstc.nasa.gov/primer/primer2.html": {
+          "status": "ok",
+          "chars": 20640
+        }
+      }
+    },
+    "bones": {
+      "unblocked_at": "2026-12-11",
+      "probation": true,
+      "verified_at": "2026-12-11T07:42Z",
+      "pages": {
+        "https://www.niams.nih.gov/health-topics/educational-resources/health-lesson-learning-about-bones": {
+          "status": "ok",
+          "chars": 11948
+        },
+        "https://health.clevelandclinic.org/how-many-bones-does-a-baby-have": {
+          "status": "ok",
+          "chars": 7753
+        }
+      }
+    },
+    "flamingo": {
+      "unblocked_at": "2026-12-11",
+      "probation": true,
+      "verified_at": "2026-12-11T07:42Z",
+      "pages": {
+        "https://www.nationalzoo.si.edu/animals/news/why-are-flamingos-pink-and-other-flamingo-facts": {
+          "status": "ok",
+          "chars": 6957
+        },
+        "https://animals.sandiegozoo.org/animals/flamingo": {
+          "status": "ok",
+          "chars": 11430
+        }
+      }
+    },
+    "nepal-flag-unique": {
+      "unblocked_at": "2026-12-11",
+      "probation": true,
+      "verified_at": "2026-12-11T07:42Z",
+      "pages": {
+        "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Flag%20of%20Nepal": {
+          "status": "ok",
+          "chars": 7078
+        },
+        "https://www.cnn.com/travel/nepal-flag-shape-explainer-history-intl-hnk": {
+          "status": "ok",
+          "chars": 5357
+        }
+      }
+    },
+    "yangtze-longest-china": {
+      "unblocked_at": "2026-12-11",
+      "probation": true,
+      "verified_at": "2026-12-11T07:42Z",
+      "pages": {
+        "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Yangtze": {
+          "status": "ok",
+          "chars": 48161
+        },
+        "https://www.livescience.com/57905-yangtze-river-facts.html": {
+          "status": "ok",
+          "chars": 14782
+        }
+      }
+    },
+    "bengal-tiger-india": {
+      "unblocked_at": "2026-12-11",
+      "probation": true,
+      "verified_at": "2026-12-11T07:43Z",
+      "pages": {
+        "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Bengal+tiger": {
+          "status": "ok",
+          "chars": 49247
+        },
+        "https://www.nationalgeographic.com/animals/mammals/facts/bengal-tiger": {
+          "status": "ok",
+          "chars": 4350
+        },
+        "https://www.livescience.com/27441-tigers.html": {
+          "status": "ok",
+          "chars": 19594
+        }
+      }
+    }
   }
 }
