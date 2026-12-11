@@ -56,7 +56,7 @@ def build_prompt(claim: dict, script: dict, short_by: int) -> str:
         "Write exactly one new spoken line that explains claim %s, using only words its quotes contain.\n"
         "CLAIM %s: %s\n"
         "ITS QUOTES:\n%s\n"
-        "Rules: 8 to 14 words. No number, year, scope word (only, most, first, never, every, largest) or name "
+        "Rules: 8 to 10 words. No number, year, scope word (only, most, first, never, every, largest) or name "
         "that the quotes do not state. Do not repeat a sentence already in the script. Plain conversational "
         "English, one breath.\n"
         "SCRIPT SO FAR:\n%s\n"
