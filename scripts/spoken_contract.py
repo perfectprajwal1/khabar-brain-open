@@ -9,7 +9,9 @@ def check(lines, long_form=False):
    # pk 2026-12-11 via main: the writer is told the budget it is measured against and re-asked when the
    # only failure is that window. The repair loop already re-asks; without the count in the reason the
    # re-ask was a guess. The window itself does not move, and this string is only ever a message.
-   errors.append('New-story script must contain75-95 words before voice (this draft has %d words; aim for about 85)' % count)
+   import os as _os
+   _target=_os.environ.get('KB_WORD_TARGET','85')
+   errors.append('New-story script must contain75-95 words before voice (this draft has %d words; aim for about %s)' % (count,_target))
   if not 6<=len(lines)<=11:errors.append('New-story script must contain6-11 lines')
  if not lines:return ['No script lines']
  hook=lines[0]['text'].strip();words=hook.split()
