@@ -35,6 +35,20 @@ LANG = arg('--lang', 'en')   # en (default, pk: no Nepali) or ne
 assert LANG in ('en', 'ne')
 MIN_SECONDS = float(arg('--min-seconds', '0'))
 topic_in, voice_name, no_voice = arg('--topic'), arg('--voice', gemini.TTS_VOICE), '--no-voice' in sys.argv
+
+# pk 2026-12-11 via main: a reel that will be re-voiced in another language must draft near the BOTTOM of the
+# English window. The Nepali window is 65-85 words, so an English draft aimed at the middle of 75-95 comes out
+# around 86 in Nepali and misses the ceiling on every render (run 48690717937: four renders, all 86-87 words).
+# The accepted English range is untouched; only the drafting target the prompt asks for moves.
+_POST_LANG_EARLY = arg('--post-lang', '')
+
+
+def _long_contract_text():
+    from spoken_contract import LONG_CONTRACT
+    if _POST_LANG_EARLY:
+        return LONG_CONTRACT.replace('Draft80-90 words, accepted range75-95 words',
+                                     'Draft76-80 words, accepted range75-95 words')
+    return LONG_CONTRACT
 STYLES = json.loads((HERE / 'assets/voice/styles.json').read_text())
 STYLES.pop('_note', None)
 PRON = json.loads((HERE / 'assets/voice/pronunciations.json').read_text())
@@ -402,7 +416,7 @@ else:
     if LANG == 'en':
         from spoken_contract import CONTRACT, LONG_CONTRACT
         p += '\n'+CONTRACT
-        if MIN_SECONDS: p += '\n'+LONG_CONTRACT
+        if MIN_SECONDS: p += '\n'+_long_contract_text()
     if MIN_SECONDS and LANG=='en':
         from compact_story_prompts import writer as compact_writer
         p=compact_writer(research,list(STYLES))
@@ -573,7 +587,7 @@ else:
     if LANG == 'en':
         from spoken_contract import CONTRACT, LONG_CONTRACT
         p += '\n'+CONTRACT
-        if MIN_SECONDS: p += '\n'+LONG_CONTRACT
+        if MIN_SECONDS: p += '\n'+_long_contract_text()
     if MIN_SECONDS and LANG=='en':
         from compact_story_prompts import humanizer as compact_humanizer
         p=compact_humanizer(script['lines'],research)

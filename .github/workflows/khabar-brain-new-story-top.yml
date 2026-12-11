@@ -66,6 +66,9 @@ jobs:
           KB_ONLY_FACT: ${{ inputs.fact }}
           KB_SCRIPT_ONLY: ${{ inputs.script_only == 'yes' && '1' || '0' }}
           KB_FORCE_HOOK: ${{ inputs.hook }}
+          # A reel that is re-voiced in Nepali must draft near the bottom of the English window:
+          # 65-85 in Nepali from an 85-word English draft is what missed the ceiling four times.
+          KB_WORD_TARGET: '78'
         run: |
           python -m pip install --disable-pip-version-check faster-whisper==1.2.1 numpy==2.2.6 onnxruntime==1.23.2 av==17.1.0 tokenizers==0.23.3 ctranslate2==4.9.1
           python scripts/autonomous_top.py
