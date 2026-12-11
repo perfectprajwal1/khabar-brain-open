@@ -113,8 +113,8 @@ PREPPED = '--face-prepped' in sys.argv
 _face = ('[1:v]fps=30,setsar=1,tpad=stop_mode=clone:stop_duration=5[f];' if PREPPED else
          '[1:v]scale=1080:1080:force_original_aspect_ratio=increase,crop=1080:960:0:40,fps=30,setsar=1,tpad=stop_mode=clone:stop_duration=5[f];')
 fc = ('[0:v]scale=1080:960:force_original_aspect_ratio=increase,crop=1080:960,fps=30,setsar=1[t];'
-      + _face)
-      '[t][f]vstack=inputs=2[s0];')
+      + _face
+      + '[t][f]vstack=inputs=2[s0];')
 prev = 's0'
 # Optional licensed cutaways replace the face panel between talking beats.
 # Main audio remains input 2, clip audio is never mixed. Captions stay visible.
