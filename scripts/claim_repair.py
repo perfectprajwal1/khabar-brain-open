@@ -13,8 +13,12 @@ from __future__ import annotations
 
 import re
 
+import sys
+from pathlib import Path as _P
+sys.path.insert(0, str(_P(__file__).resolve().parent.parent / 'validator'))
+from fact_rules import check_fact
 from strict_evidence import full_quote_support_paraphrase, proposition_tokens
-from source_quotes import claim_quotes
+from source_quotes import claim_quotes, quotes_of
 
 
 def _sentences(text: str) -> list[str]:
@@ -38,6 +42,33 @@ def _numbers(text: str) -> set[str]:
 MIN_OVERLAP = 0.6
 
 
+def ledger_errors(claim: dict, topic: str = '') -> list[str]:
+    """The same checks the ledger applies to one claim: the fact rules per source, then the support check.
+
+    The repair used to test only the support check, so a claim that failed a different rule (a number its source
+    does not quote, a superlative its quote does not state) was kept and the ledger refused it afterwards. Run
+    48752917674 showed three pack facts failing exactly that way.
+    """
+    sources = [s for s in (claim.get('sources') or []) if quotes_of(s)]
+    if not sources:
+        return ['no quoted source']
+    pages = {}
+    for i, s in enumerate(sources):
+        key = s.get('url') or ('src%d' % i)
+        pages[key] = {'status': 'ok', 'text': ' '.join(quotes_of(s))}
+    e, _w = check_fact({'topic': topic, 'claim': claim.get('text', ''),
+                        'sources': [{'org': s.get('publisher', ''), 'url': s.get('url') or ('src%d' % i),
+                                     'quotes': quotes_of(s)} for i, s in enumerate(sources)]}, pages)
+    quotes = claim_quotes(claim)
+    e = list(e) + list(full_quote_support_paraphrase(claim.get('text', ''), quotes, min_quotes=1,
+                                                     allow_reorder=True, topic=topic))
+    # Two ledger rules are out of scope for a single sentence: the two-source minimum and the page fetch are
+    # properties of the whole claim in the ledger, not of whether this wording is supported by this quote. They
+    # stay enforced by validate_ledger; the repair only judges the wording.
+    out_of_scope = ('needs 2 or more sources', 'page not fetched', 'UNVERIFIED')
+    return [str(x) for x in e if not any(k in str(x) for k in out_of_scope)]
+
+
 def repair(claim: dict, topic: str = '') -> tuple[dict | None, str]:
     """(repaired claim, note). The claim is returned unchanged when it already passes the bar."""
     text = (claim.get('text') or '').strip()
@@ -50,7 +81,7 @@ def repair(claim: dict, topic: str = '') -> tuple[dict | None, str]:
     missing = _numbers(text) - _numbers(' '.join(quotes))
     if missing:
         return None, 'claim states numbers its own quotes do not: %s' % ', '.join(sorted(missing))
-    if not full_quote_support_paraphrase(text, quotes, min_quotes=1, allow_reorder=True, topic=topic):
+    if not ledger_errors(claim, topic):
         return claim, 'already passes'
     wanted = _numbers(text)
     best, best_score = None, 0.0
@@ -60,8 +91,10 @@ def repair(claim: dict, topic: str = '') -> tuple[dict | None, str]:
             if wanted and not wanted <= _numbers(s):
                 continue
             score = len(claim_tokens & set(proposition_tokens(s))) / max(1, len(claim_tokens))
-            if (score >= MIN_OVERLAP and score > best_score
-                    and not full_quote_support_paraphrase(s, [q], min_quotes=1, allow_reorder=True, topic=topic)):
+            candidate = dict(claim)
+            candidate['text'] = s
+            candidate['sources'] = [{'publisher': 'q', 'url': 'q', 'quotes': [q]}]
+            if score >= MIN_OVERLAP and score > best_score and not ledger_errors(candidate, topic):
                 best, best_score = s, score
     if not best:
         return None, ('no sentence in its own quote both carries the claim and keeps enough of its meaning, so it '
@@ -69,7 +102,9 @@ def repair(claim: dict, topic: str = '') -> tuple[dict | None, str]:
     out = dict(claim)
     out['text'] = best
     out['repaired_from'] = text
-    if full_quote_support_paraphrase(best, quotes, min_quotes=1, allow_reorder=True, topic=topic):
+    check = dict(out)
+    check['sources'] = [{'publisher': 'q', 'url': 'q', 'quotes': [best]}]
+    if ledger_errors(check, topic):
         return None, 'rewrite still fails the bar'
     return out, 'repaired to a sentence from its own quote'
 
