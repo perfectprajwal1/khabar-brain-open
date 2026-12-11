@@ -174,3 +174,28 @@ def test_the_gate_runs_inside_prevoice_gates(tmp_path, monkeypatch):
         {'n': 2, 'text': 'A brine pool is made of salt water.'}]}), encoding='utf-8')
     blocking, _advisory = prevoice_gates.run(attempt)
     assert any('presenter: the close is not the frozen sign-off' in p for p in blocking), blocking
+
+
+def _variant(tmp_path, **changes):
+    text = presenter.PRESENTER_FILE.read_text(encoding='utf-8')
+    for key, value in changes.items():
+        old = [line for line in text.splitlines() if line.startswith(key + ':')][0]
+        text = text.replace(old, '%s: %s' % (key, value), 1)
+    path = tmp_path / 'presenter.md'
+    path.write_text(text, encoding='utf-8')
+    return path
+
+
+def test_a_voice_that_is_not_the_pipeline_voice_fails_closed(tmp_path):
+    with pytest.raises(presenter.PresenterError, match='presenter voice'):
+        presenter.load(_variant(tmp_path, voice='Puck'))
+
+
+def test_an_honorific_the_register_gate_refuses_fails_closed(tmp_path):
+    with pytest.raises(presenter.PresenterError, match='honorific'):
+        presenter.load(_variant(tmp_path, honorific='हजुर'))
+
+
+def test_a_language_other_than_nepali_fails_closed(tmp_path):
+    with pytest.raises(presenter.PresenterError, match='Nepali'):
+        presenter.load(_variant(tmp_path, language='en'))

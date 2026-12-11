@@ -2,6 +2,9 @@
 id: khabar-minute-presenter
 version: 1
 register: presenter
+language: ne
+honorific: तपाईं
+voice: Sadachbia
 opening: question
 close: question
 frozen_lines: rehook, signoff
@@ -47,6 +50,14 @@ or translated fresh. A phrase may not repeat two reels running.
 तपाईं is locked, and the habit is placement, not wording. He turns to the viewer only on lines that carry no
 facts: the reaction, the re-hook and the sign-off. A cited line never addresses anyone; facts speak in the third
 person.
+
+## Two habits as a pair, because an abstract rule teaches nothing
+
+| habit | English | Nepali |
+| --- | --- | --- |
+| number in the second clause | "That salt is dense enough to sit on the sea floor, about eight times denser than the water around it." | "त्यो नुन यति बाक्लो छ कि समुद्री भुइँमै बस्छ, वरपरको पानीभन्दा करिब आठ गुणा बाक्लो।" |
+| the quiet turn | "But the story does not end there." | "तर कथा यहीँ सकिँदैन।" |
+| address only where there is no fact | "Picture that for a moment." | "एक छिन त्यो सोच्नुहोस्।" |
 
 ## Never
 
