@@ -42,7 +42,11 @@ if os.environ.get('ZAI_GLM_API_KEY') and os.environ.get('KB_TEXT_ZAI_FALLBACK', 
     PROVIDER_KEY_ENV['zai'] = 'ZAI_GLM_API_KEY'
 WRITER = os.environ.get('BRAIN_WRITER', 'gemini')
 REVIEWER = os.environ.get('BRAIN_REVIEWER', 'groq' if WRITER == 'gemini' else 'gemini')
-ROLE_SIDE = {'research': 'writer', 'script': 'writer', 'humanizer': 'writer', 'hook': 'reviewer', 'director': 'reviewer', 'factcheck': 'reviewer', 'hook_ideas': 'writer'}
+# 'nepali' is the post-language stage that re-voices the already-verified lines in Nepali
+# (nepali_pass.py calls llm.run('nepali', ...)). Without this key provider_for() raised KeyError('nepali')
+# on every Nepali reel whose earlier stages never fell over to a second provider, so the whole build
+# crashed at the last gate. It is a writer-side translation, not an independent review.
+ROLE_SIDE = {'research': 'writer', 'script': 'writer', 'humanizer': 'writer', 'hook': 'reviewer', 'director': 'reviewer', 'factcheck': 'reviewer', 'hook_ideas': 'writer', 'nepali': 'writer'}
 LOG = []
 TEXT_FAIL = [False]   # set when a text provider answered 429/5xx or did not answer: the only case the workflow may fail over on
 UNKNOWN = [False]     # set when a text request got no answer (timeout, connection): outcome unknown, no automatic replay
