@@ -112,7 +112,7 @@ def add_lines(script: dict, research: dict, llm_run, line_errors, band_floor: in
                 text = str(reply.get('line'))
         line = {'n': 0, 'text': str(text).strip(), 'claims': [claim.get('id')], 'emotion': 'curious', 'role': 'body'}
         if not line['text']:
-            notes.append('empty line returned')
+            notes.append('empty line returned; reply was %r' % (json.dumps(reply)[:300] if isinstance(reply, (dict, list)) else reply,))
             break
         errs = [str(e) for e in (line_errors(line) or [])]
         if errs:
