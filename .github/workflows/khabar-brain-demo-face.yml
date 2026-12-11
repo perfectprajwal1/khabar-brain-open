@@ -100,6 +100,9 @@ jobs:
           python scripts/compose_split.py new-story-demo/top-voiced.mp4 kaggle_out/lipsync.mp4 \
             new-story-demo/voice.mp3 "-" demo_face.mp4 --words new-story-demo/words.json
           ffprobe -v error -show_entries stream=codec_type,width,height:format=duration -of default=nw=1 demo_face.mp4
+      - name: Face-settle on the raw lipsync render (the file the pad fix targets)
+        if: hashFiles('kaggle_out/lipsync.mp4') != ''
+        run: python scripts/render_checks.py kaggle_out/lipsync.mp4 --face-only --json raw-face-checks.json
       - name: Frame and duration checks
         if: hashFiles('demo_face.mp4') != ''
         run: python scripts/render_checks.py demo_face.mp4 --json demo-face-checks.json --expect-size 1080x1920
@@ -110,6 +113,7 @@ jobs:
           path: |
             demo_face.mp4
             demo-face-checks.json
+            raw-face-checks.json
             new-story-demo/top-voiced.mp4
             new-story-demo/timeline.json
             kaggle_out/

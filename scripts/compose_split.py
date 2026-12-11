@@ -16,11 +16,14 @@ from PIL import Image, ImageDraw, ImageFont, features
 
 W, H = 1080, 1920
 HERE = Path(__file__).resolve().parent.parent
-skipv = {sys.argv[i + 1] for i, a in enumerate(sys.argv) if a in ('--words', '--icons', '--broll') and i + 1 < len(sys.argv)}
+skipv = {sys.argv[i + 1] for i, a in enumerate(sys.argv) if a in ('--words', '--icons', '--broll', '--card-audio') and i + 1 < len(sys.argv)}
 args = [a for a in sys.argv[1:] if not a.startswith('--') and a not in skipv]
 top, face, voice, caption, out = args[:5]
 words_file = sys.argv[sys.argv.index('--words') + 1] if '--words' in sys.argv else None
 icons_file = sys.argv[sys.argv.index('--icons') + 1] if '--icons' in sys.argv else None
+# The panel's own audio, when the caller has it. Without it the card track is the top clip's soundtrack, which
+# on the face path already contains the voice (see the guard below).
+card_audio_file = sys.argv[sys.argv.index('--card-audio') + 1] if '--card-audio' in sys.argv else None
 if not features.check('raqm'):
     print('WARNING: Pillow has no raqm, Devanagari shaping may be wrong', flush=True)
     _dev = any('\u0900' <= ch <= '\u097f' for ch in caption)
@@ -103,16 +106,27 @@ if icons_file:
         ImageDraw.Draw(bg).rounded_rectangle((0, 0, 239, 227), 48, fill=(0, 0, 0, 150))
         bg.alpha_composite(im, (20, 20))
         pp = f'/tmp/icon_{k:02d}.png'; bg.save(pp); popups.append((pp, ic['start'], ic['end']))
+import mix_loudness
 inputs = ['-stream_loop', '-1', '-i', top, '-i', face, '-i', voice]
+if card_audio_file:
+    inputs += ['-i', card_audio_file]
+# The first image input. It moves when a card-audio file is added, so nothing below may hardcode 3.
+BASE = 4 if card_audio_file else 3
 # pk 2026-12-11 via main (GLM visual review): the card panel now carries card sounds, so the join has to carry
 # them. The voice stays the master: the panel track is mixed under it at a fixed low level and the pair still
 # goes through the same two-pass loudnorm, so the -18 LUFS render target does not move. A panel with no audio
 # stream (an older reel, or a lite render) joins exactly as before.
-def _has_audio(path):
-    r = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index',
-                        '-of', 'csv=p=0', str(path)], capture_output=True, text=True)
-    return bool((r.stdout or '').strip())
-CARD_AUDIO = _has_audio(top)
+CARD_INDEX = 3 if card_audio_file else 0
+CARD_AUDIO = mix_loudness.has_audio(card_audio_file) if card_audio_file else mix_loudness.has_audio(top)
+if CARD_AUDIO and not card_audio_file and mix_loudness.same_programme(top, voice):
+    # 2026-12-11: this is the face path, where the top clip already carries the voice. Mixing it under the voice
+    # doubles the voice (measured: correlation 0.95, +6.7 dB, -9.8 LUFS against a -18 target). Skip the card
+    # track rather than ship a doubled voice, and say so. Pass --card-audio with the panel-only render to keep
+    # the card sounds.
+    print('card track skipped: the top clip carries the same programme as the voice, so mixing it would double '
+          'the voice. Pass --card-audio PANEL.mp4 (the panel render before the voice mux) to keep card sounds.',
+          flush=True)
+    CARD_AUDIO = False
 for p, _, _ in frames + popups:
     inputs += ['-loop', '1', '-i', p]
 # 2026-12-11: the chain's own face path now hands over a face strip that is already in the approved
@@ -137,7 +151,7 @@ if '--broll' in sys.argv:
     Path(out+'.broll_review.json').write_text(json.dumps(policy_report,indent=2))
     entries=validate_timeline(policy_report['clips'],dur)
     for j,e in enumerate(entries):
-        idx=3+len(frames)+len(popups)+j
+        idx=BASE+len(frames)+len(popups)+j
         inputs += ['-ss',str(e['offset']),'-i',e['path']]
         a,b=e['start'],e['end']
         clip_dur=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',e['path']]).decode().strip())
@@ -155,40 +169,30 @@ if '--broll' in sys.argv:
         prev=nxt
 for i, (p, a, b) in enumerate(frames):
     nxt = f's{i+1}'
-    fc += f'[{prev}][{3+i}:v]overlay=0:{H//2-90}:enable=\'between(t,{a:.3f},{b:.3f})\':format=auto[{nxt}];'
+    fc += f'[{prev}][{BASE+i}:v]overlay=0:{H//2-90}:enable=\'between(t,{a:.3f},{b:.3f})\':format=auto[{nxt}];'
     prev = nxt
 for j, (pp, a, b) in enumerate(popups):
     nxt = f'p{j+1}'
-    fc += f"[{prev}][{3+len(frames)+j}:v]overlay={W-270}:40:enable='between(t,{a:.3f},{b:.3f})':format=auto[{nxt}];"
+    fc += f"[{prev}][{BASE+len(frames)+j}:v]overlay={W-270}:40:enable='between(t,{a:.3f},{b:.3f})':format=auto[{nxt}];"
     prev = nxt
 fc += f'[{prev}]format=yuv420p[v]'
 if CARD_AUDIO:
     # 1.8 lifts the baked-quiet card wavs (peak -20 and -28 dBFS) to about -15 and -23 dBFS: about 12 dB under a
     # -18 LUFS voice's peaks, so a card sound is punctuation and never content. normalize=0 keeps amix from
     # halving the voice, and the pair still goes through the same two-pass loudnorm.
-    fc += ';[0:a]volume=1.8,highpass=f=90[card];[2:a][card]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[am]'
+    fc += ';' + mix_loudness.mix_filter(CARD_INDEX)
 AUDIO = '[am]' if CARD_AUDIO else '2:a'
-def _loudnorm_filter(path, i=-18.0, tp=-1.5, lra=11.0):
-    # Two-pass loudnorm on the voice so the joined reel lands on the -18 LUFS render target
-    # (the strict render check stays as is). Falls back to one-pass if measuring fails.
-    import json as _j, re as _re
-    base = f'loudnorm=I={i}:TP={tp}:LRA={lra}'
-    r = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(path), '-af', base + ':print_format=json', '-f', 'null', '-'],
-                       capture_output=True, text=True)
-    m = _re.search(r'\{[^{}]*"input_i"[^{}]*\}', r.stderr, _re.S)
-    try:
-        d = _j.loads(m.group(0))
-        return (base + f":measured_I={d['input_i']}:measured_TP={d['input_tp']}:measured_LRA={d['input_lra']}"
-                f":measured_thresh={d['input_thresh']}:offset={d['target_offset']}:linear=true")
-    except Exception:
-        return base
-_af = _loudnorm_filter(args[2])
-# A stream that comes out of -filter_complex cannot also take -af (ffmpeg refuses it), so on the card-audio path
-# the loudnorm goes inside the graph and the voice-only path keeps the exact command it always used.
+# 2026-12-11: the gain has to be measured on the signal it is applied to. Measuring the voice and applying it to
+# the mix overshot by about 8 dB and put the joined reel at -9.8 LUFS with true peak +2.7 dBTP. On the card path
+# the mix is rendered once, measured, and the gain applied to the same graph.
 if CARD_AUDIO:
+    _mixwav = str(Path(out).with_name(Path(out).stem + '.mix.wav'))
+    mix_loudness.render_mix(top, voice, dur, _mixwav, card=card_audio_file)
+    _af = mix_loudness.loudnorm_filter(_mixwav)
     fc += ';[am]' + _af + '[aout]'
     AUDIO, _AF_FLAG = '[aout]', []
 else:
+    _af = mix_loudness.loudnorm_filter(voice)
     _AF_FLAG = ['-af', _af]
 cmd = ['ffmpeg', '-y', '-v', 'error', *inputs, '-filter_complex', fc, '-map', '[v]', '-map', AUDIO, *_AF_FLAG,
        '-t', f'{dur:.3f}', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-c:a', 'aac',
