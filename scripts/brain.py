@@ -374,6 +374,19 @@ if MIN_SECONDS and LANG=='en':
     research['preview_warnings']=expanded.get('preview_warnings',[])
     save('research.json',research)
 
+# main 2026-12-11: a topic whose material cannot fill the body is refused here, before the writer is called, so
+# the writer is never asked to pad and a thin topic costs one cheap check instead of a full write. The measured
+# failure behind it: an 8-line 64-word draft whose body lines carried no claim, written to reach a length the
+# material could not support.
+import topic_supply as _supply
+_supply_ok, _supply_why = _supply.can_support({'ledger': {'claims': research['claims']}}, lang=LANG)
+save('topic-supply.json', {'ok': _supply_ok, 'reason': _supply_why,
+                           'claims': len(research['claims']),
+                           'distinct': _supply.distinct_propositions({'ledger': {'claims': research['claims']}}),
+                           'body_lines': _supply.body_lines(LANG)})
+if not _supply_ok:
+    raise Stop(_supply_why)
+
 # 2. spoken Nepali script
 p = f"""{sk('nepali-editor') if LANG == 'ne' else sk('english-script-writer')}
 {sk('script-writer')}

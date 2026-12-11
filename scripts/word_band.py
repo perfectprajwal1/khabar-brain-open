@@ -18,10 +18,23 @@ BANDS: dict[str, tuple[int, int]] = {
     "ne": (65, 85),
 }
 
+# The line window the writer prompt asks for, in the same place as the word band so a supply check and a prompt
+# cannot disagree about how many lines the body has. The pre-voice validator allows a wider window (6 to 11);
+# this is the floor the prompt aims at.
+LINES: dict[str, tuple[int, int]] = {
+    "en": (8, 10),
+    "ne": (8, 10),
+}
+
 
 def band(lang: str = "en") -> tuple[int, int]:
     """The accepted word range for a language. Unknown languages get English, never a wider band."""
     return BANDS.get((lang or "en").lower(), BANDS["en"])
+
+
+def line_floor(lang: str = "en") -> int:
+    """The number of lines the writer is asked to fill at minimum."""
+    return LINES.get((lang or "en").lower(), LINES["en"])[0]
 
 
 def target(lang: str = "en") -> int:
