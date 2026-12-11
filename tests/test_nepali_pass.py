@@ -78,3 +78,21 @@ def test_empty_line_is_rejected():
     bad = [dict(NE_OK[0], text='   '), NE_OK[1]]
     lines, rep = run_translate(bad)
     assert lines == [] and any('empty' in e for e in rep['errors']), rep
+
+
+def test_word_budget_hint_reaches_the_translator():
+    # pk 2026-12-11 via main: a rendering that misses only the word window is asked again with the
+    # budget spelled out. The hint has to reach the model prompt, or the retry is a repeat, not a retry.
+    seen = {}
+
+    def run(role, prompt, **kw):
+        seen['prompt'] = prompt
+        return {'lines': NE_OK}, {'provider': 'test', 'model': 'fake', 'role': 'nepali'}
+
+    hint = 'the previous rendering had 64 words and this reel needs 65 to 85'
+    np.translate(EN, CLAIMS, run, topic='t', word_hint=hint)
+    assert hint in seen['prompt']
+    assert 'Word budget' in seen['prompt']
+    # and with no hint the prompt stays clean, so a first attempt is never nudged
+    np.translate(EN, CLAIMS, run, topic='t')
+    assert 'Word budget' not in seen['prompt']
