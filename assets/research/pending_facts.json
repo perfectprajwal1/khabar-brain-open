@@ -1,6 +1,23 @@
 {
  "pending": [
   {
+   "id": "w-f8152f540b",
+   "tier": "true_weird",
+   "lang": "ne",
+   "lane": "asia",
+   "topic": "Mount Everest",
+   "text": "According to smithsonianmag.com, nepalese Expedition Seeks to Find Out if an Earthquake Shrunk Mount Everest Nepal's first solo mission to measure its iconic peak will determine whether Mount Everest lost some of its height after an earthquake in 2015.",
+   "claim": "Nepalese Expedition Seeks to Find Out if an Earthquake Shrunk Mount Everest Nepal's first solo mission to measure its iconic peak will determine whether Mount Everest lost some of its height after an earthquake in 2015.",
+   "source_url": "https://www.smithsonianmag.com/smart-news/nepalese-expedtion-wants-find-out-if-earthquake-shrunk-mount-everest-180971963/",
+   "source_org": "smithsonianmag.com",
+   "quote": "Nepalese Expedition Seeks to Find Out if an Earthquake Shrunk Mount Everest Nepal's first solo mission to measure its iconic peak will determine whether Mount Everest lost some of its height after an earthquake in 2015.",
+   "verified_on_page": true,
+   "wow": 10,
+   "first_seen": "2026-12-09",
+   "hits": 3,
+   "last_seen": "2026-12-11"
+  },
+  {
    "id": "w-7c42409ba6",
    "tier": "true_weird",
    "lang": "ne",
@@ -66,23 +83,6 @@
    "wow": 9,
    "first_seen": "2026-12-10",
    "hits": 2,
-   "last_seen": "2026-12-10"
-  },
-  {
-   "id": "w-2734d1e2a6",
-   "tier": "true_weird",
-   "lang": "ne",
-   "lane": "animal",
-   "topic": "Orangutan",
-   "text": "According to nationalgeographic.com, the foundation reported that it had never cared for an albino orangutan at the rehabilitation center in its 25-year history.",
-   "claim": "The foundation reported that it had never cared for an albino orangutan at the rehabilitation center in its 25-year history.",
-   "source_url": "https://www.nationalgeographic.com/news/2017/05/rare-albino-orangutan-found-indonesia/",
-   "source_org": "nationalgeographic.com",
-   "quote": "The foundation reported that it had never cared for an albino orangutan at the rehabilitation center in its 25-year history.",
-   "verified_on_page": true,
-   "wow": 9,
-   "first_seen": "2026-12-09",
-   "hits": 1,
    "last_seen": "2026-12-10"
   },
   {
@@ -409,6 +409,23 @@
    "last_seen": "2026-12-09"
   },
   {
+   "id": "w-d59d62ef0c",
+   "tier": "true_weird",
+   "lang": "ne",
+   "lane": "body",
+   "topic": "Sleep",
+   "text": "According to bbc.co.uk, in 2001, historian Roger Ekirch of Virginia Tech published a seminal paper, drawn from 16 years of research, revealing a wealth of historical evidence that humans used to sleep in two distinct chunks.",
+   "claim": "In 2001, historian Roger Ekirch of Virginia Tech published a seminal paper, drawn from 16 years of research, revealing a wealth of historical evidence that humans used to sleep in two distinct chunks.",
+   "source_url": "https://www.bbc.co.uk/news/magazine-16964783",
+   "source_org": "bbc.co.uk",
+   "quote": "In 2001, historian Roger Ekirch of Virginia Tech published a seminal paper, drawn from 16 years of research, revealing a wealth of historical evidence that humans used to sleep in two distinct chunks.",
+   "verified_on_page": true,
+   "wow": 7,
+   "first_seen": "2026-12-11",
+   "hits": 1,
+   "last_seen": "2026-12-11"
+  },
+  {
    "id": "w-2eb4eb6f93",
    "tier": "true_weird",
    "lang": "ne",
@@ -460,21 +477,21 @@
    "last_seen": "2026-12-10"
   },
   {
-   "id": "w-f8152f540b",
+   "id": "w-2734d1e2a6",
    "tier": "true_weird",
    "lang": "ne",
-   "lane": "asia",
-   "topic": "Mount Everest",
-   "text": "According to smithsonianmag.com, nepalese Expedition Seeks to Find Out if an Earthquake Shrunk Mount Everest Nepal's first solo mission to measure its iconic peak will determine whether Mount Everest lost some of its height after an earthquake in 2015.",
-   "claim": "Nepalese Expedition Seeks to Find Out if an Earthquake Shrunk Mount Everest Nepal's first solo mission to measure its iconic peak will determine whether Mount Everest lost some of its height after an earthquake in 2015.",
-   "source_url": "https://www.smithsonianmag.com/smart-news/nepalese-expedtion-wants-find-out-if-earthquake-shrunk-mount-everest-180971963/",
-   "source_org": "smithsonianmag.com",
-   "quote": "Nepalese Expedition Seeks to Find Out if an Earthquake Shrunk Mount Everest Nepal's first solo mission to measure its iconic peak will determine whether Mount Everest lost some of its height after an earthquake in 2015.",
+   "lane": "animal",
+   "topic": "Orangutan",
+   "text": "According to nationalgeographic.com, the foundation reported that it had never cared for an albino orangutan at the rehabilitation center in its 25-year history.",
+   "claim": "The foundation reported that it had never cared for an albino orangutan at the rehabilitation center in its 25-year history.",
+   "source_url": "https://www.nationalgeographic.com/news/2017/05/rare-albino-orangutan-found-indonesia/",
+   "source_org": "nationalgeographic.com",
+   "quote": "The foundation reported that it had never cared for an albino orangutan at the rehabilitation center in its 25-year history.",
    "verified_on_page": true,
-   "wow": 10,
+   "wow": 9,
    "first_seen": "2026-12-09",
-   "hits": 2,
-   "last_seen": "2026-12-10"
+   "hits": 1,
+   "last_seen": "2026-12-11"
   }
  ]
 }
