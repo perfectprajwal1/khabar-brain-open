@@ -110,9 +110,22 @@ def repair(claim: dict, topic: str = '') -> tuple[dict | None, str]:
 
 
 def repair_ledger(claims: list[dict], topic: str = '') -> tuple[list[dict], list[dict]]:
-    """(kept claims, repair log). One pass, no retries, no model."""
+    """(kept claims, repair log). One pass, no retries, no model.
+
+    main 2026-12-11: a claim with more than one quoted source is left alone. The ledger requires every source to
+    support the claim on its own, so rewriting a claim to one source's sentence makes it fail the other source by
+    construction: five runs failed the same pack facts that way. The repair keeps earning its place on
+    single-source claims, where it absorbed the claim-check failures (71 to 2), and the multi-source pack claims
+    are rebuilt from their sources instead.
+    """
     kept, log = [], []
     for c in claims:
+        if len([s for s in (c.get('sources') or []) if quotes_of(s)]) > 1:
+            kept.append(c)
+            log.append({'id': c.get('id'), 'note': 'multi-source claim left as written; the pack is rebuilt from '
+                                                  'its sources rather than reworded',
+                        'from': (c.get('text') or '')[:160], 'to': (c.get('text') or '')[:160]})
+            continue
         fixed, note = repair(c, topic)
         log.append({'id': c.get('id'), 'note': note,
                     'from': (c.get('text') or '')[:160],

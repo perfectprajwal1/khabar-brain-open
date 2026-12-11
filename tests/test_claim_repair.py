@@ -58,3 +58,14 @@ def test_a_claim_whose_numbers_are_not_in_its_quotes_is_dropped_not_reworded():
     fixed, note = cr.repair(c, "tigers")
     assert fixed is None
     assert "numbers its own quotes do not" in note
+
+
+def test_a_multi_source_claim_is_left_as_written():
+    """The ledger checks each source separately, so a one-source rewrite cannot satisfy the other source."""
+    q1 = "A baby is born with about 300 bones."
+    q2 = "A newborn has 275 to 300 bones, while most adults have 206"
+    c = {"id": "c1", "text": "A baby is born with about 300 bones, and an adult has 206.",
+         "sources": [{"url": "u1", "quotes": [q1]}, {"url": "u2", "quotes": [q2]}]}
+    kept, log = cr.repair_ledger([c], "bones")
+    assert kept[0]["text"] == c["text"]
+    assert "multi-source" in log[0]["note"]
