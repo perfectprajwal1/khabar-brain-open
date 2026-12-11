@@ -29,6 +29,11 @@ jobs:
       - name: Work out when this tick sleeps to
         id: plan
         run: python3 scripts/chain_tick.py plan --until "$UNTIL" >> "$GITHUB_OUTPUT"
+      - name: Arm the next link of the clock before sleeping
+        # 2026-12-11: arming used to happen only after the sleep, so a tick that was cancelled or lost its
+        # runner left nothing behind and the clock waited for the watchdog cron, which GitHub delivers hours
+        # apart. The successor exists now, before the part of the tick that can die. It never arms twice.
+        run: python3 scripts/chain_tick.py arm-successor --until "${{ steps.plan.outputs.until }}"
       - name: Sleep to the target
         run: python3 scripts/chain_tick.py sleep --seconds "${{ steps.plan.outputs.sleep }}"
       - name: Arm the next slot, then start the build
