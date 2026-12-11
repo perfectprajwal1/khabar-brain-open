@@ -35,6 +35,19 @@ def in_band(count: int, lang: str = "en") -> bool:
     return lo <= count <= hi
 
 
+def draft_range(lang: str = "en", spread: int = 5) -> tuple[int, int]:
+    """The range the writer is asked to aim for, a window inside the band rather than the whole of it."""
+    t = target(lang)
+    return (t - spread, t + spread)
+
+
+def length_brief(lang: str = "en", draft: tuple[int, int] | None = None) -> str:
+    """The length sentence as it appears inside a writer prompt, for either language."""
+    lo, hi = band(lang)
+    d0, d1 = draft or draft_range(lang)
+    return "Draft%d-%d words, accepted range%d-%d words" % (d0, d1, lo, hi)
+
+
 def message(count: int, lang: str = "en") -> str:
     """The one wording every stage uses when it refuses a draft for its length."""
     lo, hi = band(lang)

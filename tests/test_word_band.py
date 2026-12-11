@@ -35,3 +35,21 @@ def test_the_refusal_and_the_prompt_quote_the_same_numbers():
         lo, hi = wb.band(lang)
         assert "%d-%d words" % (lo, hi) in wb.message(lo - 1, lang)
         assert "%d-%d words" % (lo, hi) in wb.prompt_line(lang)
+
+
+def test_the_validator_and_its_prompt_read_the_band():
+    """The two sites migrated first: the pre-voice validator and the length brief it sits beside."""
+    import spoken_contract as sc  # noqa: PLC0415
+
+    en_lo, en_hi = wb.band("en")
+    assert wb.length_brief("en") in sc.LONG_CONTRACT
+    errs = sc.check([{"text": " ".join(["word"] * (en_lo - 1))}], long_form=True)
+    assert any("%d-%d words" % (en_lo, en_hi) in e for e in errs), errs
+    assert not [e for e in sc.check([{"text": " ".join(["word"] * en_lo)}], long_form=True) if "words" in e]
+
+
+def test_the_nepali_brief_carries_the_nepali_band_not_the_english_one():
+    ne_lo, ne_hi = wb.band("ne")
+    brief = wb.length_brief("ne", draft=(76, 80))
+    assert "accepted range%d-%d words" % (ne_lo, ne_hi) in brief
+    assert "accepted range75-95" not in brief

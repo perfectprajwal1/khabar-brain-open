@@ -45,9 +45,10 @@ _POST_LANG_EARLY = arg('--post-lang', '')
 
 def _long_contract_text():
     from spoken_contract import LONG_CONTRACT
+    import word_band as _wb
     if _POST_LANG_EARLY:
-        return LONG_CONTRACT.replace('Draft80-90 words, accepted range75-95 words',
-                                     'Draft76-80 words, accepted range75-95 words')
+        # the re-voiced draft aims at the Nepali window, and both numbers come from the one band constant
+        return LONG_CONTRACT.replace(_wb.length_brief('en'), _wb.length_brief('ne', draft=(76, 80)))
     return LONG_CONTRACT
 STYLES = json.loads((HERE / 'assets/voice/styles.json').read_text())
 STYLES.pop('_note', None)
