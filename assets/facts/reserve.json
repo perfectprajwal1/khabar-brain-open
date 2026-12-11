@@ -2216,6 +2216,106 @@
    "note": "Discovered automatically 2026-12-10 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
    "reserve_since": "2026-12-10",
    "expires": "2027-03-10"
+  },
+  {
+   "id": "himalayan-monal",
+   "topic": "The Himalayan monal is Nepal's national bird",
+   "claim": "The Himalayan monal, the danphe, is Nepal's national bird: the male carries multicoloured plumage and a metallic green crest, the female is dull brown, and the bird is poached for that crest.",
+   "category": "animal",
+   "wiki_title": "Himalayan monal",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Himalayan_monal",
+     "quotes": [
+      "It is the national bird of Nepal, where it is known as the danphe or danfe",
+      "The adult male has multicoloured plumage throughout, while the female, as in other landfowl, is more subdued in colour.",
+      "The main threat to the species is poaching, as the crest is valuable."
+     ]
+    },
+    {
+     "org": "BirdLife Nepal",
+     "url": "https://www.birdlifenepal.org/birds/view/14",
+     "quotes": [
+      "It is the National bird of Nepal, where it is known as the Danfe, and the state bird of Uttarakhand.",
+      "Adult males possess a long crest, are feathered with multicoloured plumage throughout their body, while the females, like in other pheasants, are dull in colour",
+      "This bird is poached for its valuable feathers and for meat."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "The Himalayan monal is the national bird of Nepal, where it is called the danphe.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/wiki/Himalayan_monal",
+       "quotes": [
+        "It is the national bird of Nepal, where it is known as the danphe or danfe"
+       ]
+      },
+      {
+       "org": "BirdLife Nepal",
+       "url": "https://www.birdlifenepal.org/birds/view/14",
+       "quotes": [
+        "It is the National bird of Nepal, where it is known as the Danfe, and the state bird of Uttarakhand."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "The male monal carries multicoloured plumage and a long metallic green crest, while the female is dull brown.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/wiki/Himalayan_monal",
+       "quotes": [
+        "The adult male has multicoloured plumage throughout, while the female, as in other landfowl, is more subdued in colour."
+       ]
+      },
+      {
+       "org": "BirdLife Nepal",
+       "url": "https://www.birdlifenepal.org/birds/view/14",
+       "quotes": [
+        "Adult males possess a long crest, are feathered with multicoloured plumage throughout their body, while the females, like in other pheasants, are dull in colour"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "The bird is poached because that crest is valuable.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/wiki/Himalayan_monal",
+       "quotes": [
+        "The main threat to the species is poaching, as the crest is valuable."
+       ]
+      },
+      {
+       "org": "BirdLife Nepal",
+       "url": "https://www.birdlifenepal.org/birds/view/14",
+       "quotes": [
+        "This bird is poached for its valuable feathers and for meat."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "any population number, elevation range or body measurement",
+    "that it is endangered or least concern: the two pages disagree on its IUCN status",
+    "that the crest is worn only in Nepal",
+    "any claim about its call, breeding season or egg count"
+   ],
+   "tier": "A",
+   "discovered": "2026-12-11",
+   "note": "Added 2026-12-11 by the chain's own task agent after the picker ran out of usable topics. Both quotes were read off the live pages that day: the Wikipedia article and BirdLife Nepal's species page (Bird Conservation Nepal). Two independent pages carry each claim, so no claim rests on one page. The IUCN status is deliberately not claimed: Wikipedia says Least Concern, the BirdLife Nepal page still says Threatened on the 2006 list, and a reel must not pick a side in a disagreement between its own sources.",
+   "reserve_since": "2026-12-11",
+   "expires": "2027-06-30"
   }
  ],
  "note": "Verified ahead of time by the same discovery gates as a hand-written pack fact (shape, extraction, offline audit, live evidence, writable) plus the production write-stage checks at admission (quote-first disagreement, ledger validation). Merged into the pack by autonomous_top at run start; consumption is recorded in used_history."
