@@ -69,6 +69,14 @@ def test_a_reply_in_the_script_shape_still_yields_one_line():
     assert out['lines'][-2]['text'] == reply['lines'][0]['text']
 
 
+def test_a_reply_wrapped_with_its_metadata_still_yields_one_line():
+    # llm.run returns (reply, meta); the first version of this repair read the tuple as the reply
+    script = SCRIPT()
+    reply = ({'text': 'Venus is the second planet from the Sun and our neighbour'}, {'provider': 'gemini'})
+    out, added, _ = length_repair.add_lines(script, RESEARCH, lambda p: reply, lambda l: [], band_floor=75)
+    assert added == 1
+
+
 def test_it_stops_after_two_added_lines():
     script = SCRIPT((10, 10, 10, 10, 10, 10))
     out, added, notes = length_repair.add_lines(

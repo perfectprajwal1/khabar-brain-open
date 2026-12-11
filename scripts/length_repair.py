@@ -101,6 +101,8 @@ def add_lines(script: dict, research: dict, llm_run, line_errors, band_floor: in
         except Exception as e:                     # a failed request is a failed repair, never a crash
             notes.append('request failed: %s: %s' % (type(e).__name__, str(e)[:120]))
             break
+        if isinstance(reply, tuple) and reply:      # llm.run returns (reply, meta)
+            reply = reply[0]
         text = ''
         if isinstance(reply, dict):
             text = reply.get('text') or ''
