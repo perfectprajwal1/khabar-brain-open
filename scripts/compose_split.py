@@ -109,7 +109,8 @@ if icons_file:
 import mix_loudness
 inputs = ['-stream_loop', '-1', '-i', top, '-i', face, '-i', voice]
 if card_audio_file:
-    inputs += ['-i', card_audio_file]
+    # looped, so the panel's card sounds still exist after the panel render's own length runs out
+    inputs += ['-stream_loop', '-1', '-i', card_audio_file]
 # The first image input. It moves when a card-audio file is added, so nothing below may hardcode 3.
 BASE = 4 if card_audio_file else 3
 # pk 2026-12-11 via main (GLM visual review): the card panel now carries card sounds, so the join has to carry

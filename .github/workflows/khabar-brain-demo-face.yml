@@ -98,7 +98,8 @@ jobs:
           sudo apt-get update && sudo apt-get install -y libraqm0 fonts-noto-color-emoji
           export KB_LANG=ne
           python scripts/compose_split.py new-story-demo/top-voiced.mp4 kaggle_out/lipsync.mp4 \
-            new-story-demo/voice.mp3 "-" demo_face.mp4 --words new-story-demo/words.json
+            new-story-demo/voice.mp3 "-" demo_face.mp4 --words new-story-demo/words.json \
+            --card-audio new-story-demo/top.mp4
           ffprobe -v error -show_entries stream=codec_type,width,height:format=duration -of default=nw=1 demo_face.mp4
       - name: Face-settle on the raw lipsync render (the file the pad fix targets)
         if: hashFiles('kaggle_out/lipsync.mp4') != ''
