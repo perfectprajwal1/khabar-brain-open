@@ -70,17 +70,9 @@ def overlap_words(discovery_topic, claim_text):
     return {w for w in dwords if w in cwords or _s(w) in cstems}
 
 
-def derive_topic(discovery_topic, claims, max_body=5, max_words=12):
-    """Returns the derived topic string, or None when no spoken claim shares a
-    content word with the discovery topic. The label is the highest-overlap
-    spoken claim's own words, clipped at a clause boundary when long."""
-    subset = spoken_subset(claims, max_body)
-    if not subset:
-        return None
-    best = max(subset, key=lambda c: len(overlap_words(discovery_topic, c['text'])))
-    if not overlap_words(discovery_topic, best['text']):
-        return None
-    words = _cut_at_connector(best['text'].strip()).split()
+def _label_from(claim_text, max_words):
+    """One candidate label from one claim: cut at its first subordinating connector, then clipped."""
+    words = _cut_at_connector(claim_text.strip()).split()
     label = ' '.join(words)
     if len(words) > max_words:
         cut = ' '.join(words[:max_words])
@@ -88,8 +80,6 @@ def derive_topic(discovery_topic, claims, max_body=5, max_words=12):
             if sep in cut:
                 cut = cut.split(sep)[0]
         label = cut.strip()
-    # Never end the label inside an open parenthesis or on a dangling connector: same
-    # trimming rules the composer's own _short uses; only ever drops words.
     from fact_composer import _undangle
     out, depth = [], 0
     for w in label.split():
@@ -98,13 +88,37 @@ def derive_topic(discovery_topic, claims, max_body=5, max_words=12):
             break
         out.append(w)
     label = ' '.join(_undangle(out)) if out else label
-    label = label.rstrip('.,;:')
-    # A fragment that opens on a pronoun or says almost nothing is a quote, not a topic: fall back to the
-    # discovery string, which already had to share a content word with these claims to get this far.
-    if not label or label.split()[0].lower() in PRONOUNS or _content_count(label) < 3:
-        label = (discovery_topic or '').strip().rstrip('.,;:')
-        if len(label.split()) > max_words:
-            label = ' '.join(label.split()[:max_words]).rstrip('.,;:')
-        if not label or _content_count(label) < 2:
-            return None
-    return label or None
+    return label.rstrip('.,;:')
+
+
+def derive_topic(discovery_topic, claims, max_body=5, max_words=12):
+    """Returns the derived topic string, or None when no spoken claim yields a usable label.
+
+    A label is built from one spoken claim's own words: the claim up to its first subordinating
+    connector, clipped to max_words at a comma. A candidate is unusable when it opens on a pronoun
+    ("It exists inside of the ocean") or carries fewer than two content words. Among the usable ones
+    the highest overlap with the discovery string wins, and a shorter label wins a tie, because the
+    label is a topic and every one of its content words has to appear in the script.
+
+    The discovery string is never substituted as the label: run 48694292079 showed why - the label
+    "Underwater lakes exist on the ocean floor" was rejected by the composer because "underwater" and
+    "floor" appear in no cited quote. The label must be words the evidence actually contains.
+    """
+    subset = spoken_subset(claims, max_body)
+    if not subset:
+        return None
+    candidates = []
+    for order, claim in enumerate(subset):
+        label = _label_from(claim['text'], max_words)
+        if not label or label.split()[0].lower() in PRONOUNS:
+            continue
+        if _content_count(label) < 2:
+            continue
+        overlap = len(overlap_words(discovery_topic, claim['text']))
+        if not overlap:
+            continue
+        candidates.append((-overlap, _content_count(label), order, label))
+    if not candidates:
+        return None
+    candidates.sort()
+    return candidates[0][3] or None
