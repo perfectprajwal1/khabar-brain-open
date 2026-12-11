@@ -1,5 +1,9 @@
 """Apply hash-pinned reviewed stock from assets/broll/catalogue.json to matching scenes.
 
+pk 2026-12-11 via main (GLM visual review): placement is now decided by panel_clip_plan, so a reel carries at
+most ONE in-panel clip, it sits on the strange-part card (or the last body card), and it only goes in when that
+card has a long enough clear run for it. When the plan says skip, the skip is recorded with its reason.
+
 A clip is eligible only when its primary keyword (first in keywords) literally
 appears in the story topic label, and its shipped file hash matches the
 catalogue pin. Scene placement prefers narration that literally mentions a
@@ -11,7 +15,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 STOP={'why','how','what','do','does','make','makes','you','your','the','a','an','is','are','can','fact','facts','its','it','than','then','that','this','about'}
 CLEAR=('fallback_text','svg_markup','asset_credit','icon_key','sticker','no_icon')
-MAX_SCENES=2
+MAX_SCENES=1
 
 def words(text):
     return set(re.findall(r'[a-z]+',text.lower()))
@@ -33,6 +37,12 @@ def eligible(catalogue,topic_label):
 
 def apply(t,folder,root=ROOT):
     folder=Path(folder)
+    import panel_clip_plan
+    decision=panel_clip_plan.plan(t)
+    allowed=decision.get('scene_id') if 'skipped' not in decision else None
+    if not allowed:
+        t['reviewed_stock_applied']=[{'status':'skipped','reason':decision.get('skipped','no clip planned')}]
+        return t
     cat=json.loads((root/'assets/broll/catalogue.json').read_text())
     topic=t.get('topic_label',t.get('topic',''))
     report=[]
@@ -43,7 +53,9 @@ def apply(t,folder,root=ROOT):
         placed=[]
         scenes=[s for s in t['scenes'] if not s.get('typography')]
         def take(s):
-            s['stock_video']={'src':c['file'],'credit':c['creator']+' / Pixabay'}
+            if s.get('id')!=allowed:return
+            s['stock_video']={'src':c['file'],'credit':c['creator']+' / Pixabay','place':decision.get('place','panel_bottom'),
+                              'delay_frames':decision.get('delay_frames',0),'frames':decision.get('frames')}
             for key in CLEAR:s.pop(key,None)
             placed.append(s['id'])
         kws=c.get('keywords',[]);req=[r.lower() for r in c.get('scene_requires',[])]
