@@ -182,15 +182,19 @@ for topic_index,(score,fid) in enumerate(ranked,1):
     # main, 2026-12-11: a script-only run must clear every gate a full build clears before the voice. This path
     # used to exit here, above the content-drift gate, so run 48691787662 wrote and voiced seven good lines and
     # only then died on "script never addresses topic words". Same gates, same evidence, run before the money.
-    import prevoice_gates
-    _blocking,_advisory=prevoice_gates.run(attempt,facts.get(fid))
-    (attempt/'prevoice-gates.json').write_text(json.dumps({'ok':not _blocking,'problems':_blocking,'advisory':_advisory},indent=2,ensure_ascii=False))
-    if _blocking:
-     result.append({'topic':fid,'status':'prevoice-gate','reason':'; '.join(_blocking)[:400]})
-     failure_log.record(out,fid,'write','P01','; '.join(_blocking))
+    # The pre-voice gates run inside brain.py now (GLM R1), so both a script-only run and a full build hit
+    # them in the same place; this branch only reports what brain.py recorded.
+    try:
+     _pv=json.loads((attempt/'prevoice-gates.json').read_text())
+    except Exception:
+     _pv={'ok':False,'problems':['prevoice-gates.json missing: the pre-voice stage did not run'],'advisory':[]}
+    if not _pv.get('ok'):
+     result.append({'topic':fid,'status':'prevoice-gate','reason':'; '.join(_pv.get('problems') or ['pre-voice stage did not run'])[:400]})
+     failure_log.record(out,fid,'write','P01','; '.join(_pv.get('problems') or []))
      (out/'recovery-summary.json').write_text(json.dumps(result,indent=2))
-     print('PREVOICE_GATE_FAILED topic='+fid+' :: '+'; '.join(_blocking)[:300],flush=True)
+     print('PREVOICE_GATE_FAILED topic='+fid+' :: '+'; '.join(_pv.get('problems') or [])[:300],flush=True)
      continue
+    _advisory=_pv.get('advisory') or []
     (out/'script-only.json').write_text(json.dumps({'ok':True,'fact':fid,'attempt':attempt.name,'prevoice_gates':'clean','advisory':_advisory,
       'note':'script-only run: the story and its lines are written, no voice, no render'},indent=2))
     (out/'recovery-summary.json').write_text(json.dumps(result+[{'topic':fid,'status':'script-only','attempt':attempt.name}],indent=2))

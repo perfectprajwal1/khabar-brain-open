@@ -973,6 +973,17 @@ if POST_LANG and POST_LANG != LANG:
 summary(f"## Draft passed the validator\nTopic: **{research['topic']}**, hook score {hook['total']}/10, Gemini requests so far: {gemini.COUNT[0]}\n" +
         '\n'.join(f"{l['n']}. [{l['emotion']}] {l['text']}" for l in lines))
 
+# main 2026-12-11 (GLM R1, verified): every gate that can run without audio runs HERE, inside the full build,
+# on the same files the renderer will read - not only on a script-only run. Run 48691787662 wrote and voiced
+# seven good lines and only then died on the content-drift gate, and the script-only path used to exit above
+# that gate. A non-empty blocking list stops this topic before the voice is spent; autonomous_top records it
+# as a stage exit and moves to the next topic. Same gates, same strictness, earlier.
+import prevoice_gates
+_pv_blocking, _pv_advisory = prevoice_gates.run(out, globals().get('F'))
+save('prevoice-gates.json', {'ok': not _pv_blocking, 'problems': _pv_blocking, 'advisory': _pv_advisory})
+if _pv_blocking:
+    raise SystemExit('Pre-voice gates refused the script: ' + '; '.join(_pv_blocking))
+
 # 7. Gemini voice with per-line emotion
 if no_voice:
     sys.exit(0)
