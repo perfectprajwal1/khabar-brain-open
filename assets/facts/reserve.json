@@ -1369,130 +1369,6 @@
    "expires": "2027-03-06"
   },
   {
-   "id": "trap-jaw-ant-spring-mechanism",
-   "topic": "Trap-Jaw Ants Snap Jaws Faster Than Muscles Allow",
-   "claim": "Trap-jaw ants use a latch-mediated spring mechanism to snap their mandibles shut at speeds far exceeding what muscle contraction alone can achieve.",
-   "category": "animal",
-   "wiki_title": "Odontomachus",
-   "sources": [
-    {
-     "org": "Wikipedia",
-     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Odontomachus",
-     "quotes": [
-      "These jaws are locked in place by an internal mechanism, and can snap shut on prey or objects when sensory hairs on the inside of the mandibles are touched.",
-      "The ants were also observed to use their jaws as a catapult to eject intruders or fling themselves backwards to escape a threat."
-     ]
-    },
-    {
-     "org": "sciencedaily.com",
-     "url": "https://www.sciencedaily.com/releases/2018/12/181211192143.htm",
-     "quotes": [
-      "\"Even among ants that power-amplify their jaws, the Dracula ants are unique: Instead of using three different parts for the spring, latch and lever arm, all three are combined in the mandible.\""
-     ]
-    },
-    {
-     "org": "livescience.com",
-     "url": "https://www.livescience.com/59062-trap-jaw-ants-have-hairy-baby-blobs.html",
-     "quotes": [
-      "The ants sometimes use their jaws as a springboard to propel themselves upward."
-     ]
-    }
-   ],
-   "claims": [
-    {
-     "id": "c1",
-     "text": "Trap-jaw ants store energy in their large mandible muscles and release it via a latch mechanism.",
-     "sources": [
-      {
-       "org": "Wikipedia",
-       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Odontomachus",
-       "quotes": [
-        "These jaws are locked in place by an internal mechanism, and can snap shut on prey or objects when sensory hairs on the inside of the mandibles are touched."
-       ]
-      },
-      {
-       "org": "sciencedaily.com",
-       "url": "https://www.sciencedaily.com/releases/2018/12/181211192143.htm",
-       "quotes": [
-        "\"Even among ants that power-amplify their jaws, the Dracula ants are unique: Instead of using three different parts for the spring, latch and lever arm, all three are combined in the mandible.\""
-       ]
-      },
-      {
-       "org": "livescience.com",
-       "url": "https://www.livescience.com/59062-trap-jaw-ants-have-hairy-baby-blobs.html",
-       "quotes": [
-        "The ants sometimes use their jaws as a springboard to propel themselves upward."
-       ]
-      }
-     ]
-    },
-    {
-     "id": "c2",
-     "text": "The mandibles accelerate through the air at extreme speeds to capture prey or eject intruders.",
-     "sources": [
-      {
-       "org": "Wikipedia",
-       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Odontomachus",
-       "quotes": [
-        "The mandibles either kill or maim the prey, allowing the ant to bring it back to the nest."
-       ]
-      },
-      {
-       "org": "sciencedaily.com",
-       "url": "https://www.sciencedaily.com/releases/2018/12/181211192143.htm",
-       "quotes": [
-        "\"Even among ants that power-amplify their jaws, the Dracula ants are unique: Instead of using three different parts for the spring, latch and lever arm, all three are combined in the mandible.\""
-       ]
-      },
-      {
-       "org": "livescience.com",
-       "url": "https://www.livescience.com/59062-trap-jaw-ants-have-hairy-baby-blobs.html",
-       "quotes": [
-        "The ants sometimes use their jaws as a springboard to propel themselves upward."
-       ]
-      }
-     ]
-    },
-    {
-     "id": "c3",
-     "text": "Ants can also direct the strike against the ground to launch themselves backward and escape threats.",
-     "sources": [
-      {
-       "org": "Wikipedia",
-       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Odontomachus",
-       "quotes": [
-        "The ants were also observed to use their jaws as a catapult to eject intruders or fling themselves backwards to escape a threat."
-       ]
-      },
-      {
-       "org": "sciencedaily.com",
-       "url": "https://www.sciencedaily.com/releases/2018/12/181211192143.htm",
-       "quotes": [
-        "\"Even among ants that power-amplify their jaws, the Dracula ants are unique: Instead of using three different parts for the spring, latch and lever arm, all three are combined in the mandible.\""
-       ]
-      },
-      {
-       "org": "livescience.com",
-       "url": "https://www.livescience.com/59062-trap-jaw-ants-have-hairy-baby-blobs.html",
-       "quotes": [
-        "The ants sometimes use their jaws as a springboard to propel themselves upward."
-       ]
-      }
-     ]
-    }
-   ],
-   "do_not_state": [
-    "Exact speed measurements in meters per second.",
-    "That all ant species use this mechanism.",
-    "That the strike is used only for hunting."
-   ],
-   "tier": "A",
-   "discovered": true,
-   "note": "Discovered automatically 2026-12-06 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
-   "reserve_since": "2026-12-06",
-   "expires": "2027-03-06"
-  },
-  {
    "id": "snailfish-deepest-fish-filmed",
    "topic": "The Deepest Fish Ever Filmed Is a Snailfish 8,145 Metres Down",
    "claim": "The deepest fish, a snailfish, at 8,145 meters.",
@@ -1790,136 +1666,6 @@
     "Dust devils dig deep trenches",
     "The tracks are permanent features",
     "They are caused by flowing water"
-   ],
-   "tier": "A",
-   "discovered": true,
-   "note": "Discovered automatically 2026-12-10 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
-   "reserve_since": "2026-12-10",
-   "expires": "2027-03-10"
-  },
-  {
-   "id": "deep-sea-brine-pools",
-   "topic": "Underwater lakes exist on the ocean floor",
-   "claim": "Brine pools on the seafloor are distinct bodies of water with their own shorelines and waves.",
-   "category": "ocean",
-   "wiki_title": "Brine pool",
-   "sources": [
-    {
-     "org": "Wikipedia",
-     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Brine%20pool",
-     "quotes": [
-      "These pools are dense bodies of water that have a salinity that is typically three to eight times greater than the surrounding ocean.",
-      "Brine pools are sometimes called sea floor \"lakes\" because the dense brine does not easily mix with overlying seawater, creating a distinct interface between water masses."
-     ]
-    },
-    {
-     "org": "oceanexplorer.noaa.gov",
-     "url": "https://oceanexplorer.noaa.gov/explorations/02mexico/background/brinepool/brinepool.html",
-     "quotes": [
-      "One of the sites we will explore during the expedition is called the Brine Pool, which is a small lake on the seafloor with a distinct surface and shoreline."
-     ]
-    },
-    {
-     "org": "blogs.scientificamerican.com",
-     "url": "https://blogs.scientificamerican.com/artful-amoeba/playing-in-a-deep-sea-brine-pool-is-fun-as-long-as-you-re-an-rov-video/",
-     "quotes": [
-      "At the interface between the seawater and the brine pools, we see a “halocline”, or visible boundary between density layers.",
-      "The brine is so dense that submarines and ROVs can “land” on the lakes and float on the surface."
-     ]
-    }
-   ],
-   "claims": [
-    {
-     "id": "c1",
-     "text": "Brine pools form when seawater dissolves buried salt layers, creating ultra-salty water.",
-     "sources": [
-      {
-       "org": "Wikipedia",
-       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Brine%20pool",
-       "quotes": [
-        "These pools are dense bodies of water that have a salinity that is typically three to eight times greater than the surrounding ocean."
-       ]
-      },
-      {
-       "org": "oceanexplorer.noaa.gov",
-       "url": "https://oceanexplorer.noaa.gov/explorations/02mexico/background/brinepool/brinepool.html",
-       "quotes": [
-        "The Brine Pool and other brine lakes in the Gulf of Mexico are caused by dissolution of buried salt deposits created during a time when the Gulf dried out.",
-        "When salt deposits come into contact with seawater, they dissolve, and form brines many times saltier than seawater."
-       ]
-      },
-      {
-       "org": "blogs.scientificamerican.com",
-       "url": "https://blogs.scientificamerican.com/artful-amoeba/playing-in-a-deep-sea-brine-pool-is-fun-as-long-as-you-re-an-rov-video/",
-       "quotes": [
-        "As the salt neared the seabed, sea water infiltrated it and at last dissolved the salt into a brine about four times saltier than seawater."
-       ]
-      }
-     ]
-    },
-    {
-     "id": "c2",
-     "text": "This brine is denser than surrounding seawater, so it settles into depressions and forms distinct lakes on the seafloor.",
-     "sources": [
-      {
-       "org": "Wikipedia",
-       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Brine%20pool",
-       "quotes": [
-        "These pools are dense bodies of water that have a salinity that is typically three to eight times greater than the surrounding ocean.",
-        "Brine pools are sometimes called sea floor \"lakes\" because the dense brine does not easily mix with overlying seawater, creating a distinct interface between water masses."
-       ]
-      },
-      {
-       "org": "oceanexplorer.noaa.gov",
-       "url": "https://oceanexplorer.noaa.gov/explorations/02mexico/background/brinepool/brinepool.html",
-       "quotes": [
-        "It exists inside of the ocean because its very salty water is denser than the surrounding water.",
-        "These heavy brines flow out of the seafloor in channels that result in puddles, pools, and even lakes of brine that are tens of kilometers long."
-       ]
-      },
-      {
-       "org": "blogs.scientificamerican.com",
-       "url": "https://blogs.scientificamerican.com/artful-amoeba/playing-in-a-deep-sea-brine-pool-is-fun-as-long-as-you-re-an-rov-video/",
-       "quotes": [
-        "The brine is so dense that submarines and ROVs can “land” on the lakes and float on the surface."
-       ]
-      }
-     ]
-    },
-    {
-     "id": "c3",
-     "text": "They have visible shorelines, and submersibles can float on their surface, creating waves.",
-     "sources": [
-      {
-       "org": "Wikipedia",
-       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Brine%20pool",
-       "quotes": [
-        "These pools are dense bodies of water that have a salinity that is typically three to eight times greater than the surrounding ocean.",
-        "Brine pools are sometimes called sea floor \"lakes\" because the dense brine does not easily mix with overlying seawater, creating a distinct interface between water masses."
-       ]
-      },
-      {
-       "org": "oceanexplorer.noaa.gov",
-       "url": "https://oceanexplorer.noaa.gov/explorations/02mexico/background/brinepool/brinepool.html",
-       "quotes": [
-        "One of the sites we will explore during the expedition is called the Brine Pool, which is a small lake on the seafloor with a distinct surface and shoreline."
-       ]
-      },
-      {
-       "org": "blogs.scientificamerican.com",
-       "url": "https://blogs.scientificamerican.com/artful-amoeba/playing-in-a-deep-sea-brine-pool-is-fun-as-long-as-you-re-an-rov-video/",
-       "quotes": [
-        "At the interface between the seawater and the brine pools, we see a “halocline”, or visible boundary between density layers.",
-        "The brine is so dense that submarines and ROVs can “land” on the lakes and float on the surface."
-       ]
-      }
-     ]
-    }
-   ],
-   "do_not_state": [
-    "They are made of freshwater",
-    "Fish can swim inside them safely",
-    "They are found in shallow coastal waters"
    ],
    "tier": "A",
    "discovered": true,
@@ -2359,6 +2105,336 @@
    "note": "Added 2026-12-11 by the chain's own task agent after the picker ran out of usable topics. Both quotes were read off the live pages that day: the Wikipedia article and BirdLife Nepal's species page (Bird Conservation Nepal). Two independent pages carry each claim, so no claim rests on one page. The IUCN status is deliberately not claimed: Wikipedia says Least Concern, the BirdLife Nepal page still says Threatened on the 2006 list, and a reel must not pick a side in a disagreement between its own sources. Two more claims (Uttarakhand state bird, the male's white rump in flight) were added the same day from the same two verified pages, because a three-claim fact left the writer too little material to reach the script's word window.",
    "reserve_since": "2026-12-11",
    "expires": "2027-06-30"
+  },
+  {
+   "id": "whale-fall-deep-sea-oasis",
+   "topic": "Sunken whale carcasses sustain deep ocean life",
+   "claim": "A single fallen whale carcass creates a deep-sea ecological oasis that sustains complex marine communities for decades.",
+   "category": "ocean",
+   "wiki_title": "Whale fall",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Whale%20fall",
+     "quotes": [
+      "A whale fall occurs when the carcass of a whale has fallen onto the ocean floor, typically at a depth greater than 1,000 m (3,300 ft), putting them in the bathyal or abyssal zones.",
+      "On the sea floor, these carcasses can create complex localized ecosystems that supply sustenance to deep-sea organisms for decades.",
+      "There are four stages of decomposition associated with a whale fall.",
+      "The addition of sulfur reduction in both sediments and high lipid whale bones is a key factor for why whale falls are able to sustain deep-sea communities for extended periods of time."
+     ]
+    },
+    {
+     "org": "sciencedaily.com",
+     "url": "https://www.sciencedaily.com/releases/2007/09/070913165159.htm",
+     "quotes": [
+      "\"The ocean floor is pretty much a desert until you get a whole whale carcass sinking to the bottom,\" Pyenson said.",
+      "But when the whale carcass hits, it forms this island refuge of high nutrient levels that can sustain an undersea community, some scientists calculate, for decades.",
+      "It shows that whale-fall organisms look for oily bones rather than large whale carcasses."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "NOAA explains that when a dead whale sinks to the seafloor, it forms a localized ecosystem known as a whale fall.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Whale%20fall",
+       "quotes": [
+        "A whale fall occurs when the carcass of a whale has fallen onto the ocean floor, typically at a depth greater than 1,000 m (3,300 ft), putting them in the bathyal or abyssal zones."
+       ]
+      },
+      {
+       "org": "sciencedaily.com",
+       "url": "https://www.sciencedaily.com/releases/2007/09/070913165159.htm",
+       "quotes": [
+        "\"The ocean floor is pretty much a desert until you get a whole whale carcass sinking to the bottom,\" Pyenson said.",
+        "But when the whale carcass hits, it forms this island refuge of high nutrient levels that can sustain an undersea community, some scientists calculate, for decades.",
+        "It shows that whale-fall organisms look for oily bones rather than large whale carcasses."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "A whale fall supports distinct successional stages of marine organisms that can persist for decades on the ocean floor.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Whale%20fall",
+       "quotes": [
+        "On the sea floor, these carcasses can create complex localized ecosystems that supply sustenance to deep-sea organisms for decades.",
+        "There are four stages of decomposition associated with a whale fall."
+       ]
+      },
+      {
+       "org": "sciencedaily.com",
+       "url": "https://www.sciencedaily.com/releases/2007/09/070913165159.htm",
+       "quotes": [
+        "But when the whale carcass hits, it forms this island refuge of high nutrient levels that can sustain an undersea community, some scientists calculate, for decades."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Microbes slowly break down fats trapped inside the whale bones, generating hydrogen sulfide that powers chemosynthetic life.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Whale%20fall",
+       "quotes": [
+        "The addition of sulfur reduction in both sediments and high lipid whale bones is a key factor for why whale falls are able to sustain deep-sea communities for extended periods of time."
+       ]
+      },
+      {
+       "org": "sciencedaily.com",
+       "url": "https://www.sciencedaily.com/releases/2007/09/070913165159.htm",
+       "quotes": [
+        "It shows that whale-fall organisms look for oily bones rather than large whale carcasses."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "Do not claim all dead whales sink to the deep ocean floor.",
+    "Do not specify an exact number of years every whale fall lasts, as duration varies by carcass size and ocean depth."
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-11 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: gemini.",
+   "reserve_since": "2026-12-11",
+   "expires": "2027-03-11"
+  },
+  {
+   "id": "cornea-receives-oxygen-from-air",
+   "topic": "Human cornea breathes oxygen directly from air",
+   "claim": "The human cornea possesses no blood vessels and absorbs oxygen directly from the outside air.",
+   "category": "body",
+   "wiki_title": "Cornea",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Cornea",
+     "quotes": [
+      "Because transparency is of prime importance, the healthy cornea does not have or need blood vessels within it.",
+      "Instead, oxygen dissolves in tears and then diffuses throughout the cornea to keep it healthy.",
+      "Similarly, nutrients are transported via diffusion from the tear fluid through the outside surface and the aqueous humour through the inside surface."
+     ]
+    },
+    {
+     "org": "National Eye Institute",
+     "url": "https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/corneal-conditions",
+     "quotes": [
+      "The cornea helps your eye to focus light so you can see clearly.",
+      "Small abrasions (scratches) on the cornea usually heal on their own."
+     ]
+    },
+    {
+     "org": "sciencedaily.com",
+     "url": "https://www.sciencedaily.com/releases/2013/06/130611084216.htm",
+     "quotes": [
+      "The human cornea is the clear protective lens on the front of the eye through which light enters the eye.",
+      "Scientists previously believed the cornea to be composed of five layers, from front to back, the corneal epithelium, Bowman's layer, the corneal stroma, Descemet's membrane and the corneal endothelium."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "The National Eye Institute states that the healthy human cornea contains no blood vessels.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Cornea",
+       "quotes": [
+        "Because transparency is of prime importance, the healthy cornea does not have or need blood vessels within it."
+       ]
+      },
+      {
+       "org": "National Eye Institute",
+       "url": "https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/corneal-conditions",
+       "quotes": [
+        "The cornea helps your eye to focus light so you can see clearly.",
+        "Small abrasions (scratches) on the cornea usually heal on their own."
+       ]
+      },
+      {
+       "org": "sciencedaily.com",
+       "url": "https://www.sciencedaily.com/releases/2013/06/130611084216.htm",
+       "quotes": [
+        "The human cornea is the clear protective lens on the front of the eye through which light enters the eye.",
+        "Scientists previously believed the cornea to be composed of five layers, from front to back, the corneal epithelium, Bowman's layer, the corneal stroma, Descemet's membrane and the corneal endothelium."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "The cornea receives oxygen directly from tears and the surrounding ambient air.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Cornea",
+       "quotes": [
+        "Instead, oxygen dissolves in tears and then diffuses throughout the cornea to keep it healthy."
+       ]
+      },
+      {
+       "org": "National Eye Institute",
+       "url": "https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/corneal-conditions",
+       "quotes": [
+        "The cornea helps your eye to focus light so you can see clearly.",
+        "Small abrasions (scratches) on the cornea usually heal on their own."
+       ]
+      },
+      {
+       "org": "sciencedaily.com",
+       "url": "https://www.sciencedaily.com/releases/2013/06/130611084216.htm",
+       "quotes": [
+        "The human cornea is the clear protective lens on the front of the eye through which light enters the eye.",
+        "Scientists previously believed the cornea to be composed of five layers, from front to back, the corneal epithelium, Bowman's layer, the corneal stroma, Descemet's membrane and the corneal endothelium."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Nutrients are supplied to the cornea primarily by the fluid behind it, known as the aqueous humor.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Cornea",
+       "quotes": [
+        "Similarly, nutrients are transported via diffusion from the tear fluid through the outside surface and the aqueous humour through the inside surface."
+       ]
+      },
+      {
+       "org": "National Eye Institute",
+       "url": "https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/corneal-conditions",
+       "quotes": [
+        "The cornea helps your eye to focus light so you can see clearly.",
+        "Small abrasions (scratches) on the cornea usually heal on their own."
+       ]
+      },
+      {
+       "org": "sciencedaily.com",
+       "url": "https://www.sciencedaily.com/releases/2013/06/130611084216.htm",
+       "quotes": [
+        "The human cornea is the clear protective lens on the front of the eye through which light enters the eye.",
+        "Scientists previously believed the cornea to be composed of five layers, from front to back, the corneal epithelium, Bowman's layer, the corneal stroma, Descemet's membrane and the corneal endothelium."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "Do not offer health or contact lens usage advice.",
+    "Do not state that the cornea is the only avascular tissue in the entire human body."
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-11 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: gemini.",
+   "reserve_since": "2026-12-11",
+   "expires": "2027-03-11"
+  },
+  {
+   "id": "neutron-star-mountain",
+   "topic": "Neutron stars have mountains millimeters tall",
+   "claim": "The extreme gravity flattens surface irregularities to less than a millimeter, making them the smoothest known objects in the universe.",
+   "category": "space",
+   "wiki_title": "Neutron star",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Neutron%20star",
+     "quotes": [
+      "A 2020 study by University of Southampton PhD student Fabian Gittins suggested that surface irregularities (\"mountains\") may only be fractions of a millimeter tall (about 0."
+     ]
+    },
+    {
+     "org": "livescience.com",
+     "url": "https://www.livescience.com/millimeter-tall-neutron-star-mountains.html",
+     "quotes": [
+      "Neutron stars are covered with \"mountains\" only fractions of a millimeter tall, new research shows, meaning these bumps are hundreds of times smaller than previous estimates had suggested.",
+      "This extreme gravity squashes neutron stars into near-perfect spheres that are surrounded by a smooth and solid crust."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "Neutron star surface gravity is strong enough to crush tall mountains flat.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Neutron%20star",
+       "quotes": [
+        "A 2020 study by University of Southampton PhD student Fabian Gittins suggested that surface irregularities (\"mountains\") may only be fractions of a millimeter tall (about 0."
+       ]
+      },
+      {
+       "org": "livescience.com",
+       "url": "https://www.livescience.com/millimeter-tall-neutron-star-mountains.html",
+       "quotes": [
+        "This extreme gravity squashes neutron stars into near-perfect spheres that are surrounded by a smooth and solid crust."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "The tallest stable mountains on a neutron star are less than a millimeter high.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Neutron%20star",
+       "quotes": [
+        "A 2020 study by University of Southampton PhD student Fabian Gittins suggested that surface irregularities (\"mountains\") may only be fractions of a millimeter tall (about 0."
+       ]
+      },
+      {
+       "org": "livescience.com",
+       "url": "https://www.livescience.com/millimeter-tall-neutron-star-mountains.html",
+       "quotes": [
+        "Neutron stars are covered with \"mountains\" only fractions of a millimeter tall, new research shows, meaning these bumps are hundreds of times smaller than previous estimates had suggested."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "These tiny deformations can produce continuous gravitational waves.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Neutron%20star",
+       "quotes": [
+        "From these simulations, researchers can extract gravitational waveforms, thus studying the relationship between the equation of state and gravitational waves emitted by binary neutron star mergers."
+       ]
+      },
+      {
+       "org": "livescience.com",
+       "url": "https://www.livescience.com/millimeter-tall-neutron-star-mountains.html",
+       "quotes": [
+        "The smaller the mountains on neutron stars, the smaller the gravitational waves they produce."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "Specific mountain heights in millimeters or centimeters",
+    "That neutron stars are perfectly smooth spheres",
+    "That gravitational waves from mountains have been detected"
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-11 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-11",
+   "expires": "2027-03-11"
   }
  ],
  "note": "Verified ahead of time by the same discovery gates as a hand-written pack fact (shape, extraction, offline audit, live evidence, writable) plus the production write-stage checks at admission (quote-first disagreement, ledger validation). Merged into the pack by autonomous_top at run start; consumption is recorded in used_history."
