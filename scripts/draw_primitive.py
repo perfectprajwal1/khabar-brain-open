@@ -17,6 +17,13 @@ The lists below are frozen: changing one changes what the reel draws, so a chang
             Drawing a count asserts a quantity the line never states.
   Of the 9 drawings the old set would have shipped, 3 were honest. That ratio is why the two were cut.
 
+2026-12-11 (main): the lists were widened with the nominal and causative forms of the four relations already
+listed (वृद्धि, ह्रास, उकालो, ओरालो, गिरावट, पतन, फैलाव, बढाउ, घटाउ, छोप). No new concept, no change to the hedge
+list or to any refusal test. Measured on the 4-script corpus: they fired on zero cards, so coverage did not move
+(4 of 25 cards, 16 percent, before and after). Kept because they are the same relations in another grammatical
+form, not because they bought coverage. A form that turns out to fire on a line that does not state the relation
+comes back out, with a test.
+
 Stems match at the START of a word. Plain substring matching drew a latch on a line about a brine pool, because
 "लक" sits inside "पुलको" and inside "खालका", and a sequence on "सुनेपछि" because "पछि" sits inside it. Nepali
 inflects at the end of a word (बन्द -> बन्द भएर), so a word-start match still catches every inflection.
@@ -25,8 +32,11 @@ from __future__ import annotations
 
 # Frozen Nepali trigger stems. Matched at the start of a word so inflections (बन्द हुन्छ, बन्द भएर) hit.
 TRIGGERS: dict[str, tuple[str, ...]] = {
-    "gate": ("बन्द", "थुन", "समात", "पक्र", "खोल", "छोड", "फस", "अड्क", "लक"),
-    "direction": ("बढ", "घट", "फैल", "पुग", "भाग", "उक्ल", "ओर्ल", "सर्क"),
+    "gate": ("बन्द", "थुन", "समात", "पक्र", "खोल", "छोड", "फस", "अड्क", "लक", "छोप"),
+    "direction": ("बढ", "घट", "फैल", "पुग", "भाग", "उक्ल", "ओर्ल", "सर्क",
+                  # 2026-12-11 (main): the nominal and causative forms of the same four relations, so a line that
+                  # states the relation with a noun or a causative still draws. Same relations, no new concept.
+                  "बढाउ", "घटाउ", "वृद्धि", "ह्रास", "उकालो", "ओरालो", "गिरावट", "पतन", "फैलाव"),
     "cause": ("किनभने", "कारण", "गर्दा", "हुनाले", "त्यसैले", "लेखा"),
 }
 
