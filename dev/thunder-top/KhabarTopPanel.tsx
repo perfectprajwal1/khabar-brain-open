@@ -301,6 +301,17 @@ function SceneLayer({scene, startFrame, endFrame, words, icons, index}: {
   const MID_FRAMES = 20;
   const midAt = Math.round(live * 0.45);
   const midP = interpolate(local, [midAt, midAt + MID_FRAMES], [0, 1], {...clamp, easing: OUT});
+  // pk 2026-12-11 via main (GLM visual review): one event per card is the rule, and this is the one documented
+  // exception. A card that runs longer than ~174 frames (5.8 s at 30 fps) has a dead stretch between its mid
+  // event and the next cut, so it gets a second, shorter event at 80%: 12 frames, a rule drawing under the
+  // eyebrow. It is deliberately not a new element type, not a move, and adds no frame; a card at or under 174
+  // frames keeps exactly one event, which is the majority of cards.
+  const LATE_MIN_FRAMES = 174;
+  const LATE_FRAMES = 12;
+  const lateAt = Math.round(live * 0.80);
+  const lateP = live > LATE_MIN_FRAMES
+    ? interpolate(local, [lateAt, lateAt + LATE_FRAMES], [0, 1], {...clamp, easing: OUT})
+    : 0;
   const travel = startFrame === 0 ? 0 : (1 - inP) * 28;
   const move = `translate(${travel * dx - outP * 28 * dx}px, ${travel * dy - outP * 28 * dy}px)`;
   const nowS = (startFrame + local) / fps;
@@ -376,6 +387,9 @@ function SceneLayer({scene, startFrame, endFrame, words, icons, index}: {
   return <AbsoluteFill style={{clipPath: 'inset(102px 0px 0px 0px)'}}>
     <div style={{position: 'absolute', inset: 0, transform: move, padding: '114px 70px 62px', boxSizing: 'border-box'}}>
       <div style={{color: BRAND_YELLOW, fontSize: 20, fontWeight: 800, letterSpacing: 4, textTransform: 'uppercase', marginBottom: 22}}>{scene.eyebrow ?? ''}</div>
+      {/* The long-card second event (see lateP). Absolutely placed so it never shifts the headline. */}
+      {lateP > 0 && <div style={{position: 'absolute', left: 70, top: 146, width: 220 * lateP, height: 6, borderRadius: 3,
+        background: `linear-gradient(90deg, ${BRAND_RED}, ${BRAND_YELLOW})`}} />}
       <div ref={headRef} style={{fontFamily: FONT_STACK, fontSize: size, lineHeight: 1.02, letterSpacing: headlineTracking(scene.title), fontWeight: 900, maxWidth: 930, minHeight: 160}}>
         <Headline title={scene.title} words={words} nowS={nowS} local={local} appear={appear} />
       </div>
