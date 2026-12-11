@@ -225,6 +225,13 @@ def check_ink(video, max_x=1008, samples=24, y0=110, y1=846):
     return []
 
 
+def _frame_size(video):
+    out = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries',
+                          'stream=width,height', '-of', 'csv=p=0', str(video)],
+                         capture_output=True, text=True).stdout.strip().split(',')
+    return int(out[0]), int(out[1])
+
+
 def check_face_settle(video, crop='1080:960:0:960', window_s=1.0, ratio=2.5, samples=24):
     """The face panel must be settled in its first second (Claude review via main 2026-12-11).
 
@@ -274,8 +281,18 @@ def check_face_settle(video, crop='1080:960:0:960', window_s=1.0, ratio=2.5, sam
     return []
 
 
-def run_all(video, loudness=True, expect_size=None, colour=None):
+def run_all(video, loudness=True, expect_size=None, colour=None, face_crop='1080:960:0:960', face_only=False):
     problems = []
+    if face_only:
+        if not face_crop:
+            # the raw render is measured whole: it has no type panel and no caption band to exclude
+            w, h = _frame_size(video)
+            face_crop = '%d:%d:0:0' % (w, h)
+        # main 2026-12-11: the raw lipsync render is the file the silence-pad fix targets, so it gets the
+        # face-settle check on its own, without the size, loudness or ink checks that belong to a joined reel.
+        for p in check_face_settle(video, crop=face_crop):
+            problems.append('face: ' + p)
+        return problems
     for name, fn in [('black', check_black), ('freeze', check_freeze), ('silence', check_silence),
                      ('audio', check_audio_present)]:
         for p in fn(video):
@@ -288,7 +305,7 @@ def run_all(video, loudness=True, expect_size=None, colour=None):
             problems.append('loudness: ' + p)
     for p in check_ink(video):
         problems.append('ink: ' + p)
-    for p in check_face_settle(video):
+    for p in check_face_settle(video, crop=face_crop):
         problems.append('face: ' + p)
     if colour:
         source, reel_crop, src_crop = colour
@@ -308,7 +325,13 @@ if __name__ == '__main__':
                   sys.argv[sys.argv.index('--color-crop') + 1] if '--color-crop' in sys.argv else '1080:960:0:960',
                   sys.argv[sys.argv.index('--color-source-crop') + 1] if '--color-source-crop' in sys.argv else None)
     out_path = sys.argv[3] if len(sys.argv) > 3 and sys.argv[2] == '--json' else None
-    problems = run_all(video, expect_size=expect, colour=colour)
+    # 2026-12-11: the joined face check samples the face panel only. Its default used to take the whole bottom
+    # half, which includes the caption band, so a moving caption could fail a face that was settled.
+    face_only = '--face-only' in sys.argv
+    face_crop = (sys.argv[sys.argv.index('--face-crop') + 1] if '--face-crop' in sys.argv
+                 else (None if face_only else '1080:600:0:1100'))
+    problems = run_all(video, expect_size=expect, colour=colour, face_crop=face_crop,
+                       face_only=face_only)
     report = {'video': video, 'ok': not problems, 'problems': problems}
     if out_path:
         open(out_path, 'w').write(json.dumps(report, indent=2))

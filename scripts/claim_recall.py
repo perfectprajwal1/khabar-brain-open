@@ -22,7 +22,8 @@ def rank_unclaimed(expanded, bank, topic):
     used = set()
     for c in expanded.get('claims', []):
         for s in c.get('sources', []):
-            q = (s.get('quote') or '').strip()
+            from source_quotes import quotes_of
+            q = ' '.join(quotes_of(s)).strip()
             if q:
                 used.add(q)
     tw = _content_words(topic)

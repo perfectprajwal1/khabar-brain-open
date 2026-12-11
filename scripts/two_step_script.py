@@ -21,10 +21,15 @@ def validate_ledger(ledger,pages,paraphrase=False):
   seen.add(key)
   sources=c.get('sources',[])
   if any(s.get('url') not in pg for s in sources):errors.append('New URL outside fetched source pages')
-  e,_=check_fact({'topic':ledger.get('topic',''),'claim':c.get('text',''),'sources':[{'org':s.get('publisher',''),'url':s.get('url',''),'quotes':[s.get('quote','')]} for s in sources]},pg)
+  # 2026-12-11: a claim's sources carry its quotes either as `quote` (evidence-ledger shape) or as `quotes`
+  # (pack and discovery shape). Reading only `quote` fed the gate empty strings for every pack claim, and the
+  # refusal read as a paraphrase failure ("ordered proposition tokens missing") on material that verifies.
+  # Same gate, given the claim's real quotes.
+  e,_=check_fact({'topic':ledger.get('topic',''),'claim':c.get('text',''),'sources':[{'org':s.get('publisher',''),'url':s.get('url',''),'quotes':_source_quotes({'sources':[s]})} for s in sources]},pg)
   from strict_evidence import full_quote_support,full_quote_support_paraphrase
   support=(lambda c,q,min_quotes=2: full_quote_support_paraphrase(c,q,min_quotes=min_quotes,allow_reorder=True,topic=ledger.get('topic',''))) if paraphrase else full_quote_support
-  e+=support(c.get('text',''),[s.get('quote','') for s in sources],min_quotes=(1 if single_nasa(sources) else required_sources(c.get('text',''))))
+  _quotes=[q for s in sources for q in _source_quotes({'sources':[s]})]
+  e+=support(c.get('text',''),_quotes,min_quotes=(1 if single_nasa(sources) else required_sources(c.get('text',''))))
   from preview_policy import split
   from fact_rules import numbers
   e,w=split(e,numeric=bool(numbers(c.get('text',''))),context='evidence')
@@ -34,12 +39,9 @@ def validate_ledger(ledger,pages,paraphrase=False):
 
 def _source_quotes(c):
  # Claim sources carry either quote (string, evidence-ledger shape) or quotes (list,
- # discovery/pack shape). Both are the claim's own verified evidence.
- out=[]
- for s in c.get('sources',[]):
-  if s.get('quote'):out.append(s['quote'])
-  else:out+=s.get('quotes') or []
- return out
+ # discovery/pack shape). Both are the claim's own verified evidence. One reader, shared.
+ from source_quotes import claim_quotes
+ return claim_quotes(c)
 
 def quote_support_errors(lines,claims,paraphrase=False):
  # GLM 2026-12-05 (pk: "Ask glm how to fix it for any new reel in future"): the writer and

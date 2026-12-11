@@ -19,6 +19,7 @@ retry cap).
 """
 import datetime
 import json
+import os
 import subprocess
 import sys
 import time
@@ -77,6 +78,78 @@ def _gh(*args, attempts=3):
 def dispatch_tick(until):
     return _gh('workflow', 'run', 'khabar-brain-tick.yml', '--repo', REPO, '--ref', 'main',
                '-f', 'until=%s' % until.strftime('%Y-%m-%dT%H:%M:%SZ'))
+
+
+def _gh_raw(*args):
+    """gh output untrimmed, for the JSON lists that _gh would cut at 200 characters."""
+    r = subprocess.run(['gh', *args], capture_output=True, text=True)
+    if r.returncode == 0:
+        return True, (r.stdout or '')
+    return False, ((r.stderr or '') + (r.stdout or '')).strip()[:300]
+
+
+def tick_runs(limit=10):
+    """The newest tick runs as gh reports them, or None when the list cannot be read."""
+    ok, out = _gh_raw('run', 'list', '--repo', REPO, '--workflow', 'khabar-brain-tick.yml',
+                      '--limit', str(limit), '--json', 'status,databaseId')
+    if not ok:
+        return None
+    try:
+        return json.loads(out or '[]')
+    except ValueError:
+        return None
+
+
+def live_successors(runs, self_id):
+    """Ticks newer than this one that are still queued or running: the clock already holds its next link.
+
+    Only a run created after this one can be its successor. An older tick that is still alive is the one that
+    armed this tick, and counting it as a successor would make every tick skip arming, so the chain would die
+    with whichever sleep died first.
+    """
+    alive = [r for r in (runs or []) if r.get('status') in ('queued', 'in_progress')]
+    try:
+        sid = int(self_id)
+    except (TypeError, ValueError):
+        return alive
+    newer = []
+    for r in alive:
+        try:
+            if int(r.get('databaseId') or 0) > sid:
+                newer.append(r)
+        except (TypeError, ValueError):
+            continue
+    return newer
+
+
+def needs_arm(runs, self_id):
+    """Whether to dispatch a tick. An unreadable list arms one: a spare tick is cheaper than a dead clock."""
+    if runs is None:
+        return True
+    return not live_successors(runs, self_id)
+
+
+def successor_target(until, slots):
+    """The build time of the slot after the one this tick is aiming at."""
+    return next_target(until + datetime.timedelta(seconds=1), slots)
+
+
+def ensure_successor(until, self_id=None, runs=None):
+    """Arm the clock's next link, once, before this tick starts anything that can die.
+
+    Arming only after the sleep meant a tick that was cancelled, lost its runner, or was killed at the job
+    limit left nothing behind, and the clock then waited for the watchdog cron, which GitHub delivers hours
+    apart. Arming first makes the next link exist before the vulnerable part of the tick begins.
+    """
+    target = successor_target(until, _slots())
+    seen = tick_runs() if runs is None else runs
+    if not needs_arm(seen, self_id):
+        print('successor: a tick newer than this one is already queued or running, so nothing was armed')
+        return True
+    ok, msg = dispatch_tick(target)
+    print('successor: armed a tick for %s: %s %s'
+          % (target.strftime('%Y-%m-%dT%H:%M:%SZ'), ok, msg))
+    return ok
 
 
 def dispatch_build():
@@ -166,10 +239,9 @@ def cmd_act(action, until_arg):
         return 0 if ok else 1
     until = (datetime.datetime.strptime(until_arg, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc)
              if until_arg else now)
-    # arm the next slot BEFORE the build, so a failed build cannot stop the clock
-    nxt = next_target(now, _slots())
-    armed, amsg = dispatch_tick(nxt)
-    print('armed the next slot at %s: %s %s' % (nxt.strftime('%Y-%m-%dT%H:%M:%SZ'), armed, amsg))
+    # arm the next slot BEFORE the build, so a failed build cannot stop the clock; the tick already armed its
+    # successor before sleeping, so this is normally a no-op and never a second tick for one slot
+    armed = ensure_successor(until, self_id=os.environ.get('GITHUB_RUN_ID'))
     slot_at = until + datetime.timedelta(minutes=LEAD_MIN)
     if slot_held(slot_at, _holds()):
         print('the slot at %s is held dark by auto_post.json hold_slots, so no build is started'
@@ -193,9 +265,21 @@ def cmd_arm_next(until_arg):
     until = (datetime.datetime.strptime(until_arg, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc)
              if until_arg else now)
     target = until if until > now else next_target(now, _slots())
+    self_id = os.environ.get('GITHUB_RUN_ID')
+    if not needs_arm(tick_runs(), self_id):
+        print('failure net: a tick newer than this one is already queued or running, so the clock is held and '
+              'nothing was dispatched')
+        return 0
     ok, msg = dispatch_tick(target)
     print('failure net: dispatched a tick for %s: %s %s' % (target.strftime('%Y-%m-%dT%H:%M:%SZ'), ok, msg))
     return 0 if ok else 1
+
+
+def cmd_arm_successor(until_arg):
+    now = datetime.datetime.now(datetime.timezone.utc)
+    until = (datetime.datetime.strptime(until_arg, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc)
+             if until_arg else now)
+    return 0 if ensure_successor(until, self_id=os.environ.get('GITHUB_RUN_ID')) else 1
 
 
 if __name__ == '__main__':
@@ -211,6 +295,9 @@ if __name__ == '__main__':
         raise SystemExit(cmd_act(arg('action', 'build'), arg('until')))
     elif cmd == 'arm-next':
         raise SystemExit(cmd_arm_next(arg('until')))
+    elif cmd == 'arm-successor':
+        raise SystemExit(cmd_arm_successor(arg('until')))
     else:
-        print('usage: chain_tick.py plan|sleep|act|arm-next [--until ISO] [--seconds N] [--action build|hop]')
+        print('usage: chain_tick.py plan|sleep|act|arm-next|arm-successor [--until ISO] [--seconds N] '
+              '[--action build|hop]')
         raise SystemExit(2)

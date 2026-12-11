@@ -102,7 +102,27 @@ def _groq(prompt, temperature):
         t = d['choices'][0]['message']['content']
     except Exception:
         raise Stop('Groq returned no text: ' + json.dumps(d)[:300])
+    _note('groq', body.get('model'), body, d, t)
     return re.sub(r'<think>.*?</think>', '', t, flags=re.S)
+
+
+# 2026-12-11: a 32-word story could not be diagnosed from the request record, because the record held only the
+# response text. Every request now leaves behind what it cost and why it stopped, so the next short answer can be
+# read rather than guessed at: the token budget it was given, the provider's finish reason, and the response size.
+LAST_META: dict = {}
+
+
+def _note(provider, model, body, d, text):
+    ch = (d.get('choices') or [{}])[0]
+    LAST_META.clear()
+    LAST_META.update({'provider': provider,
+                      'model': model,
+                      'max_tokens': body.get('max_tokens'),
+                      'finish_reason': ch.get('finish_reason'),
+                      'usage': d.get('usage'),
+                      'response_words': len((text or '').split()),
+                      'response_chars': len(text or '')})
+    return text
 
 
 def _nvidia_call(model, prompt, temperature):
@@ -137,6 +157,7 @@ def _nvidia_call(model, prompt, temperature):
         raise Stop('NVIDIA returned no text: ' + json.dumps(d)[:300])
     if t is None:
         raise Stop('NVIDIA returned null text (thinking model). Stopped, no retry.')
+    _note('nvidia', model, body, d, t)
     return re.sub(r'<think>.*?</think>', '', t, flags=re.S)
 
 
@@ -177,6 +198,7 @@ def _zai(prompt, temperature):
         raise Stop('Z.ai GLM returned no text: ' + json.dumps(d)[:300])
     if t is None:
         raise Stop('Z.ai GLM returned null text. Stopped, no retry.')
+    _note('zai', body.get('model'), body, d, t)
     return re.sub(r'<think>.*?</think>', '', t, flags=re.S)
 
 
@@ -233,7 +255,7 @@ def run(role, prompt, temperature=0.6, shape=''):
             from request_checkpoint import Checkpoints
             import hashlib
             key = prov + ':' + role + ':' + hashlib.sha256(prompt.encode()).hexdigest()
-            return Checkpoints(directory).run(key, lambda: fn(prompt, temperature))
+            return Checkpoints(directory).run(key, lambda: fn(prompt, temperature), meta=lambda: dict(LAST_META))
         try:
             blocked = quota_state.is_blocked(prov)
             if blocked:  # earlier 429: skip without spending a call (pk: never stop, but never burn quota)

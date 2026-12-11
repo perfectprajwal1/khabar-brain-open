@@ -45,9 +45,10 @@ _POST_LANG_EARLY = arg('--post-lang', '')
 
 def _long_contract_text():
     from spoken_contract import LONG_CONTRACT
+    import word_band as _wb
     if _POST_LANG_EARLY:
-        return LONG_CONTRACT.replace('Draft80-90 words, accepted range75-95 words',
-                                     'Draft76-80 words, accepted range75-95 words')
+        # the re-voiced draft aims at the Nepali window, and both numbers come from the one band constant
+        return LONG_CONTRACT.replace(_wb.length_brief('en'), _wb.length_brief('ne', draft=(76, 80)))
     return LONG_CONTRACT
 STYLES = json.loads((HERE / 'assets/voice/styles.json').read_text())
 STYLES.pop('_note', None)
@@ -299,14 +300,53 @@ if MIN_SECONDS and LANG=='en':
             if _wp:raise _Skip('Topic skipped before model calls: '+_wp)
         else:
             raise _Skip('Topic skipped before model calls: fetched sources share no verbatim cross-source span, so no claim can pass the 2-source verbatim gate here')
+    # defined for both branches: the repair block below reads it, and on the deterministic path there is no pack
+    # claim list at all. This was a NameError on every verified pack fact in run 48745572361.
+    _pack_claims=[]
     if _detok:
         _note='single-claim mode: the fact is the one verified claim, deterministic ledger (pk 2026-12-08 GLM writer fix)' if _single_mode else 'claim-from-quote: claim text is a verbatim span shared by quotes of 2+ sources; no model request'
         expanded,meta=_det,{'provider':'deterministic','role':'evidence','note':_note}
     else:
+        # main 2026-12-11: a verified claim is never rewritten. The pack's own claim text and sources carry
+        # through verbatim, with no model pass over material that already passed verification; the model may only
+        # ADD claims, and an added claim must quote a source. The failure this replaces: the expansion paraphrased
+        # a verified claim, strict_evidence then refused the paraphrase (ordered proposition tokens missing), and
+        # a rich verified fact died before the writer saw it.
+        # A pack claim's own sources carry the url but quote: None; the fact's top-level sources hold the
+        # verbatim quotes. Without them the gate measured every pack claim against empty strings and refused it
+        # for numbers "not in this source quotes" (run 48749710313). Same field-shape fault as validate_ledger.
+        from source_quotes import claim_quotes, quotes_of
+        _fact_src=[{'publisher':x.get('org',''),'url':x.get('url',''),'quotes':quotes_of(x)}
+                   for x in (F.get('sources') or []) if quotes_of(x)] if F else []
+        def _srcs(c):
+            own=[x for x in (c.get('sources') or []) if quotes_of(x)]
+            return own or _fact_src
+        _pack_claims=[{'id':c.get('id') or 'c%d'%(i+1),'text':c['text'],'sources':_srcs(c)}
+                      for i,c in enumerate(F.get('claims') or []) if (c.get('text') or '').strip()] if F else []
         _gen=(lambda *a,**k:({'topic':F['topic'],'claims':[{'id':'c%d'%(i+1),'text':q,'sources':[{'publisher':_pub,'url':_NL['url'],'quote':q}]} for i,q in enumerate(_NL['quotes'])],'do_not_state':[]},{'provider':'fact-pack','role':'evidence','note':_pub+'-only ledger from the fact pack, no model request'})) if _NL else generate
-        expanded,meta=_gen('evidence',ledger_prompt(research['topic'],pages,research.get('do_not_state',[]),bank,anchors),
-            lambda prompt:llm.run('research',prompt,temperature=0.2),
-            lambda value:validate_ledger(value,pages,paraphrase=_PARA)+(['Insufficient distinct evidence'] if value.get('insufficient_evidence') else []),normalize=lambda value:resolve(value,bank),log_path=out/'repair-log.json',max_repairs=2)
+        if _pack_claims:
+            expanded={'topic':F['topic'],'claims':_pack_claims,'do_not_state':[]}
+            meta={'provider':'fact-pack','role':'evidence','note':'pack claims carried verbatim; no model request'}
+            save('ledger-verbatim.json',{'claims':[c['id'] for c in _pack_claims],
+                                         'note':'verified pack claim text used as-is; the model did not rewrite it'})
+        else:
+            expanded,meta=_gen('evidence',ledger_prompt(research['topic'],pages,research.get('do_not_state',[]),bank,anchors),
+                lambda prompt:llm.run('research',prompt,temperature=0.2),
+                lambda value:validate_ledger(value,pages,paraphrase=_PARA)+(['Insufficient distinct evidence'] if value.get('insufficient_evidence') else []),normalize=lambda value:resolve(value,bank),log_path=out/'repair-log.json',max_repairs=2)
+    # main 2026-12-11: the bar does not move, the material gets fixed. A pack claim that cannot pass strict_evidence
+    # is rewritten once to a sentence from its own verified quote, or dropped. A fact that loses too many claims to
+    # fill the body does not ship, and that is a supply outcome rather than an error.
+    # main 2026-12-11: this runs on EVERY claim, not only on stored pack claims. The writer paraphrases freely,
+    # the claim is measured against its own quote, and a paraphrase fails; so the same repair applies to whatever
+    # produced the wording. A claim that cannot be rewritten to a supported sentence, keeping its numbers and the
+    # 60 percent proposition-token floor, is dropped and logged. This is the last of the five places where one
+    # stage produced wording the next stage refused.
+    import claim_repair as _cr
+    _kept, _rlog = _cr.repair_ledger(expanded.get('claims') or [], research['topic'])
+    save('claim-repair.json', {'kept': [c.get('id') for c in _kept],
+                               'dropped': len(expanded.get('claims') or []) - len(_kept),
+                               'pack': bool(_pack_claims), 'log': _rlog})
+    expanded['claims'] = _kept
     errors=single_claim_mode.validate_single_ledger(expanded,pages,paraphrase=True) if _single_mode else (quote_first.validate_ledger(expanded,pages) if _qf_built else validate_ledger(expanded,pages,paraphrase=_PARA))
     if _pack_mode and errors:
         # Claims that outrun their own quotes are CUT, not repaired (same truth core as
@@ -372,6 +412,19 @@ if MIN_SECONDS and LANG=='en':
     research['claims']=expanded['claims'];research['_llm']=meta
     research['preview_warnings']=expanded.get('preview_warnings',[])
     save('research.json',research)
+
+# main 2026-12-11: a topic whose material cannot fill the body is refused here, before the writer is called, so
+# the writer is never asked to pad and a thin topic costs one cheap check instead of a full write. The measured
+# failure behind it: an 8-line 64-word draft whose body lines carried no claim, written to reach a length the
+# material could not support.
+import topic_supply as _supply
+_supply_ok, _supply_why = _supply.can_support({'ledger': {'claims': research['claims']}}, lang=LANG)
+save('topic-supply.json', {'ok': _supply_ok, 'reason': _supply_why,
+                           'claims': len(research['claims']),
+                           'distinct': _supply.distinct_propositions({'ledger': {'claims': research['claims']}}),
+                           'body_lines': _supply.body_lines(LANG)})
+if not _supply_ok:
+    raise Stop(_supply_why)
 
 # 2. spoken Nepali script
 p = f"""{sk('nepali-editor') if LANG == 'ne' else sk('english-script-writer')}

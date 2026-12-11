@@ -808,7 +808,8 @@ def _selftest():
     # numbers in the script must come from quotes only
     for l in s['lines']:
         if l['claims']:
-            pool = ' '.join(c['text'] + ' ' + c['sources'][0]['quote'] for c in base['claims'] if c['id'] in l['claims'])
+            from source_quotes import claim_quotes
+            pool = ' '.join(c['text'] + ' ' + ' '.join(claim_quotes(c)) for c in base['claims'] if c['id'] in l['claims'])
             import re
             for n in re.findall(r'\d+(?:\.\d+)?', l['text']):
                 assert n in pool, 'unsourced number in line %s' % l['n']

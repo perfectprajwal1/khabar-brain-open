@@ -38,6 +38,13 @@ def record(out_dir, story_id, stage, check_id, reason, repair=None, outcome='sto
     }
     log.append(entry)
     log_path.write_text(json.dumps(log, indent=2))
+    # 2026-12-11: a fact that came back on verification is on probation, and one gate failure re-blocks it. This
+    # runs on every failure path because every failure comes through here, so it cannot be forgotten at a site.
+    try:
+        import blocked_topics
+        blocked_topics.reblock_on_failure(story_id, entry['signature'])
+    except Exception:
+        pass
     return entry
 
 
