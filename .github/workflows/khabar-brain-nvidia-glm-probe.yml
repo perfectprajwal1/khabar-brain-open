@@ -1,0 +1,20 @@
+name: Khabar Brain NVIDIA GLM probe (read-only)
+# main 2026-12-11: is full GLM 5.3 on pk's NVIDIA key, or only Flash, and does either return text now?
+# Lists the catalog ids containing glm, then one small real call per model. Prints no key, changes nothing.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Probe
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: python scripts/nvidia_glm_probe.py
