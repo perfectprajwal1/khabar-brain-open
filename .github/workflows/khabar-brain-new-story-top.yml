@@ -84,7 +84,11 @@ jobs:
           python scripts/retime_icons.py new-story/words.json new-story/words_aligned.json new-story/icons.json
       - name: Prepare exact script timeline
         if: inputs.script_only != 'yes'
-        run: python scripts/new_story_top_prepare.py
+        run: |
+          # Run 48695619789 died here on "Sticker clearance needs Pillow and numpy: No module named 'PIL'":
+          # the sticker clearance probe is part of this step, but Pillow was only installed two steps later.
+          python -m pip install --disable-pip-version-check Pillow==11.3.0 numpy==2.2.6
+          python scripts/new_story_top_prepare.py
       - name: Record the designed card (when the brain designed one)
         if: inputs.script_only != 'yes'
         run: |
