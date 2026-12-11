@@ -1,7 +1,7 @@
 import React from 'react';
 import {KineticText, type TypographySpec} from './KineticText';
 import {
-  AbsoluteFill, OffthreadVideo, staticFile, Easing, Sequence, interpolate, useCurrentFrame, useVideoConfig,
+  AbsoluteFill, OffthreadVideo, staticFile, Easing, Sequence, interpolate, useCurrentFrame, useVideoConfig, Audio,
 } from 'remotion';
 import {Lottie, type LottieAnimationData} from '@remotion/lottie';
 import {headlineFontSize, headlineTracking} from './headline-fit';
@@ -402,6 +402,28 @@ function Cue({beat}: {beat: MotionBeat}) {
   return null;
 }
 
+// Card sounds. The set already exists (public/sfx, baked by scripts/make_sfx.py: paper_swipe -20 dBFS, tick
+// -28); nothing here makes a new asset and no frame is added. One sound when a card lands, one on its mid-card
+// event. The wavs are baked quiet (peak -20 and -28 dBFS) and the panel plays them at unity; the gain that makes
+// them audible belongs to the join, which owns the mix, so the level is set in one place and not two. pk 2026-12-11 via main (GLM): this was the one visual-package item that
+// needed new work.
+const SFX_FRAMES = 36; // 1.2 s at 30 fps: longer than the longest wav, so a sound is never cut off
+const CardSounds: React.FC<{scenes: Scene[]; fps: number; total: number}> = ({scenes, fps, total}) => <>
+  {scenes.map((s, i) => {
+    const start = Math.round(s.at_s * fps);
+    const next = i + 1 < scenes.length ? Math.round(scenes[i + 1].at_s * fps) : total;
+    const mid = start + Math.round(Math.max(1, next - start) * 0.45);
+    return <React.Fragment key={'sfx-' + s.id}>
+      <Sequence from={start} durationInFrames={Math.min(SFX_FRAMES, Math.max(1, total - start))} layout="none">
+        <Audio src={staticFile('sfx/paper_swipe.wav')} volume={1} />
+      </Sequence>
+      <Sequence from={mid} durationInFrames={Math.min(SFX_FRAMES, Math.max(1, total - mid))} layout="none">
+        <Audio src={staticFile('sfx/tick.wav')} volume={1} />
+      </Sequence>
+    </React.Fragment>;
+  })}
+</>;
+
 export const KhabarTopPanel: React.FC<KhabarTopPanelProps> = ({duration_s, topic_label, card_label, scenes, motion_beats, word_times = [], icons = {}}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
@@ -427,6 +449,7 @@ export const KhabarTopPanel: React.FC<KhabarTopPanelProps> = ({duration_s, topic
         <SceneLayer scene={scene} startFrame={start} endFrame={next} words={word_times} icons={icons} index={i} />
       </Sequence>;
     })}
+    <CardSounds scenes={ordered} fps={fps} total={total} />
     {motion_beats.filter(b => !ordered.find(s => s.id === b.scene_id)?.typography).map((b, i) =>
       <Sequence key={`${b.at_s}-${i}`} from={Math.round(b.at_s * fps)} durationInFrames={20}><Cue beat={b} /></Sequence>)}
     <div style={{position: 'absolute', top: 42, left: 70, right: 70, display: 'flex', justifyContent: 'space-between', alignItems: 'center', zIndex: 5}}>

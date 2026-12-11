@@ -104,6 +104,15 @@ if icons_file:
         bg.alpha_composite(im, (20, 20))
         pp = f'/tmp/icon_{k:02d}.png'; bg.save(pp); popups.append((pp, ic['start'], ic['end']))
 inputs = ['-stream_loop', '-1', '-i', top, '-i', face, '-i', voice]
+# pk 2026-12-11 via main (GLM visual review): the card panel now carries card sounds, so the join has to carry
+# them. The voice stays the master: the panel track is mixed under it at a fixed low level and the pair still
+# goes through the same two-pass loudnorm, so the -18 LUFS render target does not move. A panel with no audio
+# stream (an older reel, or a lite render) joins exactly as before.
+def _has_audio(path):
+    r = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index',
+                        '-of', 'csv=p=0', str(path)], capture_output=True, text=True)
+    return bool((r.stdout or '').strip())
+CARD_AUDIO = _has_audio(top)
 for p, _, _ in frames + popups:
     inputs += ['-loop', '1', '-i', p]
 # 2026-12-11: the chain's own face path now hands over a face strip that is already in the approved
@@ -153,6 +162,12 @@ for j, (pp, a, b) in enumerate(popups):
     fc += f"[{prev}][{3+len(frames)+j}:v]overlay={W-270}:40:enable='between(t,{a:.3f},{b:.3f})':format=auto[{nxt}];"
     prev = nxt
 fc += f'[{prev}]format=yuv420p[v]'
+if CARD_AUDIO:
+    # 1.8 lifts the baked-quiet card wavs (peak -20 and -28 dBFS) to about -15 and -23 dBFS: about 12 dB under a
+    # -18 LUFS voice's peaks, so a card sound is punctuation and never content. normalize=0 keeps amix from
+    # halving the voice, and the pair still goes through the same two-pass loudnorm.
+    fc += ';[0:a]volume=1.8,highpass=f=90[card];[2:a][card]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[am]'
+AUDIO = '[am]' if CARD_AUDIO else '2:a'
 def _loudnorm_filter(path, i=-18.0, tp=-1.5, lra=11.0):
     # Two-pass loudnorm on the voice so the joined reel lands on the -18 LUFS render target
     # (the strict render check stays as is). Falls back to one-pass if measuring fails.
@@ -168,7 +183,14 @@ def _loudnorm_filter(path, i=-18.0, tp=-1.5, lra=11.0):
     except Exception:
         return base
 _af = _loudnorm_filter(args[2])
-cmd = ['ffmpeg', '-y', '-v', 'error', *inputs, '-filter_complex', fc, '-map', '[v]', '-map', '2:a', '-af', _af,
+# A stream that comes out of -filter_complex cannot also take -af (ffmpeg refuses it), so on the card-audio path
+# the loudnorm goes inside the graph and the voice-only path keeps the exact command it always used.
+if CARD_AUDIO:
+    fc += ';[am]' + _af + '[aout]'
+    AUDIO, _AF_FLAG = '[aout]', []
+else:
+    _AF_FLAG = ['-af', _af]
+cmd = ['ffmpeg', '-y', '-v', 'error', *inputs, '-filter_complex', fc, '-map', '[v]', '-map', AUDIO, *_AF_FLAG,
        '-t', f'{dur:.3f}', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-c:a', 'aac',
        '-ar', '48000', '-ac', '2', '-movflags', '+faststart', out]
 subprocess.run(cmd, check=True)
