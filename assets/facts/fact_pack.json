@@ -5019,6 +5019,107 @@
     "Specific temperatures or percentages of body water frozen"
    ],
    "span_built": true
+  },
+  {
+   "id": "venus-nasa-facts",
+   "topic": "Venus spins the opposite way from most planets",
+   "claim": "Venus is the second planet from the Sun, and Earth's closest planetary neighbor.",
+   "category": "space",
+   "sources": [
+    {
+     "org": "NASA",
+     "url": "https://science.nasa.gov/venus/venus-facts/",
+     "quotes": [
+      "Venus is the second planet from the Sun, and Earth's closest planetary neighbor.",
+      "Venus spins slowly in the opposite direction from most planets.",
+      "Venus is the third brightest object in the sky after the Sun and Moon.",
+      "Below Venus' dense, persistent clouds, the surface has volcanoes and deformed mountains.",
+      "Most features on Venus are named for women.",
+      "Venus is named for the ancient Roman goddess of love and beauty, who was known as Aphrodite to the ancient Greeks."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "Venus is the second planet from the Sun, and Earth's closest planetary neighbor.",
+     "sources": [
+      {
+       "org": "NASA",
+       "url": "https://science.nasa.gov/venus/venus-facts/",
+       "quotes": [
+        "Venus is the second planet from the Sun, and Earth's closest planetary neighbor."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Venus spins slowly in the opposite direction from most planets.",
+     "sources": [
+      {
+       "org": "NASA",
+       "url": "https://science.nasa.gov/venus/venus-facts/",
+       "quotes": [
+        "Venus spins slowly in the opposite direction from most planets."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Venus is the third brightest object in the sky after the Sun and Moon.",
+     "sources": [
+      {
+       "org": "NASA",
+       "url": "https://science.nasa.gov/venus/venus-facts/",
+       "quotes": [
+        "Venus is the third brightest object in the sky after the Sun and Moon."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c4",
+     "text": "Below Venus' dense, persistent clouds, the surface has volcanoes and deformed mountains.",
+     "sources": [
+      {
+       "org": "NASA",
+       "url": "https://science.nasa.gov/venus/venus-facts/",
+       "quotes": [
+        "Below Venus' dense, persistent clouds, the surface has volcanoes and deformed mountains."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c5",
+     "text": "Most features on Venus are named for women.",
+     "sources": [
+      {
+       "org": "NASA",
+       "url": "https://science.nasa.gov/venus/venus-facts/",
+       "quotes": [
+        "Most features on Venus are named for women."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c6",
+     "text": "Venus is named for the ancient Roman goddess of love and beauty, who was known as Aphrodite to the ancient Greeks.",
+     "sources": [
+      {
+       "org": "NASA",
+       "url": "https://science.nasa.gov/venus/venus-facts/",
+       "quotes": [
+        "Venus is named for the ancient Roman goddess of love and beauty, who was known as Aphrodite to the ancient Greeks."
+       ]
+      }
+     ]
+    }
+   ],
+   "preview_warnings": []
   }
  ],
  "lang": "en"
