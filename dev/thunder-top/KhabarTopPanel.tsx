@@ -6,6 +6,7 @@ import {
 import {Lottie, type LottieAnimationData} from '@remotion/lottie';
 import {headlineFontSize, headlineTracking, fillHeadlineSize} from './headline-fit';
 import {STICKER_ART} from './stickerArt';
+import {PrimitiveDraw, type PrimitiveKind} from './PrimitiveDraw';
 
 // Mukta is the Nepali face the reel already ships (loaded in dev/thunder-top/index.tsx); Arial stays the
 // Latin fallback, so English tops look exactly as they did.
@@ -46,6 +47,9 @@ export type Scene = {
   pop_text?: TypographySpec;
   bar_a?: number;
   bar_b?: number;
+  // main 2026-12-11: the drawn relation this card may carry (direction, gate, cause). Chosen by
+  // scripts/draw_primitive.py from the card's own words; absent means the card renders as before.
+  primitive?: PrimitiveKind;
 };
 export type MotionBeat = {at_s: number; scene_id: string; cue: string; target: string};
 export type KhabarTopPanelProps = {
@@ -193,6 +197,13 @@ function Visual({scene, local, icons, midP}: {scene: Scene; local: number; icons
     return <div style={{width: 820, minHeight: 290, borderLeft: `8px solid ${BRAND_YELLOW}`, borderRadius: 24, padding: '36px 40px', boxSizing: 'border-box',
       background: 'linear-gradient(135deg,#53151dcc,#190b10)', display: 'flex', alignItems: 'center'}}>
       <div style={{fontFamily: FONT_STACK, fontSize: 44, fontWeight: 800, lineHeight: 1.15}}>{scene.fallback_text}</div>
+    </div>;
+  }
+  if (scene.primitive) {
+    // The drawing fills the card under the headline and never over it. Type wins: the box is the
+    // lower panel only, and a headline that needs the room keeps it (the fitter runs first).
+    return <div style={{...card, display: 'grid', placeItems: 'center'}}>
+      <PrimitiveDraw kind={scene.primitive} local={local} width={860} height={392} />
     </div>;
   }
   if (scene.no_icon) return null;
