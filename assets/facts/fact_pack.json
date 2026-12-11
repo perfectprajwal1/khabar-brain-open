@@ -4930,6 +4930,95 @@
      }
     ]
    }
+  },
+  {
+   "id": "frog-freeze",
+   "topic": "Wood frogs utilize a cryogenic freezing process during hibernation",
+   "claim": "Wood frogs utilize a cryogenic freezing process during hibernation.",
+   "category": "animal",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Wood%20frog",
+     "quotes": [
+      "One crucial mechanism utilized by the wood frog is the accumulation of high amounts of glucose that act as a cryoprotectant."
+     ]
+    },
+    {
+     "org": "animaldiversity.org",
+     "url": "https://animaldiversity.org/accounts/Lithobates_sylvaticus/",
+     "quotes": [
+      "Wood frogs utilize a cryogenic freezing process during hibernation."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "Wood frogs utilize a cryogenic freezing process during hibernation.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Wood%20frog",
+       "quotes": [
+        "One crucial mechanism utilized by the wood frog is the accumulation of high amounts of glucose that act as a cryoprotectant."
+       ]
+      },
+      {
+       "org": "animaldiversity.org",
+       "url": "https://animaldiversity.org/accounts/Lithobates_sylvaticus/",
+       "quotes": [
+        "Wood frogs utilize a cryogenic freezing process during hibernation."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "The wood frog has evolved traits that prevent their cells from being damaged when frozen and thawed out, and allow it to effectively combat prolonged ischemia/anoxia and extreme cellular dehydration.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Wood%20frog",
+       "quotes": [
+        "The wood frog has evolved traits that prevent their cells from being damaged when frozen and thawed out, and allow it to effectively combat prolonged ischemia/anoxia and extreme cellular dehydration."
+       ]
+      },
+      {
+       "org": "animaldiversity.org",
+       "url": "https://animaldiversity.org/accounts/Lithobates_sylvaticus/",
+       "quotes": [
+        "During the freeze the frog's breathing, blood flow, and heart beat cease."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Both urea and glucose act as cryoprotectants to limit the amount of ice that forms and to reduce osmotic shrinkage of cells.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Wood%20frog",
+       "quotes": [
+        "Both urea and glucose act as cryoprotectants to limit the amount of ice that forms and to reduce osmotic shrinkage of cells."
+       ]
+      },
+      {
+       "org": "animaldiversity.org",
+       "url": "https://animaldiversity.org/accounts/Lithobates_sylvaticus/",
+       "quotes": [
+        "Wood frogs utilize a cryogenic freezing process during hibernation."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "That wood frogs are the only vertebrates that can freeze solid",
+    "Specific temperatures or percentages of body water frozen"
+   ],
+   "span_built": true
   }
  ],
  "lang": "en"
