@@ -33,3 +33,12 @@ L = n(20); b = np.cumsum(rng.standard_normal(L + n(1))); b -= lp(b, 20, 1); b = 
 cf = n(1); loop = b[:L].copy(); loop[:cf] = loop[:cf] * np.linspace(0, 1, cf) + b[L:L + cf] * np.linspace(1, 0, cf)
 loop = loop / np.sqrt(np.mean(loop ** 2)) * 10 ** (-34 / 20); loop += 10 ** (-60 / 20) * np.sin(2 * np.pi * 110 * np.arange(L) / SR)
 wavfile.write(f"{out}/roomtone.wav", SR, (np.stack([loop, loop], 1) * 32767).astype(np.int16)); print("✓ roomtone ~ -38 LUFS")
+
+# pk 2026-12-11 via main (GLM visual review): one identical swipe on every card landing is the likeliest remaining
+# source of busy, so the card rotates between three takes of the same sound. These use their own generator on
+# purpose: drawing from the shared one above would shift every later sound and silently change the existing wavs.
+rng2 = np.random.default_rng(11)
+def n2(s): return int(s * SR)
+def N2(s): return rng2.standard_normal(n2(s))
+x = bp(N2(0.21), 900, 5200) * env(n2(0.21), n2(0.006), 6) * np.linspace(0.7, 1.0, n2(0.21)); save("paper_swipe_b", x, -21)
+x = bp(N2(0.27), 1600, 8000) * env(n2(0.27), n2(0.010), 4) * np.linspace(0.55, 1.0, n2(0.27)); save("paper_swipe_c", x, -19)
