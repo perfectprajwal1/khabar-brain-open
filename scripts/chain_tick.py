@@ -40,9 +40,13 @@ def next_target(now, slots, lead_min=LEAD_MIN):
     """When the next build should start: the next posting slot minus the lead, strictly after now.
 
     A slot whose lead has already passed is skipped, because a build started now would land after it."""
+    holds = _holds()
     slot = post_slots.next_slot(now, slots)
     for _ in range(8):
         candidate = slot - datetime.timedelta(minutes=lead_min)
+        if slot_held(slot, holds):
+            slot = post_slots.next_slot(slot, slots)
+            continue
         if candidate > now:
             return candidate
         slot = post_slots.next_slot(slot, slots)
@@ -79,9 +83,30 @@ def dispatch_build():
     return _gh('workflow', 'run', 'khabar-brain-auto-start.yml', '--repo', REPO, '--ref', 'main')
 
 
+def _cfg():
+    return json.loads(Path(CONFIG).read_text())
+
+
 def _slots():
-    cfg = json.loads(Path(CONFIG).read_text())
-    return cfg.get('post_slots') or []
+    return _cfg().get('post_slots') or []
+
+
+def _holds():
+    """Slots deliberately kept dark, as ISO UTC instants ("2026-12-11T14:15:00Z").
+
+    main 2026-12-11: pk pulled the 20:00 post and wants that slot dark for tonight only, with auto-post left on for
+    the days after. A dated entry here does exactly that and is undone by deleting the line."""
+    out = []
+    for raw in _cfg().get('hold_slots') or []:
+        try:
+            out.append(datetime.datetime.fromisoformat(str(raw).replace('Z', '+00:00')))
+        except Exception:
+            continue
+    return out
+
+
+def slot_held(slot, holds, window_min=1):
+    return any(abs((h - slot).total_seconds()) <= window_min * 60 for h in holds)
 
 
 def load_posts():
@@ -145,6 +170,11 @@ def cmd_act(action, until_arg):
     nxt = next_target(now, _slots())
     armed, amsg = dispatch_tick(nxt)
     print('armed the next slot at %s: %s %s' % (nxt.strftime('%Y-%m-%dT%H:%M:%SZ'), armed, amsg))
+    slot_at = until + datetime.timedelta(minutes=LEAD_MIN)
+    if slot_held(slot_at, _holds()):
+        print('the slot at %s is held dark by auto_post.json hold_slots, so no build is started'
+              % slot_at.strftime('%Y-%m-%dT%H:%M:%SZ'))
+        return 0 if armed else 1
     if slot_covered(until, LEAD_MIN, load_posts()):
         print('the slot at %s already has a post booked, so no build is started'
               % (until + datetime.timedelta(minutes=LEAD_MIN)).strftime('%Y-%m-%dT%H:%M:%SZ'))
