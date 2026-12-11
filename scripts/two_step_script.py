@@ -39,12 +39,9 @@ def validate_ledger(ledger,pages,paraphrase=False):
 
 def _source_quotes(c):
  # Claim sources carry either quote (string, evidence-ledger shape) or quotes (list,
- # discovery/pack shape). Both are the claim's own verified evidence.
- out=[]
- for s in c.get('sources',[]):
-  if s.get('quote'):out.append(s['quote'])
-  else:out+=s.get('quotes') or []
- return out
+ # discovery/pack shape). Both are the claim's own verified evidence. One reader, shared.
+ from source_quotes import claim_quotes
+ return claim_quotes(c)
 
 def quote_support_errors(lines,claims,paraphrase=False):
  # GLM 2026-12-05 (pk: "Ask glm how to fix it for any new reel in future"): the writer and

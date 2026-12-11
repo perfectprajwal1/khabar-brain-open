@@ -44,7 +44,10 @@ def clean_fact(fact):
         for s in c.get('sources', []) or []:
             s2 = dict(s)
             if 'quote' in s2:
-                s2['quote'] = strip_markup(s2['quote'])
+                if s2.get('quote'):
+                    s2['quote'] = strip_markup(s2['quote'])
+                if s2.get('quotes'):
+                    s2['quotes'] = [strip_markup(q) for q in s2['quotes']]
             if s2.get('quotes'):
                 s2['quotes'] = [strip_markup(q) for q in s2['quotes']]
             srcs.append(s2)
