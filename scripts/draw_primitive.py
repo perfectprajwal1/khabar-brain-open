@@ -37,7 +37,19 @@ TRIGGERS: dict[str, tuple[str, ...]] = {
                   # 2026-12-11 (main): the nominal and causative forms of the same four relations, so a line that
                   # states the relation with a noun or a causative still draws. Same relations, no new concept.
                   "बढाउ", "घटाउ", "वृद्धि", "ह्रास", "उकालो", "ओरालो", "गिरावट", "पतन", "फैलाव"),
-    "cause": ("किनभने", "कारण", "गर्दा", "हुनाले", "त्यसैले", "लेखा"),
+    # 2026-12-11 (main): निर्धारण, तोक, लागू added for determination ("the rule determines your cost", "the
+    # authority sets a rate", "applies to all"). Measured: 4 of 25 cards to 6 of 25. Note that "sets a rate,
+    # applies to all" is an obligation rather than a mechanism, so if an arrow ever reads wrong on a card like
+    # that, these three are the forms to pull first.
+    "cause": ("किनभने", "कारण", "गर्दा", "हुनाले", "त्यसैले", "लेखा", "निर्धारण", "तोक", "लागू"),
+}
+
+# Parked primitives: the triggers stay (so the log can say why a card drew nothing), but nothing selects them.
+# main 2026-12-11: at phone size the two masses read as an equals sign, which is a misread rather than a taste
+# problem. It comes back only when a real line's wording forces a containment or closure drawing, designed for
+# that line instead of in the abstract.
+PARKED = {
+    "gate": "parked 2026-12-11: two masses read as an equals sign at phone size",
 }
 
 # A hedged claim never gets a drawn mechanism: the drawing would assert what the sentence does not.
@@ -60,7 +72,7 @@ def hits_stem(text: str, stem: str) -> bool:
 
 
 def triggers_in(text: str) -> list[str]:
-    """Primitives whose trigger list the line hits, in the spec's priority order."""
+    """Primitives whose trigger list the line hits, in the spec's priority order. Parked ones included."""
     hits = []
     for name, stems in TRIGGERS.items():
         if any(hits_stem(text, stem) for stem in stems):
@@ -90,12 +102,15 @@ def select(card: dict, prev_primitive: str | None = None, used: dict[str, int] |
         return None, "R2 hedged claim"
     if card.get("stock_video") or card.get("fact_graphic") or card.get("art"):
         return None, "R3 the card already carries a visual"
-    for name in hits:
+    live = [name for name in hits if name not in PARKED]
+    if not live:
+        return None, "R5 parked: %s" % "; ".join("%s (%s)" % (n, PARKED[n]) for n in hits)
+    for name in live:
         if prev_primitive == name:
             continue
         if used.get(name, 0) >= MAX_PER_REEL:
             continue
         return name, "ok"
-    if prev_primitive and set(hits) == {prev_primitive}:
+    if prev_primitive and set(live) == {prev_primitive}:
         return None, "R4 same primitive as the previous card"
     return None, "R4 per-reel cap reached"

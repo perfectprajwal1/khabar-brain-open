@@ -100,6 +100,54 @@ export const PrimitiveDraw: React.FC<{kind: PrimitiveKind; local: number; width?
   const headOpacity = interpolate(local, [34, 58], [0.4, 0.3], clamp);
   const stroke = 15;
 
+  // ---- shared craft helpers: every primitive is built from the same material ----
+  // A closed tapered outline through a centreline: the same construction the accepted direction uses, so gate
+  // and cause cannot drift into a different visual language.
+  const taperPath = (pts: [number, number][], w0: number, w1: number) => {
+    const n = pts.length;
+    if (n < 2) return '';
+    const left: string[] = [], right: string[] = [];
+    pts.forEach((pt, i) => {
+      const w = (w0 + (w1 - w0) * (i / (n - 1))) / 2;
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len, ny = dx / len;
+      left.push(`${(pt[0] + nx * w).toFixed(2)} ${(pt[1] + ny * w).toFixed(2)}`);
+      right.push(`${(pt[0] - nx * w).toFixed(2)} ${(pt[1] - ny * w).toFixed(2)}`);
+    });
+    return `M ${left.join(' L ')} L ${right.reverse().join(' L ')} Z`;
+  };
+  const trimPoly = (pts: [number, number][], prog: number): [number, number][] => {
+    const lens = pts.slice(1).map((q, i) => Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]));
+    let budget = prog * lens.reduce((a, b) => a + b, 0);
+    const out: [number, number][] = [pts[0]];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1];
+      if (budget >= lens[i]) { out.push(b); budget -= lens[i]; }
+      else { out.push([a[0] + (b[0] - a[0]) * (budget / lens[i]), a[1] + (b[1] - a[1]) * (budget / lens[i])]); break; }
+    }
+    return out;
+  };
+  const polyline = (pts: [number, number][]) => `M ${pts.map(q => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join(' L ')}`;
+  // A heavy mass as a drawn slab: bowed on one edge, rounded at every corner, so it reads as ink rather than a
+  // flat rectangle (pk: no flat fill of a large area).
+  const slab = (x0: number, y0: number, x1: number, y1: number, bow: number, r: number) =>
+    `M ${x0 + r} ${y0} Q ${(x0 + x1) / 2} ${y0 - bow} ${x1 - r} ${y0} Q ${x1} ${y0} ${x1} ${y0 + r}` +
+    ` L ${x1} ${y1 - r} Q ${x1} ${y1} ${x1 - r} ${y1} Q ${(x0 + x1) / 2} ${y1 + bow} ${x0 + r} ${y1}` +
+    ` Q ${x0} ${y1} ${x0} ${y1 - r} L ${x0} ${y0 + r} Q ${x0} ${y0} ${x0 + r} ${y0} Z`;
+  // A heavy mass: tapered from h0 at the left end to h1 at the right, with round ends, so two masses with
+  // different h0/h1 cannot read as an equals sign.
+  const wedge = (x0: number, yc: number, x1: number, h0: number, h1: number) => {
+    const yt0 = yc - h0 / 2, yb0 = yc + h0 / 2, yt1 = yc - h1 / 2, yb1 = yc + h1 / 2;
+    return `M ${x0} ${yt0} L ${x1} ${yt1} A ${h1 / 2} ${h1 / 2} 0 0 1 ${x1} ${yb1}` +
+           ` L ${x0} ${yb0} A ${h0 / 2} ${h0 / 2} 0 0 1 ${x0} ${yt0} Z`;
+  };
+  // The stroke's arrival: a teardrop whose rear meets the taper, pointing +x in local space.
+  const headPath = (w: number) =>
+    `M 0 ${-w / 2} C ${w * 1.1} ${-w / 2} ${w * 0.95} ${-w * 0.44} ${w * 1.7} 0 ` +
+    `C ${w * 0.95} ${w * 0.44} ${w * 0.5} ${w / 2} 0 ${w / 2} Z`;
+
   const body = () => {
     if (kind === 'direction') {
       // Rebuilt to the craft spec: a filled taper outline (16px at the start, 26px at the arrival) drawn on
@@ -196,44 +244,88 @@ export const PrimitiveDraw: React.FC<{kind: PrimitiveKind; local: number; width?
       );
     }
     if (kind === 'gate') {
-      // main 2026-12-11: the ring is out. Two heavy masses travel toward each other until the gap is
-      // almost gone, so the still itself shows pressure about to close. They differ in weight and angle
-      // so it cannot read as an equals sign, and the red sits on the one point of contact.
-      const gap = interpolate(p, [0, 1], [132, 12]);
-      const mid = 215;
-      const topH = 150, botH = 104;
-      const tilt = interpolate(p, [0, 1], [2.6, 1.1], {...clamp, easing: OUT});
-      const yTop = mid - gap / 2 - topH, yBot = mid + gap / 2;
+      // main 2026-12-11: the ring is out. Two heavy masses travel toward each other until the gap is almost
+      // gone, so the still itself shows pressure about to close. They differ in weight and angle so it cannot
+      // read as an equals sign, and the red sits on the one point of contact.
+      const MID = 206;
+      // two frames of anticipation (the gap widens) before the travel, a small overshoot, then a settle with
+      // enough daylight left that the red contact reads as pressure rather than a crack
+      const gap = interpolate(local, [2, 6, 24, 30, 34, 44], [150, 158, 42, 30, 34, 34],
+                              {...clamp, easing: Easing.bezier(0.5, 0, 0.18, 1)});
+      const tiltTop = interpolate(local, [0, 44], [-3.1, -2.2], {...clamp, easing: OUT});
+      const tiltBot = interpolate(local, [0, 44], [2.2, 1.5], {...clamp, easing: OUT});
+      const topH0 = 126, topH1 = 84, botH0 = 64, botH1 = 92;
+      const topY = MID - gap / 2, botY = MID + gap / 2;
+      const x0 = CLEARANCE + 6, x1 = 900 - CLEARANCE - 6;
+      const draw = interpolate(local, [4, 26], [0, 1], {...clamp, easing: OUT});
+      const contact = interpolate(local, [28, 38], [0, 1], clamp);
       return (
-        <g filter="url(#kbInk)">
-          <g transform={`rotate(${tilt} 450 ${yTop + topH})`}>
-            <rect x={CLEARANCE} y={yTop} width={900 - 2 * CLEARANCE} height={topH} rx={22} fill="url(#kbGold)" />
-            <rect x={CLEARANCE} y={yTop + 14} width={900 - 2 * CLEARANCE} height={9} rx={4.5} fill="#FFF6C2" fillOpacity={0.3} />
+        <g filter={shadow === 'print' ? undefined : 'url(#kbInk)'}>
+          <defs>
+            <mask id="kbGateMask" maskUnits="userSpaceOnUse" x="0" y="0" width="900" height="430">
+              <path d={`M ${x0} ${topY - topH0 / 2} L ${x0 + (x1 - x0) * draw} ${topY - topH0 / 2}`}
+                    stroke="#ffffff" strokeWidth={topH0 + 40} fill="none" strokeLinecap="round" />
+              <path d={`M ${x0 + 40} ${botY + botH0 / 2} L ${x0 + 40 + (x1 - x0 - 80) * draw} ${botY + botH0 / 2}`}
+                    stroke="#ffffff" strokeWidth={botH1 + 40} fill="none" strokeLinecap="round" />
+            </mask>
+          </defs>
+          <g mask="url(#kbGateMask)">
+            <g transform={`rotate(${tiltTop} 450 ${topY})`}>
+              <path d={wedge(x0, topY, x1, topH0, topH1)} fill="url(#kbGold)" />
+              <path d={`M ${x0 + 20} ${topY - topH0 / 2 + 14} L ${x1 - 20} ${topY - topH1 / 2 + 14}`}
+                    stroke="#FFF6C2" strokeOpacity={0.28} strokeWidth={7} strokeLinecap="round" />
+            </g>
+            <g transform={`rotate(${tiltBot} 450 ${botY})`}>
+              <path d={wedge(x0 + 40, botY, x1 - 40, botH0, botH1)} fill="#DCA400" />
+              <path d={`M ${x0 + 60} ${botY + botH0 / 2 - 12} L ${x1 - 60} ${botY + botH1 / 2 - 12}`}
+                    stroke="#00000026" strokeWidth={7} strokeLinecap="round" />
+            </g>
           </g>
-          <g transform={`rotate(${-tilt * 0.6} 450 ${yBot})`}>
-            <rect x={CLEARANCE + 46} y={yBot} width={900 - 2 * CLEARANCE - 92} height={botH} rx={16} fill="#DCA400" />
-            <rect x={CLEARANCE + 46} y={yBot + botH - 16} width={900 - 2 * CLEARANCE - 92} height={8} rx={4} fill="#00000022" />
-          </g>
-          <g opacity={interpolate(p, [0.7, 1], [0, 1], clamp)} filter="url(#kbHead)">
-            <circle cx={450} cy={mid} r={17} fill="url(#kbHot)" />
+          {/* the one accent: pressure at the point of contact, drawn as the gap closes */}
+          <g opacity={contact}>
+            <path d={taperPath([[450, MID - gap / 2 - 10], [450, MID - gap / 2 + 2], [450, MID],
+                                [450, MID + gap / 2 - 2], [450, MID + gap / 2 + 10]], 3, 34)}
+                  fill="url(#kbHot)" />
           </g>
         </g>
       );
     }
-    const q = interpolate(local, [26, 36], [0, 1], clamp);
-    const r = 74, y = 200, ax = CLEARANCE + r, bx = 900 - CLEARANCE - r;
-    const shaft = {strokeDasharray: 520, strokeDashoffset: 520 * (1 - p)};
-    const d = `M ${ax + r + 18} ${y} L ${bx - r - CLEARANCE - 58} ${y}`;
+    // cause: the connector is one cubic with both control points on the midpoint x (d3 curveBumpX reduced), so
+    // it leaves the cause and lands on the effect horizontally. Same material as the direction: taper, ghost,
+    // one red accent at the cause, the head as the stroke's arrival, off-axis in the left two thirds.
+    const A: [number, number] = [150, 306], B: [number, number] = [614, 166];
+    const N = 40, cx = (A[0] + B[0]) / 2;
+    const curve: [number, number][] = [];
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, u = 1 - t;
+      curve.push([u * u * u * A[0] + 3 * u * u * t * cx + 3 * u * t * t * cx + t * t * t * B[0],
+                  u * u * u * A[1] + 3 * u * u * t * A[1] + 3 * u * t * t * B[1] + t * t * t * B[1]]);
+    }
+    const CW = 30;
+    const causeP = interpolate(local, [4, 30], [0, 1], {...clamp, easing: Easing.bezier(0.4, 0, 0.2, 1)});
+    const drawn = trimPoly(curve, causeP);
+    const ghost = interpolate(local, [30, 42], [0.4, 0.06], clamp);
+    const arrive = interpolate(local, [28, 33, 35, 44], [0.86, 1.045, 1, 1],
+                               {...clamp, easing: Easing.bezier(0.34, 1.4, 0.5, 1)});
+    const tan = Math.atan2(B[1] - curve[N - 3][1], B[0] - curve[N - 3][0]) * 180 / Math.PI;
     return (
-      <g filter="url(#kbInk)">
-        <circle cx={ax} cy={y} r={r} fill="none" stroke="url(#kbGold)" strokeWidth={stroke} />
-        <path d={d} stroke="url(#kbGold)" strokeWidth={stroke} strokeLinecap="round" {...shaft} />
-        <path d={d} stroke="#FFF6C2" strokeOpacity={0.5} strokeWidth={4.5} strokeLinecap="round" transform="translate(0,-2.5)" {...shaft} />
-        <g transform={`translate(${bx - r - CLEARANCE} ${y}) scale(${landed}) translate(${-(bx - r - CLEARANCE)} ${-y})`}
-           opacity={interpolate(p, [0.7, 1], [0, 1], clamp)}>
-          <path d={`M ${bx - r - CLEARANCE} ${y} Q ${bx - r - CLEARANCE - 40} ${y - 36} ${bx - r - CLEARANCE - 78} ${y - 52} L ${bx - r - CLEARANCE - 62} ${y} L ${bx - r - CLEARANCE - 78} ${y + 52} Q ${bx - r - CLEARANCE - 40} ${y + 36} ${bx - r - CLEARANCE} ${y} Z`} fill="url(#kbHot)" />
+      <g filter={shadow === 'print' ? undefined : 'url(#kbInk)'}>
+        <defs>
+          <mask id="kbCauseMask" maskUnits="userSpaceOnUse" x="0" y="0" width="900" height="430">
+            <path d={polyline(drawn)} stroke="#ffffff" strokeWidth={80} fill="none"
+                  strokeLinecap="round" strokeLinejoin="round" />
+          </mask>
+        </defs>
+        <path d={taperPath(curve, 24, CW)} fill="#FFDC00" opacity={ghost} />
+        <g mask="url(#kbCauseMask)">
+          <path d={taperPath(curve, 24, CW)} fill="url(#kbGold)" />
         </g>
-        <circle cx={bx} cy={y} r={r} fill="url(#kbHot)" opacity={q} transform={`translate(${(1 - q) * 50},0)`} />
+        <circle cx={A[0]} cy={A[1]} r={interpolate(local, [2, 9], [0, 19], clamp)} fill="url(#kbHot)" />
+        <circle cx={A[0]} cy={A[1]} r={interpolate(local, [2, 9], [0, 27], clamp)} fill="none"
+                stroke={BRAND_RED} strokeWidth={3} opacity={0.4} />
+        <g transform={`translate(${B[0]} ${B[1]}) rotate(${tan}) scale(${arrive})`}>
+          <path d={headPath(CW)} fill="url(#kbHot)" />
+        </g>
       </g>
     );
   };

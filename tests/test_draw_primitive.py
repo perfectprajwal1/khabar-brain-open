@@ -12,8 +12,13 @@ def _card(title, **over):
     return base
 
 
-def test_a_mechanism_line_gets_the_gate():
-    assert dp.select(_card("यिनको मुख भित्रको मेकानिजमले बन्द भएर बस्छ।"))[0] == "gate"
+def test_a_mechanism_line_is_refused_because_the_gate_is_parked():
+    """main 2026-12-11: the gate reads as an equals sign at phone size, so it is parked, not selected. The
+    trigger still matches, so the log can say why the card drew nothing."""
+    name, why = dp.select(_card("यिनको मुख भित्रको मेकानिजमले बन्द भएर बस्छ।"))
+    assert name is None
+    assert why.startswith("R5 parked")
+    assert "equals sign" in why
 
 
 def test_a_line_with_no_trigger_stays_type_only():
@@ -27,22 +32,22 @@ def test_a_hedged_line_is_refused_even_with_a_trigger():
 
 
 def test_a_card_that_already_has_a_visual_is_refused():
-    name, why = dp.select(_card("ढोका बन्द हुन्छ।", stock_video={"src": "x.mp4"}))
+    name, why = dp.select(_card("हामी बढ्दै जान्छौं।", stock_video={"src": "x.mp4"}))
     assert name is None and why.startswith("R3")
 
 
 def test_the_same_primitive_twice_in_a_row_is_refused():
-    name, why = dp.select(_card("ढोका बन्द हुन्छ।"), prev_primitive="gate")
+    name, why = dp.select(_card("हामी बढ्दै जान्छौं।"), prev_primitive="direction")
     assert name is None and why.startswith("R4")
 
 
 def test_the_per_reel_cap_is_enforced():
-    name, why = dp.select(_card("ढोका बन्द हुन्छ।"), used={"gate": dp.MAX_PER_REEL})
+    name, why = dp.select(_card("हामी बढ्दै जान्छौं।"), used={"direction": dp.MAX_PER_REEL})
     assert name is None and why.startswith("R4")
 
 
 def test_a_hook_never_draws_a_primitive():
-    name, why = dp.select(_card("ढोका बन्द हुन्छ।"), kind="hook")
+    name, why = dp.select(_card("हामी बढ्दै जान्छौं।"), kind="hook")
     assert name is None and why.startswith("R0")
 
 
@@ -61,8 +66,10 @@ def test_sequence_is_gone_and_its_old_triggers_draw_nothing():
 def test_count_is_gone_and_its_old_triggers_draw_nothing():
     # measured 0 honest out of 3: every hit was a vague quantifier, and a count drawing asserts a number
     assert "count" not in dp.TRIGGERS
-    assert dp.triggers_in("नेपाल विद्युत् प्राधिकरणले हरेक वर्ष नयाँ दर तोक्छ") == []
-    assert dp.select(_card("नेपाल विद्युत् प्राधिकरणले हरेक वर्ष नयाँ दर तोक्छ।"))[0] is None
+    # the quantifier line, with no determination verb in it: "तोक्छ" now belongs to cause (main 2026-12-11),
+    # so the count test has to be stated on a line that carries only the vague quantity
+    assert dp.triggers_in("हरेक वर्ष धेरै परिवार अचम्म मान्छन्") == []
+    assert dp.select(_card("हरेक वर्ष धेरै परिवार अचम्म मान्छन्।"))[0] is None
 
 
 def test_a_stem_inside_a_longer_word_does_not_count():
