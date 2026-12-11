@@ -21,10 +21,17 @@ NE_OK = [
 
 
 def fake_run(lines):
-    """Stands in for llm.run: returns the given Nepali lines, ignoring the prompt."""
+    """Stands in for llm.run: returns the given Nepali lines, ignoring the prompt.
+
+    llm.run returns (parsed_object, provider_meta) whenever a shape is passed - that is its only
+    success return, and every other shaped caller in the chain unpacks the pair. The double used to
+    return a bare dict, which is what let the real call site keep reading the tuple as an object and
+    crash with AttributeError("'tuple' object has no attribute 'get'") the first time a Nepali line
+    reached it in production.
+    """
     def run(role, prompt, **kw):
         assert role == 'nepali'
-        return {'lines': lines}
+        return {'lines': lines}, {'provider': 'test', 'model': 'fake', 'role': 'nepali'}
     return run
 
 
