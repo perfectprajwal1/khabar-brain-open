@@ -21,8 +21,9 @@ DEVANAGARI = re.compile('[\u0900-\u097F]')
 REACTION_NE = tuple(fz.frozen_ne(p) for p in fact_composer.FIXED_LIBRARY)
 REACTION_EMOTIONS = ('thoughtful', 'calm', 'curious')
 ADDRESS = 'तपाईं'
-REQUIRED = ('id', 'version', 'register', 'opening', 'close', 'frozen_lines', 'reaction_emotions',
-            'reaction_per_reel', 'glue_body_lines', 'glued_adjacent', 'address_lines')
+REQUIRED = ('id', 'version', 'register', 'language', 'honorific', 'voice', 'opening', 'close', 'frozen_lines',
+            'reaction_emotions', 'reaction_per_reel', 'glue_body_lines', 'glued_adjacent', 'address_lines')
+GEMINI = Path(__file__).resolve().parent / 'gemini.py'
 
 
 class PresenterError(ValueError):
@@ -71,6 +72,19 @@ def load(path=PRESENTER_FILE):
     meta, _body = parse(Path(path).read_text(encoding='utf-8'))
     if meta['register'] != 'presenter':
         raise PresenterError('presenter register is %r' % (meta['register'],))
+    if meta['language'] != 'ne':
+        raise PresenterError('the presenter speaks Nepali, the file says %r' % (meta['language'],))
+    if meta['honorific'] != ADDRESS:
+        raise PresenterError('the presenter honorific is %r, the file says %r' % (ADDRESS, meta['honorific']))
+    if tp.HONORIFIC_OTHER.search(meta['honorific']):
+        raise PresenterError('the presenter honorific %r is one the register gate refuses' % (meta['honorific'],))
+    default_voice = re.search(r"TTS_VOICE = os\.environ\.get\('GEMINI_TTS_VOICE', '([^']+)'\)",
+                              GEMINI.read_text(encoding='utf-8'))
+    if not default_voice:
+        raise PresenterError('cannot read the default TTS voice from scripts/gemini.py')
+    if meta['voice'] != default_voice.group(1):
+        raise PresenterError('the presenter voice is %r, the file says %r'
+                             % (default_voice.group(1), meta['voice']))
     if meta['reaction_per_reel'] != 1:
         raise PresenterError('the reaction cap is 1 per reel, the file says %r' % (meta['reaction_per_reel'],))
     if list(meta['reaction_emotions']) != list(REACTION_EMOTIONS):
