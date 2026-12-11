@@ -4,6 +4,19 @@ name: Khabar Brain reserve refill
 # (Gemini -> NVIDIA -> Groq, same as discovery); no GPU, no paid calls.
 on:
   workflow_dispatch:
+    inputs:
+      span_first:
+        description: 'Bank only facts whose claims are spans their sources share (measurement; default off)'
+        type: boolean
+        default: false
+      target:
+        description: 'Reserve size to fill (default 30)'
+        type: string
+        default: '30'
+      rounds:
+        description: 'Discovery rounds to run (default 5)'
+        type: string
+        default: '5'
   schedule:
     - cron: '23 */6 * * *'   # every 6h, off the :00/:30 rush
 permissions:
@@ -25,7 +38,10 @@ jobs:
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-        run: python scripts/build_reserve.py --out reserve-run --target 30 --rounds 5
+        run: |
+          python scripts/build_reserve.py --out reserve-run \
+            --target "${{ inputs.target || '30' }}" --rounds "${{ inputs.rounds || '5' }}" \
+            ${{ inputs.span_first && '--span-first' || '' }}
       - uses: actions/upload-artifact@v4
         with:
           name: reserve-run
