@@ -5035,7 +5035,8 @@
       "Venus is the third brightest object in the sky after the Sun and Moon.",
       "Below Venus' dense, persistent clouds, the surface has volcanoes and deformed mountains.",
       "Most features on Venus are named for women.",
-      "Venus is named for the ancient Roman goddess of love and beauty, who was known as Aphrodite to the ancient Greeks."
+      "Venus is named for the ancient Roman goddess of love and beauty, who was known as Aphrodite to the ancient Greeks.",
+      "Venus is similar in structure and size to Earth, and is sometimes called Earth's evil twin."
      ]
     }
    ],
@@ -5114,6 +5115,19 @@
        "url": "https://science.nasa.gov/venus/venus-facts/",
        "quotes": [
         "Venus is named for the ancient Roman goddess of love and beauty, who was known as Aphrodite to the ancient Greeks."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c7",
+     "text": "Venus is similar in structure and size to Earth, and is sometimes called Earth's evil twin.",
+     "sources": [
+      {
+       "org": "NASA",
+       "url": "https://science.nasa.gov/venus/venus-facts/",
+       "quotes": [
+        "Venus is similar in structure and size to Earth, and is sometimes called Earth's evil twin."
        ]
       }
      ]
