@@ -63,7 +63,30 @@ HEAVY = re.compile(r'यही कारणले|त्यसकारण|त�
 HEAVY_OPENERS = re.compile(r'^(यही कारणले|त्यसकारण|तसर्थ|अतः|यसैगरी|तथापि|साथै)\s')
 INDIRECT_Q = re.compile(r'भनेर.{0,40}लागेको छ')
 HONORIFIC_OTHER = re.compile(r'तिमी|तिम्रो|तिमीलाई|हजुर|हजूर')
-BAD_PUNCT = re.compile(r'[;\[\]{}()/\\|—–\-*_#<>]|(\*\*)|\.\.\.')
+# A hyphen between two letters is a name joiner the voice says out loud (ट्रयाप-ज, टी-रेक्स), not punctuation:
+# flagging it blocked every trap-jaw reel, and the repair pass cannot fix punctuation, so it failed closed.
+# A hyphen used as a dash (a space or an edge on either side) is still punctuation that never reaches the voice.
+BAD_PUNCT = re.compile(r'[;\[\]{}()/\\|—–*_#<>]|(\*\*)|(\.\.\.)')
+
+
+def _letterish(ch):
+    # str.isalpha() is False for a Devanagari cluster carrying a matra ('टी'), so ask the Unicode category:
+    # letters and combining marks both count as part of a word here.
+    import unicodedata
+    return bool(ch) and unicodedata.category(ch)[0] in ('L', 'M')
+
+
+def dash_hyphens(text):
+    """The hyphens that are dashes rather than name joiners."""
+    out = []
+    for i, ch in enumerate(text or ''):
+        if ch != '-':
+            continue
+        before = text[i - 1] if i else ''
+        after = text[i + 1] if i + 1 < len(text) else ''
+        if not (_letterish(before) and _letterish(after)):
+            out.append(text[max(0, i - 12):i + 12])
+    return out
 DIGIT = re.compile(r'[0-9०-९]')
 
 # ---------------------------------------------------------------- RETRY: rhythm and shape
@@ -108,7 +131,7 @@ def blocking_hits(text, keep_digits=False):
         hits.append('register: indirect question (भनेर ... लागेको छ)')
     if HONORIFIC_OTHER.search(text):
         hits.append('register: mixed honorific (तपाईं is locked)')
-    if BAD_PUNCT.search(text):
+    if BAD_PUNCT.search(text) or dash_hyphens(text):
         hits.append('punctuation that never reaches the voice')
     if DIGIT.search(text) and not keep_digits:
         hits.append('digits in spoken text (say it, do not write it)')
