@@ -86,3 +86,20 @@ def test_second_event_is_conditional_on_a_long_card_only():
     # it must not shift the headline when it appears
     block = src.split("lateP > 0 &&", 1)[1].split("/>", 1)[0]
     assert "position: 'absolute'" in block, "the second event is in flow, so the headline shifts when it lands"
+
+
+def test_no_card_is_flat_maroon():
+    """pk 2026-12-11 via main: the paper texture and the brand rail sit under every card, always on."""
+    src = _src()
+    assert "paper_v9.png" in src, "the paper texture layer is gone"
+    assert re.search(r"opacity: 0\.1[0-9], mixBlendMode: 'screen'", src), "the texture layer lost its blend/opacity"
+    assert re.search(r"width: 8, background: BRAND_RED", src), "the brand rail is gone"
+
+
+def test_a_text_card_fills_the_width_instead_of_one_short_line():
+    src = _src()
+    bare = src.split("if (bare) return", 1)[1].split("// Shrink long titles", 1)[0]
+    assert "fillHeadlineSize" in bare, "the text card is back to the small headline sizes"
+    fit = (PANEL.parent / "headline-fit.ts").read_text(encoding="utf-8")
+    assert "export function fillHeadlineSize" in fit
+    assert "FILL_MAX_SIZE = 168" in fit
