@@ -72,6 +72,15 @@ except Exception as _exc:
  _reserve_ids=set()
  _log.append({'topic':'reserve','status':'error','reasons':[str(_exc)[:150]]})
 ranked=[(score,fid) for score,fid in pick(excluded) if fid not in excluded]
+# main 2026-12-11: a run spent twenty-two attempts on discovered topics carrying one to three propositions before
+# a verified pack fact was even tried. The pack is verified and rich, so it goes first; discovery stays in the
+# chain behind it, which is how the pool refills.
+_pack_ids={f['id'] for f in json.loads((ROOT/'assets/facts/fact_pack.json').read_text())['facts']}
+_ranked_pack=[t for t in ranked if t[1] in _pack_ids]
+_ranked_disc=[t for t in ranked if t[1] not in _pack_ids]
+if _ranked_pack and _ranked_disc:
+ _log.append({'topic':'ranking','status':'ok','pack_first':len(_ranked_pack),'discovered_after':len(_ranked_disc)})
+ranked=_ranked_pack+_ranked_disc
 # pk 2026-12-11 via main: a topic that has never been tried must not sit behind topics that have already
 # failed five times and eat the run's text budget before it is reached. Freshly merged reserve facts are
 # ranked first; the evidence gate, the writer and every other gate still decide, this only changes order.
@@ -162,6 +171,13 @@ for topic_index,(score,fid) in enumerate(ranked,1):
  bounded_repair.begin_topic()
  model_topics+=1
  attempt=out/('attempt-'+str(topic_index)+'-'+fid);attempt.mkdir(exist_ok=True)
+ # main 2026-12-11: pk must be able to see whether the reel is evergreen science or stale news, so the picked
+ # fact's sources and their dates go in the run log rather than being hidden behind the ranking.
+ _srcs=[src for c in facts[fid].get('claims',[]) for src in (c.get('sources') or [])]+list(facts[fid].get('sources') or [])
+ _hosts=sorted({str(src.get('url','')).split('/')[2] if '://' in str(src.get('url','')) else str(src.get('org','')) for src in _srcs})
+ _dates=sorted({str(src.get('date') or src.get('published') or '') for src in _srcs} - {''})
+ print('TOPIC_PICK=%s pack=%s sources=%s dates=%s' % (fid, fid in _pack_ids, ','.join(_hosts)[:200],
+       ','.join(_dates) if _dates else 'none recorded'), flush=True)
  # 2026-12-11 (pk via main): show the story and the six lines before any TTS money is spent.
  # Same picker, same evidence gate, same writer, same Nepali stage; only the voice and the render stop.
  _SCRIPT_ONLY = os.environ.get('KB_SCRIPT_ONLY') == '1'

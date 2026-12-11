@@ -304,10 +304,23 @@ if MIN_SECONDS and LANG=='en':
         _note='single-claim mode: the fact is the one verified claim, deterministic ledger (pk 2026-12-08 GLM writer fix)' if _single_mode else 'claim-from-quote: claim text is a verbatim span shared by quotes of 2+ sources; no model request'
         expanded,meta=_det,{'provider':'deterministic','role':'evidence','note':_note}
     else:
+        # main 2026-12-11: a verified claim is never rewritten. The pack's own claim text and sources carry
+        # through verbatim, with no model pass over material that already passed verification; the model may only
+        # ADD claims, and an added claim must quote a source. The failure this replaces: the expansion paraphrased
+        # a verified claim, strict_evidence then refused the paraphrase (ordered proposition tokens missing), and
+        # a rich verified fact died before the writer saw it.
+        _pack_claims=[{'id':c.get('id') or 'c%d'%(i+1),'text':c['text'],'sources':c.get('sources') or []}
+                      for i,c in enumerate(F.get('claims') or []) if (c.get('text') or '').strip()] if F else []
         _gen=(lambda *a,**k:({'topic':F['topic'],'claims':[{'id':'c%d'%(i+1),'text':q,'sources':[{'publisher':_pub,'url':_NL['url'],'quote':q}]} for i,q in enumerate(_NL['quotes'])],'do_not_state':[]},{'provider':'fact-pack','role':'evidence','note':_pub+'-only ledger from the fact pack, no model request'})) if _NL else generate
-        expanded,meta=_gen('evidence',ledger_prompt(research['topic'],pages,research.get('do_not_state',[]),bank,anchors),
-            lambda prompt:llm.run('research',prompt,temperature=0.2),
-            lambda value:validate_ledger(value,pages,paraphrase=_PARA)+(['Insufficient distinct evidence'] if value.get('insufficient_evidence') else []),normalize=lambda value:resolve(value,bank),log_path=out/'repair-log.json',max_repairs=2)
+        if _pack_claims:
+            expanded={'topic':F['topic'],'claims':_pack_claims,'do_not_state':[]}
+            meta={'provider':'fact-pack','role':'evidence','note':'pack claims carried verbatim; no model request'}
+            save('ledger-verbatim.json',{'claims':[c['id'] for c in _pack_claims],
+                                         'note':'verified pack claim text used as-is; the model did not rewrite it'})
+        else:
+            expanded,meta=_gen('evidence',ledger_prompt(research['topic'],pages,research.get('do_not_state',[]),bank,anchors),
+                lambda prompt:llm.run('research',prompt,temperature=0.2),
+                lambda value:validate_ledger(value,pages,paraphrase=_PARA)+(['Insufficient distinct evidence'] if value.get('insufficient_evidence') else []),normalize=lambda value:resolve(value,bank),log_path=out/'repair-log.json',max_repairs=2)
     errors=single_claim_mode.validate_single_ledger(expanded,pages,paraphrase=True) if _single_mode else (quote_first.validate_ledger(expanded,pages) if _qf_built else validate_ledger(expanded,pages,paraphrase=_PARA))
     if _pack_mode and errors:
         # Claims that outrun their own quotes are CUT, not repaired (same truth core as
