@@ -83,7 +83,7 @@ def check(english_lines, nepali_lines, claims):
     return errs
 
 
-def _prompt(english_lines, topic, previous_errors=None):
+def _prompt(english_lines, topic, previous_errors=None, word_hint=''):
     shape = {'lines': [{'n': 1, 'text': ''}]}
     p = ('Translate each line below into natural spoken NEPALI for a short news reel, the way a young '
          'Nepali creator talks to a friend. Devanagari only; write product and app names in Devanagari too.\n'
@@ -96,12 +96,16 @@ def _prompt(english_lines, topic, previous_errors=None):
     if previous_errors:
         p += ('Your previous attempt was rejected for these reasons. Fix them and translate again:\n- '
               + '\n- '.join(previous_errors[:8]) + '\n\n')
+    if word_hint:
+        # pk 2026-12-11 via main: one word short of the floor is exactly the case a retry exists for.
+        # The floor itself is untouched; only the instruction to the translator changes.
+        p += ('Word budget (a hard requirement of this reel, not a style note): ' + word_hint + '\n\n')
     p += 'Topic: ' + str(topic) + '\nLines:\n'
     p += json.dumps([{'n': l.get('n'), 'text': l.get('text')} for l in english_lines], ensure_ascii=False)
     return p
 
 
-def translate(english_lines, claims, run, topic='', log_path=None, attempts=2):
+def translate(english_lines, claims, run, topic='', log_path=None, attempts=2, word_hint=''):
     """Returns (nepali_lines, report). report['errors'] non-empty means the reel must not ship."""
     report = {'attempts': [], 'topic': topic}
     errors = []
@@ -110,7 +114,7 @@ def translate(english_lines, claims, run, topic='', log_path=None, attempts=2):
         # caller in the chain unpacks the pair. This stage read the tuple as if it were the object, so the
         # first Nepali line that ever reached this point crashed the build with
         # AttributeError("'tuple' object has no attribute 'get'") instead of translating anything.
-        out, _meta = run('nepali', _prompt(english_lines, topic, errors or None), temperature=0.2,
+        out, _meta = run('nepali', _prompt(english_lines, topic, errors or None, word_hint), temperature=0.2,
                          shape='{"lines":[{"n":1,"text":""}]}')
         got = (out or {}).get('lines') or []
         by_n = {str(x.get('n')): x for x in got if isinstance(x, dict)}

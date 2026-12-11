@@ -847,18 +847,44 @@ POST_LANG = arg('--post-lang', '')
 assert POST_LANG in ('', 'en', 'ne'), POST_LANG
 if POST_LANG and POST_LANG != LANG:
     import nepali_pass
-    _ne_lines, _ne_report = nepali_pass.translate(lines, research['claims'], llm.run,
-                                                  topic=research['topic'], log_path=out / 'nepali-pass.json')
-    if _ne_report.get('errors'):
-        raise SystemExit('Nepali stage rejected (a Nepali line that cannot be traced to a verified claim does not ship): '
-                         + '; '.join(_ne_report['errors']))
-    lines[:] = _ne_lines
+    # pk 2026-12-11 via main: a Nepali rendering that misses only the word window gets asked again,
+    # with the budget spelled out. The window itself is not moved and no other threshold is touched;
+    # a rendering rejected for any other reason still stops the reel on the first attempt.
+    _NE_TRIES = 3
+    _ne_hint = ''
+    _ne_accepted = None
+    for _ne_try in range(_NE_TRIES):
+        _ne_lines, _ne_report = nepali_pass.translate(
+            lines, research['claims'], llm.run, topic=research['topic'],
+            log_path=out / ('nepali-pass.json' if _ne_try == 0 else 'nepali-pass-%d.json' % (_ne_try + 1)),
+            word_hint=_ne_hint)
+        if _ne_report.get('errors'):
+            raise SystemExit('Nepali stage rejected (a Nepali line that cannot be traced to a verified claim does not ship): '
+                             + '; '.join(_ne_report['errors']))
+        _v_ne = validate(research, _ne_lines, hook, plan, STYLES, ICONS, pages, lang=POST_LANG, long_form=bool(MIN_SECONDS))
+        if _v_ne['ok']:
+            _ne_accepted = _ne_lines
+            save('nepali-validate.json', _v_ne)
+            break
+        _word_only = [e for e in _v_ne['errors'] if 'words, expected' in e]
+        if len(_word_only) != len(_v_ne['errors']) or _ne_try == _NE_TRIES - 1:
+            save('nepali-validate.json', _v_ne)
+            raise SystemExit('Nepali stage failed the validator: ' + '; '.join(_v_ne['errors']))
+        _m = re.search(r'script has (\d+) words, expected (\d+) to (\d+)', _word_only[0])
+        if _m:
+            _have, _low, _high = int(_m.group(1)), int(_m.group(2)), int(_m.group(3))
+            _ne_hint = ('the previous rendering had %d words and this reel needs %d to %d, so say the same thing in '
+                        '%s words. Keep every claim id, every number, every qualifier and the line order exactly as '
+                        'they are; add no fact, no example, no joke and no opinion.'
+                        % (_have, _low, _high, 'a few more' if _have < _low else 'a few fewer'))
+        else:
+            _ne_hint = ('keep the same meaning, every number and the line order, and fit the required word count '
+                        'without adding any fact.')
+        summary('## Nepali retry %d\nValidator refused the rendering: %s\nAsking the translator again with the word budget.'
+                % (_ne_try + 1, _word_only[0]))
+    lines[:] = _ne_accepted
     script['lines'] = lines
     save('script.json', script)          # make_caption reads this, so the caption follows the spoken language
-    _v_ne = validate(research, lines, hook, plan, STYLES, ICONS, pages, lang=POST_LANG, long_form=bool(MIN_SECONDS))
-    save('nepali-validate.json', _v_ne)
-    if not _v_ne['ok']:
-        raise SystemExit('Nepali stage failed the validator: ' + '; '.join(_v_ne['errors']))
     LANG = POST_LANG
     summary('## Nepali stage\n' + '\n'.join('%s. %s' % (l['n'], l['text']) for l in lines))
 
