@@ -48,3 +48,18 @@ def test_every_card_gets_a_log_row_with_a_test_number():
     log = pp.assign(scenes)
     assert len(log) == 2
     assert all(r["rule"] and r["rule"][0] == "R" for r in log)
+
+
+def test_the_build_actually_calls_the_selector():
+    """The selector is only worth anything if the normal build runs it. Guards against the call being dropped."""
+    src = (Path(__file__).resolve().parent.parent / "scripts" / "new_story_top_prepare.py").read_text()
+    assert "place_primitives.assign(t['scenes'])" in src
+    assert "primitive_log.json" in src
+
+
+def test_the_summary_names_the_drawn_and_the_refusing_tests():
+    scenes = [_scene(0, "हामी बढ्छौं।"), _scene(1, "आकाश नीलो छ।")]
+    text = pp.summarise(pp.assign(scenes))
+    assert "1 of 2 cards drawn" in text
+    assert "direction x1" in text
+    assert "R1" in text

@@ -81,3 +81,12 @@ def _measured_fit(scene):
 _placed=card_stickers.attach(t['scenes'],fits=_measured_fit)
 if _placed:(p/'timeline.json').write_text(json.dumps(t,indent=2))
 print('Stickers placed: %d'%_placed)
+
+# main 2026-12-11: the drawing on each card is chosen here, by rule, inside the normal build. No hand-set field,
+# no extra step. Every card gets a log row carrying the test number that decided it, so a type-only card is
+# explainable, and the log is written next to the timeline for the reel review.
+import place_primitives
+_plog=place_primitives.assign(t['scenes'])
+(p/'primitive_log.json').write_text(json.dumps(_plog,ensure_ascii=False,indent=1))
+print(place_primitives.summarise(_plog))
+(p/'timeline.json').write_text(json.dumps(t,indent=2))

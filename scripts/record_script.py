@@ -28,7 +28,9 @@ def scene_line(timeline: dict, recorded_at: str | None = None) -> dict | None:
     cards = [{"kind": s.get("kind"),
               "role": s.get("kinetic_role"),
               "title": s.get("title") or "",
-              "visual": (s.get("visual_intent") or {}).get("kind") or s.get("kind")} for s in scenes]
+              "visual": (s.get("visual_intent") or {}).get("kind") or s.get("kind"),
+              # what the selector drew, or None: coverage of the primitive layer is measured off this field
+              "primitive": s.get("primitive")} for s in scenes]
     if not cards:
         return None
     ident = hashlib.sha256(json.dumps([[c["kind"], c["title"]] for c in cards],
