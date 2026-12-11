@@ -120,12 +120,22 @@ def blocking_hits(text, keep_digits=False):
 
 def _is_signoff(text):
     # main 2026-12-11: the frozen sign-off is the same words on every reel, so a slogan-shaped sign-off must not
-    # raise a note every time. The validator owns that string; a reel whose close is it is exempt here.
+    # raise a note every time. The validator owns the English string and frozen_lines_ne owns the Nepali one, which
+    # is what a Nepali reel actually closes on ("... तल कमेन्ट गर्नुहोस्।" matches SLOGAN). Either one is exempt.
+    if not (text or '').strip():
+        return False
+    candidates = set()
     try:
         from viral_rules import SIGNOFF
-        return text.strip() == SIGNOFF.strip()
+        candidates.add(SIGNOFF.strip())
     except Exception:
-        return False
+        pass
+    try:
+        import frozen_lines_ne
+        candidates.add(frozen_lines_ne.SIGNOFF_NE.strip())
+    except Exception:
+        pass
+    return text.strip() in candidates
 
 
 def retry_hits(lines):

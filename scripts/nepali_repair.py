@@ -78,13 +78,20 @@ def repair_line(text, keep_digits=True, max_rounds=MAX_ROUNDS):
     return current, original_hits, tp.blocking_hits(current, keep_digits), rounds
 
 
-def repair_lines(lines, keep_digits=True):
+def repair_lines(lines, keep_digits=True, protect=()):
     """Repair every line that has hits; leave the rest exactly as they are.
 
-    Returns (lines, report). report['dirty'] lists the lines still failing after the bounded repairs."""
+    protect: line numbers that keep their exact words (the frozen fixed lines, pk 2026-12-11 - their wording is
+    decided once, not reworked by a repair pass). Returns (lines, report). report['dirty'] lists the lines still
+    failing after the bounded repairs."""
+    protected = {str(p) for p in (protect or ())}
     out = []
-    report = {'keep_digits': keep_digits, 'max_rounds': MAX_ROUNDS, 'changed': 0, 'dirty': [], 'lines': []}
+    report = {'keep_digits': keep_digits, 'max_rounds': MAX_ROUNDS, 'changed': 0, 'dirty': [], 'lines': [],
+              'protected': sorted(protected)}
     for line in lines:
+        if str(line.get('n')) in protected:
+            out.append(dict(line))
+            continue
         text = (line.get('text') or '').strip()
         new_text, before, after, rounds = repair_line(text, keep_digits)
         if before and after:
