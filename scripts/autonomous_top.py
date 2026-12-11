@@ -79,8 +79,16 @@ ranked=[(score,fid) for score,fid in pick(excluded) if fid not in excluded]
 # that were verified before this run started, and it is what ranks first.
 _SEED_PACK_IDS={f['id'] for f in json.loads((ROOT/'assets/facts/fact_pack.json').read_text())['facts']}
 _pack_ids=set(_SEED_PACK_IDS)
-_ranked_pack=[t for t in ranked if t[1] in _pack_ids]
-_ranked_disc=[t for t in ranked if t[1] not in _pack_ids]
+# Rank by MATERIAL, not by provenance. The pack has grown to include facts earlier runs discovered, so
+# "in the pack" no longer means "verified and rich"; what matters is whether the fact carries enough distinct
+# propositions to fill the body without padding.
+try:
+ import pack_enrichment as _pe
+ _rich={fid for fid in _pack_ids if fid in facts and len(_pe.propositions(facts[fid])) >= _pe.REQUIRED}
+except Exception:
+ _rich=set()
+_ranked_pack=[t for t in ranked if t[1] in _rich]
+_ranked_disc=[t for t in ranked if t[1] not in _rich]
 if _ranked_pack and _ranked_disc:
  _log.append({'topic':'ranking','status':'ok','pack_first':len(_ranked_pack),'discovered_after':len(_ranked_disc)})
 ranked=_ranked_pack+_ranked_disc
@@ -182,7 +190,7 @@ for topic_index,(score,fid) in enumerate(ranked,1):
  _srcs=[src for c in facts[fid].get('claims',[]) for src in (c.get('sources') or [])]+list(facts[fid].get('sources') or [])
  _hosts=sorted({str(src.get('url','')).split('/')[2] if '://' in str(src.get('url','')) else str(src.get('org','')) for src in _srcs})
  _dates=sorted({str(src.get('date') or src.get('published') or '') for src in _srcs} - {''})
- print('TOPIC_PICK=%s pack=%s sources=%s dates=%s' % (fid, fid in _pack_ids, ','.join(_hosts)[:200],
+ print('TOPIC_PICK=%s pack=%s sources=%s dates=%s' % (fid, fid in _rich, ','.join(_hosts)[:200],
        ','.join(_dates) if _dates else 'none recorded'), flush=True)
  # 2026-12-11 (pk via main): show the story and the six lines before any TTS money is spent.
  # Same picker, same evidence gate, same writer, same Nepali stage; only the voice and the render stop.

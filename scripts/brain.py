@@ -312,7 +312,16 @@ if MIN_SECONDS and LANG=='en':
         # ADD claims, and an added claim must quote a source. The failure this replaces: the expansion paraphrased
         # a verified claim, strict_evidence then refused the paraphrase (ordered proposition tokens missing), and
         # a rich verified fact died before the writer saw it.
-        _pack_claims=[{'id':c.get('id') or 'c%d'%(i+1),'text':c['text'],'sources':c.get('sources') or []}
+        # A pack claim's own sources carry the url but quote: None; the fact's top-level sources hold the
+        # verbatim quotes. Without them the gate measured every pack claim against empty strings and refused it
+        # for numbers "not in this source quotes" (run 48749710313). Same field-shape fault as validate_ledger.
+        from source_quotes import claim_quotes, quotes_of
+        _fact_src=[{'publisher':x.get('org',''),'url':x.get('url',''),'quotes':quotes_of(x)}
+                   for x in (F.get('sources') or []) if quotes_of(x)] if F else []
+        def _srcs(c):
+            own=[x for x in (c.get('sources') or []) if quotes_of(x)]
+            return own or _fact_src
+        _pack_claims=[{'id':c.get('id') or 'c%d'%(i+1),'text':c['text'],'sources':_srcs(c)}
                       for i,c in enumerate(F.get('claims') or []) if (c.get('text') or '').strip()] if F else []
         _gen=(lambda *a,**k:({'topic':F['topic'],'claims':[{'id':'c%d'%(i+1),'text':q,'sources':[{'publisher':_pub,'url':_NL['url'],'quote':q}]} for i,q in enumerate(_NL['quotes'])],'do_not_state':[]},{'provider':'fact-pack','role':'evidence','note':_pub+'-only ledger from the fact pack, no model request'})) if _NL else generate
         if _pack_claims:
