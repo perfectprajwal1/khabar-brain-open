@@ -31,6 +31,15 @@ jobs:
           npx remotion browser ensure
           sudo apt-get update
           sudo apt-get install -y ffmpeg
+      - uses: actions/setup-python@v5   # 3.12 matches the join workflow: the pinned whisper deps have no wheels on 3.13+
+        with:
+          python-version: '3.12'
+      - name: Install what the timeline prep needs before it runs
+        run: |
+          # Run 48715903640 died here exactly as run 48695619789 did in the top workflow: the sticker clearance
+          # probe is part of the timeline prep, and Pillow was never installed in this workflow at all. Same fix,
+          # and tests/test_workflow_python_deps.py now fails if any workflow runs a prep script without it.
+          python -m pip install --disable-pip-version-check Pillow==11.3.0 numpy==2.2.6
       - name: Rebuild timeline with current code (no model calls)
         run: |
           rm -f new-story/timeline.json
