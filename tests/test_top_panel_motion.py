@@ -69,3 +69,20 @@ def test_card_landing_rotates_between_distinct_takes():
     files = re.findall(r"'sfx/([A-Za-z0-9_]+)\.wav'", m.group(1))
     assert len(files) >= 2, "a single swipe on every landing is what sounded like a loop"
     assert len(set(files)) == len(files)
+
+
+def test_second_event_is_conditional_on_a_long_card_only():
+    """The one-event-per-card rule has exactly one documented exception.
+
+    A card longer than ~174 frames gets a 12-frame second event at 80%; shorter cards keep one event. If the
+    threshold ever drops, every card starts moving twice, which is the busy look this pass was fixing.
+    """
+    src = _src()
+    m = re.search(r"const LATE_MIN_FRAMES = (\d+);", src)
+    assert m and int(m.group(1)) == 174, "the long-card threshold changed"
+    assert re.search(r"const LATE_FRAMES = 12;", src), "the second event is no longer 12 frames"
+    assert "live > LATE_MIN_FRAMES" in src, "the second event is no longer conditional"
+    assert re.search(r"const lateAt = Math\.round\(live \* 0\.80\)", src), "the second event moved off 80%"
+    # it must not shift the headline when it appears
+    block = src.split("lateP > 0 &&", 1)[1].split("/>", 1)[0]
+    assert "position: 'absolute'" in block, "the second event is in flow, so the headline shifts when it lands"
