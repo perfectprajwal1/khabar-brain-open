@@ -416,12 +416,23 @@ else:
         import os
         chosen_hook=None
         _hook_hint=''
-        if os.environ.get('KB_HOOK_FANOUT','1')=='1':
+        _forced_hook=os.environ.get('KB_FORCE_HOOK','').strip()
+        if _forced_hook:
+            # pk 2026-12-11 via main: a directed hook replaces the fanout for this run. It is used word for
+            # word on line 1 and every check below still judges it. If it cannot pass, the run stops and says
+            # so: a directed hook that is silently swapped for a label line is worse than a failed run.
+            chosen_hook={'text':_forced_hook,'claim':'','forced':True}
+        elif os.environ.get('KB_HOOK_FANOUT','1')=='1':
             # GLM plan part 4 (pk 2026-12-04 'fix'): candidate hooks first, code-filtered; none left = writer runs as before.
             from hook_fanout import fanout
             _fo=fanout(research,lambda pr:llm.run('hook_ideas',pr,temperature=0.7),out_path=str(out/'hook-fanout.json'))
             chosen_hook=_fo[0] if _fo else None
-        if chosen_hook:
+        if chosen_hook and chosen_hook.get('forced'):
+            _hook_hint=('\nLINE 1 (hook): use this exact hook, word for word: "'+chosen_hook['text']+'" - change not one '
+                        'word of it. It is a genuine question, so it carries no claim id; the evidence belongs on the '
+                        'lines after it, and those lines must make the viewer need the answer.')
+            p+=_hook_hint
+        elif chosen_hook:
             # GLM 2026-12-05: the kept hook carries the claim it was built from; the writer must
             # cite that claim on line 1, so drift and quote-support judge the right pool.
             _hook_hint='\nLINE 1 (hook): use this exact hook, word for word: "'+chosen_hook['text']+'" and cite claim '+chosen_hook['claim']+' on line 1'
@@ -481,7 +492,7 @@ else:
             # then faces every check above (run 47374278688: forced hook 'changes' vs quote
             # 'change' burned the topic's whole call budget).
             _werr=_we
-            if chosen_hook and topic_calls()<TOPIC_CALL_BUDGET-_wreserve:
+            if chosen_hook and not chosen_hook.get('forced') and topic_calls()<TOPIC_CALL_BUDGET-_wreserve:
                 p=p.replace(_hook_hint,'')
                 try:
                     script,m=generate('writer',p,lambda prompt:llm.run('script',prompt),
