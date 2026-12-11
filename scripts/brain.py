@@ -969,6 +969,22 @@ if POST_LANG and POST_LANG != LANG:
                                    'note': 'spoken-language lines (POST_LANG): the renderer must read the words the voice actually says'})
     LANG = POST_LANG
     summary('## Nepali stage\n' + '\n'.join('%s. %s' % (l['n'], l['text']) for l in lines))
+    # main 2026-12-11 (GLM's rule, verified on run 48699595203's six lines: four hits to zero, digits and
+    # claim ids untouched): a bounded repair pass between the translation and the voice. A line with no hit is
+    # left alone; a line with hits gets its long sentences split and its heavy opener dropped, then is checked
+    # again. Still dirty after the bounded rounds means the fact, not the wording, and the run fails closed.
+    import nepali_repair
+    _rep_lines, _rep = nepali_repair.repair_lines(lines, keep_digits=True)
+    save('nepali-repair.json', _rep)
+    if _rep['changed']:
+        lines[:] = _rep_lines
+        script['lines'] = lines
+        save('script.json', script)
+        save('script_humanized.json', {'lines': lines, 'pronunciations': script.get('pronunciations', {}),
+                                       'note': 'spoken-language lines (POST_LANG): the renderer must read the words the voice actually says'})
+        summary('## Nepali register repair\n%d line(s) rewritten, %d still dirty' % (_rep['changed'], len(_rep['dirty'])))
+    if _rep['dirty']:
+        raise SystemExit('Nepali register repair could not clean the script: ' + '; '.join(_rep['dirty']))
 
 summary(f"## Draft passed the validator\nTopic: **{research['topic']}**, hook score {hook['total']}/10, Gemini requests so far: {gemini.COUNT[0]}\n" +
         '\n'.join(f"{l['n']}. [{l['emotion']}] {l['text']}" for l in lines))

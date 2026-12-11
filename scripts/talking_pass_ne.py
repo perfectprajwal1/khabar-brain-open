@@ -59,7 +59,8 @@ REGISTER = [
     ('promised feeling', re.compile(r'तपाईंलाई[^।?]{0,24}(?:लाग्नेछ|लाग्नुहुनेछ)')),
 ]
 HEAVY = re.compile(r'यही कारणले|त्यसकारण|तसर्थ|अतः|यसैगरी|तथापि|साथै')
-HEAVY_OPENERS = re.compile(r'^(तर|यही कारणले|त्यसकारण|तसर्थ|अतः|यसैगरी|तथापि|साथै)\s')
+# main 2026-12-11: तर is the everyday spoken "but"; the written one this list was built for is तथापि.
+HEAVY_OPENERS = re.compile(r'^(यही कारणले|त्यसकारण|तसर्थ|अतः|यसैगरी|तथापि|साथै)\s')
 INDIRECT_Q = re.compile(r'भनेर.{0,40}लागेको छ')
 HONORIFIC_OTHER = re.compile(r'तिमी|तिम्रो|तिमीलाई|हजुर|हजूर')
 BAD_PUNCT = re.compile(r'[;\[\]{}()/\\|—–\-*_#<>]|(\*\*)|\.\.\.')
@@ -117,6 +118,16 @@ def blocking_hits(text, keep_digits=False):
     return hits
 
 
+def _is_signoff(text):
+    # main 2026-12-11: the frozen sign-off is the same words on every reel, so a slogan-shaped sign-off must not
+    # raise a note every time. The validator owns that string; a reel whose close is it is exempt here.
+    try:
+        from viral_rules import SIGNOFF
+        return text.strip() == SIGNOFF.strip()
+    except Exception:
+        return False
+
+
 def retry_hits(lines):
     """Rhythm and shape across the whole script. These ask for one repair, they do not block."""
     hits = []
@@ -138,7 +149,7 @@ def retry_hits(lines):
             if len(digits(s)) > 1:
                 hits.append('more than one number in one sentence ("%s")' % s[:30])
                 break
-    if texts and SLOGAN.search(texts[-1]):
+    if texts and SLOGAN.search(texts[-1]) and not _is_signoff(texts[-1]):
         hits.append('slogan after the close')
     if texts:
         # main 2026-12-10, the hook pair: its second sentence has to add the thing that makes the question worth
@@ -233,6 +244,10 @@ def _talk_subset(lines, run, log_path=None, max_repairs=2, keep_digits=False):
     orig = json.loads(json.dumps(lines))
     prompt = PROMPT % (MAX_WORDS, TOTAL_WORDS[0], TOTAL_WORDS[1], SHORT_LINE, len(orig),
                        json.dumps([{'n': l['n'], 'text': l['text']} for l in orig], ensure_ascii=False))
+    if keep_digits:
+        # main 2026-12-11: the new-story path requires digit identity (nepali_pass enforces it), so the
+        # "write the number the way it is said" line contradicts the rule that actually governs there.
+        prompt = prompt.replace('- No digits in the spoken text: write the number the way it is said.\n', '')
     try:
         out, meta = generate('humanizer', prompt, lambda p: run('humanizer', p, temperature=0.5),
                              lambda v: errors(v, orig, keep_digits), max_repairs=max_repairs, log_path=log_path)
