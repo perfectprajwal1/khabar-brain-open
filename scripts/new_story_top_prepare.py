@@ -28,6 +28,11 @@ for i,line in enumerate(lines):
 # pk 2026-12-10 via main: optional sticker on the hook and up to two fact cards, never on every card.
 # Placed after the timeline exists, because the clearance check measures a real render (see the end).
 t=build_timeline(dict(duration_s=dur,fps=30,topic=research['topic'],auto_text=True,word_times=words,scenes=scenes))
+# pk 2026-12-11 via main ('less words instead'): one card per short spoken phrase, not per sentence. The voice
+# and the words are untouched; the same words are re-cut into more cards so each card can set its type large
+# and leave the panel to the visual. Runs before the typography pass so fit decisions are made per phrase.
+from split_scenes_phrases import split_timeline
+t=split_timeline(t)
 t=apply_auto_text(t)
 if not t['scenes'][0].get('typography'):
  if not enabled():raise SystemExit('Opening kinetic text required; exact hook did not meet safe fit/timing rules')
