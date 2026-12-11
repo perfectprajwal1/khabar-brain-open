@@ -202,8 +202,10 @@ function Visual({scene, local, icons, midP}: {scene: Scene; local: number; icons
   if (scene.primitive) {
     // The drawing fills the card under the headline and never over it. Type wins: the box is the
     // lower panel only, and a headline that needs the room keeps it (the fitter runs first).
-    return <div style={{...card, display: 'grid', placeItems: 'center'}}>
-      <PrimitiveDraw kind={scene.primitive} local={local} width={860} height={392} />
+    // main 2026-12-11: no enclosure. A visible box around the drawing is what makes it read as a
+    // diagram dropped into the card, so the drawing sits on the panel surface itself.
+    return <div style={{display: 'grid', placeItems: 'center', width: 900}}>
+      <PrimitiveDraw kind={scene.primitive} local={local} width={900} height={400} />
     </div>;
   }
   if (scene.no_icon) return null;
