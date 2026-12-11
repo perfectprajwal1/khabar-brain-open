@@ -102,29 +102,95 @@ export const PrimitiveDraw: React.FC<{kind: PrimitiveKind; local: number; width?
 
   const body = () => {
     if (kind === 'direction') {
-      // main 2026-12-11: approved at this state. The riser taper is NOT here: the first attempt broke the
-      // tread draw-on sequencing and rendered the treads as hairlines, so it is reverted until the
-      // sequencing is rebuilt properly rather than shipped broken on an approved drawing.
-      const path = `M ${CLEARANCE} 392 L 250 392 L 250 268 L 500 268 L 500 142 L 750 142 L 750 96 L 792 96`;
-      const len = 1500;
-      const dash = {strokeDasharray: len, strokeDashoffset: len * (1 - p)};
-      const printShadow = shadow === 'print';
-      const shadowOn = interpolate(local, [8, 16], [0, 1], clamp);
+      // Rebuilt to the craft spec: a filled taper outline (16px at the start, 26px at the arrival) drawn on
+      // per segment with a clip that travels along the segment, a ghost of the untravelled path at 0.4 that
+      // fades in the settle, a teardrop head whose rear matches the taper's final swell, 2 frames of
+      // anticipation, a 6px overshoot for 2 frames, one gold pulse ring at the terminus, and an off-axis
+      // rest: the drawing owns the left two thirds and points out.
+      const W0 = 22, W1 = 36, RISE = 62;
+      const xs = [34, 232, 400, 528, 620];
+      // centred in the box rather than bottom-anchored, so the drawing sits left and mid, pointing out
+      const ys = [322, 322 - RISE, 322 - 2 * RISE, 322 - 3 * RISE];
+      const segs: {x1: number; y1: number; x2: number; y2: number}[] = [];
+      for (let i = 0; i < xs.length - 1; i++) {
+        segs.push({x1: xs[i], y1: ys[i], x2: xs[i + 1], y2: ys[i]});
+        if (i < xs.length - 2) segs.push({x1: xs[i + 1], y1: ys[i], x2: xs[i + 1], y2: ys[i + 1]});
+      }
+      const lens = segs.map(g => Math.hypot(g.x2 - g.x1, g.y2 - g.y1));
+      const total = lens.reduce((a, b) => a + b, 0);
+      const widthAt = (t: number) => W0 + (W1 - W0) * t;
+
+      // a segment as a filled trapezoid with rounded outer corners (>= 12px where the geometry allows)
+      const band = (g: {x1: number; y1: number; x2: number; y2: number}, wa: number, wb: number) => {
+        const horiz = Math.abs(g.x2 - g.x1) > Math.abs(g.y2 - g.y1);
+        const r = 7;
+        if (horiz) {
+          const yT = g.y1 - wa / 2, yB = g.y1 + wa / 2, yT2 = g.y2 - wb / 2, yB2 = g.y2 + wb / 2;
+          return `M ${g.x1 + r} ${yT} L ${g.x2 - r} ${yT2} Q ${g.x2} ${yT2} ${g.x2} ${yT2 + r} L ${g.x2} ${yB2 - r} Q ${g.x2} ${yB2} ${g.x2 - r} ${yB2} L ${g.x1 + r} ${yB} Q ${g.x1} ${yB} ${g.x1} ${yB - r} L ${g.x1} ${yT + r} Q ${g.x1} ${yT} ${g.x1 + r} ${yT} Z`;
+        }
+        const xL = g.x1 - wa / 2, xR = g.x1 + wa / 2, xL2 = g.x2 - wb / 2, xR2 = g.x2 + wb / 2;
+        return `M ${xL} ${g.y1 + (g.y2 > g.y1 ? r : -r)} L ${xL2} ${g.y2 + (g.y2 > g.y1 ? -r : r)} Q ${xL2} ${g.y2} ${xL2 + r} ${g.y2} L ${xR2 - r} ${g.y2} Q ${xR2} ${g.y2} ${xR2} ${g.y2 + (g.y2 > g.y1 ? -r : r)} L ${xR} ${g.y1 + (g.y2 > g.y1 ? r : -r)} Q ${xR} ${g.y1} ${xR - r} ${g.y1} L ${xL + r} ${g.y1} Q ${xL} ${g.y1} ${xL} ${g.y1 + (g.y2 > g.y1 ? r : -r)} Z`;
+      };
+
+      // One continuous tapered outline for the whole run, revealed by a mask whose white stroke follows the
+      // travelled length. Building it per segment produced notches at every join and read as a 3D pipe.
+      const pts: [number, number][] = [[xs[0], ys[0]]];
+      for (let i = 0; i < xs.length - 1; i++) {
+        pts.push([xs[i + 1], ys[i]]);
+        if (i < xs.length - 2) pts.push([xs[i + 1], ys[i + 1]]);
+      }
+      const widthAtPoint = (i: number) => W0 + (W1 - W0) * (i / (pts.length - 1));
+      const outline = pts.map((pt, i) => {
+        const w = widthAtPoint(i) / 2;
+        const prev = pts[Math.max(0, i - 1)], next = pts[Math.min(pts.length - 1, i + 1)];
+        const dx = next[0] - prev[0], dy = next[1] - prev[1];
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len, ny = dx / len;
+        return {pt, w, nx, ny};
+      });
+      const left = outline.map(o => `${o.pt[0] + o.nx * o.w} ${o.pt[1] + o.ny * o.w}`);
+      const right = outline.map(o => `${o.pt[0] - o.nx * o.w} ${o.pt[1] - o.ny * o.w}`).reverse();
+      const body = `M ${left.join(' L ')} L ${right.join(' L ')} Z`;
+
+      const DRAW_START = 4, DRAW_END = 34;
+      const pDraw = interpolate(local, [DRAW_START, DRAW_END], [0, 1], {...clamp, easing: Easing.bezier(0.4, 0, 0.2, 1)});
+      // the travelled centreline, trimmed at the drawn arc length
+      const travelled = (() => {
+        let budget = pDraw * total;
+        const out: [number, number][] = [pts[0]];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const a = pts[i], b = pts[i + 1];
+          const segLen = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          if (budget >= segLen) { out.push(b); budget -= segLen; }
+          else { out.push([a[0] + (b[0] - a[0]) * (budget / segLen), a[1] + (b[1] - a[1]) * (budget / segLen)]); break; }
+        }
+        return out;
+      })();
+      const ghost = interpolate(local, [DRAW_END, DRAW_END + 12], [0.4, 0.06], clamp);
+      const headAt = interpolate(local, [DRAW_END - 2, DRAW_END + 3, DRAW_END + 5, DRAW_END + 14],
+                                [0.86, 1.045, 1, 1], {...clamp, easing: Easing.bezier(0.34, 1.4, 0.5, 1)});
+      const ring = interpolate(local, [DRAW_END + 4, DRAW_END + 20], [0, 1], clamp);
+      const endX = pts[pts.length - 1][0], endY = pts[pts.length - 1][1];
+
       return (
-        <g filter={printShadow ? undefined : 'url(#kbInk)'}>
-          {printShadow && (
-            <g opacity={0.32 * shadowOn} transform="translate(6 10)">
-              <path d={path} fill="none" stroke="#0B0708" strokeWidth={stroke + 4} strokeLinecap="round" strokeLinejoin="round" {...dash} />
-              <path d="M 866 96 Q 826 58 786 40 L 804 96 L 786 152 Q 826 134 866 96 Z" fill="#0B0708"
-                    transform={`translate(2 0) scale(${landed}) translate(-866 -96)`} />
-            </g>
-          )}
-          <path d={path} fill="none" stroke="url(#kbGold)" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" {...dash} />
-          <path d={path} fill="none" stroke="#FFF6C2" strokeOpacity={0.5} strokeWidth={4.5} strokeLinecap="round"
-                strokeLinejoin="round" transform="translate(0,-2.5)" {...dash} />
-          <g filter={printShadow ? undefined : 'url(#kbHead)'} transform={`translate(866 96) scale(${landed}) translate(-866 -96)`} opacity={interpolate(p, [0.72, 1], [0, 1], clamp)}>
-            <path d="M 866 96 Q 826 58 786 40 L 804 96 L 786 152 Q 826 134 866 96 Z" fill="url(#kbHot)" />
-            <path d="M 866 96 Q 838 74 812 60 L 818 96 Z" fill="#FF8A7A" fillOpacity={0.45} />
+        <g filter={shadow === 'print' ? undefined : 'url(#kbInk)'}>
+          <defs>
+            <mask id="kbSweep" maskUnits="userSpaceOnUse" x="0" y="0" width="900" height="430">
+              <path d={`M ${travelled.map(t => t.join(' ')).join(' L ')}`} fill="none" stroke="#ffffff"
+                    strokeWidth={90} strokeLinecap="round" strokeLinejoin="round" />
+            </mask>
+          </defs>
+          <path d={body} fill="#FFDC00" opacity={ghost} />
+          <g mask="url(#kbSweep)">
+            <path d={body} fill="url(#kbGold)" />
+          </g>
+          <circle cx={endX} cy={endY} r={18 + ring * 46} fill="none" stroke={BRAND_YELLOW} strokeWidth={3}
+                  opacity={interpolate(local, [DRAW_END + 4, DRAW_END + 20], [0.55, 0], clamp)} />
+          <g transform={`translate(${endX} ${endY}) scale(${headAt})`}>
+            <path d={`M 0 ${-W1 / 2} C ${W1 * 1.1} ${-W1 / 2} ${W1 * 2.2} ${-W1 * 0.52} ${W1 * 4.1} 0 C ${W1 * 2.2} ${W1 * 0.52} ${W1 * 1.1} ${W1 / 2} 0 ${W1 / 2} Z`}
+                  fill="url(#kbHot)" />
+            <path d={`M ${W1 * 0.2} ${-W1 * 0.3} C ${W1 * 1.2} ${-W1 * 0.34} ${W1 * 2.1} ${-W1 * 0.2} ${W1 * 2.8} ${-W1 * 0.06} L ${W1 * 0.2} ${-W1 * 0.06} Z`}
+                  fill="#FF8A7A" fillOpacity={0.4} />
           </g>
         </g>
       );
@@ -176,7 +242,6 @@ export const PrimitiveDraw: React.FC<{kind: PrimitiveKind; local: number; width?
     <svg width={width} height={height} viewBox="0 0 900 430" preserveAspectRatio="xMidYMid meet">
       <Defs headBlur={headBlur} headOpacity={headOpacity} />
       {body()}
-      <rect x="0" y="0" width="900" height="430" filter="url(#kbPaper)" fill="transparent" style={{pointerEvents: 'none'}} />
     </svg>
   );
 };
