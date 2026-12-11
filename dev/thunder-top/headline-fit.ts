@@ -52,19 +52,15 @@ export function headlineFontSize(title: string, roomy = false): number {
   return size;
 }
 
-// pk 2026-12-11 via main: "one line, most of the frame empty" is what made the text cards read as boring. On a
-// text card the type now fills the width in two or three lines: the largest ladder size whose wrap is 2-3 lines
-// and still fits the card's height budget. Long titles keep the same fitter and simply land lower on the ladder.
+// pk 2026-12-11 via main: "one line, most of the frame empty" is what made a card read as boring. The fitter now
+// starts at the top of the ladder instead of 96px and takes the largest size whose wrap still fits the card's
+// height budget, so a short title grows until it fills the width over two or three lines and a long title lands
+// exactly where it always did. No line cap: a cap would shrink a long card, which is the opposite of the ask.
 export const FILL_MAX_SIZE = 168;
 export function fillHeadlineSize(title: string): number {
-  const words = title.split(/\s+/).filter(Boolean);
-  const minLines = words.length >= 3 ? 2 : 1;
   for (const s of LADDER) {
     if (s > FILL_MAX_SIZE) continue;
-    const h = estimatedHeadlineHeight(title, s);
-    const lines = Math.ceil(h / (s * LINE_HEIGHT));
-    if (lines < minLines || lines > 3) continue;
-    if (h <= ROOMY_MAX_H) return s;
+    if (estimatedHeadlineHeight(title, s) <= ROOMY_MAX_H) return s;
   }
   return 22;
 }
