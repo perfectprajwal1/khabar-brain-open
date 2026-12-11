@@ -89,6 +89,15 @@ def test_ensure_successor_does_not_arm_while_another_tick_is_alive(monkeypatch):
     assert sent == []
 
 
+def test_the_hop_passes_a_datetime_to_the_dispatch(monkeypatch):
+    # the hop hands its own target on so a sleep longer than one job can survive; it used to hand the raw CLI
+    # string to a function that calls strftime, so every hop died and the failure net re-armed instead
+    sent = []
+    monkeypatch.setattr(chain_tick, 'dispatch_tick', lambda until: (sent.append(until), (True, ''))[1])
+    assert chain_tick.cmd_act('hop', '2026-12-11T22:45:00Z') == 0
+    assert sent == [_at('2026-12-11T22:45:00Z')]
+
+
 def test_the_workflow_does_not_arm_before_it_sleeps():
     text = WF.read_text()
     assert 'arm-successor' not in text
