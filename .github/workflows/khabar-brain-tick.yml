@@ -16,6 +16,9 @@ name: Khabar Brain chain clock (sleeps to the next slot, then starts the guarded
 permissions:
   contents: read
   actions: write
+concurrency:
+  group: chain-clock
+  cancel-in-progress: false
 jobs:
   tick:
     runs-on: ubuntu-24.04
@@ -29,15 +32,15 @@ jobs:
       - name: Work out when this tick sleeps to
         id: plan
         run: python3 scripts/chain_tick.py plan --until "$UNTIL" >> "$GITHUB_OUTPUT"
-      - name: Arm the next link of the clock before sleeping
-        # 2026-12-11: arming used to happen only after the sleep, so a tick that was cancelled or lost its
-        # runner left nothing behind and the clock waited for the watchdog cron, which GitHub delivers hours
-        # apart. The successor exists now, before the part of the tick that can die. It never arms twice.
-        run: python3 scripts/chain_tick.py arm-successor --until "${{ steps.plan.outputs.until }}"
       - name: Sleep to the target
         run: python3 scripts/chain_tick.py sleep --seconds "${{ steps.plan.outputs.sleep }}"
       - name: Arm the next slot, then start the build
+        id: act
         run: python3 scripts/chain_tick.py act --action "${{ steps.plan.outputs.action }}" --until "${{ steps.plan.outputs.until }}"
-      - name: Keep the clock alive when this tick fails
-        if: failure()
+      - name: Keep the clock alive when this tick did not act
+        # always(), not failure(): a tick cancelled by hand or killed while it slept still leaves a tick behind
+        # for its own target. arm-next refuses when another tick is already queued or running, so this cannot
+        # double the clock. 2026-12-11: a tick that armed on start spawned 21 ticks in five minutes; arming
+        # happens here, once, and nowhere earlier.
+        if: always() && steps.act.outcome != 'success'
         run: python3 scripts/chain_tick.py arm-next --until "${{ steps.plan.outputs.until }}"
