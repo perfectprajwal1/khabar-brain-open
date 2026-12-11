@@ -31,7 +31,15 @@ import tempfile
 REPO = os.environ.get('REPO', '')
 STATUS = 'assets/chain_status.json'
 DROPS = 'assets/dropped_joins.json'
-MAX_POLLS = 3
+# The scheduled collector's cron fires hours apart, not every 20 minutes (measured 2026-12-11: 11 scheduled
+# fires in 5.2 days, created_at == run_started_at, so GitHub dropped the fires rather than queueing them).
+# A reel waiting on a pending Kaggle session must not depend on that cron, so the watchdog starts the
+# collect itself, at most once per COLLECT_EVERY_MIN per pending top run and never while one is in flight.
+COLLECT_EVERY_MIN = 15
+# The self-heal drop is time-based, not poll-based: the watchdog now starts the collect itself, so a poll
+# count would depend on how often GitHub fires the watchdog cron (measured hours apart, but not guaranteed).
+# A session that has produced nothing for this long is treated as expired and the chain moves on.
+PENDING_MAX_MIN = 6 * 60
 # workflow file -> minutes after which a missing success is stale (its cron period, rounded up)
 STALE_AFTER = {
     'khabar-brain-researcher-live.yml': 26 * 60,  # daily 08:32 NPT
@@ -81,6 +89,31 @@ def runs(wf, limit=10):
         return []
 
 
+def dispatch_due(top, dispatch, in_flight):
+    """Whether the watchdog should start a collect for this pending top run."""
+    if not top or in_flight:
+        return False
+    if str(dispatch.get('top_run')) == str(top):
+        age = age_minutes(dispatch.get('at'))
+        if age is not None and age < COLLECT_EVERY_MIN:
+            return False
+    return True
+
+
+def dispatch_collect(top):
+    """Start one collect-and-join for a pending top run. push=collect never pushes a GPU job unless the
+    finished session turns out stale, and the collect step is green while the session is still running."""
+    r = subprocess.run(['gh', 'workflow', 'run', 'khabar-brain-join-test.yml', '--repo', REPO, '--ref', 'main',
+                        '-f', 'source_run=%s' % top, '-f', 'push=collect'], capture_output=True, text=True)
+    return r.returncode == 0, ((r.stderr or '') + (r.stdout or '')).strip()[:300]
+
+
+def pending_expired(since, limit_min=PENDING_MAX_MIN):
+    """Whether a pending top run has waited long enough to be treated as an expired session."""
+    age = age_minutes(since) if since else None
+    return age is not None and age > limit_min
+
+
 def age_minutes(iso):
     try:
         t = datetime.datetime.fromisoformat(iso.replace('Z', '+00:00'))
@@ -113,21 +146,41 @@ def main():
     alerts = []
 
     top = pending_top()
-    polls = status.get('pending_top_polls', 0) + 1 if top and top == status.get('pending_top') else 1
-    if top and polls > MAX_POLLS:
+    same_top = bool(top) and str(status.get('pending_top') or '') == str(top)
+    polls = status.get('pending_top_polls', 0) + 1 if same_top else 1
+    since = status.get('pending_since') if same_top else None
+    if top and not since:
+        since = now.isoformat(timespec='seconds')
+    if top and pending_expired(since):
         drops = load(DROPS, {'top_runs': []})
         known = {str(t) for t in drops.get('top_runs', [])}
         if top not in known:
             drops.setdefault('top_runs', []).append(str(top))
             drops.setdefault('entries', []).append({
                 'top_run': str(top), 'at': now.isoformat(timespec='seconds'),
-                'reason': 'watchdog self-heal: pending for more than %d consecutive polls '
-                          '(expired Kaggle session; collect kept failing artifact-not-found). '
-                          'Session never cancelled - it expires on Kaggle\'s side.' % MAX_POLLS})
+                'reason': 'watchdog self-heal: pending for more than %d min since %s with no reel '
+                          '(expired Kaggle session or a collect that cannot produce one). '
+                          'Session never cancelled - it expires on Kaggle\'s side.' % (PENDING_MAX_MIN, since)})
             save(DROPS, drops)
-            alerts.append('SELF-HEAL: top run %s dropped after %d stuck polls; the collector '
-                          'will move to the next pending top.' % (top, polls))
-        top, polls = None, 0
+            alerts.append('SELF-HEAL: top run %s dropped after %.0f min pending; the collector '
+                          'will move to the next pending top.' % (top, age_minutes(since) or 0))
+        top, polls, since = None, 0, None
+
+    dispatch = status.get('collect_dispatch') or {}
+    if top:
+        in_flight = [r for r in runs('khabar-brain-join-test.yml', 5)
+                     if r.get('status') in ('queued', 'in_progress')]
+        if dispatch_due(top, dispatch, in_flight):
+            ok, msg = dispatch_collect(top)
+            dispatch = {'top_run': str(top), 'at': now.isoformat(timespec='seconds'), 'ok': ok, 'note': msg}
+            if ok:
+                alerts.append('DISPATCHED: collect for pending top %s. The scheduled collector fires hours '
+                              'apart, so the watchdog starts it instead.' % top)
+            else:
+                alerts.append('DISPATCH FAILED: could not start the collect for pending top %s: %s' % (top, msg))
+        else:
+            print('collect dispatch: skipped (in flight: %s, last for this top: %s)'
+                  % (len(in_flight), dispatch.get('at') if str(dispatch.get('top_run')) == str(top) else 'none'))
 
     reserve = load('assets/facts/reserve.json', {})
     pending_facts = load('assets/research/pending_facts.json', {})
@@ -150,11 +203,12 @@ def main():
 
     status.update({
         'at': now.isoformat(timespec='seconds'),
-        'pending_top': top, 'pending_top_polls': polls if top else 0,
+        'pending_top': top, 'pending_top_polls': polls if top else 0, 'pending_since': since,
         'reserve_depth': len(reserve.get('facts', [])),
         'pending_facts': len(pending_facts.get('pending', [])),
         'posted_count': len(ledger.get('posts', [])),
         'latest_research_funnel': latest_funnel(),
+        'collect_dispatch': dispatch,
         'workflows': per_wf, 'alerts': alerts,
     })
     save(STATUS, status)

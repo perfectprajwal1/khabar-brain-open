@@ -89,6 +89,30 @@ def status():
     return 'NONE' if ('Cannot access kernel' in out or '404' in out or 'Not Found' in out) else 'UNKNOWN:' + out.strip()[-200:]
 
 
+def plan(st):
+    """What push mode should do for a kernel status.
+
+    'wait'  a session is already queued or running: never push a second job.
+    'reuse' the session is COMPLETE: download its output before spending a GPU session, because a
+            failure after the collect (join, compose, a gate) leaves a usable output behind.
+    'stop'  the status could not be read.
+    'push'  nothing to reuse (no session, or the last one ended ERROR/CANCEL).
+    """
+    if st in ('QUEUED', 'RUNNING'):
+        return 'wait'
+    if st == 'COMPLETE':
+        return 'reuse'
+    if st.startswith('UNKNOWN'):
+        return 'stop'
+    return 'push'
+
+
+def pending_ok(force, st):
+    """A --force collect poll of a session that is still queued or running has no output yet, and that
+    means 'not yet', not a failure: the poll stays green so a watchdog can dispatch it freely."""
+    return bool(force) and st in ('QUEUED', 'RUNNING')
+
+
 def stale(outdir, sha):
     # The voice is baked into the kernel source at push time, so a session started for an older
     # (e.g. dropped) reel lipsyncs THAT voice. The kernel writes its source sha; a missing marker
@@ -128,8 +152,17 @@ def main():
         st = status()
         print('collect: kernel status', st, flush=True)
         if st == 'COMPLETE' or '--force' in sys.argv:   # --force: try the output download even if the status call lags (read-only)
-            finish(outdir, audio_sha)
-            return
+            try:
+                finish(outdir, audio_sha)
+                return
+            except SystemExit as e:
+                # --force is also how the watchdog polls a session that is still running. There is no
+                # output to download yet, so that is a pending poll and not a failure (exit 4 still
+                # means a stale session and is handled by the caller).
+                if e.code == 4 or not pending_ok('--force' in sys.argv, st):
+                    raise
+                note(f'Kaggle session `{SLUG}` is still {st}: no output to download yet. Run collect again later.')
+                return
         if st in ('QUEUED', 'RUNNING'):
             note(f'Kaggle session `{SLUG}` is still {st}. Nothing downloaded yet. Run collect again later.')
             return
@@ -140,15 +173,28 @@ def main():
         max_wait = int(sys.argv[sys.argv.index('--max-wait-min') + 1])
     st = status()
     print('kernel status before push:', st, flush=True)
-    if st in ('QUEUED', 'RUNNING'):
+    what = plan(st)
+    if what == 'wait':
         note(f'A lip-sync job is already {st.lower()} on the free Kaggle GPU (one job at a time). '
-             'This run did NOT push a second one and nothing is lost. The 20-minute collector retries; '
+             'This run did NOT push a second one and nothing is lost. The collector retries; '
              'if the active session turns out stale (older voice), collect says so and one fresh push '
              'is needed once the kernel is free.')
         return
-    if st.startswith('UNKNOWN'):
+    if what == 'stop':
         print('Could not read kernel status, stopping.')
         sys.exit(1)
+    if what == 'reuse':
+        # pk via main 2026-12-11: a failure AFTER the collect (join, compose, a gate) must not cost a fresh
+        # GPU session for an output that is already on Kaggle and already matches this voice. Download the
+        # finished session first; push only when its marker says a different voice made it.
+        print('kernel already COMPLETE: reusing its output before spending a GPU session', flush=True)
+        try:
+            finish(outdir, audio_sha)
+            return
+        except SystemExit as e:
+            if e.code != 4:
+                raise
+        print('existing output was made from an older voice; pushing one fresh session', flush=True)
     tpl = (HERE / 'kaggle' / 'lipsync_template.py').read_text()
     code = kernel_code(tpl, photo, audio, audio_sha)
     d = Path(tempfile.mkdtemp())

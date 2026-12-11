@@ -5,7 +5,7 @@ name: Khabar Brain chain watchdog (self-heal + status; never a GPU job, never a 
   workflow_dispatch: {}
 permissions:
   contents: write   # commits assets/chain_status.json and watchdog dropped_joins entries
-  actions: read
+  actions: write   # starts the collect for a pending top run; the collector cron fires hours apart
 concurrency:
   group: chain-watchdog
   cancel-in-progress: false
