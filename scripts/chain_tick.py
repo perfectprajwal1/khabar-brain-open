@@ -100,33 +100,28 @@ def tick_runs(limit=10):
         return None
 
 
-def live_successors(runs, self_id):
-    """Ticks newer than this one that are still queued or running: the clock already holds its next link.
+def live_others(runs, self_id):
+    """Ticks other than this one that are still queued or running.
 
-    Only a run created after this one can be its successor. An older tick that is still alive is the one that
-    armed this tick, and counting it as a successor would make every tick skip arming, so the chain would die
-    with whichever sleep died first.
+    2026-12-11: this used to count only runs created after this one. That made every freshly started tick the
+    newest run in the list, so each one armed another and the clock spawned a tick every 15 seconds until 21
+    were alive. Any other live tick is now a reason not to arm: the clock holds exactly one tick at a time.
     """
-    alive = [r for r in (runs or []) if r.get('status') in ('queued', 'in_progress')]
-    try:
-        sid = int(self_id)
-    except (TypeError, ValueError):
-        return alive
-    newer = []
-    for r in alive:
-        try:
-            if int(r.get('databaseId') or 0) > sid:
-                newer.append(r)
-        except (TypeError, ValueError):
+    out = []
+    for r in runs or []:
+        if r.get('status') not in ('queued', 'in_progress'):
             continue
-    return newer
+        if self_id and str(r.get('databaseId')) == str(self_id):
+            continue
+        out.append(r)
+    return out
 
 
 def needs_arm(runs, self_id):
     """Whether to dispatch a tick. An unreadable list arms one: a spare tick is cheaper than a dead clock."""
     if runs is None:
         return True
-    return not live_successors(runs, self_id)
+    return not live_others(runs, self_id)
 
 
 def successor_target(until, slots):
@@ -135,16 +130,16 @@ def successor_target(until, slots):
 
 
 def ensure_successor(until, self_id=None, runs=None):
-    """Arm the clock's next link, once, before this tick starts anything that can die.
+    """Arm the clock's next link, once, at the moment this tick acts.
 
-    Arming only after the sleep meant a tick that was cancelled, lost its runner, or was killed at the job
-    limit left nothing behind, and the clock then waited for the watchdog cron, which GitHub delivers hours
-    apart. Arming first makes the next link exist before the vulnerable part of the tick begins.
+    It is armed before the build is dispatched, so a build that fails cannot stop the clock. It is not armed
+    before the sleep: a tick that armed on start made the clock hold two ticks, then four, and the chain grew
+    without limit (2026-12-11). A tick that dies before acting is covered by the always() net in the workflow.
     """
     target = successor_target(until, _slots())
     seen = tick_runs() if runs is None else runs
     if not needs_arm(seen, self_id):
-        print('successor: a tick newer than this one is already queued or running, so nothing was armed')
+        print('successor: another tick is already queued or running, so nothing was armed')
         return True
     ok, msg = dispatch_tick(target)
     print('successor: armed a tick for %s: %s %s'
@@ -239,8 +234,8 @@ def cmd_act(action, until_arg):
         return 0 if ok else 1
     until = (datetime.datetime.strptime(until_arg, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc)
              if until_arg else now)
-    # arm the next slot BEFORE the build, so a failed build cannot stop the clock; the tick already armed its
-    # successor before sleeping, so this is normally a no-op and never a second tick for one slot
+    # arm the next slot BEFORE the build, so a failed build cannot stop the clock. This is the only place the
+    # clock is armed: arming on start made every tick the newest run and spawned 21 ticks in five minutes.
     armed = ensure_successor(until, self_id=os.environ.get('GITHUB_RUN_ID'))
     slot_at = until + datetime.timedelta(minutes=LEAD_MIN)
     if slot_held(slot_at, _holds()):
@@ -275,13 +270,6 @@ def cmd_arm_next(until_arg):
     return 0 if ok else 1
 
 
-def cmd_arm_successor(until_arg):
-    now = datetime.datetime.now(datetime.timezone.utc)
-    until = (datetime.datetime.strptime(until_arg, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc)
-             if until_arg else now)
-    return 0 if ensure_successor(until, self_id=os.environ.get('GITHUB_RUN_ID')) else 1
-
-
 if __name__ == '__main__':
     argv = sys.argv[1:]
     cmd = argv[0] if argv else ''
@@ -295,9 +283,6 @@ if __name__ == '__main__':
         raise SystemExit(cmd_act(arg('action', 'build'), arg('until')))
     elif cmd == 'arm-next':
         raise SystemExit(cmd_arm_next(arg('until')))
-    elif cmd == 'arm-successor':
-        raise SystemExit(cmd_arm_successor(arg('until')))
     else:
-        print('usage: chain_tick.py plan|sleep|act|arm-next|arm-successor [--until ISO] [--seconds N] '
-              '[--action build|hop]')
+        print('usage: chain_tick.py plan|sleep|act|arm-next [--until ISO] [--seconds N] [--action build|hop]')
         raise SystemExit(2)
