@@ -16,17 +16,18 @@ const card: React.CSSProperties = {
   boxShadow: 'inset 0 1px 0 rgba(255,255,255,.1), 0 24px 90px rgba(0,0,0,.28)',
 };
 
-const Frame: React.FC<{headline: string; kind: PrimitiveKind; variant?: 'pressure' | 'seam'}> = ({headline, kind, variant}) => (
+const Frame: React.FC<{headline: string; kind: PrimitiveKind; variant?: 'pressure' | 'seam'; shadow?: 'soft' | 'print'}> = ({headline, kind, variant, shadow}) => (
   <AbsoluteFill style={{background: '#120C0D', padding: 70, fontFamily: FONT_STACK}}>
     <div style={{...card, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'flex-start'}}>
       <div style={{fontSize: 64, lineHeight: 1.02, fontWeight: 800, color: TEXT, letterSpacing: -0.6}}>{headline}</div>
       <div style={{flex: 1}} />
-      <div style={{width: 900, height: 430}}><PrimitiveDraw kind={kind} local={36} width={900} height={430} variant={variant} /></div>
+      <div style={{width: 900, height: 430}}><PrimitiveDraw kind={kind} local={36} width={900} height={430} variant={variant} shadow={shadow} /></div>
     </div>
   </AbsoluteFill>
 );
 
-export const PrimDirection: React.FC = () => <Frame headline="प्रयोग बढ्दै जाँदा दर पनि बढ्छ" kind="direction" />;
+export const PrimDirection: React.FC = () => <Frame headline="प्रयोग बढ्दै जाँदा दर पनि बढ्छ" kind="direction" shadow="soft" />;
+export const PrimDirectionPrint: React.FC = () => <Frame headline="प्रयोग बढ्दै जाँदा दर पनि बढ्छ" kind="direction" shadow="print" />;
 export const PrimGatePressure: React.FC = () => <Frame headline="मेकानिजमले मुख लक भएर बन्द हुन्छ" kind="gate" variant="pressure" />;
 export const PrimGateSeam: React.FC = () => <Frame headline="मेकानिजमले मुख लक भएर बन्द हुन्छ" kind="gate" variant="seam" />;
 export const PrimCause: React.FC = () => <Frame headline="ब्राइन मिसिँदैन किनभने घनत्व फरक छ" kind="cause" />;

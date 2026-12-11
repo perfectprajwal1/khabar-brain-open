@@ -91,8 +91,8 @@ const Defs: React.FC<{headBlur: number; headOpacity: number}> = ({headBlur, head
   </defs>
 );
 
-export const PrimitiveDraw: React.FC<{kind: PrimitiveKind; local: number; width?: number; height?: number; variant?: Variant}> =
-({kind, local, width = 880, height = 400, variant = 'seam'}) => {
+export const PrimitiveDraw: React.FC<{kind: PrimitiveKind; local: number; width?: number; height?: number; variant?: Variant; shadow?: 'soft' | 'print'}> =
+({kind, local, width = 880, height = 400, variant = 'seam', shadow = 'soft'}) => {
   const p = progress(local);
   const landed = interpolate(local, [34, 44, 58], [0.92, 1.06, 1], {...clamp, easing: OUT});
   // the head's shadow tightens as it settles: wide and soft on the way in, tight once it is home
@@ -108,12 +108,21 @@ export const PrimitiveDraw: React.FC<{kind: PrimitiveKind; local: number; width?
       const path = `M ${CLEARANCE} 392 L 250 392 L 250 268 L 500 268 L 500 142 L 750 142 L 750 96 L 792 96`;
       const len = 1500;
       const dash = {strokeDasharray: len, strokeDashoffset: len * (1 - p)};
+      const printShadow = shadow === 'print';
+      const shadowOn = interpolate(local, [8, 16], [0, 1], clamp);
       return (
-        <g filter="url(#kbInk)">
+        <g filter={printShadow ? undefined : 'url(#kbInk)'}>
+          {printShadow && (
+            <g opacity={0.32 * shadowOn} transform="translate(6 10)">
+              <path d={path} fill="none" stroke="#0B0708" strokeWidth={stroke + 4} strokeLinecap="round" strokeLinejoin="round" {...dash} />
+              <path d="M 866 96 Q 826 58 786 40 L 804 96 L 786 152 Q 826 134 866 96 Z" fill="#0B0708"
+                    transform={`translate(2 0) scale(${landed}) translate(-866 -96)`} />
+            </g>
+          )}
           <path d={path} fill="none" stroke="url(#kbGold)" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" {...dash} />
           <path d={path} fill="none" stroke="#FFF6C2" strokeOpacity={0.5} strokeWidth={4.5} strokeLinecap="round"
                 strokeLinejoin="round" transform="translate(0,-2.5)" {...dash} />
-          <g filter="url(#kbHead)" transform={`translate(866 96) scale(${landed}) translate(-866 -96)`} opacity={interpolate(p, [0.72, 1], [0, 1], clamp)}>
+          <g filter={printShadow ? undefined : 'url(#kbHead)'} transform={`translate(866 96) scale(${landed}) translate(-866 -96)`} opacity={interpolate(p, [0.72, 1], [0, 1], clamp)}>
             <path d="M 866 96 Q 826 58 786 40 L 804 96 L 786 152 Q 826 134 866 96 Z" fill="url(#kbHot)" />
             <path d="M 866 96 Q 838 74 812 60 L 818 96 Z" fill="#FF8A7A" fillOpacity={0.45} />
           </g>
