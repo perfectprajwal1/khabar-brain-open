@@ -2435,6 +2435,220 @@
    "note": "Discovered automatically 2026-12-11 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
    "reserve_since": "2026-12-11",
    "expires": "2027-03-11"
+  },
+  {
+   "id": "giant-sequoia-fire-adaptation",
+   "topic": "Their bark is unusually fire resistant",
+   "claim": "Their bark is unusually fire resistant, and their cones will normally open immediately after a fire.",
+   "category": "plant",
+   "wiki_title": "Sequoiadendron giganteum",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Sequoiadendron%20giganteum",
+     "quotes": [
+      "Their bark is unusually fire resistant, and their cones will normally open immediately after a fire.",
+      "Natural wildfires historically played a key role in sequoia reproduction, releasing seeds from cones and clearing undergrowth to create the open, nutrient-rich conditions needed for seedlings.",
+      "Giant sequoia bark is fibrous, furrowed, and may be 90 cm (3 ft) thick at the base of the columnar trunk."
+     ]
+    },
+    {
+     "org": "usda.gov",
+     "url": "https://www.fs.usda.gov/database/feis/plants/tree/seqgig/all.html",
+     "quotes": [
+      "Giant sequoia exhibits the following adaptations to fire: rapid growth, fire resistant bark, elevated canopies and self-pruned lower branches, latent buds, and serotinous cones [10,12].",
+      "The winged seeds may be carried up to 600 feet (183 m) from the Seedling development: Giant sequoia seeds germinate best when totally buried in disturbed mineral soil.",
+      "Mature giant sequoia are more resistant to fire damage and few are killed by fire alone [28]."
+     ]
+    },
+    {
+     "org": "sciencedaily.com",
+     "url": "https://www.sciencedaily.com/releases/2021/12/211217102859.htm",
+     "quotes": [
+      "In 2020, an estimated 10%-14% of giant sequoia died from high-intensity wildfires, and in some areas the seedbank also died.",
+      "Two wildfires also burned through large sections of the giant sequoia range in 2021, and mortality from those is currently estimated to impact another 5% of the mature trees.",
+      "The giant sequoia is the world's largest tree species and among the oldest on the planet."
+     ]
+    },
+    {
+     "org": "nationalgeographic.com",
+     "url": "https://www.nationalgeographic.com/magazine/article/giant-sequoias",
+     "quotes": [
+      "Thick bark protects it from burning in lightning-caused fires, which open cones and clear the understory, allowing saplings to find light and prosper.",
+      "Ground fires, in fact, are good for sequoia populations, burning away competitors, opening sequoia cones, allowing sequoia seedlings to get started amid the sunlight and nurturing ash.",
+      "Their thick bark is flame resistant."
+     ]
+    },
+    {
+     "org": "phys.org",
+     "url": "https://phys.org/news/2024-03-giant-sequoias-rapidly-feature-uk.html",
+     "quotes": [
+      "In the wild, they are endangered with fewer than 80,000 giant sequoias remaining in their native California range.",
+      "Giant sequoias grow quickly and are also some of the longest-lived organisms in the world, keeping up their rapid growth throughout their 3,000-plus year lives.",
+      "They can grow up to 90 meters tall, and while not quite the tallest in the world (that title goes to their closely-related cousin the coastal redwood), their wide trunks grow out, giving them the greatest volumes."
+     ]
+    },
+    {
+     "org": "bbc.com",
+     "url": "https://www.bbc.com/news/science-environment-68518623",
+     "quotes": [
+      "By comparison there are about 80,000 mature giant sequoias in their native range in the forests of California.",
+      "The researchers found that the trees were growing about as fast as the giant sequoias in their native home in the mountains of Sierra Nevada.",
+      "This includes the giant redwoods studied (Sequoiadendron giganteum) also called giant sequoias especially in the US and dawn redwoods."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "text": "Their bark is unusually fire resistant, and their cones will normally open immediately after a fire.",
+     "sources": [
+      {
+       "publisher": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Sequoiadendron%20giganteum",
+       "quote": "Their bark is unusually fire resistant, and their cones will normally open immediately after a fire."
+      },
+      {
+       "publisher": "usda.gov",
+       "url": "https://www.fs.usda.gov/database/feis/plants/tree/seqgig/all.html",
+       "quote": "Giant sequoia exhibits the following adaptations to fire: rapid growth, fire resistant bark, elevated canopies and self-pruned lower branches, latent buds, and serotinous cones [10,12]."
+      },
+      {
+       "publisher": "sciencedaily.com",
+       "url": "https://www.sciencedaily.com/releases/2021/12/211217102859.htm",
+       "quote": "In 2020, an estimated 10%-14% of giant sequoia died from high-intensity wildfires, and in some areas the seedbank also died."
+      },
+      {
+       "publisher": "nationalgeographic.com",
+       "url": "https://www.nationalgeographic.com/magazine/article/giant-sequoias",
+       "quote": "Thick bark protects it from burning in lightning-caused fires, which open cones and clear the understory, allowing saplings to find light and prosper."
+      },
+      {
+       "publisher": "phys.org",
+       "url": "https://phys.org/news/2024-03-giant-sequoias-rapidly-feature-uk.html",
+       "quote": "In the wild, they are endangered with fewer than 80,000 giant sequoias remaining in their native California range."
+      },
+      {
+       "publisher": "bbc.com",
+       "url": "https://www.bbc.com/news/science-environment-68518623",
+       "quote": "By comparison there are about 80,000 mature giant sequoias in their native range in the forests of California."
+      }
+     ]
+    },
+    {
+     "text": "Natural wildfires historically played a key role in sequoia reproduction, releasing seeds from cones and clearing undergrowth to create the open, nutrient-rich conditions needed for seedlings.",
+     "sources": [
+      {
+       "publisher": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Sequoiadendron%20giganteum",
+       "quote": "Natural wildfires historically played a key role in sequoia reproduction, releasing seeds from cones and clearing undergrowth to create the open, nutrient-rich conditions needed for seedlings."
+      },
+      {
+       "publisher": "usda.gov",
+       "url": "https://www.fs.usda.gov/database/feis/plants/tree/seqgig/all.html",
+       "quote": "The winged seeds may be carried up to 600 feet (183 m) from the Seedling development: Giant sequoia seeds germinate best when totally buried in disturbed mineral soil."
+      },
+      {
+       "publisher": "sciencedaily.com",
+       "url": "https://www.sciencedaily.com/releases/2021/12/211217102859.htm",
+       "quote": "In 2020, an estimated 10%-14% of giant sequoia died from high-intensity wildfires, and in some areas the seedbank also died."
+      },
+      {
+       "publisher": "nationalgeographic.com",
+       "url": "https://www.nationalgeographic.com/magazine/article/giant-sequoias",
+       "quote": "Ground fires, in fact, are good for sequoia populations, burning away competitors, opening sequoia cones, allowing sequoia seedlings to get started amid the sunlight and nurturing ash."
+      },
+      {
+       "publisher": "phys.org",
+       "url": "https://phys.org/news/2024-03-giant-sequoias-rapidly-feature-uk.html",
+       "quote": "In the wild, they are endangered with fewer than 80,000 giant sequoias remaining in their native California range."
+      },
+      {
+       "publisher": "bbc.com",
+       "url": "https://www.bbc.com/news/science-environment-68518623",
+       "quote": "By comparison there are about 80,000 mature giant sequoias in their native range in the forests of California."
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "The exact temperature needed to open cones",
+    "That all wildfires benefit sequoias"
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-11 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "topic_proposed": "Giant sequoias need fire to reproduce",
+   "span_built": true,
+   "span_note": "quote-first: 2 claims",
+   "reserve_since": "2026-12-11",
+   "expires": "2027-03-11"
+  },
+  {
+   "id": "jupiter-great-red-spot-shrink",
+   "topic": "the Great Red Spot",
+   "claim": "the Great Red Spot has been",
+   "category": "space",
+   "wiki_title": "Great Red Spot",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Great%20Red%20Spot",
+     "quotes": [
+      "In the 21st century, the major diameter of the Great Red Spot has been observed to be shrinking."
+     ]
+    },
+    {
+     "org": "nasa.gov",
+     "url": "https://www.nasa.gov/feature/goddard/jupiter-s-great-red-spot-a-swirling-mystery",
+     "quotes": [
+      "With tumultuous winds peaking at about 400 mph, the Great Red Spot has been swirling wildly over Jupiter’s skies for the past 150 years—maybe even much longer than that."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "text": "the Great Red Spot has been",
+     "sources": [
+      {
+       "publisher": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Great%20Red%20Spot",
+       "quote": "In the 21st century, the major diameter of the Great Red Spot has been observed to be shrinking."
+      },
+      {
+       "publisher": "nasa.gov",
+       "url": "https://www.nasa.gov/feature/goddard/jupiter-s-great-red-spot-a-swirling-mystery",
+       "quote": "With tumultuous winds peaking at about 400 mph, the Great Red Spot has been swirling wildly over Jupiter’s skies for the past 150 years—maybe even much longer than that."
+      }
+     ]
+    },
+    {
+     "text": "The Great Red Spot is",
+     "sources": [
+      {
+       "publisher": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Great%20Red%20Spot",
+       "quote": "The Great Red Spot is a persistent, elliptical high-pressure region in the atmosphere of the planet Jupiter, producing the largest anticyclonic storm in the Solar System."
+      },
+      {
+       "publisher": "nasa.gov",
+       "url": "https://www.nasa.gov/feature/goddard/jupiter-s-great-red-spot-a-swirling-mystery",
+       "quote": "Trapped between two jet streams, the Great Red Spot is an anticyclone swirling around a center of high atmospheric pressure that makes it rotate in the opposite sense of hurricanes on Earth."
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "That the storm will disappear soon",
+    "That the storm is getting hotter"
+   ],
+   "tier": "B",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-11 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "topic_proposed": "Jupiter's Great Red Spot Is Shrinking",
+   "span_built": true,
+   "span_note": "claim-from-quote: 2 claims",
+   "reserve_since": "2026-12-11",
+   "expires": "2027-03-11"
   }
  ],
  "note": "Verified ahead of time by the same discovery gates as a hand-written pack fact (shape, extraction, offline audit, live evidence, writable) plus the production write-stage checks at admission (quote-first disagreement, ledger validation). Merged into the pack by autonomous_top at run start; consumption is recorded in used_history."
