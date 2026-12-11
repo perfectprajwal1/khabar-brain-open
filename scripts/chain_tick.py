@@ -36,11 +36,11 @@ LEAD_MIN = 180
 MAX_SLEEP_MIN = 300
 
 
-def next_target(now, slots, lead_min=LEAD_MIN):
+def next_target(now, slots, lead_min=LEAD_MIN, holds=None):
     """When the next build should start: the next posting slot minus the lead, strictly after now.
 
     A slot whose lead has already passed is skipped, because a build started now would land after it."""
-    holds = _holds()
+    holds = _holds() if holds is None else holds
     slot = post_slots.next_slot(now, slots)
     for _ in range(8):
         candidate = slot - datetime.timedelta(minutes=lead_min)
