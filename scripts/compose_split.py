@@ -106,8 +106,14 @@ if icons_file:
 inputs = ['-stream_loop', '-1', '-i', top, '-i', face, '-i', voice]
 for p, _, _ in frames + popups:
     inputs += ['-loop', '1', '-i', p]
+# 2026-12-11: the chain's own face path now hands over a face strip that is already in the approved
+# 1080x960 look (ESRGAN-sharpened). Re-scaling and re-cropping it here would throw the sharpening away,
+# so --face-prepped means the face is used as delivered and only timing/format are normalised.
+PREPPED = '--face-prepped' in sys.argv
+_face = ('[1:v]fps=30,setsar=1,tpad=stop_mode=clone:stop_duration=5[f];' if PREPPED else
+         '[1:v]scale=1080:1080:force_original_aspect_ratio=increase,crop=1080:960:0:40,fps=30,setsar=1,tpad=stop_mode=clone:stop_duration=5[f];')
 fc = ('[0:v]scale=1080:960:force_original_aspect_ratio=increase,crop=1080:960,fps=30,setsar=1[t];'
-      '[1:v]scale=1080:1080:force_original_aspect_ratio=increase,crop=1080:960:0:40,fps=30,setsar=1,tpad=stop_mode=clone:stop_duration=5[f];'
+      + _face)
       '[t][f]vstack=inputs=2[s0];')
 prev = 's0'
 # Optional licensed cutaways replace the face panel between talking beats.
