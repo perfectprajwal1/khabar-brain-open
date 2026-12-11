@@ -106,8 +106,12 @@ def translate(english_lines, claims, run, topic='', log_path=None, attempts=2):
     report = {'attempts': [], 'topic': topic}
     errors = []
     for i in range(attempts):
-        out = run('nepali', _prompt(english_lines, topic, errors or None), temperature=0.2,
-                  shape='{"lines":[{"n":1,"text":""}]}')
+        # llm.run returns (parsed_object, provider_meta) whenever a shape is given - every other shaped
+        # caller in the chain unpacks the pair. This stage read the tuple as if it were the object, so the
+        # first Nepali line that ever reached this point crashed the build with
+        # AttributeError("'tuple' object has no attribute 'get'") instead of translating anything.
+        out, _meta = run('nepali', _prompt(english_lines, topic, errors or None), temperature=0.2,
+                         shape='{"lines":[{"n":1,"text":""}]}')
         got = (out or {}).get('lines') or []
         by_n = {str(x.get('n')): x for x in got if isinstance(x, dict)}
         # structure comes from the verified English lines, never from the model
