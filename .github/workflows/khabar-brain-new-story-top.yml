@@ -7,6 +7,11 @@ on:
         type: string
         required: false
         default: ''
+      script_only:
+        description: 'yes = stop after the writer: print the story and its six lines, spend no TTS and no render (pk sees the story first)'
+        type: string
+        required: false
+        default: 'no'
 permissions:
   contents: write  # write is only for the used-facts ledger commit at the end (mark_used_fact.py)
   actions: write   # only to start the next stage (join) itself, because workflow_run does not fire for runs the system started
@@ -54,10 +59,12 @@ jobs:
           BRAIN_WRITER: gemini
           BRAIN_REVIEWER: gemini
           KB_ONLY_FACT: ${{ inputs.fact }}
+          KB_SCRIPT_ONLY: ${{ inputs.script_only == 'yes' && '1' || '0' }}
         run: |
           python -m pip install --disable-pip-version-check faster-whisper==1.2.1 numpy==2.2.6 onnxruntime==1.23.2 av==17.1.0 tokenizers==0.23.3 ctranslate2==4.9.1
           python scripts/autonomous_top.py
       - name: Align words to the real voice (scene cuts must follow the audio, not the char-count estimate)
+        if: inputs.script_only != 'yes'
         run: |
           # The reel's language comes from the reel (new-story/lang.json, written by brain.py), never from a
           # runner default: whisper aligning Nepali audio as English gives word timings that do not exist.
@@ -67,47 +74,60 @@ jobs:
           python scripts/trim_voice_lead.py new-story
           python scripts/retime_icons.py new-story/words.json new-story/words_aligned.json new-story/icons.json
       - name: Prepare exact script timeline
+        if: inputs.script_only != 'yes'
         run: python scripts/new_story_top_prepare.py
       - name: Record the designed card (when the brain designed one)
+        if: inputs.script_only != 'yes'
         run: |
           python -m pip install --disable-pip-version-check playwright==1.65.2
           python -m playwright install --with-deps chromium
           python scripts/record_card.py new-story
           if [ -f new-story/card.mp4 ]; then cp new-story/card.mp4 public/card.mp4; fi
       - name: Select from full reviewed useAnimations pack with rotation
+        if: inputs.script_only != 'yes'
         run: python scripts/local_lottie_pack.py new-story/timeline.json
       - name: Search and fetch pinned subject visuals
+        if: inputs.script_only != 'yes'
         run: |
           python -m pip install Pillow==11.3.0
           python scripts/story_visual_assets.py new-story/timeline.json
       - name: Discover bounded free stock candidates for frame review
+        if: inputs.script_only != 'yes'
         env:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
         run: python scripts/stock_motion.py new-story
       - name: Prepare attributed free background music
+        if: inputs.script_only != 'yes'
         run: python scripts/free_music.py new-story
       - name: Optional Agnes illustrative candidate for review
         continue-on-error: true
-        if: vars.AGNES_ENABLED == '1'
+        if: vars.AGNES_ENABLED == '1' && inputs.script_only != 'yes'
         env:
           AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
         run: python scripts/agnes_visuals.py new-story
       - name: Fill every scene from existing assets or exact spoken text
+        if: inputs.script_only != 'yes'
         run: python scripts/offline_visual_fallback.py new-story/timeline.json
       - name: Apply existing sampled-frame-reviewed literal stock
+        if: inputs.script_only != 'yes'
         run: python scripts/reviewed_stock_assets.py new-story/timeline.json
       - name: Fetch real free Pixabay clips for every scene at run time
+        if: inputs.script_only != 'yes'
         env:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
         run: python scripts/runtime_scene_stock.py new-story/timeline.json
       - name: Layer existing animated concept stickers
+        if: inputs.script_only != 'yes'
         run: python scripts/accent_stickers.py new-story/timeline.json
       - name: Audit measured scene coverage and design warnings
+        if: inputs.script_only != 'yes'
         run: python scripts/scene_design_audit.py new-story/timeline.json
       - name: Refuse unrelated default visuals
+        if: inputs.script_only != 'yes'
         run: python scripts/visual_coverage_gate.py
       - name: CPU top-only render and voice mux
+        if: inputs.script_only != 'yes'
         run: |
           npx remotion render dev/thunder-top/index.tsx ThunderTop new-story/top.mp4 --props=new-story/timeline.json --concurrency=1 --x264-preset=ultrafast
           python scripts/stock_motion.py new-story apply
@@ -117,6 +137,7 @@ jobs:
           ffmpeg -v error -i new-story/new-story-top-voiced.mp4 -f null -
           ffmpeg -y -ss 2 -i new-story/new-story-top-voiced.mp4 -frames:v 1 new-story/check.png
       - name: Build the per-story posting caption (hook + AI disclosure + hashtags)
+        if: inputs.script_only != 'yes'
         run: python scripts/make_caption.py new-story
       - uses: actions/upload-artifact@v4
         if: always()
@@ -125,7 +146,7 @@ jobs:
           path: new-story/
           retention-days: 1
       - name: Persist cooldown metadata (never the used mark; the Buffer post step owns that)
-        if: always() && github.ref == 'refs/heads/main'
+        if: always() && github.ref == 'refs/heads/main' && inputs.script_only != 'yes'
         continue-on-error: true
         run: |
           if git diff --quiet -- assets/facts/used_history.json; then
@@ -156,7 +177,7 @@ jobs:
       #       git push || { git pull --rebase origin main && git push; } || echo 'used_history push failed, not blocking the run'
       #     fi
       - name: Start the join (the one Kaggle GPU job) when auto is on
-        if: success() && github.ref == 'refs/heads/main'
+        if: success() && github.ref == 'refs/heads/main' && inputs.script_only != 'yes'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

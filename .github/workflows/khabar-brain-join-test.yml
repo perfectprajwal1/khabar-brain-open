@@ -78,6 +78,32 @@ jobs:
         run: |
           echo "::notice::Kaggle lipsync is not finished yet. The session is NOT cancelled. Run this workflow again with push=collect and source_run=${{ inputs.source_run }} (never push a second job)."
           echo "Kaggle pending. Re-run with push=collect, source_run=${{ inputs.source_run }}. No second GPU job." >> "$GITHUB_STEP_SUMMARY"
+      # 2026-12-11 (pk via main): the ESRGAN pass is part of the chain's own face path now, not a
+      # hand-built composite after the fact. Same approved recipe (Real-ESRGAN 2x, 0.65*esrgan +
+      # 0.35*lanczos, grain sigma 5, 1080x1080, crop 1080x960). It reads the private lip-sync kernel's
+      # own output, so no face clip is ever committed. One GPU job at a time: this only runs after the
+      # lip-sync session has completed, it never cancels anything, and a failure falls back to the raw
+      # face instead of failing the join.
+      - name: Sharpen the lip-synced face with the approved ESRGAN pass
+        id: esrgan
+        if: (inputs.push == 'push' || inputs.push == 'collect') && (steps.kpush.outputs.done == 'true' || steps.kcollect.outputs.done == 'true' || steps.kpush2.outputs.done == 'true')
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          python -m pip install --disable-pip-version-check kaggle==2.2.5 six
+          set +e
+          python scripts/kaggle_esrgan_frames.py kaggle_out_esrgan --max-wait-min 40
+          code=$?
+          set -e
+          if [ "$code" = "0" ] && [ -s kaggle_out_esrgan/esrgan_strip_1080x960.mp4 ]; then
+            ffprobe -v error -select_streams v:0 -show_entries stream=width,height,nb_frames,avg_frame_rate -of csv=p=0 kaggle_out_esrgan/esrgan_strip_1080x960.mp4
+            echo "esrgan=ok" >> "$GITHUB_OUTPUT"
+            echo "ESRGAN face strip ready; the join uses it." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::ESRGAN pass did not produce a strip (exit $code). Nothing is cancelled and no second job is pushed; the join falls back to the raw lip-sync face."
+            echo "esrgan=missing" >> "$GITHUB_OUTPUT"
+            echo "ESRGAN pass did not produce a strip (exit $code); this join uses the raw lip-sync face." >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Join into 1080x1920
         if: (inputs.push == 'push' || inputs.push == 'collect') && (steps.kpush.outputs.done == 'true' || steps.kcollect.outputs.done == 'true' || steps.kpush2.outputs.done == 'true')
         run: |
@@ -96,10 +122,23 @@ jobs:
             python scripts/align_words.py parts/voice.mp3 parts/words.json parts/words_aligned.json || cp parts/words.json parts/words_aligned.json
           fi
           python scripts/retime_icons.py parts/words.json parts/words_aligned.json parts/icons.json
-          python scripts/compose_split.py parts/top-with-stock.mp4 kaggle_out/lipsync.mp4 parts/voice.mp3 "-" draft_reel.mp4 --words parts/words_aligned.json
+          # The sharpened face is the chain's own path now: when the ESRGAN step produced the approved
+          # 1080x960 strip it is handed over already prepped, because re-scaling it here would undo the
+          # sharpening. If the pass did not finish, the raw lip-sync face is used and the run says so.
+          FACE=kaggle_out/lipsync.mp4; PREP=""
+          if [ "${{ steps.esrgan.outputs.esrgan }}" = "ok" ] && [ -s kaggle_out_esrgan/esrgan_strip_1080x960.mp4 ]; then
+            FACE=kaggle_out_esrgan/esrgan_strip_1080x960.mp4; PREP="--face-prepped"
+            echo "join face: ESRGAN strip (1080x960, prepped)"
+          else
+            echo "join face: raw lip-sync clip (no ESRGAN strip this run)"
+          fi
+          python scripts/compose_split.py parts/top-with-stock.mp4 "$FACE" parts/voice.mp3 "-" draft_reel.mp4 --words parts/words_aligned.json $PREP
       - name: Gate the joined reel
         if: (inputs.push == 'push' || inputs.push == 'collect') && hashFiles('draft_reel.mp4') != ''
-        run: python scripts/render_checks.py draft_reel.mp4 --json join-render-checks.json --expect-size 1080x1920
+        # Colour is measured against the source lip-sync clip, not the reel itself: a face that went purple
+        # once passed every other check. --face-prepped keeps the ESRGAN strip's own pixels, so the
+        # comparison source stays the raw 512x512 face (crop 512x455+0+28 = the visible band).
+        run: python scripts/render_checks.py draft_reel.mp4 --json join-render-checks.json --expect-size 1080x1920 --color-source kaggle_out/lipsync.mp4 --color-source-crop 512:455:0:28
       - name: Quality gates (duration, lip-sync offset, captions, hook pop, per-line speech, frames)
         if: (inputs.push == 'push' || inputs.push == 'collect') && hashFiles('draft_reel.mp4') != ''
         run: python validator/quality_gates.py draft_reel.mp4 parts/voice.mp3 kaggle_out/lipsync.mp4 parts/words_aligned.json parts/timeline.json

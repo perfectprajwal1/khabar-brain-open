@@ -157,7 +157,10 @@ for topic_index,(score,fid) in enumerate(ranked,1):
  bounded_repair.begin_topic()
  model_topics+=1
  attempt=out/('attempt-'+str(topic_index)+'-'+fid);attempt.mkdir(exist_ok=True)
- sys.argv=['brain.py',str(attempt),'--fact',fid,'--lang','en','--min-seconds','30','--post-lang',_post_lang]
+ # 2026-12-11 (pk via main): show the story and the six lines before any TTS money is spent.
+ # Same picker, same evidence gate, same writer, same Nepali stage; only the voice and the render stop.
+ _SCRIPT_ONLY = os.environ.get('KB_SCRIPT_ONLY') == '1'
+ sys.argv=['brain.py',str(attempt),'--fact',fid,'--lang','en','--min-seconds','30','--post-lang',_post_lang]+(['--no-voice'] if _SCRIPT_ONLY else [])
  try:
   runpy.run_path(str(ROOT/'scripts/brain.py'),run_name='__main__')
  except StageRejected as exc:
@@ -169,7 +172,14 @@ for topic_index,(score,fid) in enumerate(ranked,1):
   (out/'recovery-summary.json').write_text(json.dumps(result,indent=2))
   continue
  except SystemExit as exc:
-  if exc.code in (0,None):raise
+  if exc.code in (0,None):
+   if _SCRIPT_ONLY:
+    (out/'script-only.json').write_text(json.dumps({'ok':True,'fact':fid,'attempt':attempt.name,
+      'note':'script-only run: the story and its lines are written, no voice, no render'},indent=2))
+    (out/'recovery-summary.json').write_text(json.dumps(result+[{'topic':fid,'status':'script-only','attempt':attempt.name}],indent=2))
+    print('SCRIPT_ONLY_DONE topic='+fid,flush=True)
+    raise SystemExit(0)
+   raise
   result.append({'topic':fid,'status':'stage-exit','reason':str(exc)[:400]})
   failure_log.record(out,fid,'write','M02',str(exc))
   (out/'recovery-summary.json').write_text(json.dumps(result,indent=2))
