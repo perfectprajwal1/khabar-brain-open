@@ -2435,6 +2435,209 @@
    "note": "Discovered automatically 2026-12-11 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
    "reserve_since": "2026-12-11",
    "expires": "2027-03-11"
+  },
+  {
+   "id": "earth-magnetic-field-reversals",
+   "topic": "The Earth's magnetic field has alternated between periods of normal polarity",
+   "claim": "The Earth's magnetic field has alternated between periods of normal polarity, in which the predominant direction of the field was the same as the present direction, and reverse polarity, in which it was the opposite.",
+   "category": "earth",
+   "wiki_title": "Geomagnetic reversal",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Geomagnetic%20reversal",
+     "quotes": [
+      "The Earth's magnetic field has alternated between periods of normal polarity, in which the predominant direction of the field was the same as the present direction, and reverse polarity, in which it was the opposite.",
+      "Reversal occurrences appear to be statistically random.",
+      "Past field reversals are recorded in the solidified ferrimagnetic minerals of consolidated sedimentary deposits or cooled volcanic flows on land."
+     ]
+    },
+    {
+     "org": "science.nasa.gov",
+     "url": "https://science.nasa.gov/science-news/science-at-nasa/2003/29dec_magneticfield/",
+     "quotes": [
+      "Such reversals, recorded in the magnetism of ancient rocks, are unpredictable.",
+      "Left: Magnetic stripes around mid-ocean ridges reveal the history of Earth's magnetic field for millions of years."
+     ]
+    },
+    {
+     "org": "sciencedaily.com",
+     "url": "https://www.sciencedaily.com/releases/2012/10/121016084936.htm",
+     "quotes": [
+      "Some 41,000 years ago, a complete and rapid reversal of the geomagnetic field occured.",
+      "Magnetic studies on sediment cores from the Black Sea show that during this period, during the last ice age, a compass at the Black Sea would have pointed to the south instead of north."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "text": "The Earth's magnetic field has alternated between periods of normal polarity, in which the predominant direction of the field was the same as the present direction, and reverse polarity, in which it was the opposite.",
+     "sources": [
+      {
+       "publisher": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Geomagnetic%20reversal",
+       "quote": "The Earth's magnetic field has alternated between periods of normal polarity, in which the predominant direction of the field was the same as the present direction, and reverse polarity, in which it was the opposite."
+      },
+      {
+       "publisher": "science.nasa.gov",
+       "url": "https://science.nasa.gov/science-news/science-at-nasa/2003/29dec_magneticfield/",
+       "quote": "Such reversals, recorded in the magnetism of ancient rocks, are unpredictable."
+      },
+      {
+       "publisher": "sciencedaily.com",
+       "url": "https://www.sciencedaily.com/releases/2012/10/121016084936.htm",
+       "quote": "Some 41,000 years ago, a complete and rapid reversal of the geomagnetic field occured."
+      }
+     ]
+    },
+    {
+     "text": "Reversal occurrences appear to be statistically random.",
+     "sources": [
+      {
+       "publisher": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Geomagnetic%20reversal",
+       "quote": "Reversal occurrences appear to be statistically random."
+      },
+      {
+       "publisher": "science.nasa.gov",
+       "url": "https://science.nasa.gov/science-news/science-at-nasa/2003/29dec_magneticfield/",
+       "quote": "Such reversals, recorded in the magnetism of ancient rocks, are unpredictable."
+      },
+      {
+       "publisher": "sciencedaily.com",
+       "url": "https://www.sciencedaily.com/releases/2012/10/121016084936.htm",
+       "quote": "Some 41,000 years ago, a complete and rapid reversal of the geomagnetic field occured."
+      }
+     ]
+    },
+    {
+     "text": "Past field reversals are recorded in the solidified ferrimagnetic minerals of consolidated sedimentary deposits or cooled volcanic flows on land.",
+     "sources": [
+      {
+       "publisher": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Geomagnetic%20reversal",
+       "quote": "Past field reversals are recorded in the solidified ferrimagnetic minerals of consolidated sedimentary deposits or cooled volcanic flows on land."
+      },
+      {
+       "publisher": "science.nasa.gov",
+       "url": "https://science.nasa.gov/science-news/science-at-nasa/2003/29dec_magneticfield/",
+       "quote": "Left: Magnetic stripes around mid-ocean ridges reveal the history of Earth's magnetic field for millions of years."
+      },
+      {
+       "publisher": "sciencedaily.com",
+       "url": "https://www.sciencedaily.com/releases/2012/10/121016084936.htm",
+       "quote": "Some 41,000 years ago, a complete and rapid reversal of the geomagnetic field occured."
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "When the next reversal will occur",
+    "That a reversal is currently underway",
+    "How long a reversal takes to complete"
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-11 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "topic_proposed": "Earth magnetic field flips irregularly",
+   "span_built": true,
+   "span_note": "quote-first: 3 claims",
+   "reserve_since": "2026-12-11",
+   "expires": "2027-03-11"
+  },
+  {
+   "id": "fungi-own-kingdom",
+   "topic": "In the past, mycology was regarded as a branch of botany",
+   "claim": "In the past, mycology was regarded as a branch of botany, although it is now known that fungi are genetically more closely related to animals than to plants.",
+   "category": "plant",
+   "wiki_title": "Fungus",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Fungus",
+     "quotes": [
+      "In the past, mycology was regarded as a branch of botany, although it is now known that fungi are genetically more closely related to animals than to plants.",
+      "Fungi, like animals, are heterotrophs: they acquire their nutrition by absorbing dissolved organic molecules, typically by secreting digestive enzymes into their environment.",
+      "A characteristic that places fungus in a different kingdom from plants, bacteria, and some protists is having chitin in their cell walls."
+     ]
+    },
+    {
+     "org": "theatlantic.com",
+     "url": "https://www.theatlantic.com/science/archive/2016/04/the-wood-wide-web/478224/",
+     "quotes": [
+      "These fungi—the mycorrhiza—are found on the roots of almost all land plants, and provide phosphorus and nitrogen in exchange for carbon-based sugars."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "text": "In the past, mycology was regarded as a branch of botany, although it is now known that fungi are genetically more closely related to animals than to plants.",
+     "sources": [
+      {
+       "publisher": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Fungus",
+       "quote": "In the past, mycology was regarded as a branch of botany, although it is now known that fungi are genetically more closely related to animals than to plants."
+      },
+      {
+       "publisher": "theatlantic.com",
+       "url": "https://www.theatlantic.com/science/archive/2016/04/the-wood-wide-web/478224/",
+       "quote": "These fungi—the mycorrhiza—are found on the roots of almost all land plants, and provide phosphorus and nitrogen in exchange for carbon-based sugars."
+      }
+     ]
+    },
+    {
+     "text": "A characteristic that places fungus in a different kingdom from plants, bacteria, and some protists is having chitin in their cell walls.",
+     "sources": [
+      {
+       "publisher": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Fungus",
+       "quote": "A characteristic that places fungus in a different kingdom from plants, bacteria, and some protists is having chitin in their cell walls."
+      },
+      {
+       "publisher": "theatlantic.com",
+       "url": "https://www.theatlantic.com/science/archive/2016/04/the-wood-wide-web/478224/",
+       "quote": "These fungi—the mycorrhiza—are found on the roots of almost all land plants, and provide phosphorus and nitrogen in exchange for carbon-based sugars."
+      }
+     ]
+    },
+    {
+     "text": "Fungi, like animals, are heterotrophs: they acquire their nutrition by absorbing dissolved organic molecules, typically by secreting digestive enzymes into their environment.",
+     "sources": [
+      {
+       "publisher": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Fungus",
+       "quote": "Fungi, like animals, are heterotrophs: they acquire their nutrition by absorbing dissolved organic molecules, typically by secreting digestive enzymes into their environment."
+      },
+      {
+       "publisher": "theatlantic.com",
+       "url": "https://www.theatlantic.com/science/archive/2016/04/the-wood-wide-web/478224/",
+       "quote": "These fungi—the mycorrhiza—are found on the roots of almost all land plants, and provide phosphorus and nitrogen in exchange for carbon-based sugars."
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "That fungi are animals (they are a separate kingdom)",
+    "Specific percentage of shared DNA",
+    "That all fungi are decomposers (some are parasites or mutualists)"
+   ],
+   "url_fallback": [
+    "https://hal.archives-ouvertes.fr/hal-01263138/document",
+    "https://id.ndl.go.jp/auth/ndlna/00565853",
+    "https://d-nb.info/gnd/4046076-9",
+    "https://www.gbif.org/species/5",
+    "https://eol.org/pages/5559",
+    "https://herbarium.usu.edu/fun-with-fungi/dispersal",
+    "https://www.theatlantic.com/science/archive/2016/04/the-wood-wide-web/478224/"
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-11 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "topic_proposed": "Fungi are more closely related to animals than plants",
+   "span_built": true,
+   "span_note": "quote-first: 3 claims",
+   "reserve_since": "2026-12-11",
+   "expires": "2027-03-11"
   }
  ],
  "note": "Verified ahead of time by the same discovery gates as a hand-written pack fact (shape, extraction, offline audit, live evidence, writable) plus the production write-stage checks at admission (quote-first disagreement, ledger validation). Merged into the pack by autonomous_top at run start; consumption is recorded in used_history."
