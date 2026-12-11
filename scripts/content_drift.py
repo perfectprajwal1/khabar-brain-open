@@ -93,7 +93,10 @@ def check_topic(topic, lines):
 
 def run(out_dir):
     out = Path(out_dir)
-    script = json.loads((out / 'script_humanized.json').read_text())
+    # The gate compares the script against English quotes and an English topic. When the reel is voiced in another
+    # language, script_humanized.json holds the spoken lines, so the gate reads the pre-translation English lines.
+    _en = out / 'script-en.json'
+    script = json.loads((_en if _en.exists() else out / 'script_humanized.json').read_text())
     ledger = json.loads((out / 'expanded-ledger.json').read_text())
     claims = ledger.get('ledger', ledger).get('claims', [])
     lines = script.get('lines', [])

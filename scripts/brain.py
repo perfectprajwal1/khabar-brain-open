@@ -885,6 +885,14 @@ POST_LANG = arg('--post-lang', '')
 assert POST_LANG in ('', 'en', 'ne'), POST_LANG
 if POST_LANG and POST_LANG != LANG:
     import nepali_pass
+    # pk's content-drift gate (scripts/content_drift.py) checks every content word of every line against its cited
+    # quotes and every content word of the pack topic against the script, and on this path all of that is English.
+    # Run 48691787662 failed with "script never addresses topic words: because, exists, inside, ocean, salty, very,
+    # water" because the gate read the Nepali lines that the renderer fix put in script_humanized.json. The gate
+    # must read the words the evidence is written in; the renderer must read the words the voice says. The English
+    # lines are kept here, untouched, for the gate.
+    save('script-en.json', {'lines': [dict(l) for l in lines], 'topic': research['topic'],
+                            'note': 'English lines before the POST_LANG pass: content_drift checks these against the English quotes and topic'})
     # pk 2026-12-11 via main: a Nepali rendering that misses only the word window gets asked again,
     # with the budget spelled out. The window itself is not moved and no other threshold is touched;
     # a rendering rejected for any other reason still stops the reel on the first attempt.

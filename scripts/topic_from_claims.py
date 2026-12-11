@@ -16,7 +16,35 @@ Two rules keep this honest:
   what discovery promised - the onion case one level up - and the fact drops.
 
 The label is built from quote words only; nothing is invented.
+
+2026-12-11 (main, after run 48691787662): the clip used to take the claim's first
+12 words, which turned claim c2 of the brine-pool fact into the topic "It exists
+inside of the ocean because its very salty water" - half a sentence, opening on a
+pronoun, ending on a dependent clause. content_drift.check_topic then demanded
+that the script say "because", and the reel died on a gate that was right about a
+broken input. A label is now cut at its first subordinating connector, and when
+what is left opens on a pronoun or carries fewer than three content words the
+label falls back to the discovery topic - still required to share a content word
+with the claims, so nothing is invented and the gate keeps its meaning.
 """
+
+PRONOUNS = ('it', 'they', 'this', 'that', 'these', 'those', 'he', 'she', 'we', 'you', 'there')
+# A connector that starts a dependent clause: everything after it depends on what came before.
+SUBORDINATORS = ('because', 'which', 'while', 'whereas', 'although', 'though', 'since', 'so',
+                 'when', 'where', 'who', 'whose', 'that', 'if', 'unless', 'until', 'after', 'before')
+
+
+def _cut_at_connector(text):
+    """The claim up to its first subordinating connector, when at least four words precede it."""
+    words = text.split()
+    for i, w in enumerate(words):
+        if i >= 4 and w.strip(',;:').lower() in SUBORDINATORS:
+            return ' '.join(words[:i]).rstrip(',;:')
+    return text
+
+
+def _content_count(label):
+    return len(content_drift._content_words(label)[0])
 import content_drift
 
 
@@ -52,8 +80,8 @@ def derive_topic(discovery_topic, claims, max_body=5, max_words=12):
     best = max(subset, key=lambda c: len(overlap_words(discovery_topic, c['text'])))
     if not overlap_words(discovery_topic, best['text']):
         return None
-    words = best['text'].split()
-    label = best['text'].strip()
+    words = _cut_at_connector(best['text'].strip()).split()
+    label = ' '.join(words)
     if len(words) > max_words:
         cut = ' '.join(words[:max_words])
         for sep in (',', ';'):
@@ -70,4 +98,13 @@ def derive_topic(discovery_topic, claims, max_body=5, max_words=12):
             break
         out.append(w)
     label = ' '.join(_undangle(out)) if out else label
-    return label.rstrip('.,;:') or None
+    label = label.rstrip('.,;:')
+    # A fragment that opens on a pronoun or says almost nothing is a quote, not a topic: fall back to the
+    # discovery string, which already had to share a content word with these claims to get this far.
+    if not label or label.split()[0].lower() in PRONOUNS or _content_count(label) < 3:
+        label = (discovery_topic or '').strip().rstrip('.,;:')
+        if len(label.split()) > max_words:
+            label = ' '.join(label.split()[:max_words]).rstrip('.,;:')
+        if not label or _content_count(label) < 2:
+            return None
+    return label or None
