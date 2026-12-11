@@ -1,0 +1,77 @@
+"""The selection rules refuse more often than they fire, and that is the point."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import draw_primitive as dp  # noqa: E402
+
+
+def _card(title, **over):
+    base = {"id": "s1", "title": title}
+    base.update(over)
+    return base
+
+
+def test_a_mechanism_line_gets_the_gate():
+    assert dp.select(_card("यिनको मुख भित्रको मेकानिजमले बन्द भएर बस्छ।"))[0] == "gate"
+
+
+def test_a_line_with_no_trigger_stays_type_only():
+    name, why = dp.select(_card("कमिलाले किन आफ्नो मुख"))
+    assert name is None and why.startswith("R1")
+
+
+def test_a_hedged_line_is_refused_even_with_a_trigger():
+    name, why = dp.select(_card("यो बन्द हुन्छ भनिन्छ।"))
+    assert name is None and why.startswith("R2")
+
+
+def test_a_card_that_already_has_a_visual_is_refused():
+    name, why = dp.select(_card("ढोका बन्द हुन्छ।", stock_video={"src": "x.mp4"}))
+    assert name is None and why.startswith("R3")
+
+
+def test_the_same_primitive_twice_in_a_row_is_refused():
+    name, why = dp.select(_card("ढोका बन्द हुन्छ।"), prev_primitive="gate")
+    assert name is None and why.startswith("R4")
+
+
+def test_the_per_reel_cap_is_enforced():
+    name, why = dp.select(_card("ढोका बन्द हुन्छ।"), used={"gate": dp.MAX_PER_REEL})
+    assert name is None and why.startswith("R4")
+
+
+def test_a_hook_never_draws_a_primitive():
+    name, why = dp.select(_card("ढोका बन्द हुन्छ।"), kind="hook")
+    assert name is None and why.startswith("R0")
+
+
+def test_the_frozen_lists_hold_only_the_three_that_earned_their_place():
+    assert set(dp.TRIGGERS) == {"gate", "direction", "cause"}
+    assert dp.HEDGES
+
+
+def test_sequence_is_gone_and_its_old_triggers_draw_nothing():
+    # measured 0 honest out of 2: "सुनेपछि" and "महिनाको अन्तिम दिन" are ordinary words, not stages
+    assert "sequence" not in dp.TRIGGERS
+    assert dp.triggers_in("पहिले पानी तात्छ, त्यसपछि बाफ बन्छ") == []
+    assert dp.select(_card("पहिले पानी तात्छ, त्यसपछि बाफ बन्छ।"))[0] is None
+
+
+def test_count_is_gone_and_its_old_triggers_draw_nothing():
+    # measured 0 honest out of 3: every hit was a vague quantifier, and a count drawing asserts a number
+    assert "count" not in dp.TRIGGERS
+    assert dp.triggers_in("नेपाल विद्युत् प्राधिकरणले हरेक वर्ष नयाँ दर तोक्छ") == []
+    assert dp.select(_card("नेपाल विद्युत् प्राधिकरणले हरेक वर्ष नयाँ दर तोक्छ।"))[0] is None
+
+
+def test_a_stem_inside_a_longer_word_does_not_count():
+    # measured on real scripts 2026-12-11: these three lines drew a latch or a sequence
+    assert dp.triggers_in("यिनीहरूको मुख्य पहिचान नै ठुला खालका बङ्गारा।") == []
+    assert dp.triggers_in("ब्राइन पुलको बीचमा हामीले ह्यालोक्लाइन देख्छौँ।") == []
+    assert dp.triggers_in("आज म तपाईंलाई एउटा कथा सुनाउँछु जुन सुनेपछि अचम्ममा पर्नुहुनेछ") == []
+
+
+def test_a_stem_still_matches_its_inflections_at_a_word_start():
+    assert dp.triggers_in("यिनको मुख भित्रको मेकानिजमले लक भएर बस्छ") == ["gate"]
+    assert dp.triggers_in("प्रयोग बढ्दै जाँदा महसुल दर पनि बढ्छ") == ["direction"]
