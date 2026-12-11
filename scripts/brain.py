@@ -896,7 +896,7 @@ if POST_LANG and POST_LANG != LANG:
     # pk 2026-12-11 via main: a Nepali rendering that misses only the word window gets asked again,
     # with the budget spelled out. The window itself is not moved and no other threshold is touched;
     # a rendering rejected for any other reason still stops the reel on the first attempt.
-    _NE_TRIES = 4
+    _NE_TRIES = 5
     _ne_hint = ''
     _ne_accepted = None
     for _ne_try in range(_NE_TRIES):
@@ -924,11 +924,19 @@ if POST_LANG and POST_LANG != LANG:
             # the third render landed at 60. A vague nudge overshoots; a target in the middle does not.
             _target = (_low + _high) // 2
             _delta = _target - _have
+            # Run 48694703935: a total-only budget swung 63 -> 86 -> 51 words, because nothing told the
+            # translator where in the script to spend the words. The same target is now split across the
+            # fixed line count, in the English lines' proportions, so the retry has a shape to hit.
+            _counts = [max(1, len(l['text'].split())) for l in lines]
+            _scale = float(_target) / max(1, sum(_counts))
+            _per_line = [max(2, int(round(c * _scale))) for c in _counts]
             _ne_hint = ('the previous rendering had %d words and this reel needs %d to %d. Aim for about %d words, '
-                        'which means %s roughly %d words from the last one. Keep every claim id, every number, every '
-                        'qualifier and the line order exactly as they are; add no fact, no example, no joke and no '
-                        'opinion, and do not pad a line with words that say nothing.'
-                        % (_have, _low, _high, _target, 'add' if _delta > 0 else 'cut', abs(_delta)))
+                        'which means %s roughly %d words from the last one. Per line, about: %s (the same %d lines, '
+                        'same order). Keep every claim id, every number, every qualifier and the line order exactly '
+                        'as they are; add no fact, no example, no joke and no opinion, and do not pad a line with '
+                        'words that say nothing.'
+                        % (_have, _low, _high, _target, 'add' if _delta > 0 else 'cut', abs(_delta),
+                           ', '.join('line %d: %d words' % (i + 1, w) for i, w in enumerate(_per_line)), len(lines)))
         else:
             _ne_hint = ('keep the same meaning, every number and the line order, and fit the required word count '
                         'without adding any fact.')
