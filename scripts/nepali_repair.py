@@ -19,6 +19,10 @@ import talking_pass_ne as tp
 MAX_ROUNDS = 3
 CAUSE = 'किनभने'
 SUBORDINATORS = ('जुन', 'जसले', 'जसका', 'जसको', 'भनेर', 'जब')
+# Coordinating conjunctions are the next natural clause boundary after a cause or a subordinator: a sentence still
+# over the breath ceiling after one split ("... समात्न वा अरू चिजमा ...", run 48709458730) can be split here
+# instead of failing the reel closed. The ceiling itself is not touched.
+CLAUSE_JOINERS = ('अनि', 'तर', 'वा')
 
 
 def _sentences(text):
@@ -45,7 +49,7 @@ def _split_long(sentence):
         head, tail = body.split(CAUSE, 1)
         if len(tp.words(head)) >= 3 and len(tp.words(tail)) >= 2:
             return [head.strip().rstrip(' ,;:') + '।', CAUSE + ' ' + tail.strip().rstrip(' ,;:') + '।']
-    for sub in SUBORDINATORS:
+    for sub in SUBORDINATORS + CLAUSE_JOINERS:
         if re.search(r'\s%s\s' % re.escape(sub), body):
             head, tail = re.split(r'\s%s\s' % re.escape(sub), body, maxsplit=1)
             if len(tp.words(head)) >= 3 and len(tp.words(tail)) >= 2:
