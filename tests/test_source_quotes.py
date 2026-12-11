@@ -52,3 +52,9 @@ def test_gate_markup_strips_markup_from_the_pack_shape():
     assert hasattr(markup, "strip_markup")
     src = __import__("inspect").getsource(markup)
     assert "s2.get('quotes')" in src
+
+
+def test_the_pack_snapshot_is_defined_before_the_ranking_reads_it():
+    """A NameError at the first attempt cost a whole run (48746946574): order matters at module level."""
+    src = (ROOT / "scripts" / "autonomous_top.py").read_text()
+    assert src.index("_SEED_PACK_IDS={") < src.index("_pack_ids=set(_SEED_PACK_IDS)")

@@ -75,6 +75,9 @@ ranked=[(score,fid) for score,fid in pick(excluded) if fid not in excluded]
 # main 2026-12-11: a run spent twenty-two attempts on discovered topics carrying one to three propositions before
 # a verified pack fact was even tried. The pack is verified and rich, so it goes first; discovery stays in the
 # chain behind it, which is how the pool refills.
+# read the pack here, before the reserve merge and before any discovery merges into it: this is the set of facts
+# that were verified before this run started, and it is what ranks first.
+_SEED_PACK_IDS={f['id'] for f in json.loads((ROOT/'assets/facts/fact_pack.json').read_text())['facts']}
 _pack_ids=set(_SEED_PACK_IDS)
 _ranked_pack=[t for t in ranked if t[1] in _pack_ids]
 _ranked_disc=[t for t in ranked if t[1] not in _pack_ids]
@@ -92,7 +95,6 @@ facts={f['id']:f for f in json.loads((ROOT/'assets/facts/fact_pack.json').read_t
 # 2026-12-11: discovery MERGES its candidates into fact_pack.json during the run, so by ranking time a discovered
 # topic is indistinguishable from a verified pack fact and my first ranking attempt reordered nothing. This
 # snapshot is the pack as it stood before this run added anything, which is the thing that should rank first.
-_SEED_PACK_IDS={f['id'] for f in facts.values()}
 from fact_pack_audit import admitted as audit_admitted
 import failure_log,quota_state
 admit_ok,admit_bad=audit_admitted(list(facts.values()))
