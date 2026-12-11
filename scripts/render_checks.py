@@ -11,6 +11,7 @@ Each check returns a list of problems; empty means pass. CLI runs them all on on
 video and exits non-zero on any problem, so the workflow can gate on it.
 """
 import json
+import os
 import re
 import subprocess
 import sys
@@ -167,6 +168,112 @@ def check_colour(video, source, reel_crop='1080:960:0:960', src_crop=None, sampl
     return problems
 
 
+def _duration(video):
+    """Reel duration in seconds, or None."""
+    out = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of',
+                          'csv=p=0', str(video)], capture_output=True, text=True, timeout=60)
+    try:
+        return float(out.stdout.strip())
+    except ValueError:
+        return None
+
+
+def frame_ink_max(path, y0=110, y1=846):
+    """Rightmost text-ink column in one rendered frame, in pixels from the left edge."""
+    from PIL import Image  # noqa: PLC0415
+
+    im = Image.open(path).convert('RGB')
+    w, h = im.size
+    px = im.load()
+    worst = 0
+    for y in range(max(0, y0), min(h, y1), 2):
+        for x in range(w - 1, -1, -1):
+            r, g, b = px[x, y]
+            if (r > 200 and g > 200 and b > 200) or (r > 200 and 110 <= g <= 205 and b < 100):
+                worst = max(worst, x)
+                break
+    return worst
+
+
+def check_ink(video, max_x=1008, samples=24, y0=110, y1=846):
+    """Fail the run when text ink crosses the safe margin on any sampled frame.
+
+    main 2026-12-11: a card's headline rendered to x=1079 on a 1080px frame and every check passed it, because none
+    looked at where the ink lands. Ink means near-white type or brand gold; bright footage can report a false
+    positive, which is why the message names the column and the second.
+    """
+    import tempfile  # noqa: PLC0415
+
+    dur = _duration(video)
+    if not dur:
+        return ['cannot read the reel duration for the ink check']
+    worst = (0, 0.0)
+    with tempfile.TemporaryDirectory() as td:
+        for i in range(samples):
+            t = dur * i / samples
+            out = '%s/f%02d.png' % (td, i)
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '%.3f' % t, '-i', str(video), '-frames:v', '1',
+                            '-vf', 'scale=1080:-2', out], capture_output=True, text=True)
+            if not os.path.exists(out):
+                continue
+            x = frame_ink_max(out, y0=y0, y1=y1)
+            if x > worst[0]:
+                worst = (x, t)
+    if worst[0] > max_x:
+        return ['text ink reaches x=%d at %.1fs; the safe margin ends at %d (a Devanagari conjunct inks wider than '
+                'its advance width)' % (worst[0], worst[1], max_x)]
+    return []
+
+
+def check_face_settle(video, crop='1080:960:0:960', window_s=1.0, ratio=2.5, samples=24):
+    """The face panel must be settled in its first second (Claude review via main 2026-12-11).
+
+    The lipsync render ramps for its first second: the head arrives at a different size and slides into place, so
+    frame 0 does not match the face that holds for the rest of the reel. Invisible in a still, obvious in motion.
+    Measured as the peak frame-to-frame difference inside the face crop over the first second against the median
+    over a later window of the same length.
+    """
+    import tempfile  # noqa: PLC0415
+
+    from PIL import Image, ImageChops  # noqa: PLC0415
+
+    dur = _duration(video)
+    if not dur or dur < 3:
+        return ['cannot read the reel duration for the face-settle check']
+    step = window_s / samples
+    with tempfile.TemporaryDirectory() as td:
+        def diffs(start):
+            vals = []
+            prev = None
+            for i in range(samples):
+                out = '%s/f%d_%d.png' % (td, int(start * 1000), i)
+                subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '%.3f' % (start + i * step), '-i', str(video),
+                                '-frames:v', '1', '-vf', 'crop=%s,scale=270:240' % crop, out],
+                               capture_output=True, text=True)
+                if not os.path.exists(out):
+                    return None
+                im = Image.open(out).convert('L')
+                if prev is not None:
+                    d = ImageChops.difference(prev, im)
+                    vals.append(sum(d.getdata()) / float(d.size[0] * d.size[1]))
+                prev = im
+            return vals
+
+        opening = diffs(0.0)
+        settled = diffs(min(dur / 2.0, max(2.0, dur - window_s - 0.2)))
+    if not opening or not settled:
+        return ['cannot sample the face panel for the face-settle check']
+    ordered = sorted(settled)
+    median = ordered[len(ordered) // 2]
+    peak = max(opening)
+    # a perfectly still face has a median of ~0, where a ratio means nothing: use an absolute floor instead
+    limit = ratio * median if median >= 0.5 else 2.0
+    if peak > limit:
+        return ['the face panel is not settled in its first second: frame-to-frame change peaks at %.2f against a '
+                'settled median of %.2f (limit %.1fx)' % (peak, median, ratio)]
+    return []
+
+
 def run_all(video, loudness=True, expect_size=None, colour=None):
     problems = []
     for name, fn in [('black', check_black), ('freeze', check_freeze), ('silence', check_silence),
@@ -179,6 +286,10 @@ def run_all(video, loudness=True, expect_size=None, colour=None):
     if loudness:
         for p in check_loudness(video):
             problems.append('loudness: ' + p)
+    for p in check_ink(video):
+        problems.append('ink: ' + p)
+    for p in check_face_settle(video):
+        problems.append('face: ' + p)
     if colour:
         source, reel_crop, src_crop = colour
         for p in check_colour(video, source, reel_crop=reel_crop, src_crop=src_crop):
