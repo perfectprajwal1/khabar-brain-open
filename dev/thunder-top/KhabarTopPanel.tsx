@@ -1,10 +1,10 @@
 import React from 'react';
 import {KineticText, type TypographySpec} from './KineticText';
 import {
-  AbsoluteFill, OffthreadVideo, staticFile, Easing, Sequence, interpolate, useCurrentFrame, useVideoConfig, Audio,
+  AbsoluteFill, OffthreadVideo, staticFile, Easing, Sequence, interpolate, useCurrentFrame, useVideoConfig, Audio, Img,
 } from 'remotion';
 import {Lottie, type LottieAnimationData} from '@remotion/lottie';
-import {headlineFontSize, headlineTracking} from './headline-fit';
+import {headlineFontSize, headlineTracking, fillHeadlineSize} from './headline-fit';
 import {STICKER_ART} from './stickerArt';
 
 // Mukta is the Nepali face the reel already ships (loaded in dev/thunder-top/index.tsx); Arial stays the
@@ -369,7 +369,7 @@ function SceneLayer({scene, startFrame, endFrame, words, icons, index}: {
   if (bare) return <AbsoluteFill style={{transform: move, padding: '130px 70px 90px', boxSizing: 'border-box',
     display: 'flex', flexDirection: 'column', justifyContent: 'center'}}>
     <div style={{color: BRAND_YELLOW, fontSize: 22, fontWeight: 800, letterSpacing: 4, textTransform: 'uppercase', marginBottom: 30}}>{scene.eyebrow ?? ''}</div>
-    <div style={{fontFamily: FONT_STACK, fontSize: headlineFontSize(scene.title, true), lineHeight: 1.06,
+    <div style={{fontFamily: FONT_STACK, fontSize: fillHeadlineSize(scene.title), lineHeight: 1.06,
       letterSpacing: headlineTracking(scene.title), fontWeight: 900, maxWidth: 940}}>
       <Headline title={scene.title} words={words} nowS={nowS} local={local} appear={appear} />
     </div>
@@ -478,6 +478,12 @@ export const KhabarTopPanel: React.FC<KhabarTopPanelProps> = ({duration_s, topic
   // (pix_th 0.10 ~= luminance 25.5), so a sparse one-word scene read as a 0.3 s 'black stretch'
   // and failed the reel. Stops lifted just above the floor; the dark-maroon look is unchanged.
   return <AbsoluteFill style={{background: 'radial-gradient(ellipse at 52% 59%, #401820 0%, #1e0e12 41%, #0d0a0b 100%)', color: TEXT, overflow: 'hidden'}}>
+    {/* pk 2026-12-11 via main: no card is flat maroon. The same paper the face background is printed on sits under
+        every card at low opacity, with the brand red rail down the edge. Nothing moves; it is a surface, not an event. */}
+    <AbsoluteFill style={{opacity: 0.16, mixBlendMode: 'screen'}}>
+      <Img src={staticFile('paper_v9.png')} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+    </AbsoluteFill>
+    <div style={{position: 'absolute', left: 0, top: 0, bottom: 0, width: 8, background: BRAND_RED, opacity: 0.9}} />
     <AbsoluteFill style={{opacity: 0.13, backgroundImage: 'radial-gradient(#ffffff 0.6px, transparent 0.6px)', backgroundSize: '36px 36px',
       maskImage: 'linear-gradient(to bottom, transparent, black 30%, black 76%, transparent)'}} />
     {ordered.map((scene, i) => {
