@@ -22,6 +22,7 @@ import sys
 from pathlib import Path
 
 import content_drift
+import presenter
 
 _ENGINE = Path(__file__).resolve().parents[1] / 'engine'
 if str(_ENGINE) not in sys.path:
@@ -127,6 +128,22 @@ def register_hits(lines):
     return hits
 
 
+def _topic(attempt):
+    """The topic seed the reaction phrase rotates on. Tolerant: a missing topic only costs a rotation note."""
+    for name in ('selection.json', 'script-en.json', 'research.json'):
+        path = attempt / name
+        try:
+            data = json.loads(path.read_text())
+        except (OSError, ValueError):
+            continue
+        if isinstance(data, dict):
+            topic = data.get('topic') or (data.get('research') or {}).get('topic') if isinstance(
+                data.get('research'), dict) else data.get('topic')
+            if topic:
+                return topic
+    return ''
+
+
 def run(attempt_dir, fact=None):
     """All pre-voice problems for one attempt. Empty blocking list means the gates are clean.
 
@@ -147,6 +164,15 @@ def run(attempt_dir, fact=None):
     blocking, advisory = typography_problems(lines)
     problems += ['typography: ' + p for p in blocking]
     advisory += ['register: ' + h for h in register_hits(lines)]
+    # The presenter's own habits (scripts/presenter.py reads skills/voice-director/presenter.md). Three of its
+    # checks block - the reaction cap, the address placement rule and the frozen close - because each one is a
+    # real defect; the rotation, the reaction emotion and the glue budget stay advisory until pk says otherwise.
+    try:
+        presenter_block, presenter_advisory = presenter.problems(lines, topic=_topic(attempt))
+    except presenter.PresenterError as exc:
+        presenter_block, presenter_advisory = ['presenter: %s' % exc], []
+    problems += presenter_block
+    advisory += presenter_advisory
     return problems, ['typography: ' + p for p in advisory]
 
 
