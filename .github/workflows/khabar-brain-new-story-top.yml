@@ -158,6 +158,24 @@ jobs:
           name: new-story-cpu-preview
           path: new-story/
           retention-days: 1
+      - name: Record the scene list of this build (the trigger-matcher measurement corpus)
+        # main 2026-12-11: measuring the drawn-relation matcher against past scripts found only 4
+        # Devanagari scripts recoverable anywhere - artifacts expire after a day and the run logs do
+        # not print the script. One JSON line per build, a few KB, no cost, so the next measurement
+        # has 20 or 30 real scripts instead of 4.
+        if: always() && github.ref == 'refs/heads/main' && inputs.script_only != 'yes'
+        continue-on-error: true
+        run: |
+          python scripts/record_script.py
+          if git diff --quiet -- assets/scripts_history.jsonl; then
+            echo 'no new script to record'
+          else
+            git config user.name 'khabar-brain-bot'
+            git config user.email 'khabar-brain-bot@users.noreply.github.com'
+            git add assets/scripts_history.jsonl
+            git commit -m 'Record the scene list of this build (auto, trigger-matcher corpus)'
+            git push || { git pull --rebase origin main && git push; } || echo 'script history push failed, not blocking the run'
+          fi
       - name: Persist cooldown metadata (never the used mark; the Buffer post step owns that)
         if: always() && github.ref == 'refs/heads/main' && inputs.script_only != 'yes'
         continue-on-error: true

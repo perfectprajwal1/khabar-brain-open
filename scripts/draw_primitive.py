@@ -1,0 +1,91 @@
+"""Drawn relation primitives: the frozen Nepali trigger lists and the selection rules.
+
+GLM spec 2026-12-11 via main: draw the RELATION the line states, never the subject. No ant, no jaw, no hair. Each
+primitive is an abstract relation bound to a frozen set of trigger words, and a card that does not clear every rule
+ships type-only and logs the rule that refused it.
+
+The lists below are frozen: changing one changes what the reel draws, so a change needs a test and a note here.
+
+2026-12-11, measured against every past script recoverable on the machine (4 Devanagari scripts, 21 eligible cards):
+  direction 3 hits, 2 selected, 2 honest. Kept.
+  gate      3 hits, 2 selected, 1 honest. Kept, with the word-start fix below.
+  cause     2 hits, 0 selected (one blocked by a hedge phrase, one lost on priority). Kept: pk chose these triggers.
+  sequence  3 hits, 2 selected, 1 honest. CUT: both misses were ordinary words ("सुनेपछि" after hearing this,
+            "महिनाको अन्तिम दिन" the last day of the month), not stages. A paired marker would be a different
+            primitive; it is not this one.
+  count     5 hits, 3 selected, 0 honest. CUT: every hit was a vague quantifier (हरेक वर्ष, सबै मानिस, धेरै परिवार).
+            Drawing a count asserts a quantity the line never states.
+  Of the 9 drawings the old set would have shipped, 3 were honest. That ratio is why the two were cut.
+
+Stems match at the START of a word. Plain substring matching drew a latch on a line about a brine pool, because
+"लक" sits inside "पुलको" and inside "खालका", and a sequence on "सुनेपछि" because "पछि" sits inside it. Nepali
+inflects at the end of a word (बन्द -> बन्द भएर), so a word-start match still catches every inflection.
+"""
+from __future__ import annotations
+
+# Frozen Nepali trigger stems. Matched at the start of a word so inflections (बन्द हुन्छ, बन्द भएर) hit.
+TRIGGERS: dict[str, tuple[str, ...]] = {
+    "gate": ("बन्द", "थुन", "समात", "पक्र", "खोल", "छोड", "फस", "अड्क", "लक"),
+    "direction": ("बढ", "घट", "फैल", "पुग", "भाग", "उक्ल", "ओर्ल", "सर्क"),
+    "cause": ("किनभने", "कारण", "गर्दा", "हुनाले", "त्यसैले", "लेखा"),
+}
+
+# A hedged claim never gets a drawn mechanism: the drawing would assert what the sentence does not.
+HEDGES = ("भनिन्छ", "भनिएको", "हुनसक्छ", "संदिग्ध", "सम्भवतः", "आरोप", "जस्तो देखिन्छ", "मानिन्छ")
+
+# Which card kinds may carry a primitive at all. A hook is type-only by rule (main 2026-12-11).
+ALLOWED_KINDS = ("body", "close")
+MAX_PER_REEL = 2
+
+_PUNCT = "।॥,;:!?()[]\"'“”‘’…—-–/"
+
+
+def words(text: str) -> list[str]:
+    return [w.strip(_PUNCT) for w in (text or "").split() if w.strip(_PUNCT)]
+
+
+def hits_stem(text: str, stem: str) -> bool:
+    """A stem has to START a word. See the module docstring for the two lines that proved it."""
+    return any(w.startswith(stem) for w in words(text))
+
+
+def triggers_in(text: str) -> list[str]:
+    """Primitives whose trigger list the line hits, in the spec's priority order."""
+    hits = []
+    for name, stems in TRIGGERS.items():
+        if any(hits_stem(text, stem) for stem in stems):
+            hits.append(name)
+    return hits
+
+
+def is_hedged(text: str) -> bool:
+    return any(h in (text or "") for h in HEDGES)
+
+
+def select(card: dict, prev_primitive: str | None = None, used: dict[str, int] | None = None,
+           kind: str = "body") -> tuple[str | None, str]:
+    """The primitive this card may draw, or (None, reason) with the rule that refused it.
+
+    Order is the spec's: R1 trigger, R2 hedge, R3 the card already has a visual, R4 same as the previous card and
+    the per-reel cap.
+    """
+    text = card.get("title") or ""
+    used = used or {}
+    if kind not in ALLOWED_KINDS:
+        return None, "R0 kind: only a body or close card may carry a primitive"
+    hits = triggers_in(text)
+    if not hits:
+        return None, "R1 no trigger word for any primitive"
+    if is_hedged(text):
+        return None, "R2 hedged claim"
+    if card.get("stock_video") or card.get("fact_graphic") or card.get("art"):
+        return None, "R3 the card already carries a visual"
+    for name in hits:
+        if prev_primitive == name:
+            continue
+        if used.get(name, 0) >= MAX_PER_REEL:
+            continue
+        return name, "ok"
+    if prev_primitive and set(hits) == {prev_primitive}:
+        return None, "R4 same primitive as the previous card"
+    return None, "R4 per-reel cap reached"
