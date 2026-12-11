@@ -300,6 +300,9 @@ if MIN_SECONDS and LANG=='en':
             if _wp:raise _Skip('Topic skipped before model calls: '+_wp)
         else:
             raise _Skip('Topic skipped before model calls: fetched sources share no verbatim cross-source span, so no claim can pass the 2-source verbatim gate here')
+    # defined for both branches: the repair block below reads it, and on the deterministic path there is no pack
+    # claim list at all. This was a NameError on every verified pack fact in run 48745572361.
+    _pack_claims=[]
     if _detok:
         _note='single-claim mode: the fact is the one verified claim, deterministic ledger (pk 2026-12-08 GLM writer fix)' if _single_mode else 'claim-from-quote: claim text is a verbatim span shared by quotes of 2+ sources; no model request'
         expanded,meta=_det,{'provider':'deterministic','role':'evidence','note':_note}
