@@ -850,7 +850,7 @@ if POST_LANG and POST_LANG != LANG:
     # pk 2026-12-11 via main: a Nepali rendering that misses only the word window gets asked again,
     # with the budget spelled out. The window itself is not moved and no other threshold is touched;
     # a rendering rejected for any other reason still stops the reel on the first attempt.
-    _NE_TRIES = 3
+    _NE_TRIES = 4
     _ne_hint = ''
     _ne_accepted = None
     for _ne_try in range(_NE_TRIES):
@@ -873,10 +873,16 @@ if POST_LANG and POST_LANG != LANG:
         _m = re.search(r'script has (\d+) words, expected (\d+) to (\d+)', _word_only[0])
         if _m:
             _have, _low, _high = int(_m.group(1)), int(_m.group(2)), int(_m.group(3))
-            _ne_hint = ('the previous rendering had %d words and this reel needs %d to %d, so say the same thing in '
-                        '%s words. Keep every claim id, every number, every qualifier and the line order exactly as '
-                        'they are; add no fact, no example, no joke and no opinion.'
-                        % (_have, _low, _high, 'a few more' if _have < _low else 'a few fewer'))
+            # Aim at the middle of the window and say the delta as a number. Run 48685907586 showed why:
+            # 'a few more words' took a 63-word rendering to 93, straight past the top of the window, and
+            # the third render landed at 60. A vague nudge overshoots; a target in the middle does not.
+            _target = (_low + _high) // 2
+            _delta = _target - _have
+            _ne_hint = ('the previous rendering had %d words and this reel needs %d to %d. Aim for about %d words, '
+                        'which means %s roughly %d words from the last one. Keep every claim id, every number, every '
+                        'qualifier and the line order exactly as they are; add no fact, no example, no joke and no '
+                        'opinion, and do not pad a line with words that say nothing.'
+                        % (_have, _low, _high, _target, 'add' if _delta > 0 else 'cut', abs(_delta)))
         else:
             _ne_hint = ('keep the same meaning, every number and the line order, and fit the required word count '
                         'without adding any fact.')
