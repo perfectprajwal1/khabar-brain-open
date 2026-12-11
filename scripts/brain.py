@@ -619,7 +619,11 @@ if MIN_SECONDS and LANG=='en':
             def _line_errors(line):
                 one = dict(script)
                 one['lines'] = [line]
-                e = (check([line], long_form=True) + (_viral_composed_errors([line]) if COMPOSED else [])
+                # script-level rules (the word band, the line count, the opening shape) cannot be judged on a
+                # single line, so they are filtered out here; the whole script faces them again below
+                _script_level = ('words before voice', 'contain6-11 lines', 'Opening must be')
+                e = ([x for x in check([line], long_form=True) if not any(k in str(x) for k in _script_level)]
+                     + (_viral_composed_errors([line]) if COMPOSED else [])
                      + unsupported_guarantees([line], research['claims'])
                      + digit_drift([line], research['claims'])
                      + _drift_errs([line], research['claims'])
