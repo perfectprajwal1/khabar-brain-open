@@ -7,6 +7,11 @@ on:
         type: string
         required: false
         default: ''
+      hook:
+        description: 'Optional: the exact line 1 hook to use, word for word. Empty = the chain picks its own hook.'
+        type: string
+        required: false
+        default: ''
       script_only:
         description: 'yes = stop after the writer: print the story and its six lines, spend no TTS and no render (pk sees the story first)'
         type: string
@@ -60,6 +65,7 @@ jobs:
           BRAIN_REVIEWER: gemini
           KB_ONLY_FACT: ${{ inputs.fact }}
           KB_SCRIPT_ONLY: ${{ inputs.script_only == 'yes' && '1' || '0' }}
+          KB_FORCE_HOOK: ${{ inputs.hook }}
         run: |
           python -m pip install --disable-pip-version-check faster-whisper==1.2.1 numpy==2.2.6 onnxruntime==1.23.2 av==17.1.0 tokenizers==0.23.3 ctranslate2==4.9.1
           python scripts/autonomous_top.py
