@@ -899,6 +899,7 @@ if POST_LANG and POST_LANG != LANG:
     _NE_TRIES = 5
     _ne_hint = ''
     _ne_accepted = None
+    _ne_seen = []
     for _ne_try in range(_NE_TRIES):
         _ne_lines, _ne_report = nepali_pass.translate(
             lines, research['claims'], llm.run, topic=research['topic'],
@@ -912,6 +913,17 @@ if POST_LANG and POST_LANG != LANG:
             _ne_accepted = _ne_lines
             save('nepali-validate.json', _v_ne)
             break
+        # Run 48698463971: four retries, the last two in 50 milliseconds, because the retry prompt was
+        # byte-identical each time (the word count had not moved) and llm.run serves an identical prompt from
+        # the request checkpoint cache - so the loop reported attempts it never made. Two guards: the hint
+        # now names the attempt and the previous per-line counts so every retry is a different prompt, and a
+        # rendering that comes back unchanged is a loud stop, not a quiet pass.
+        _rendering = tuple((l.get('text') or '').strip() for l in _ne_lines)
+        if _ne_try and _rendering and _rendering == _ne_seen[-1]:
+            raise SystemExit('Nepali retry %d re-asked nothing: the translator returned the previous rendering '
+                             'unchanged, so no new attempt was made. Stopping instead of reporting a retry that '
+                             'never happened.' % (_ne_try + 1))
+        _ne_seen.append(_rendering)
         _word_only = [e for e in _v_ne['errors'] if 'words, expected' in e]
         if len(_word_only) != len(_v_ne['errors']) or _ne_try == _NE_TRIES - 1:
             save('nepali-validate.json', _v_ne)
@@ -930,12 +942,15 @@ if POST_LANG and POST_LANG != LANG:
             _counts = [max(1, len(l['text'].split())) for l in lines]
             _scale = float(_target) / max(1, sum(_counts))
             _per_line = [max(2, int(round(c * _scale))) for c in _counts]
-            _ne_hint = ('the previous rendering had %d words and this reel needs %d to %d. Aim for about %d words, '
-                        'which means %s roughly %d words from the last one. Per line, about: %s (the same %d lines, '
-                        'same order). Keep every claim id, every number, every qualifier and the line order exactly '
-                        'as they are; add no fact, no example, no joke and no opinion, and do not pad a line with '
-                        'words that say nothing.'
-                        % (_have, _low, _high, _target, 'add' if _delta > 0 else 'cut', abs(_delta),
+            _prev_per_line = ', '.join(str(len((l.get('text') or '').split())) for l in _ne_lines)
+            _ne_hint = ('retry %d. The previous rendering had %d words, line by line: %s. This reel needs %d to %d '
+                        'words and the previous attempt missed that, so the word count is the thing to change. Aim '
+                        'for about %d words, which means %s roughly %d words from the last one. Per line, about: %s '
+                        '(the same %d lines, same order). Keep every claim id, every number, every qualifier and '
+                        'the line order exactly as they are; add no fact, no example, no joke and no opinion, and '
+                        'do not pad a line with words that say nothing.'
+                        % (_ne_try + 1, _have, _prev_per_line, _low, _high, _target,
+                           'add' if _delta > 0 else 'cut', abs(_delta),
                            ', '.join('line %d: %d words' % (i + 1, w) for i, w in enumerate(_per_line)), len(lines)))
         else:
             _ne_hint = ('keep the same meaning, every number and the line order, and fit the required word count '
