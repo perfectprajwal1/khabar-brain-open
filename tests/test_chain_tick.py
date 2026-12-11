@@ -22,7 +22,7 @@ def utc(s):
 class NextTargetTests(unittest.TestCase):
     def test_the_next_slot_is_the_one_still_reachable(self):
         # 06:00 NPT: the 07:30 lead (04:30) has passed, so the next build is for 16:00, three hours before it
-        self.assertEqual(chain_tick.next_target(at('06:00'), SLOTS), at('13:00'))
+        self.assertEqual(chain_tick.next_target(at('06:00'), SLOTS, holds=[]), at('13:00'))
 
     def test_the_overnight_slot_is_targeted_the_evening_before(self):
         # 22:00 NPT (16:15Z): the next slot is tomorrow 07:30 NPT (01:45Z), so the build starts 04:30 NPT (22:45Z)
@@ -35,7 +35,7 @@ class NextTargetTests(unittest.TestCase):
 
     def test_the_lead_is_what_makes_a_build_land_before_its_slot(self):
         now = at('12:00')
-        target = chain_tick.next_target(now, SLOTS)
+        target = chain_tick.next_target(now, SLOTS, holds=[])
         self.assertEqual((at('16:00') - target).total_seconds(), chain_tick.LEAD_MIN * 60)
 
 
