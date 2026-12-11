@@ -513,6 +513,19 @@ else:
         script, m = llm.run('script', p, shape='{"lines":[{"n":1,"text":"","claims":[],"emotion":"","role":""}],"pronunciations":{}}')
 from strict_evidence import normalize_script
 script=normalize_script(script)
+# pk 2026-12-11 via main: a directed hook is PLACED here, not merely asked for. The model was told to use it
+# word for word and shipped a label line instead (run 48687955037: KB_FORCE_HOOK was set and line 1 still came
+# out "The Brine Pool and other brine lakes"), because a repair or the composer fallback can quietly drop it.
+# Placing it in code and letting every gate below judge it keeps the checks in charge: if the hook cannot pass
+# the contract, the drift check or the validator, the run stops and names the gate that refused it.
+_FORCED_HOOK=os.environ.get('KB_FORCE_HOOK','').strip()
+if _FORCED_HOOK and script.get('lines'):
+    _old_hook=script['lines'][0].get('text','')
+    if _old_hook.strip()!=_FORCED_HOOK:
+        script['lines'][0]['text']=_FORCED_HOOK
+        save('directed-hook.json',{'hook':_FORCED_HOOK,'replaced':_old_hook,
+            'claims_kept':list(script['lines'][0].get('claims') or []),
+            'note':'directed hook placed by code (pk 2026-12-11 via main); writer-check, contract, drift, validator and the Nepali stage all still judge it'})
 if MIN_SECONDS and LANG=='en':
     from spoken_contract import check
     from two_step_script import unsupported_guarantees,digit_drift,quote_support_errors
@@ -902,6 +915,13 @@ if POST_LANG and POST_LANG != LANG:
     lines[:] = _ne_accepted
     script['lines'] = lines
     save('script.json', script)          # make_caption reads this, so the caption follows the spoken language
+    # pk 2026-12-11 via main: the top render reads script_humanized.json for its card titles, and on the Nepali
+    # path that file still held the ENGLISH humanized lines while the voice and the word alignment were Nepali.
+    # new_story_top_prepare.py then asked the kinetic typography for a title that is an exact spoken phrase and
+    # could never find one ("Opening kinetic text required; exact hook did not meet safe fit/timing rules", run
+    # 48687955037). Every Nepali reel built this way was being titled in a language nobody speaks in it.
+    save('script_humanized.json', {'lines': lines, 'pronunciations': script.get('pronunciations', {}),
+                                   'note': 'spoken-language lines (POST_LANG): the renderer must read the words the voice actually says'})
     LANG = POST_LANG
     summary('## Nepali stage\n' + '\n'.join('%s. %s' % (l['n'], l['text']) for l in lines))
 
