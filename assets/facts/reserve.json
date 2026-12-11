@@ -2230,7 +2230,9 @@
      "quotes": [
       "It is the national bird of Nepal, where it is known as the danphe or danfe",
       "The adult male has multicoloured plumage throughout, while the female, as in other landfowl, is more subdued in colour.",
-      "The main threat to the species is poaching, as the crest is valuable."
+      "The main threat to the species is poaching, as the crest is valuable.",
+      "and state bird of Uttarakhand, India, where it is known as a monal",
+      "a prominent white rump that is most visible when the bird is in flight"
      ]
     },
     {
@@ -2239,7 +2241,8 @@
      "quotes": [
       "It is the National bird of Nepal, where it is known as the Danfe, and the state bird of Uttarakhand.",
       "Adult males possess a long crest, are feathered with multicoloured plumage throughout their body, while the females, like in other pheasants, are dull in colour",
-      "This bird is poached for its valuable feathers and for meat."
+      "This bird is poached for its valuable feathers and for meat.",
+      "a prominent white back and rump while in flight"
      ]
     }
    ],
@@ -2303,6 +2306,46 @@
        ]
       }
      ]
+    },
+    {
+     "id": "c4",
+     "text": "It is also the state bird of Uttarakhand in India.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/wiki/Himalayan_monal",
+       "quotes": [
+        "and state bird of Uttarakhand, India, where it is known as a monal"
+       ]
+      },
+      {
+       "org": "BirdLife Nepal",
+       "url": "https://www.birdlifenepal.org/birds/view/14",
+       "quotes": [
+        "It is the National bird of Nepal, where it is known as the Danfe, and the state bird of Uttarakhand."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c5",
+     "text": "The male's white rump shows clearly when the bird flies.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/wiki/Himalayan_monal",
+       "quotes": [
+        "a prominent white rump that is most visible when the bird is in flight"
+       ]
+      },
+      {
+       "org": "BirdLife Nepal",
+       "url": "https://www.birdlifenepal.org/birds/view/14",
+       "quotes": [
+        "a prominent white back and rump while in flight"
+       ]
+      }
+     ]
     }
    ],
    "do_not_state": [
@@ -2313,7 +2356,7 @@
    ],
    "tier": "A",
    "discovered": "2026-12-11",
-   "note": "Added 2026-12-11 by the chain's own task agent after the picker ran out of usable topics. Both quotes were read off the live pages that day: the Wikipedia article and BirdLife Nepal's species page (Bird Conservation Nepal). Two independent pages carry each claim, so no claim rests on one page. The IUCN status is deliberately not claimed: Wikipedia says Least Concern, the BirdLife Nepal page still says Threatened on the 2006 list, and a reel must not pick a side in a disagreement between its own sources.",
+   "note": "Added 2026-12-11 by the chain's own task agent after the picker ran out of usable topics. Both quotes were read off the live pages that day: the Wikipedia article and BirdLife Nepal's species page (Bird Conservation Nepal). Two independent pages carry each claim, so no claim rests on one page. The IUCN status is deliberately not claimed: Wikipedia says Least Concern, the BirdLife Nepal page still says Threatened on the 2006 list, and a reel must not pick a side in a disagreement between its own sources. Two more claims (Uttarakhand state bird, the male's white rump in flight) were added the same day from the same two verified pages, because a three-claim fact left the writer too little material to reach the script's word window.",
    "reserve_since": "2026-12-11",
    "expires": "2027-06-30"
   }

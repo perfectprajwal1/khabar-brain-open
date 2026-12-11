@@ -72,6 +72,11 @@ except Exception as _exc:
  _reserve_ids=set()
  _log.append({'topic':'reserve','status':'error','reasons':[str(_exc)[:150]]})
 ranked=[(score,fid) for score,fid in pick(excluded) if fid not in excluded]
+# pk 2026-12-11 via main: a topic that has never been tried must not sit behind topics that have already
+# failed five times and eat the run's text budget before it is reached. Freshly merged reserve facts are
+# ranked first; the evidence gate, the writer and every other gate still decide, this only changes order.
+if _reserve_ids:
+ ranked=sorted(ranked,key=lambda t:0 if t[1] in _reserve_ids else 1)
 only=os.environ.get('KB_ONLY_FACT')
 if only:ranked=[(score,fid) for score,fid in pick(set()) if fid==only]
 facts={f['id']:f for f in json.loads((ROOT/'assets/facts/fact_pack.json').read_text())['facts']}
