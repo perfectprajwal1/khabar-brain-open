@@ -30,6 +30,10 @@ FEEDS: tuple[tuple[str, str, str], ...] = (
     # what turned today's automatic pick into a Nepal story. Ekantipur, Nepal Press and Annapurna Post answer 403 or
     # a redirect to a bot, so they are not listed: a feed that cannot be read is not a source.
     ("Setopati", "https://www.setopati.com/feed", "setopati.com"),
+    # 2026-12-12 (main's yes): a fifth outlet. The four above carried exactly ONE two-publisher story between them
+    # today and it yielded three propositions against a four-proposition floor; Ratopati's feed adds two more real
+    # pairs on the same day. Free, no key, 30 items.
+    ("Ratopati", "https://ratopati.com/feed", "ratopati.com"),
 )
 UA = "khabar-brain/1.0 (+news supply; one request per URL)"
 TIMEOUT = 20

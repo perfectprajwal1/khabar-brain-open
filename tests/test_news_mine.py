@@ -90,3 +90,14 @@ def test_two_propositions_are_still_refused_on_the_news_path():
 def test_one_publisher_is_not_enough():
     ledger = nc.mine_ledger(TOPIC, [A])
     assert ledger['claims'] == [] and 'two independent publishers' in ledger['refused']
+
+
+def test_ratopati_is_an_approved_publisher_and_a_feed():
+    """main's 2026-12-12 yes. The approved list, the feed list and the decision line move together, so removing one
+    reminds you to remove the others."""
+    import decisions
+    import fact_rules
+    import news_feed
+    assert 'ratopati.com' in fact_rules.NEWS_APPROVED_PUBLISHERS
+    assert any('ratopati.com' in f[1] for f in news_feed.FEEDS)
+    assert decisions.NEWS_PUBLISHERS_2026_12_12['added'] == 'ratopati.com'

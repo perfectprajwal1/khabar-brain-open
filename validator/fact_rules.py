@@ -31,6 +31,12 @@ NEWS_APPROVED_PUBLISHERS = {
     'onlinekhabar.com': 'Nepal news, 55 items per feed read, bodies 4k+ chars, free feed, no key',
     'setopati.com': 'Nepal news, free feed, the second source that made the first automatic pick a Nepal story',
     'kathmandupost.com': 'Nepal news in English, 40 items per feed read, free feed, no key',
+    # 2026-12-12, main's yes: a fifth outlet, because on this day the four above carried exactly one two-publisher
+    # story between them and it yielded three propositions. Ratopati is a mainstream Nepali portal, free feed, 30
+    # items, no key. Nothing about evidence moves: a claim from it still needs a second publisher carrying it and a
+    # verbatim quote, and pairing on titles is crude enough that four of the six pairs it created today were
+    # different events - those die at evidence, they cannot reach a reel.
+    'ratopati.com': 'Nepal news, 30 items per feed read, free feed, no key (main 2026-12-12)',
 }
 # The list above is DECISION 2026-12-12 in scripts/decisions.py: two independent publishers, strict lane only,
 # verbatim claims, numbers and negation enforced. main decided it under pk's 'make it automatic'; change it there
