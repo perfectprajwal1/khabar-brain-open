@@ -53,6 +53,23 @@ def gate_body(url):
     return sourcepack.page_text_from_raw(url, sourcepack.get(url))
 
 
+_FEED_TITLES = None
+
+
+def _other_titles(story):
+    """Every other story's headline in today's feeds. A page's nav strip is made of these, so a sentence that IS one
+    of them is a link rather than a proposition (measured 2026-12-12, run 48936343088)."""
+    global _FEED_TITLES
+    if _FEED_TITLES is None:
+        try:
+            items, _ = nf.poll()
+            _FEED_TITLES = [i['title'] for i in items if i.get('title')]
+        except Exception:
+            _FEED_TITLES = []
+    own = {story.get('title'), (story.get('second') or {}).get('title')}
+    return [t for t in _FEED_TITLES if t not in own]
+
+
 def fresh_text(url):
     """The same page, fetched again, so a quote can be checked twice. The pack is built from one extraction and the
     run builds its quote check from its own; when those two disagree the run dies at evidence (measured 2026-12-12,
@@ -88,7 +105,8 @@ def attempt(story):
             side['verify_error'] = type(exc).__name__ + ': ' + str(exc)[:120]
     from fact_rules import evidence_lane
     if evidence_lane() == 'paraphrase':
-        ledger = nc.mine_ledger(story['title'], [first, second], verify=verify)
+        ledger = nc.mine_ledger(story['title'], [first, second], verify=verify,
+                                other_titles=_other_titles(story))
     else:
         ledger = nc.build_ledger(story['title'], first, second)
     if not ledger['claims']:
