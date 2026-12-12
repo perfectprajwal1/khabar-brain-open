@@ -59,14 +59,24 @@ def generate(stage,prompt,request,validate,normalize=lambda x:x,log_path=None,ma
  raise _e
 
 
-def salvage(original_lines, last_value, validate):
+def salvage(original_lines, last_value, validate, match_by_n=False):
  # Per-line rescue for a rejected stage (pk 2026-12-05 'do best', GLM per-line fallback):
  # a candidate line is kept only when the WHOLE mix still passes the stage's own validator;
  # failing lines revert to the original. No model calls; nothing the validator rejects survives.
  if not isinstance(last_value, dict):
   return None, 0
  cand = last_value.get('lines')
- if not isinstance(cand, list) or len(cand) != len(original_lines):
+ if not isinstance(cand, list):
+  return None, 0
+ if match_by_n:
+  # A humanizer that merged or split lines is rejected as a whole, but its good rewrites are still usable:
+  # pair each candidate with the ORIGINAL line that carries the same n and keep only the pairs that pass.
+  # Nothing is loosened - the mix is still re-validated after every swap.
+  by_n = {c.get('n'): c for c in cand if isinstance(c, dict)}
+  cand = [by_n.get(l.get('n')) for l in original_lines]
+  if not any(cand):
+   return None, 0
+ elif len(cand) != len(original_lines):
   return None, 0
  mix = [dict(l) for l in original_lines]; kept = 0
  for i, line in enumerate(cand):

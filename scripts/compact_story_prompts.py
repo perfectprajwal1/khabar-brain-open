@@ -70,6 +70,8 @@ WRITING RULES (each one is checked by code, none is ever relaxed):
 - Copy every number digit for digit exactly as the quotes write it.
 - Uncited lines (genuine non-factual questions, reactions) are free: conversational, contractions, short.
 Use conversational English, short clauses and contractions, no formal filler.
+LINE SHAPE (main 2026-12-12, on the flat first draft): do not open every line with the attribution. The hook carries NO attribution at all. Put the attribution at the END of a line ("Venus spins slowly, the opposite way to most planets, NASA says"), or state it ONCE for a run of lines and leave the rest bare. No two consecutive lines may open with the same word. A citation in front of every sentence reads like a report, not a person talking.
+EMOTIONS (checked by code): the hook may use any allowed emotion. From line 2 on, any line that contains a number or a name may only use neutral, confident or warm. A closing line that is a question is free.
 COUNT BEFORE YOU RETURN: add up the words across all of your lines. If the total is under75 or over95, revise the body (with explanations the ledger already supports, never filler and never a repeated claim) until the total is inside75-95, then return. Put that final count in the top-level field word_count. A draft under75 words is refused before it is voiced, so an uncounted draft wastes the run.
 Evidence ledger. The quotes below are the exact words each cited line must draw from: """+J(ledger(research,quotes=True))+'\n'+hint+'\nReturn ONLY JSON {"word_count":0,"lines":[{"n":1,"text":"...","claims":["c1"],"emotion":"curious","role":"hook"}]}. Use8-10 lines,75-95 words, sequential n, role hook/body/takeaway. Only the approved fixed lines below may have claims[]. Allowed emotions: '+J(emotions)+_fixed_note()
 def humanizer(lines,research):
@@ -82,7 +84,9 @@ REWRITE RULES (each one is checked by code, none is ever relaxed):
 - Cited lines (claims[]): keep every fact, number, qualifier, name, negation and scope word of the input line. Or rebuild the line only from that claim's quoted words, in the quote's order: dropping words to shorten is fine, adding or replacing content words is not. Never add only, first, most, about, around, nearly, almost, always, never, every, largest, biggest unless the input line already has them.
 - Uncited lines are free: conversational, contractions, short.
 - A line that is one of the fixed lines (the closing sign-off, the mid-reel re-hook, an approved reaction phrase) must come back word for word, unchanged.
+- Return exactly one output line for every input line, with the same n. Never merge, split, add or drop a line: a different line count is rejected outright and the whole rewrite is thrown away.
 - Keep the total word count between 75 and 95. Keep line count, order, n, claim IDs, emotion and role.
+- From line 2 on, a line that contains a number or a name keeps a neutral, confident or warm emotion.
 Polish like telling a friend; no added jokes, claims or guarantees. Return only JSON {"lines":[...]} matching input schema.
 Input:"""+J(lines)+'\nPermitted claims:'+J(ledger(research))+_fixed_note()
 def review(lines,research):

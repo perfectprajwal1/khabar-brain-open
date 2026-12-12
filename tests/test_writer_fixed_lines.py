@@ -90,3 +90,46 @@ class SentenceStartIsNotAName(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TheOtherRulesTheCodeEnforces(unittest.TestCase):
+    """Each of these is a check the writer can fail, so each has to be in the prompt."""
+
+    def test_attribution_is_not_allowed_to_open_every_line(self):
+        p = prompt()
+        assert 'The hook carries NO attribution' in p
+        assert 'No two consecutive lines may open with the same word' in p
+
+    def test_the_emotion_rule_for_name_and_number_lines_is_stated(self):
+        p = prompt()
+        assert 'contains a number or a name may only use neutral, confident or warm' in p
+
+    def test_the_humanizer_is_told_not_to_change_the_line_count(self):
+        h = c.humanizer([{'n': 1, 'text': 'x', 'claims': ['c1'], 'emotion': 'curious', 'role': 'hook'}], RESEARCH)
+        assert 'Never merge, split, add or drop a line' in h
+
+
+class SalvageByLineNumber(unittest.TestCase):
+    """A humanizer that merges lines is rejected whole; its good rewrites must still be usable."""
+
+    ORIG = [{'n': 1, 'text': 'a', 'claims': ['c1'], 'emotion': 'curious', 'role': 'hook'},
+            {'n': 2, 'text': 'b', 'claims': ['c2'], 'emotion': 'curious', 'role': 'body'}]
+
+    def test_a_matching_line_survives_a_changed_line_count(self):
+        import bounded_repair
+        last = {'lines': [{'n': 2, 'text': 'B2', 'claims': ['c2'], 'emotion': 'warm', 'role': 'body'}]}
+        mixed, kept = bounded_repair.salvage(self.ORIG, last, lambda v: [], match_by_n=True)
+        assert kept == 1
+        assert [l['text'] for l in mixed['lines']] == ['a', 'B2']
+
+    def test_nothing_survives_when_the_mix_still_fails(self):
+        import bounded_repair
+        last = {'lines': [{'n': 2, 'text': 'B2', 'claims': ['c2'], 'emotion': 'warm', 'role': 'body'}]}
+        mixed, kept = bounded_repair.salvage(self.ORIG, last, lambda v: ['no'], match_by_n=True)
+        assert mixed is None and kept == 0
+
+    def test_the_old_positional_rule_is_unchanged(self):
+        import bounded_repair
+        last = {'lines': [{'n': 2, 'text': 'B2', 'claims': ['c2'], 'emotion': 'warm', 'role': 'body'}]}
+        mixed, kept = bounded_repair.salvage(self.ORIG, last, lambda v: [])
+        assert mixed is None and kept == 0
