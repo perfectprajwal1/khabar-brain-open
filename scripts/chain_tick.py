@@ -343,7 +343,19 @@ if __name__ == '__main__':
     cmd = argv[0] if argv else ''
     def arg(name, default=''):
         return argv[argv.index('--' + name) + 1] if ('--' + name) in argv else default
-    if cmd == 'collect':
+    if cmd == 'arm-successor':
+        # main 2026-12-12: "the tick restarting itself is the more reliable shape, with the watchdog as the second
+        # path". Arming at the END of a tick only helps a tick that reaches its end; a tick cancelled by the six-hour
+        # job limit dies mid-sleep and leaves nothing behind, which is how tonight's clock nearly stopped. Arming at
+        # the start means the successor is already queued before this tick does anything. needs_arm refuses whenever
+        # another tick is queued or running, so this cannot spawn a second clock.
+        until_s = arg('until')
+        until = (datetime.datetime.strptime(until_s, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc)
+                 if until_s else datetime.datetime.now(datetime.timezone.utc))
+        ok, msg = ensure_successor(until, self_id=os.environ.get('GITHUB_RUN_ID'))
+        print('successor: %s %s' % ('armed' if ok else 'refused', msg))
+        raise SystemExit(0 if ok else 0)
+    elif cmd == 'collect':
         ok, msg = ensure_collect()
         print('collect: %s %s' % ('started' if ok else 'not started', msg))
         raise SystemExit(0 if ok else 0)
@@ -356,5 +368,6 @@ if __name__ == '__main__':
     elif cmd == 'arm-next':
         raise SystemExit(cmd_arm_next(arg('until')))
     else:
-        print('usage: chain_tick.py plan|sleep|act|arm-next|collect [--until ISO] [--seconds N] [--action build|hop]')
+        print('usage: chain_tick.py plan|sleep|act|arm-next|arm-successor|collect [--until ISO] [--seconds N] '
+              '[--action build|hop]')
         raise SystemExit(2)
