@@ -1,7 +1,15 @@
 {
   "top_runs": [
     "47514892719",
-    "48418238855"
+    "48418238855",
+    "48704676929"
   ],
-  "note": "pk 2026-12-10 6:01 AM NPT via main: top run 48418238855 (join 48419854032) is the seafloor render with the fragment card label and the doubled sentence. Its reel was pulled on pk's word and it must never post. It was only ever held back by the auto_post switch, and that switch is on again, so the exclusion is now durable: the collector never re-collects its pending Kaggle session (join-meta.json says reel false, no draft_reel.mp4 in its artifact), so no collect run can produce a reel for the buffer gate to book. Its Kaggle session is left to expire on Kaggle's side, never cancelled. Nothing deleted. Previous note: pk 2026-12-05 ~7:30 PM NPT via main: no hold-or-post word for the diatom reel (top 47514892719, join 47516221384), so it stays DROPPED: never collected, never posted. Its Kaggle session is left to expire on Kaggle's side (never cancelled, one GPU job at a time). Nothing deleted: artifacts and the join run stay as they are."
+  "note": "pk 2026-12-10 6:01 AM NPT via main: top run 48418238855 (join 48419854032) is the seafloor render with the fragment card label and the doubled sentence. Its reel was pulled on pk's word and it must never post. It was only ever held back by the auto_post switch, and that switch is on again, so the exclusion is now durable: the collector never re-collects its pending Kaggle session (join-meta.json says reel false, no draft_reel.mp4 in its artifact), so no collect run can produce a reel for the buffer gate to book. Its Kaggle session is left to expire on Kaggle's side, never cancelled. Nothing deleted. Previous note: pk 2026-12-05 ~7:30 PM NPT via main: no hold-or-post word for the diatom reel (top 47514892719, join 47516221384), so it stays DROPPED: never collected, never posted. Its Kaggle session is left to expire on Kaggle's side (never cancelled, one GPU job at a time). Nothing deleted: artifacts and the join run stay as they are.",
+  "entries": [
+    {
+      "top_run": "48704676929",
+      "at": "2026-12-12T00:34:34+00:00",
+      "reason": "watchdog self-heal: pending since 2026-12-11T03:17:34Z (21.3 h) with 5 collect(s) that produced nothing, and older than a Kaggle kernel can run. The session is expired. Session never cancelled - it expires on Kaggle's side."
+    }
+  ]
 }
