@@ -80,6 +80,19 @@ OFFICIAL_SINGLE_HOSTS=('nasa.gov','usgs.gov','noaa.gov','whc.unesco.org','ntb.go
 # esa.int, who.int, un.org and any .gov host: pk 2026-12-04 'do that' (fallback ladder Tier B,
 # relayed by main): one official whitelisted source - NASA, ESA, WHO, UN, NOAA, USGS or a govt
 # page - may carry a claim alone; the script speaks it with attribution ('NASA says ...').
+# 2026-12-12: an official DOCUMENT is the strong source for the news path, so a government notice may carry a claim
+# alone. '.gov.np' does not end with '.gov', so the host check cannot see it; these are named explicitly and they
+# apply on the news path only. Accepted document types are listed in scripts/news_docs.py.
+NEWS_OFFICIAL_DOC_HOSTS = ('dhm.gov.np', 'mohp.gov.np')
+
+
+def single_official_news(srcs):
+    if len(srcs) != 1:
+        return False
+    h = host(srcs[0].get('url', ''))
+    return any(h == d or h.endswith('.' + d) for d in NEWS_OFFICIAL_DOC_HOSTS)
+
+
 def single_official(srcs):
     """A claim whose ONLY source is one official whitelisted page may stand on that one page: nasa.gov (space niche, pk 2026-11-27), usgs.gov (earth niche, pk picked it 2026-11-28 under the same one-official-page rule), and the Tier B hosts above plus .gov (pk 2026-12-04). Quote verbatim, number and scope checks still apply."""
     if len(srcs)!=1:return False
@@ -106,8 +119,9 @@ def check_fact(fact, pages, path=None):
     srcs = fact.get('sources', [])
     claim = fact.get('claim', '')
     needed=required_sources(claim)
-    if len(srcs)<needed and not single_nasa(srcs):E.append(f'needs {needed} or more sources')
-    if needed==1 and not single_official(srcs) and not any(strong_source(s.get('url',''),path=path) for s in srcs):E.append('plain fact needs an approved strong source')
+    _one_official = single_official(srcs) or (path == 'news' and single_official_news(srcs))
+    if len(srcs)<needed and not _one_official:E.append(f'needs {needed} or more sources')
+    if needed==1 and not _one_official and not any(strong_source(s.get('url',''),path=path) for s in srcs):E.append('plain fact needs an approved strong source')
     owners = [owner(s['url']) for s in srcs]
     if len(set(owners)) < len(owners):
         E.append(f'sources share an owner group: {owners}')

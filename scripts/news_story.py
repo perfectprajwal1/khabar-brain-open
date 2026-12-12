@@ -76,9 +76,32 @@ def attempt(story):
     return _pack_entry(story, ledger), 'ok: %d claims' % len(ledger['claims'])
 
 
+def sweep_log(row, path=HERE.parent / 'assets/facts/news_sweep_log.jsonl'):
+    """One line per story tried, with the gate that refused it. main asked for the RATE, not one day's sample."""
+    try:
+        with open(path, 'a', encoding='utf-8') as fh:
+            fh.write(json.dumps(row, ensure_ascii=False) + '\n')
+    except Exception:
+        pass
+
+
 def main():
     out = Path(sys.argv[sys.argv.index('--out') + 1]) if '--out' in sys.argv else HERE.parent / 'assets/facts/news_pack.json'
     tries = int(sys.argv[sys.argv.index('--tries') + 1]) if '--tries' in sys.argv else 4
+    import os
+    if os.environ.get('KB_NEWS_DOCS') == '1':
+        import news_docs
+        entry, verdict = news_docs.build()
+        print('docs: ' + verdict, flush=True)
+        sweep_log({'source': 'document', 'verdict': verdict})
+        if entry:
+            pack = {'_note': 'Built automatically by scripts/news_docs.py from an official document. '
+                             'Not wired into the posting path.', 'facts': [entry]}
+            out.write_text(json.dumps(pack, ensure_ascii=False, indent=1))
+            print('WROTE %s fact=%s' % (out, entry['id']), flush=True)
+            return 0
+        print('DOC PATH PRODUCED NOTHING: ' + verdict, flush=True)
+        return 1
     items, report = nf.poll()
     print('feeds:', ', '.join('%s %s(%d)' % (r['publisher'], r['status'], r['count']) for r in report), flush=True)
     seen, tried = set(), 0
@@ -91,6 +114,8 @@ def main():
         tried += 1
         entry, verdict = attempt(story)
         print('try %d: %s | %s -> %s' % (tried, story['publisher'], story['title'][:70], verdict), flush=True)
+        sweep_log({'source': 'feed', 'publisher': story['publisher'], 'title': story['title'], 'verdict': verdict})
+        sweep_log({'source': 'feed', 'publisher': story['publisher'], 'title': story['title'], 'verdict': verdict})
         if entry:
             pack = {'_note': 'Built automatically by scripts/news_story.py from two live publishers, strict lane. '
                              'Not wired into the posting path.', 'facts': [entry]}
