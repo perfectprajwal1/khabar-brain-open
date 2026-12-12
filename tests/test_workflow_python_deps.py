@@ -49,3 +49,18 @@ def test_the_rebuild_workflow_pins_a_python_the_runner_has():
     text = (ROOT / '.github' / 'workflows' / 'khabar-brain-rebuild-top.yml').read_text(encoding='utf-8')
     assert re.search(r'actions/setup-python@v\d', text), 'rebuild workflow needs setup-python before pip install'
     assert 'new_story_top_prepare.py' in text
+
+
+# A workflow that aligns words must pin PyAV. Run 48908272178 installed faster-whisper unpinned, pip resolved
+# av 19, and the align step died with "open() got an unexpected keyword argument 'metadata_errors'" before it
+# could read a single word, so the rebuild shipped the estimate and render_checks refused the reel again.
+NEEDS_PYAV_PIN = 'scripts/align_words.py'
+
+
+def test_a_workflow_that_aligns_words_pins_pyav():
+    for wf in WORKFLOWS:
+        text = wf.read_text(encoding='utf-8')
+        if NEEDS_PYAV_PIN not in text:
+            continue
+        assert 'av==17.1.0' in text, f'{wf.name} runs align_words.py without pinning av==17.1.0'
+        assert 'faster-whisper==1.2.1' in text, f'{wf.name} runs align_words.py without faster-whisper'

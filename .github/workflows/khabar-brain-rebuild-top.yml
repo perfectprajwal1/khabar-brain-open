@@ -46,7 +46,9 @@ jobs:
           # rebuilt reel kept the old timing: run 48875049785's artifact held a line at 13.3 s that the voice says
           # at 21.0 s, and the caption stood still long enough for render_checks to refuse the reel (freeze at
           # 19.97 s). Re-aligning here is what makes a rebuild able to prove a timing fix.
-          python -m pip install --disable-pip-version-check faster-whisper==1.2.1
+          # Same pins as the top and join workflows. Unpinned, pip resolves av 19 and faster-whisper 1.2.1 dies
+          # with "open() got an unexpected keyword argument 'metadata_errors'" (run 48908272178, first try).
+          python -m pip install --disable-pip-version-check faster-whisper==1.2.1 numpy==2.2.6 onnxruntime==1.23.2 av==17.1.0 tokenizers==0.23.3 ctranslate2==4.9.1
           export KB_LANG=$(python3 -c "import json,os;p='new-story/lang.json';print(json.load(open(p)).get('lang','en') if os.path.exists(p) else 'en')")
           echo "aligning in language: $KB_LANG"
           python scripts/align_words.py new-story/voice.mp3 new-story/words.json new-story/words_aligned.json || cp new-story/words.json new-story/words_aligned.json
