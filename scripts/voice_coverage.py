@@ -8,6 +8,18 @@ Kept out of brain.py so it can be tested without running a build: brain.py is a 
 """
 import re
 
+# main 2026-12-12: "whisper medium for Nepali only, keep the 0.60 bar and the every-line rule exactly as they are."
+# Measured on run 48945635079's voice.mp3: whisper-small wrote line 1 "गत्लाङको पहिचान किन हराउँदै छ?" as
+# "गद्लांको पट्चान किनो हरावदैसा?", which scored 0.00 to 0.22 exact coverage on every line against a 0.60 bar, so the
+# check failed the whole reel while the audio said the words. The bar and the rule do not move; the ASR gets a model
+# that can read the language. English keeps small.
+ASR_MODEL = {'ne': 'medium'}
+
+
+def model_for(lang):
+    """The whisper model the coverage check transcribes with, by spoken language."""
+    return ASR_MODEL.get(lang or 'en', 'small')
+
 
 def voice_tokens(text):
     """The words the coverage check counts: the evidence gate's own tokenizer, so Devanagari is a word like any other."""
