@@ -102,3 +102,15 @@ def test_ratopati_is_an_approved_publisher_and_a_feed():
     assert 'ratopati.com' in fact_rules.NEWS_APPROVED_PUBLISHERS
     assert any('ratopati.com' in f[1] for f in news_feed.FEEDS)
     assert 'ratopati.com' in decisions.NEWS_PUBLISHERS_2026_12_12
+
+
+def test_the_lowercase_rule_cannot_read_devanagari():
+    """Run 48934450301: the writer's M02 gate reported every Nepali line as "starts mid-thought (lowercase ...)".
+    Devanagari has no case, so 'ग'.isupper() is False and the rule fired on all five. The rule still holds for Latin."""
+    import readability
+    lines = [{'n': 2, 'text': 'गृहमन्त्री सुधन गुरुङ वीर अस्पताल भर्ना भएका छन् ।'},
+             {'n': 3, 'text': 'शुक्रबार उनी वीर अस्पताल भर्ना भएका हुन् ।'}]
+    errs = readability.line_errors(lines)
+    assert not [e for e in errs if 'mid-thought' in e], errs
+    latin = [{'n': 2, 'text': 'the minister was admitted on Friday.'}]
+    assert any('mid-thought' in e for e in readability.line_errors(latin))
