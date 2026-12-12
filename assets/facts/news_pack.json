@@ -2,81 +2,61 @@
  "_note": "Built automatically by scripts/news_story.py from two live publishers, strict lane. Not wired into the posting path.",
  "facts": [
   {
-   "id": "news-47944564",
-   "topic": "देउवा समूहको महाधिवेशनमा ५ हजार ९४५ मत खस्यो, नतिजा केहीबेरमा",
+   "id": "news-89994599",
+   "topic": "राप्रपाको आठौँ महाधिवेशन भोलिदेखि",
    "sources": [
     {
      "org": "Onlinekhabar",
-     "url": "https://www.onlinekhabar.com/2026/12/2075572/5945-votes-cast-in-deuba-factions-general-convention-results-in-a-few-minutes",
+     "url": "https://www.onlinekhabar.com/2026/12/2075439/rpps-8th-general-convention-begins-tomorrow",
      "quotes": [
-      "नेपाली कांग्रेस देउवा समूहको महाधिवेशनमा ८ हजार १९६ मतदातामध्ये ५ हजार ९४५ मत खसेको छ।"
+      "राप्रपाको आठौँ महाधिवेशन भोलिदेखि राष्ट्रिय प्रजातन्त्र पार्टी (राप्रपा) को आठौँ महाधिवेशन भोलिदेखि काठमाडौंमा सुरु हुँदैछ ।"
      ]
     },
     {
      "org": "Setopati",
-     "url": "https://www.setopati.com/politics/404622",
+     "url": "https://www.setopati.com/politics/404621",
      "quotes": [
-      "नेपाली कांग्रेसका निवर्तमान सभापति शेरबहादुर देउवा पक्षको १५औँ महाधिवेशनअन्तर्गत नयाँ नेतृत्व चयनका लागि भएको मतदानमा ५ हजार ९४५ मत खसेको छ।"
+      "राष्ट्रिय प्रजातन्त्र पार्टी (राप्रपा) को महाधिवेशन आजदेखि सुरू हुँदैछ।"
      ]
     }
    ],
    "claims": [
     {
      "id": "c1",
-     "text": "५ हजार ९४५ मत खसेको छ।",
+     "text": "राष्ट्रिय प्रजातन्त्र पार्टी (राप्रपा) को",
      "sources": [
       {
        "org": "Onlinekhabar",
-       "url": "https://www.onlinekhabar.com/2026/12/2075572/5945-votes-cast-in-deuba-factions-general-convention-results-in-a-few-minutes",
+       "url": "https://www.onlinekhabar.com/2026/12/2075439/rpps-8th-general-convention-begins-tomorrow",
        "quotes": [
-        "नेपाली कांग्रेस देउवा समूहको महाधिवेशनमा ८ हजार १९६ मतदातामध्ये ५ हजार ९४५ मत खसेको छ।"
+        "राप्रपाको आठौँ महाधिवेशन भोलिदेखि राष्ट्रिय प्रजातन्त्र पार्टी (राप्रपा) को आठौँ महाधिवेशन भोलिदेखि काठमाडौंमा सुरु हुँदैछ ।"
        ]
       },
       {
        "org": "Setopati",
-       "url": "https://www.setopati.com/politics/404622",
+       "url": "https://www.setopati.com/politics/404621",
        "quotes": [
-        "नेपाली कांग्रेसका निवर्तमान सभापति शेरबहादुर देउवा पक्षको १५औँ महाधिवेशनअन्तर्गत नयाँ नेतृत्व चयनका लागि भएको मतदानमा ५ हजार ९४५ मत खसेको छ।"
+        "राष्ट्रिय प्रजातन्त्र पार्टी (राप्रपा) को महाधिवेशन आजदेखि सुरू हुँदैछ।"
        ]
       }
      ]
     },
     {
      "id": "c2",
-     "text": "५ हजार ९४५ मत खसेको",
+     "text": "अध्यक्ष राजेन्द्र लिङ्देनले राजनीतिक प्रतिवेदन",
      "sources": [
       {
        "org": "Onlinekhabar",
-       "url": "https://www.onlinekhabar.com/2026/12/2075572/5945-votes-cast-in-deuba-factions-general-convention-results-in-a-few-minutes",
+       "url": "https://www.onlinekhabar.com/2026/12/2075439/rpps-8th-general-convention-begins-tomorrow",
        "quotes": [
-        "कुल मतदाता ८ हजार १९६ रहेकामा ५ हजार ९४५ मत खसेको हो ।"
+        "बन्दसत्रमा संशोधित विधानको मस्यौदा प्रस्तुत गरिनेछ भने पार्टी अध्यक्ष राजेन्द्र लिङ्देनले राजनीतिक प्रतिवेदन पेस गर्ने कार्यक्रम छ ।"
        ]
       },
       {
        "org": "Setopati",
-       "url": "https://www.setopati.com/politics/404622",
+       "url": "https://www.setopati.com/politics/404621",
        "quotes": [
-        "नेपाली कांग्रेसका निवर्तमान सभापति शेरबहादुर देउवा पक्षको १५औँ महाधिवेशनअन्तर्गत नयाँ नेतृत्व चयनका लागि भएको मतदानमा ५ हजार ९४५ मत खसेको छ।"
-       ]
-      }
-     ]
-    },
-    {
-     "id": "c3",
-     "text": "कुल मतदाता ८ हजार १९६",
-     "sources": [
-      {
-       "org": "Onlinekhabar",
-       "url": "https://www.onlinekhabar.com/2026/12/2075572/5945-votes-cast-in-deuba-factions-general-convention-results-in-a-few-minutes",
-       "quotes": [
-        "कुल मतदाता ८ हजार १९६ रहेकामा ५ हजार ९४५ मत खसेको हो ।"
-       ]
-      },
-      {
-       "org": "Setopati",
-       "url": "https://www.setopati.com/politics/404622",
-       "quotes": [
-        "निर्वाचन समितिका सदस्य रुपेश कोइरालाका अनुसार महाधिवेशनका लागि योग्य कुल मतदाता ८ हजार १९६ जनामध्ये ५ हजार ९४५ जनाले मात्रै मतदान गरेका हुन्।"
+        "बन्द सत्रमा अध्यक्ष राजेन्द्र लिङ्देनले राजनीतिक प्रतिवेदन प्रस्तुत गर्नछन्।"
        ]
       }
      ]
