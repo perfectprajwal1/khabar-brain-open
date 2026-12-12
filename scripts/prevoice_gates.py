@@ -163,7 +163,16 @@ def run(attempt_dir, fact=None):
     lines = json.loads((attempt / 'script_humanized.json').read_text()).get('lines', [])
     blocking, advisory = typography_problems(lines)
     problems += ['typography: ' + p for p in blocking]
-    advisory += ['register: ' + h for h in register_hits(lines)]
+    # main 2026-12-12, after the content audit: the register list was recorded and the reel shipped anyway, so a
+    # Nepali script could go out with an indirect question, a one-word fragment or a truncated loanword. These block
+    # now, and so do the frozen-line checks. Fail closed; the reason goes back to the writer, which is where a fix
+    # belongs.
+    problems += ['register: ' + h for h in register_hits(lines)]
+    try:
+        import nepali_ship
+        problems += ['nepali: ' + p for p in nepali_ship.problems(lines)]
+    except Exception as exc:
+        problems += ['nepali: the ship check could not run: %r' % (exc,)]
     # The presenter's own habits (scripts/presenter.py reads skills/voice-director/presenter.md). Three of its
     # checks block - the reaction cap, the address placement rule and the frozen close - because each one is a
     # real defect; the rotation, the reaction emotion and the glue budget stay advisory until pk says otherwise.
