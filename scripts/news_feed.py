@@ -115,6 +115,33 @@ def same_story(a: dict, b: dict, floor: float = 0.34) -> bool:
     return len(wa & wb) / min(len(wa), len(wb)) >= floor
 
 
+def _ranked(items: list[dict], skip_titles: tuple[str, ...] = ()) -> list[dict]:
+    live = [i for i in items if i.get("title") and i["title"] not in skip_titles]
+    return sorted(live, key=lambda i: (rank_score(i), _published_key(i)), reverse=True)
+
+
+def candidates(items: list[dict], skip_titles: tuple[str, ...] = ()) -> list[dict]:
+    """Every ranked story that a second, independent publisher also carries, best first.
+
+    2026-12-12: a caller that wants to try several stories needs the same walk pick() does, not the raw feed items -
+    a raw item has no `second`, so a caller filtering on it silently treats every story as single-source.
+    """
+    ranked = _ranked(items, skip_titles)
+    out, paired = [], set()
+    for item in ranked:
+        other = next((o for o in ranked if o["publisher"] != item["publisher"] and same_story(item, o)), None)
+        if not other:
+            continue
+        # one story, one candidate: without this the same pair comes back twice, once from each publisher's side,
+        # and a caller that walks the list builds the same story again.
+        key = frozenset((item.get("url"), other.get("url")))
+        if key in paired:
+            continue
+        paired.add(key)
+        out.append({**item, "second": other, "single_source": False, "rank": rank_score(item)})
+    return out
+
+
 def pick(items: list[dict], skip_titles: tuple[str, ...] = ()) -> dict | None:
     """The story to build: the highest-ranked item that a second, independent publisher also carries.
 
@@ -123,12 +150,9 @@ def pick(items: list[dict], skip_titles: tuple[str, ...] = ()) -> dict | None:
     no second source the next one is tried, and only when nothing has one is the top-ranked item returned flagged
     single_source=True so the caller can say why it will not build it.
     """
-    live = [i for i in items if i.get("title") and i["title"] not in skip_titles]
-    ranked = sorted(live, key=lambda i: (rank_score(i), _published_key(i)), reverse=True)
-    for item in ranked:
-        other = next((o for o in ranked if o["publisher"] != item["publisher"] and same_story(item, o)), None)
-        if other:
-            return {**item, "second": other, "single_source": False, "rank": rank_score(item)}
+    ranked = _ranked(items, skip_titles)
+    for item in candidates(items, skip_titles):
+        return item
     if ranked:
         return {**ranked[0], "second": None, "single_source": True, "rank": rank_score(ranked[0])}
     return None

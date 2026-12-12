@@ -77,12 +77,17 @@ llm.preflight(need_tts=not no_voice)
 # 1. topic: either one approved evergreen FACT (--fact ID, no research request, claims come verified from assets/facts) or the older source pack
 import datetime, sourcepack
 FACT_ID = arg('--fact')
+# 2026-12-12: a news story arrives as its own pack (built by scripts/news_story.py from two live publishers) and
+# its checks run on the news path, where the news/politics block does not apply and the news publishers are
+# approved. Defaults keep the evergreen reserve exactly as it was.
+PACK_PATH = Path(arg('--pack', str(HERE / 'assets/facts/fact_pack.json')))
+PATH_KIND = arg('--path', 'reserve')
 if FACT_ID:
     sys.path.insert(0, str(HERE / 'validator'))
     import fact_rules, re as _re
-    F = next((x for x in json.loads((HERE / 'assets/facts/fact_pack.json').read_text())['facts'] if x['id'] == FACT_ID), None)
+    F = next((x for x in json.loads(PACK_PATH.read_text())['facts'] if x['id'] == FACT_ID), None)
     if not F or not F.get('claims'):
-        raise Stop('Fact %r not in assets/facts/fact_pack.json or has no claims list.' % FACT_ID)
+        raise Stop('Fact %r not in %s or has no claims list.' % (FACT_ID, PACK_PATH))
     # Deterministic pre-flight (GLM 2026-11-29): empty or tiny source facts stop the reel
     # before any fetch or model call. No quote, no reel.
     if not F.get('sources'):
@@ -104,7 +109,7 @@ if FACT_ID:
         txt = markup.strip_markup(txt)   # structural: markup cannot survive into quotes or claims
         pg[s['url']] = {'status': 'ok', 'text': txt}; pages.append({'publisher': s['org'], 'url': s['url'], 'text': txt})
     for c in F['claims']:      # every claim must pass the strict fact rules against the live pages, before any model request
-        E, W = fact_rules.check_fact({'topic': F['topic'], 'claim': c['text'], 'sources': c['sources']}, pg)
+        E, W = fact_rules.check_fact({'topic': F['topic'], 'claim': c['text'], 'sources': c['sources']}, pg, path=PATH_KIND)
         if E:
             raise Stop('Fact claim %s failed the live source check, no model request made: %s' % (c['id'], '; '.join(E)))
     research = {'topic': F['topic'], 'why_useful': 'evergreen science fact', 'do_not_state': F.get('do_not_state', []),

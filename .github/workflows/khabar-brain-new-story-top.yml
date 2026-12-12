@@ -12,6 +12,11 @@ on:
         type: string
         required: false
         default: ''
+      news_pack:
+        description: 'Optional: path to a news pack (assets/facts/news_pack.json). Empty = the evergreen reserve.'
+        type: string
+        required: false
+        default: ''
       script_only:
         description: 'yes = stop after the writer: print the story and its six lines, spend no TTS and no render (pk sees the story first)'
         type: string
@@ -64,6 +69,8 @@ jobs:
           BRAIN_WRITER: gemini
           BRAIN_REVIEWER: gemini
           KB_ONLY_FACT: ${{ inputs.fact }}
+          KB_NEWS_PACK: ${{ inputs.news_pack }}
+          KB_NEWS_PATH: ${{ inputs.news_pack != '' && 'news' || 'reserve' }}
           KB_SCRIPT_ONLY: ${{ inputs.script_only == 'yes' && '1' || '0' }}
           KB_FORCE_HOOK: ${{ inputs.hook }}
           # A reel that is re-voiced in Nepali must draft near the bottom of the English window:

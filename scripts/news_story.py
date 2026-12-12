@@ -1,0 +1,87 @@
+"""Turn today's news pick into a fact-pack entry that brain.py can build a reel from.
+
+One dispatch, unattended: poll the feeds, pick a story (Nepal first, two independent publishers, recency only
+breaks a tie), fetch both bodies, build the ledger on the strict lane, and let the production gate judge it. The
+story either clears or it is dropped with the gate's own words and the next one is taken.
+
+Nothing here is wired into the posting path: it writes a pack file and prints the verdict. Wiring happens only
+after a reel from this path passes every gate on its own (DECISION 2026-12-12, scripts/decisions.py).
+
+Usage:
+    python scripts/news_story.py --out assets/facts/news_pack.json [--tries 4]
+"""
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / 'validator'))
+
+import news_claims as nc  # noqa: E402
+import news_feed as nf  # noqa: E402
+from two_step_script import validate_ledger  # noqa: E402
+
+
+def _slug(story):
+    return 'news-' + str(abs(hash(story.get('url') or story.get('title') or '')) % 10 ** 8)
+
+
+def _pack_entry(story, ledger):
+    """brain.py's pack shape, built from the ledger. Each claim carries its two publishers and their quotes."""
+    sources, claims = [], []
+    for c in ledger['claims']:
+        srcs = []
+        for s in c['sources']:
+            if not any(x['url'] == s['url'] for x in sources):
+                sources.append({'org': s['publisher'], 'url': s['url'], 'quotes': [s['quote']]})
+            srcs.append({'org': s['publisher'], 'url': s['url'], 'quotes': [s['quote']]})
+        claims.append({'id': c['id'], 'text': c['text'], 'sources': srcs})
+    return {'id': _slug(story), 'topic': story['title'], 'sources': sources, 'claims': claims,
+            'news_publishers': [s['org'] for s in sources]}
+
+
+def attempt(story):
+    """One story: fetch, build the ledger, judge it. Returns (entry|None, verdict text)."""
+    texts = nf.fetch_story_text(story)
+    first, second = texts['first'], texts.get('second') or {}
+    if not first.get('text') or not second.get('text'):
+        return None, 'bodies: first %d chars, second %d chars' % (
+            len(first.get('text') or ''), len(second.get('text') or ''))
+    ledger = nc.build_ledger(story['title'], first, second)
+    if not ledger['claims']:
+        return None, 'ledger: ' + ledger.get('refused', 'no claims')
+    pages = [{'url': first['url'], 'text': first['text']}, {'url': second['url'], 'text': second['text']}]
+    errors = validate_ledger(ledger, pages, path='news')
+    if errors:
+        return None, 'gate: ' + '; '.join(errors[:4])
+    return _pack_entry(story, ledger), 'ok: %d claims' % len(ledger['claims'])
+
+
+def main():
+    out = Path(sys.argv[sys.argv.index('--out') + 1]) if '--out' in sys.argv else HERE.parent / 'assets/facts/news_pack.json'
+    tries = int(sys.argv[sys.argv.index('--tries') + 1]) if '--tries' in sys.argv else 4
+    items, report = nf.poll()
+    print('feeds:', ', '.join('%s %s(%d)' % (r['publisher'], r['status'], r['count']) for r in report), flush=True)
+    seen, tried = set(), 0
+    for story in nf.candidates(items):
+        if story['title'] in seen:
+            continue
+        seen.add(story['title'])
+        if tried >= tries:
+            break
+        tried += 1
+        entry, verdict = attempt(story)
+        print('try %d: %s | %s -> %s' % (tried, story['publisher'], story['title'][:70], verdict), flush=True)
+        if entry:
+            pack = {'_note': 'Built automatically by scripts/news_story.py from two live publishers, strict lane. '
+                             'Not wired into the posting path.', 'facts': [entry]}
+            out.write_text(json.dumps(pack, ensure_ascii=False, indent=1))
+            print('WROTE %s fact=%s' % (out, entry['id']), flush=True)
+            return 0
+    print('NO STORY CLEARED after %d tries' % tried, flush=True)
+    return 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

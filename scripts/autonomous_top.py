@@ -195,7 +195,11 @@ for topic_index,(score,fid) in enumerate(ranked,1):
  # 2026-12-11 (pk via main): show the story and the six lines before any TTS money is spent.
  # Same picker, same evidence gate, same writer, same Nepali stage; only the voice and the render stop.
  _SCRIPT_ONLY = os.environ.get('KB_SCRIPT_ONLY') == '1'
- sys.argv=['brain.py',str(attempt),'--fact',fid,'--lang','en','--min-seconds','30','--post-lang',_post_lang]+(['--no-voice'] if _SCRIPT_ONLY else [])
+ _pack=os.environ.get('KB_NEWS_PACK') or ''
+ _path=os.environ.get('KB_NEWS_PATH') or 'reserve'
+ # 2026-12-12: a news story arrives as its own pack and is judged on the news path. Empty KB_NEWS_PACK keeps
+ # the reserve path exactly as it was.
+ sys.argv=['brain.py',str(attempt),'--fact',fid,'--lang','en','--min-seconds','30','--post-lang',_post_lang]+(['--no-voice'] if _SCRIPT_ONLY else [])+(['--pack',_pack,'--path',_path] if _pack else [])
  try:
   runpy.run_path(str(ROOT/'scripts/brain.py'),run_name='__main__')
  except StageRejected as exc:

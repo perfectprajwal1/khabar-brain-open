@@ -5,7 +5,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent.parent/'validator'))
 from fact_rules import check_fact,required_sources,single_nasa
 from strict_evidence import full_quote_support
 
-def validate_ledger(ledger,pages,paraphrase=False):
+def validate_ledger(ledger,pages,paraphrase=False,path='reserve'):
  # paraphrase=True (discovered-fact path only, pk 2026-12-04 'Yes lose' via main):
  # full_quote_support_paraphrase replaces the contiguous verbatim run inside each
  # source's quote with an ordered token match; negation/numbers/units stay strict.
@@ -25,7 +25,7 @@ def validate_ledger(ledger,pages,paraphrase=False):
   # (pack and discovery shape). Reading only `quote` fed the gate empty strings for every pack claim, and the
   # refusal read as a paraphrase failure ("ordered proposition tokens missing") on material that verifies.
   # Same gate, given the claim's real quotes.
-  e,_=check_fact({'topic':ledger.get('topic',''),'claim':c.get('text',''),'sources':[{'org':s.get('publisher',''),'url':s.get('url',''),'quotes':_source_quotes({'sources':[s]})} for s in sources]},pg)
+  e,_=check_fact({'topic':ledger.get('topic',''),'claim':c.get('text',''),'sources':[{'org':s.get('publisher',''),'url':s.get('url',''),'quotes':_source_quotes({'sources':[s]})} for s in sources]},pg,path=path)
   from strict_evidence import full_quote_support,full_quote_support_paraphrase
   support=(lambda c,q,min_quotes=2: full_quote_support_paraphrase(c,q,min_quotes=min_quotes,allow_reorder=True,topic=ledger.get('topic',''))) if paraphrase else full_quote_support
   _quotes=[q for s in sources for q in _source_quotes({'sources':[s]})]

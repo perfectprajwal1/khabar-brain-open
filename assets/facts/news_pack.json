@@ -1,0 +1,91 @@
+{
+ "_note": "Built automatically by scripts/news_story.py from two live publishers, strict lane. Not wired into the posting path.",
+ "facts": [
+  {
+   "id": "news-47944564",
+   "topic": "देउवा समूहको महाधिवेशनमा ५ हजार ९४५ मत खस्यो, नतिजा केहीबेरमा",
+   "sources": [
+    {
+     "org": "Onlinekhabar",
+     "url": "https://www.onlinekhabar.com/2026/12/2075572/5945-votes-cast-in-deuba-factions-general-convention-results-in-a-few-minutes",
+     "quotes": [
+      "नेपाली कांग्रेस देउवा समूहको महाधिवेशनमा ८ हजार १९६ मतदातामध्ये ५ हजार ९४५ मत खसेको छ।"
+     ]
+    },
+    {
+     "org": "Setopati",
+     "url": "https://www.setopati.com/politics/404622",
+     "quotes": [
+      "नेपाली कांग्रेसका निवर्तमान सभापति शेरबहादुर देउवा पक्षको १५औँ महाधिवेशनअन्तर्गत नयाँ नेतृत्व चयनका लागि भएको मतदानमा ५ हजार ९४५ मत खसेको छ।"
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "५ हजार ९४५ मत खसेको छ।",
+     "sources": [
+      {
+       "org": "Onlinekhabar",
+       "url": "https://www.onlinekhabar.com/2026/12/2075572/5945-votes-cast-in-deuba-factions-general-convention-results-in-a-few-minutes",
+       "quotes": [
+        "नेपाली कांग्रेस देउवा समूहको महाधिवेशनमा ८ हजार १९६ मतदातामध्ये ५ हजार ९४५ मत खसेको छ।"
+       ]
+      },
+      {
+       "org": "Setopati",
+       "url": "https://www.setopati.com/politics/404622",
+       "quotes": [
+        "नेपाली कांग्रेसका निवर्तमान सभापति शेरबहादुर देउवा पक्षको १५औँ महाधिवेशनअन्तर्गत नयाँ नेतृत्व चयनका लागि भएको मतदानमा ५ हजार ९४५ मत खसेको छ।"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "५ हजार ९४५ मत खसेको",
+     "sources": [
+      {
+       "org": "Onlinekhabar",
+       "url": "https://www.onlinekhabar.com/2026/12/2075572/5945-votes-cast-in-deuba-factions-general-convention-results-in-a-few-minutes",
+       "quotes": [
+        "कुल मतदाता ८ हजार १९६ रहेकामा ५ हजार ९४५ मत खसेको हो ।"
+       ]
+      },
+      {
+       "org": "Setopati",
+       "url": "https://www.setopati.com/politics/404622",
+       "quotes": [
+        "नेपाली कांग्रेसका निवर्तमान सभापति शेरबहादुर देउवा पक्षको १५औँ महाधिवेशनअन्तर्गत नयाँ नेतृत्व चयनका लागि भएको मतदानमा ५ हजार ९४५ मत खसेको छ।"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "कुल मतदाता ८ हजार १९६",
+     "sources": [
+      {
+       "org": "Onlinekhabar",
+       "url": "https://www.onlinekhabar.com/2026/12/2075572/5945-votes-cast-in-deuba-factions-general-convention-results-in-a-few-minutes",
+       "quotes": [
+        "कुल मतदाता ८ हजार १९६ रहेकामा ५ हजार ९४५ मत खसेको हो ।"
+       ]
+      },
+      {
+       "org": "Setopati",
+       "url": "https://www.setopati.com/politics/404622",
+       "quotes": [
+        "निर्वाचन समितिका सदस्य रुपेश कोइरालाका अनुसार महाधिवेशनका लागि योग्य कुल मतदाता ८ हजार १९६ जनामध्ये ५ हजार ९४५ जनाले मात्रै मतदान गरेका हुन्।"
+       ]
+      }
+     ]
+    }
+   ],
+   "news_publishers": [
+    "Onlinekhabar",
+    "Setopati"
+   ]
+  }
+ ]
+}
