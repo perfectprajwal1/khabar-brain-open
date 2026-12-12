@@ -139,6 +139,14 @@ def build_ledger(topic, first, second, min_tokens=MIN_SPAN_TOKENS, max_claims=MA
             # numbers (claim_disagreement: 8,198 voters vs 17,000 voters around the same 5,945 votes - measured
             # 2026-12-12, that refusal is what stopped the first real build at evidence C02). Apply it here, so the
             # pack only carries claims that survive the build instead of dying at evidence.
+            # The writer stage refuses a fact whose claims share no content word with the topic ("the reel would
+            # promise one thing and prove another", M01). A party name is not proof of the headline, so a claim that
+            # shares nothing with the topic never enters the pack.
+            # Nepali inflects at the end of a word (राप्रपा / राप्रपाको), so the comparison is on a four-character
+            # stem, not the whole token.
+            topic_terms = {t[:4] for t in tokens(topic) if len(t) >= 4}
+            if topic_terms and not (topic_terms & {t[:4] for t in tokens(text) if len(t) >= 4}):
+                continue
             from claim_disagreement import signature
             if signature(text) and len({frozenset(signature(s)) for s in (sa, sb)}) > 1:
                 continue
