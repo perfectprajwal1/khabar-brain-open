@@ -100,10 +100,20 @@ def test_the_hop_passes_a_datetime_to_the_dispatch(monkeypatch):
     assert sent == [_at('2026-12-11T22:45:00Z')]
 
 
-def test_the_workflow_does_not_arm_before_it_sleeps():
+def test_the_workflow_arms_one_successor_before_it_sleeps():
+    """2026-12-12 (main): the tick restarts itself, so a tick killed at the six-hour job limit cannot stop the clock.
+
+    This replaces the old guard "the workflow does not arm before it sleeps". That guard existed because arming on
+    start spawned 21 ticks in five minutes on 2026-12-11 - and the cause was needs_arm comparing creation order
+    instead of liveness, which live_others fixed. Arming before the sleep is now safe because needs_arm refuses
+    whenever ANY other tick is queued or running; the test below pins that invariant, so the spawn cannot come back
+    through this door.
+    """
     text = WF.read_text()
-    assert 'arm-successor' not in text
+    assert 'arm-successor' in text
+    assert text.index('chain_tick.py arm-successor') < text.index('chain_tick.py sleep')
     assert text.index('chain_tick.py sleep') < text.index('chain_tick.py act')
+    assert chain_tick.needs_arm([{'databaseId': 2, 'status': 'queued'}], 1) is False
 
 
 def test_the_workflow_keeps_the_clock_alive_when_the_tick_did_not_act():
