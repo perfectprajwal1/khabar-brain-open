@@ -30,6 +30,8 @@ inflects at the end of a word (बन्द -> बन्द भएर), so a wor
 """
 from __future__ import annotations
 
+import re
+
 # Frozen Nepali trigger stems. Matched at the start of a word so inflections (बन्द हुन्छ, बन्द भएर) hit.
 TRIGGERS: dict[str, tuple[str, ...]] = {
     "gate": ("बन्द", "थुन", "समात", "पक्र", "खोल", "छोड", "फस", "अड्क", "लक", "छोप"),
@@ -47,6 +49,17 @@ TRIGGERS: dict[str, tuple[str, ...]] = {
     # applies to all" is an obligation rather than a mechanism, so if an arrow ever reads wrong on a card like
     # that, these three are the forms to pull first.
     "cause": ("किनभने", "कारण", "गर्दा", "हुनाले", "त्यसैले", "लेखा", "निर्धारण", "तोक", "लागू"),
+}
+
+# 2026-12-12 (main, pk: a reel of cards is not the level he wants): the LAYERING relation - one thing under
+# another - which is what "बाक्लो बादलमुनि ज्वालामुखी छन्" (under the thick clouds there are volcanoes) states.
+# Nepali marks this relation with a POSTPOSITION that is written onto the end of the noun, so these are matched at
+# the END of a word, not the start: "बादलमुनि" ends in मुनि, and a word-start match would never see it. This is the
+# one place a suffix match is correct, and it is why it is a separate list rather than a widened stem list.
+# Kept tight on purpose: "तल" (down/below) is left out because the closing call-to-action says "तल कमेन्ट
+# गर्नुहोस्" (comment below), and a band drawn on the CTA card would be a lie about the line.
+SUFFIX_TRIGGERS: dict[str, tuple[str, ...]] = {
+    "layering": ("मुनि", "भित्र", "भितर"),
 }
 
 # Parked primitives: the triggers stay (so the log can say why a card drew nothing), but nothing selects them.
@@ -76,11 +89,19 @@ def hits_stem(text: str, stem: str) -> bool:
     return any(w.startswith(stem) for w in words(text))
 
 
+def hits_suffix(text: str, suffix: str) -> bool:
+    """Whether any word in the line ENDS with this postposition. Nepali writes the postposition onto the noun."""
+    return any(w.endswith(suffix) for w in re.findall(r"[\u0900-\u097F]+", text or ""))
+
+
 def triggers_in(text: str) -> list[str]:
     """Primitives whose trigger list the line hits, in the spec's priority order. Parked ones included."""
     hits = []
     for name, stems in TRIGGERS.items():
         if any(hits_stem(text, stem) for stem in stems):
+            hits.append(name)
+    for name, suffixes in SUFFIX_TRIGGERS.items():
+        if any(hits_suffix(text, suf) for suf in suffixes):
             hits.append(name)
     return hits
 

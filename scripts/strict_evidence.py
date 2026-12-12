@@ -126,9 +126,23 @@ def full_quote_support(claim,quotes,min_quotes=2):
  if len(quotes)<min_quotes:errors.append(f'{min_quotes} full-proposition supporting quotes required')
  return errors
 
-def normalize_script(value):
+def normalize_script(value, fallback=None):
  if isinstance(value,list):value={'lines':value}
  if not isinstance(value,dict) or not isinstance(value.get('lines'),list):raise ValueError('Writer must return a lines object or bare line list')
+ # 2026-12-12: the humanizer's first answer is occasionally schema-invalid - a line that drops its role, or
+ # renumbers - and one bad answer burned the topic's whole call budget (run 48923450434: "validator crashed in
+ # stage humanizer on attempt 0: ValueError: Invalid writer line schema at1", then the budget was gone). When the
+ # stage is a REWRITE of lines we already hold, the structure can come from the input: n, claims, emotion and
+ # role are not the model's to change, and the humanizer's own validator rejects any change to claims anyway.
+ # Nothing is loosened: the text still has to be a non-empty string, and a line the input does not have still fails.
+ if fallback:
+  for i,line in enumerate(value['lines'],1):
+   if not isinstance(line,dict):continue
+   src=next((f for f in fallback if str(f.get('n'))==str(i)),None)
+   if not src:continue
+   if not isinstance(line.get('n'),int):line['n']=i
+   for k in ('claims','emotion','role'):
+    if k not in line or line.get(k) is None:line[k]=src.get(k)
  for i,line in enumerate(value['lines'],1):
   if not isinstance(line,dict) or line.get('n')!=i or not isinstance(line.get('text'),str) or not line['text'].strip() or not isinstance(line.get('claims'),list) or not all(isinstance(c,str) for c in line['claims']) or not isinstance(line.get('emotion'),str) or not isinstance(line.get('role'),str):
    raise ValueError(f'Invalid writer line schema at{i}')

@@ -715,7 +715,7 @@ else:
         try:
             from bounded_repair import StageRejected as _SR
             human,m=generate('humanizer',p,lambda prompt:llm.run('humanizer',prompt,temperature=0.5),human_errors,max_repairs=5,
-                normalize=normalize_script,log_path=out/'repair-log.json')
+                normalize=lambda v:normalize_script(v,script['lines']),log_path=out/'repair-log.json')
         except _SR as _he:
             # pk 2026-12-04 'do that': humanizer failure falls back to the un-humanized lines.
             _fb=human_errors(script)

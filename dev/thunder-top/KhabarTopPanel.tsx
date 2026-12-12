@@ -4,7 +4,7 @@ import {
   AbsoluteFill, OffthreadVideo, staticFile, Easing, Sequence, interpolate, useCurrentFrame, useVideoConfig, Audio, Img,
 } from 'remotion';
 import {Lottie, type LottieAnimationData} from '@remotion/lottie';
-import {headlineFontSize, headlineTracking, fillHeadlineSize} from './headline-fit';
+import {headlineFontSize, headlineTracking, fillHeadlineSize, isBareCard} from './headline-fit';
 import {STICKER_ART} from './stickerArt';
 import {PrimitiveDraw, type PrimitiveKind} from './PrimitiveDraw';
 
@@ -359,9 +359,20 @@ function SceneLayer({scene, startFrame, endFrame, words, icons, index}: {
       <div style={{position: 'absolute', right: 80, bottom: 110, fontSize: 16, color: SOFT, zIndex: 2}}>Illustrative stock · {scene.stock_video.credit}</div>
     </>}
     <div style={{color: BRAND_YELLOW, fontSize: 20, letterSpacing: 4, fontWeight: 800}}>{label}</div>
-    <div style={{position: 'absolute', inset: '230px 70px 120px', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+    {/* A card that carries a drawn primitive keeps the type in the upper band and gives the lower panel to the
+        drawing. Without this the pop_text branch returned before the primitive was ever rendered, so a card
+        place_primitives had drawn on still shipped as type only (venus reel, 2026-12-12). */}
+    <div style={{position: 'absolute', inset: scene.primitive ? '190px 70px 430px' : '230px 70px 120px',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      // the dance type is sized for a full card; in the upper band of a drawn card it has to come down or it
+      // clips at the top edge (first venus still, 2026-12-12)
+      transform: scene.primitive ? 'scale(0.66)' : undefined, transformOrigin: 'center center'}}>
       <KineticText spec={spec} />
     </div>
+    {scene.primitive && <div style={{position: 'absolute', left: 80, right: 80, bottom: 56, height: 350,
+      display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+      <PrimitiveDraw kind={scene.primitive} local={local} width={900} height={350} />
+    </div>}
     {/* pk 2026-12-10 via main: sticker art also lands on typography cards; without this the hook's art was silently dropped. */}
     {scene.art && <Sticker art={scene.art} local={local} />}
     {/* One accent at most, and it holds still: the Lottie plays, the badge does not drift. pk 2026-12-11 via main
@@ -377,8 +388,9 @@ function SceneLayer({scene, startFrame, endFrame, words, icons, index}: {
 
   // pk 2026-12-10 via main: a card with no clip and no visual is a TEXT card, not a broken one.
   // Use the frame - bigger type, centred - and add no icons, borders or filler art.
-  const bare = scene.no_icon === true && !scene.stock_video && !scene.card_video && !scene.typography
-    && !scene.pop_text && !scene.sticker && !scene.svg_markup && !(scene.icon_key && icons[scene.icon_key]);
+  // isBareCard lives in headline-fit.ts so the rule that a drawn primitive keeps the card out of the bare
+  // branch can be tested without a render (tests/test_headline_fit.cjs).
+  const bare = isBareCard({...scene, icons});
   if (bare) return <AbsoluteFill style={{transform: move, padding: '130px 70px 90px', boxSizing: 'border-box',
     display: 'flex', flexDirection: 'column', justifyContent: 'center'}}>
     <div style={{color: BRAND_YELLOW, fontSize: 22, fontWeight: 800, letterSpacing: 4, textTransform: 'uppercase', marginBottom: 30}}>{scene.eyebrow ?? ''}</div>
