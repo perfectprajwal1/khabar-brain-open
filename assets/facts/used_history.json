@@ -47,7 +47,8 @@
     "tree-communication",
     "trees-communicate",
     "wombat",
-    "bengal-tiger-india"
+    "bengal-tiger-india",
+    "yangtze-longest-china"
   ],
   "gate_blocked_note": "Topics that failed the gates in 2+ runs are blocked here so discovery stops re-proposing them; remove one only after its sources are fixed. 2026-12-04: added 6 discovery-candidate slugs (4 unique topics, model renames included) that looped across runs 47220472946, 47226906976, 47237132235 - star-death-gold is a permanent banned-word reject, the others failed source/quote audits twice.",
   "gate_blocked_since": {
@@ -66,7 +67,8 @@
     "tree-communication": "2026-12-05",
     "trees-communicate": "2026-12-05",
     "wombat": "2026-12-11",
-    "bengal-tiger-india": "2026-12-12"
+    "bengal-tiger-india": "2026-12-12",
+    "yangtze-longest-china": "2026-12-12"
   },
   "gate_blocked_record": {
     "wombat": {
@@ -95,9 +97,9 @@
       "reason": "verify_facts approved today; on probation, one gate failure re-blocks"
     },
     "yangtze-longest-china": {
-      "status": "unblocked",
-      "at": "2026-12-11",
-      "reason": "verify_facts approved today; on probation, one gate failure re-blocks"
+      "status": "re-blocked",
+      "at": "2026-12-12",
+      "reason": "failed a gate on probation: write:M02:expanded source ledger rejected before script: cN: livescience.com: claim says 'largest' but this source's quote does no"
     },
     "bengal-tiger-india": {
       "status": "re-blocked",
@@ -205,30 +207,15 @@
           "chars": 5357
         }
       }
-    },
-    "yangtze-longest-china": {
-      "unblocked_at": "2026-12-11",
-      "probation": true,
-      "verified_at": "2026-12-11T07:42Z",
-      "pages": {
-        "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Yangtze": {
-          "status": "ok",
-          "chars": 48161
-        },
-        "https://www.livescience.com/57905-yangtze-river-facts.html": {
-          "status": "ok",
-          "chars": 14782
-        }
-      }
     }
   },
   "source_blocked_since": {
     "earth-magnetic-field-reversals": {
-      "failures": 1,
+      "failures": 2,
       "since": "2026-12-12"
     },
     "fungi-own-kingdom": {
-      "failures": 1,
+      "failures": 2,
       "since": "2026-12-12"
     }
   }
