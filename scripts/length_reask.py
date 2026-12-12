@@ -41,3 +41,18 @@ def lines_from(answer):
         got = answer.get('lines')
         return got if isinstance(got, list) and got else None
     return None
+
+
+def carry_metadata(old, new):
+    """Keep the metadata of the line each new line replaces.
+
+    The ask returns wording only. Run 48945005564: the extended lines replaced the old ones wholesale and the
+    next stage died on KeyError('emotion'). The ask is told to keep every claim id and the order, so the
+    metadata comes from the line it replaces, never from the model.
+    """
+    for o, n in zip(old or [], new or []):
+        n['n'] = o['n']
+        n['emotion'] = o['emotion']
+        n['role'] = o.get('role', '')
+        n['claims'] = o.get('claims', [])
+    return new
