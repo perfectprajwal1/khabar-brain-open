@@ -1388,21 +1388,44 @@ def _voice_missing_lines():
                                  'language': LANG or 'en'})
     return missing
 
-_missing = _voice_missing_lines()
-if _missing:
+def _voice_problems():
+    """What is wrong with the finished take, in the proof this language gets.
+
+    main 2026-12-12: "replace the word-coverage proof on the Nepali path with a duration-and-pacing proof, and keep
+    the English one exactly as it is." The English path keeps the words-heard check unchanged. On the Nepali path the
+    words-heard result is computed and logged as a report-only signal (whisper medium), and the take is gated on
+    duration and pacing: the whole script read, at the expected length, with no long silent hole, no cut-off tail, and
+    somewhere on the timeline for every line. It is a weaker proof than the English one and says so in the artifact.
+    """
+    missing = _voice_missing_lines()
+    if LANG != 'ne':
+        return ('lines %s' % missing) if missing else None
+    import voice_pacing as _vp
+    _dur_v, _s0, _s1, _gaps = _vp.measure(out / 'voice.wav')
+    _rep = _vp.proof(_dur_v, _s0, _s1, _gaps, lines)
+    save('voice-pacing.json', _rep)
+    print('VOICE PACING (Nepali): %s' % ('clean' if _rep['ok'] else '; '.join(_rep['problems'])), flush=True)
+    if missing is not None:
+        print('VOICE WORD COVERAGE (report only on the Nepali path): %s'
+              % (missing or 'every line heard'), flush=True)
+    return ('; '.join(_rep['problems'])) if not _rep['ok'] else None
+
+
+_problem = _voice_problems()
+if _problem:
     _used = json.loads((out / 'tts-route.json').read_text())['used'] if (out / 'tts-route.json').exists() else _primary
     _alt = _tts_retry_route(_used)
     if _alt:
-        print(f'VOICE INCOMPLETE on {_used} (lines {_missing} not spoken); one fallback try on {_alt}.', flush=True)
+        print(f'VOICE INCOMPLETE on {_used} ({_problem}); one fallback try on {_alt}.', flush=True)
         try:
             wav, rate = _TTS_ROUTES[_alt]()
-            save('tts-route.json', {'used': _alt, 'primary': _primary, 'fell_back': True, 'reason': 'lines missing from audio'})
+            save('tts-route.json', {'used': _alt, 'primary': _primary, 'fell_back': True, 'reason': 'voice proof failed'})
             _finish_voice()
-            _missing = _voice_missing_lines()
+            _problem = _voice_problems()
         except Exception as exc:
             print(f'TTS fallback route {_alt} failed: {repr(exc)[:250]}', flush=True)
-if _missing:
-    print(f'VOICE INCOMPLETE: lines {_missing} are not spoken in the audio after both routes. Stopping before video and GPU.', file=sys.stderr)
+if _problem:
+    print(f'VOICE INCOMPLETE: {_problem}. Stopping before video and GPU.', file=sys.stderr)
     sys.exit(7)
 
 if MIN_SECONDS:
