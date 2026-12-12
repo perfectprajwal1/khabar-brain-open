@@ -97,7 +97,16 @@ def run(out_dir):
     # language, script_humanized.json holds the spoken lines, so the gate reads the pre-translation English lines.
     _en = out / 'script-en.json'
     script = json.loads((_en if _en.exists() else out / 'script_humanized.json').read_text())
-    ledger = json.loads((out / 'expanded-ledger.json').read_text())
+    # 2026-12-12: the news path never writes expanded-ledger.json - its ledger is the pack, and validate() has already
+    # judged it - so the drift gate crashed with FileNotFoundError on the first news script that passed the validator
+    # (run 48943326862, "## Draft passed the validator" then a bare FileNotFoundError). The gate still runs: it reads
+    # the same claims from research.json, which every path writes.
+    _ledger_path = out / 'expanded-ledger.json'
+    if _ledger_path.exists():
+        ledger = json.loads(_ledger_path.read_text())
+    else:
+        _research = json.loads((out / 'research.json').read_text())
+        ledger = {'topic': _research.get('topic', ''), 'claims': _research.get('claims', [])}
     claims = ledger.get('ledger', ledger).get('claims', [])
     lines = script.get('lines', [])
     line_problems = check_lines(lines, claims)
