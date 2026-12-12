@@ -53,6 +53,14 @@ def gate_body(url):
     return sourcepack.page_text_from_raw(url, sourcepack.get(url))
 
 
+def fresh_text(url):
+    """The same page, fetched again, so a quote can be checked twice. The pack is built from one extraction and the
+    run builds its quote check from its own; when those two disagree the run dies at evidence (measured 2026-12-12,
+    run 48935115962, three ratopati quotes the run's fetch did not contain)."""
+    import sourcepack
+    return sourcepack.page_text_from_raw(url, sourcepack.get(url))
+
+
 def attempt(story):
     """One story: fetch, build the ledger, judge it. Returns (entry|None, verdict text)."""
     texts = nf.fetch_story_text(story)
@@ -72,9 +80,15 @@ def attempt(story):
     # takes one sentence per proposition, each one carried by a second publisher's page. In the strict lane the
     # sentence has to be word for word in both pages, which almost never happens, so strict keeps the span rule it
     # has always used.
+    verify = {}
+    for side in (first, second):
+        try:
+            verify[side['url']] = fresh_text(side['url'])
+        except Exception as exc:
+            side['verify_error'] = type(exc).__name__ + ': ' + str(exc)[:120]
     from fact_rules import evidence_lane
     if evidence_lane() == 'paraphrase':
-        ledger = nc.mine_ledger(story['title'], [first, second])
+        ledger = nc.mine_ledger(story['title'], [first, second], verify=verify)
     else:
         ledger = nc.build_ledger(story['title'], first, second)
     if not ledger['claims']:
