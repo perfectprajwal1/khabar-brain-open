@@ -877,6 +877,9 @@ except SystemExit as _ee:
         summary('Emotion plan blocked the run: ' + str(_ee)[:600])
         raise
     import emotion_rules as _er
+    # 2026-12-12 (audit): this call was invisible to the topic budget
+    import bounded_repair as _br_k
+    _br_k.spend('emotion-key-ask')
     _ans, _am = llm.run('hook_ideas', _er.key_fix_prompt(lines, STYLES), temperature=0.0,
                         shape='{"emotions":[{"n":1,"emotion":""}]}')
     _ans = dict(_ans or {}, keys=set(k for k in STYLES if not k.startswith('_')))
@@ -1251,6 +1254,9 @@ if _pv_blocking:
     _fixed, _why = None, 'no topic call left'
     if _budget_left():
         try:
+            # 2026-12-12 (audit): this call was invisible to the topic budget
+            import bounded_repair as _br_r
+            _br_r.spend('prevoice-repair')
             _ans, _ = llm.run('script', _pvr.prompt(lines, _pv_blocking),
                               shape='{"lines":[{"n":1,"text":"","claims":[],"emotion":"","role":""}]}')
             _fixed, _why = _pvr.apply(lines, _ans, may_change=_pvr.offending_lines(_pv_blocking, lines))

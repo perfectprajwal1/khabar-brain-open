@@ -58,6 +58,8 @@ def probe(path):
 # Everything else released the slot: refused, pulled, missed, failed, unreconcilable.
 # An entry with no status at all is an older record we cannot classify, and it counts (fail-closed): the counter must
 # never free a slot on a guess.
+# 2026-12-12 (audit): 'unknown' (a channel call that returned no answer) is deliberately NOT in this list. Whether that
+# post exists is unknown, so it holds its slot exactly like 'attempting' does.
 DEAD_STATUSES = ('refused', 'pulled', 'missed', 'failed', 'unreconcilable')
 
 # The services this channel knows how to post to. A name outside this set is a config error, not a channel to try.
@@ -103,6 +105,12 @@ def decide(mode, cfg, ledger, now, source_run, source_conclusion, caption, ai_la
         why.append('caption is over 2000 characters')
     if caption.count('#') > 30:
         why.append('caption has over 30 hashtags')
+    # 2026-12-12 (audit): nothing checked the caption's language. When auto_post.json requires a Nepali reel, the caption's
+    # first line (the reel's own hook, written by make_caption) must be Nepali too.
+    if str(cfg.get('language') or '').strip() == 'ne' and cap:
+        _first = cap.split('\n')[0]
+        if not any('\u0900' <= ch <= '\u097f' for ch in _first):
+            why.append('the caption first line is not Nepali while auto_post.json requires a Nepali reel')
     # pk 2026-12-09 ('ok' to turning the label on, via main): the TikTok AI label must be ON for
     # AI-voiced reels (GLM audit: label-off on true-fact AI voiceover is the policy risk).
     if ai_label != 'on' or cfg.get('ai_label') != 'on':
@@ -219,7 +227,7 @@ def main():
         voice_approved = False   # fail closed: no readable approval, no approval
     allowed, why = decide(a.get('MODE', 'preview'), cfg, ledger, datetime.datetime.now(datetime.timezone.utc),
                           a.get('SOURCE_RUN', ''), a.get('SOURCE_CONCLUSION', ''), caption,
-                          a.get('AI_LABEL', cfg.get('ai_label')), a.get('CHANNELS', 'tiktok'), video, bool(a.get('HAVE_KEY')),
+                          a.get('AI_LABEL', cfg.get('ai_label')), a.get('CHANNELS', ''), video, bool(a.get('HAVE_KEY')),
                           voice=voice, voice_ok=a.get('VOICE_OK') == 'yes', voice_approved=voice_approved, origin=origin,
                           reel_lang=reel_lang)
     lines = ['## Buffer upload %s' % ('ALLOWED' if allowed else 'NOT POSTED'),

@@ -44,6 +44,18 @@ def prompt(lines, problems):
 
 
 _DIGITS = re.compile(r'\d+(?:[.,]\d+)*')
+# A word is a whitespace-separated token with edge punctuation stripped. A regex over 'letters' is wrong here: the
+# virama and the other combining marks are not word characters, so 'सुन्दर' would split into 'सुन' + 'दर'.
+_EDGE = ' \t\n\r.,;:!?()[]{}\"\'“”‘’—–-/…।॥'
+
+
+def _words(text):
+    out = []
+    for raw in (text or '').split():
+        w = raw.strip(_EDGE)
+        if w:
+            out.append(w)
+    return out
 
 
 def apply(lines, answer, may_change=None):
@@ -61,7 +73,19 @@ def apply(lines, answer, may_change=None):
         return None, 'the repair returned no lines'
     if len(answer) != len(lines or []):
         return None, 'the repair changed the line count (%d for %d)' % (len(answer), len(lines or []))
+    # shape first (count, empty lines), then content: a malformed answer is reported as malformed, not as a content
+    # violation on whichever line happened to be checked first
+    for old, new in zip(lines, answer):
+        text = (new.get('text') or '').strip() if isinstance(new, dict) else ''
+        if not text:
+            return None, 'the repair returned an empty line at %s' % old.get('n')
     allowed = set(may_change) if may_change is not None else None
+    # 2026-12-12 (audit): the re-run gates compare the Nepali against the PRE-repair English, so a repair could slip in a
+    # phrase nothing supports. This is the code-level check for that, with no model call: a repaired line may only use
+    # words the script already used (any line, frozen lines included), and it keeps the claim ids it was written with.
+    vocab = set()
+    for l in lines or []:
+        vocab |= set(_words(l.get('text') or ''))
     out = []
     for old, new in zip(lines, answer):
         text = (new.get('text') or '').strip() if isinstance(new, dict) else ''
@@ -75,6 +99,10 @@ def apply(lines, answer, may_change=None):
         _new = [d for d in _DIGITS.findall(text) if d not in _before]
         if _new:
             return None, 'the repair added a number to line %s: %s' % (old.get('n'), ', '.join(_new))
+        _newwords = [w for w in _words(text) if w not in vocab]
+        if _newwords:
+            return None, ('the repair introduced words the script never used on line %s: %s'
+                          % (old.get('n'), ', '.join(_newwords[:6])))
         fixed = dict(old)
         fixed['text'] = text
         out.append(fixed)

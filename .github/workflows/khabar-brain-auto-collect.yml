@@ -76,7 +76,9 @@ jobs:
           [ "$attempts" -lt 2 ] || { echo "Buffer already failed twice for join $jid; not retrying again"; exit 0; }
           mkdir -p chk && gh run download "$jid" --repo "$REPO" -n join-test -D chk || true
           [ -s chk/draft_reel.mp4 ] || { echo "join $jid has no reel yet"; exit 0; }
-          python3 -c "import json,sys;sys.exit(1 if any(str(p.get('source_run'))=='$jid' for p in json.load(open('assets/posted_ledger.json')).get('posts',[])) else 0)" || { echo "already in the ledger"; exit 0; }
+          # 2026-12-12 (audit): a REFUSED row means nothing posted, so the reel may be dispatched again. Without this
+          # exemption the gate's refused exemption was inert: this is the only automatic re-dispatcher.
+          python3 -c "import json,sys;sys.exit(1 if any(str(p.get('source_run'))=='$jid' and p.get('status')!='refused' for p in json.load(open('assets/posted_ledger.json')).get('posts',[])) else 0)" || { echo "already in the ledger"; exit 0; }
           gh workflow run khabar-brain-buffer-upload.yml --repo "$REPO" --ref main -f source_run="$jid" -f mode=auto
           echo "Gate run started for join $jid" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Find a join run whose Kaggle session is still pending and collect it

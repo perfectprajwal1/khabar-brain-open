@@ -24,10 +24,14 @@ def test_language_guard_only_posts_the_configured_language():
     # pk 2026-12-10 via main ("Let's post nepali"): auto stays on, content must be Nepali. A reel that
     # records another language, or records none at all, leaves the slot empty.
     ne = dict(CFG, language='ne')
-    assert run(cfg=ne, reel_lang='ne')[0]
-    assert not run(cfg=ne, reel_lang='en')[0]
-    assert not run(cfg=ne, reel_lang=None)[0]
-    assert not run(cfg=ne, reel_lang='')[0]
+    # 2026-12-12 (audit): a Nepali reel now needs a Nepali caption too, so the allowed case carries one.
+    ne_cap = 'गत्लाङका घरमा जस्तापाता छाना #khabarminute'
+    assert run(cfg=ne, reel_lang='ne', caption=ne_cap)[0]
+    assert not run(cfg=ne, reel_lang='en', caption=ne_cap)[0]
+    assert not run(cfg=ne, reel_lang=None, caption=ne_cap)[0]
+    assert not run(cfg=ne, reel_lang='', caption=ne_cap)[0]
+    # an English caption on a Nepali reel is refused, whatever the reel records
+    assert not run(cfg=ne, reel_lang='ne', caption='cap')[0]
     # a config without the key keeps the old behaviour: no language requirement
     assert run()[0]
 

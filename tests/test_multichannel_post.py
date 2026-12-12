@@ -82,12 +82,15 @@ def test_the_gate_accepts_the_three_channels_and_refuses_an_unknown_one():
     now = datetime.datetime(2026, 12, 12, 8, 0, tzinfo=datetime.timezone.utc)
     video = {'width': 1080, 'height': 1920, 'pix_fmt': 'yuv420p', 'duration': 35.0, 'bytes': 1000}
     common = dict(voice={'used': 'km', 'primary': 'km', 'fell_back': False}, reel_lang='ne')
-    ok, why = buffer_gate.decide('auto', CFG, {'posts': []}, now, '123456', 'success', 'cap', 'on',
+    # the caption's first line must be Nepali when the config requires a Nepali reel (2026-12-12, audit)
+    ok, why = buffer_gate.decide('auto', CFG, {'posts': []}, now, '123456', 'success',
+                                 'गत्लाङका घरमा जस्तापाता छाना #khabarminute', 'on',
                                  'tiktok,youtube,facebook', video, True, **common)
     assert ok, why
     bad = dict(CFG)
     bad['channels'] = ['tiktok', 'threads']
-    ok, why = buffer_gate.decide('auto', bad, {'posts': []}, now, '123456', 'success', 'cap', 'on',
+    ok, why = buffer_gate.decide('auto', bad, {'posts': []}, now, '123456', 'success',
+                                 'गत्लाङका घरमा जस्तापाता छाना #khabarminute', 'on',
                                  'tiktok,youtube,facebook', video, True, **common)
     assert not ok
     assert any('unknown channel' in w for w in why)

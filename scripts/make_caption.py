@@ -32,6 +32,17 @@ MAX_TOPIC_TAGS = 4
 MAX_LEN = 2000
 
 
+def _fit(text, limit):
+    """The text cut to `limit` characters at a word boundary, keeping its language. Empty in, empty out."""
+    text = ' '.join((text or '').split())
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    if ' ' in cut:
+        cut = cut[:cut.rfind(' ')]
+    return cut.rstrip(' ,.;:-')
+
+
 def topic_tags(topic):
     tags = []
     for w in re.findall(r'[A-Za-z][A-Za-z0-9]+', topic.lower()):
@@ -70,7 +81,10 @@ def main():
     topic = (research.get('topic') or '').strip()
     if not hook and not topic:
         sys.exit('no hook or topic in the story data; refusing to invent caption text')
-    first = hook if hook and len(hook) <= 150 else topic
+    # 2026-12-12 (audit): a hook over 150 characters fell back to the ENGLISH research topic, so a Nepali reel could go
+    # out with an English first caption line. The hook is the reel's own spoken words; when it is long, it is shortened
+    # at a word boundary, never swapped for another language.
+    first = _fit(hook, 150) if hook else topic
     src = source_orgs(research)
     middle = ['Source: ' + ' + '.join(src[:2])] if src else []
     # pk 2026-12-10 via main: run 48418238855 shipped #results #broadly #evident #stripes. The

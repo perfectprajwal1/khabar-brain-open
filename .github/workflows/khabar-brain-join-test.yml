@@ -156,7 +156,10 @@ jobs:
         run: |
           python3 -c "import json,os;p='parts/lang.json';l=json.load(open(p)).get('lang') if os.path.exists(p) else None;json.dump({'top_run':'${{ inputs.source_run }}','mode':'${{ inputs.push }}','reel':os.path.exists('draft_reel.mp4'),'lang':l},open('join-meta.json','w'))"
           cp parts/lang.json lang.json 2>/dev/null || echo 'no lang.json in the top artifact; the Buffer gate then fails closed on language'
-          cp parts/caption_post.txt caption_post.txt 2>/dev/null || echo 'no caption_post.txt in the top artifact (old run); the gate falls back to the fixed disclosure caption'
+          cp parts/caption_post.txt caption_post.txt 2>/dev/null || echo 'no caption_post.txt in the top artifact (old run); the gate then refuses: there is no caption to fall back to'
+          # 2026-12-12 (audit): title.txt was never carried, so the YouTube title fell back to the caption's first line.
+          # The title we build is the title that posts.
+          cp parts/title.txt title.txt 2>/dev/null || echo 'no title.txt in the top artifact; the YouTube title falls back to the caption first line'
           cp parts/tts-route.json tts-route.json 2>/dev/null || echo 'no tts-route.json in the top artifact (old run); the Buffer gate then fails closed: voice provenance unverified'
           cp parts/selection.json selection.json 2>/dev/null || echo 'no selection.json in the top artifact (old run); the post step then cannot mark the fact used'
       - uses: actions/upload-artifact@v4
@@ -169,6 +172,7 @@ jobs:
             join-meta.json
             lang.json
             caption_post.txt
+            title.txt
             selection.json
             tts-route.json
             kaggle_out/
