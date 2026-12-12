@@ -114,3 +114,31 @@ def test_the_lowercase_rule_cannot_read_devanagari():
     assert not [e for e in errs if 'mid-thought' in e], errs
     latin = [{'n': 2, 'text': 'the minister was admitted on Friday.'}]
     assert any('mid-thought' in e for e in readability.line_errors(latin))
+
+
+def test_a_headline_glued_to_the_site_nav_is_not_a_proposition():
+    """Run 48935115962: the miner took ratopati's title line plus the site's nav strip as a proposition, and the run's
+    own fetch of the page did not carry it, so evidence refused three quotes. It is furniture, not a sentence."""
+    glued = ("कुकुरले टोकेको ठाउँमा संक्रमण भएपछि गृहमन्त्री गुरुङ वीर अस्पताल भर्ना | Nepal's first 24-hour updated "
+             "news portal - Ratopati देउवा कांग्रेसको महाधिवेशन : उपसभापतिमा एनपी साउद")
+    assert nc.is_chrome(glued, 'Ratopati')
+    assert nc.is_chrome(glued, 'Publisher A', TOPIC)          # the site name alone is enough, whatever the publisher
+    clean = 'महाधिवेशनले नयाँ नेतृत्व चयन गर्नेछ ।'
+    assert not nc.is_chrome(clean, 'Publisher A', TOPIC)
+
+
+def test_a_claim_that_cannot_be_found_twice_is_not_a_claim():
+    """The pack is built from one fetch and the run checks the quote against its own. A sentence only one of the two
+    fetches produced must not become a claim."""
+    first = nc.mine_ledger(TOPIC, [A, B], lane='paraphrase')
+    assert first['claims'], first.get('refused')
+    verify = {A['url']: A['text'], B['url']: B['text']}
+    same = nc.mine_ledger(TOPIC, [A, B], lane='paraphrase', verify=verify)
+    assert len(same['claims']) == len(first['claims'])
+    # now a second fetch that lost one page's body: every claim that rested on it goes
+    thin = dict(verify)
+    thin[A['url']] = PAD
+    fewer = nc.mine_ledger(TOPIC, [A, B], lane='paraphrase', verify=thin)
+    assert len(fewer['claims']) < len(same['claims']), [c['text'] for c in fewer['claims']]
+    for c in fewer['claims']:
+        assert all(s['url'] != A['url'] for s in c['sources']), c['text']
