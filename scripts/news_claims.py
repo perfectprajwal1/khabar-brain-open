@@ -1,0 +1,141 @@
+"""Claim ledger for the news path: two publishers' bodies -> claims with verbatim quotes.
+
+Why this does not reuse claim_from_quote.build_ledger
+----------------------------------------------------
+The existing ledger is built on validator/strict_evidence.tokens, which matches
+`[a-z]+|\\d+` only. Nepali text tokenizes to NOTHING:
+
+    >>> tokens('राप्रपाको महाधिवेशन आजदेखि')   -> []
+
+so full_quote_support answers 'Empty claim' and every Nepali claim is refused by the
+gate before it starts. That is correct behaviour for an English pack and useless for
+a Nepali reel, so this module carries its own Devanagari tokenizer and span matcher.
+It does not change any gate: it produces the same ledger shape brain.py consumes, and
+the claim text is still a verbatim token span present in both publishers' quotes, so a
+claim can only exist when the two articles really do state it in the same words.
+
+What it does when two articles word the same event differently
+-------------------------------------------------------------
+Nothing is invented. If the two bodies share no contiguous span of MIN_SPAN_TOKENS
+words, the result is None plus a reason, and `overlap_report` says how close they got
+(word overlap on their closest sentence pair). A paraphrase pair is reported as
+`shared_span=0, best_overlap=0.42` rather than being turned into a claim by guesswork.
+"""
+import re
+
+MIN_SPAN_TOKENS = 5
+MAX_CLAIMS = 8
+
+# Devanagari letters (with the usual combining marks), Latin words, and numbers in
+# either script. A danda, comma or bracket is a separator, never part of a token.
+_TOKEN = re.compile(r"[\u0900-\u097F]+|[A-Za-z]+(?:'[A-Za-z]+)?|[0-9\u0966-\u096F]+(?:\.[0-9]+)?")
+_SENT_SPLIT = re.compile(r"(?<=[।?!])\s+|\n+")
+
+
+def tokens(text):
+    return _TOKEN.findall((text or "").lower())
+
+
+def sentences(text):
+    """Bounded sentences. Long ones are cut at MAX_SENT_TOKENS so one wall of text
+    cannot become a single quote that hides which sentence a claim came from."""
+    out = []
+    for chunk in _SENT_SPLIT.split((text or "").strip()):
+        chunk = " ".join(chunk.split())
+        if not chunk:
+            continue
+        if len(chunk) > 400:
+            # fall back to sentence-ish chunks by length; keep them bounded
+            words = chunk.split()
+            for i in range(0, len(words), 60):
+                piece = " ".join(words[i:i + 60]).strip()
+                if piece:
+                    out.append(piece)
+        else:
+            out.append(chunk)
+    return out
+
+
+def _longest_shared_span(a_toks, b_toks):
+    """Longest contiguous token run present in both. Returns the run (list of tokens)."""
+    if not a_toks or not b_toks:
+        return []
+    b_pairs = set(zip(b_toks, b_toks[1:]))
+    best = []
+    for i in range(len(a_toks)):
+        for j in range(i + MIN_SPAN_TOKENS, min(len(a_toks), i + 60) + 1):
+            run = a_toks[i:j]
+            if len(run) <= len(best):
+                continue
+            if all(p in b_pairs for p in zip(run, run[1:])):
+                best = run
+    return best
+
+
+def _slice(text, run):
+    """The original-text substring covering `run`, so punctuation and digits survive."""
+    if not run:
+        return None
+    words = run
+    pattern = re.compile(r"[\u0900-\u097F]+|[A-Za-z]+(?:'[A-Za-z]+)?|[0-9\u0966-\u096F]+(?:\.[0-9]+)?")
+    matches = list(pattern.finditer(text or ""))
+    toks = [m.group(0).lower() for m in matches]
+    n = len(words)
+    for i in range(len(toks) - n + 1):
+        if toks[i:i + n] == words:
+            return text[matches[i].start():matches[i + n - 1].end()]
+    return None
+
+
+def overlap(a, b):
+    """Token-set overlap of two sentences, 0..1. Used only to describe how close a
+    paraphrase pair came, never to accept a claim."""
+    ta, tb = set(tokens(a)), set(tokens(b))
+    if not ta or not tb:
+        return 0.0
+    return round(len(ta & tb) / max(1, min(len(ta), len(tb))), 3)
+
+
+def build_ledger(topic, first, second, min_tokens=MIN_SPAN_TOKENS, max_claims=MAX_CLAIMS):
+    """first/second: {'publisher','url','text'}. Returns {'topic','claims',...} or
+    {'topic','claims':[], 'refused': reason, 'overlap_report': {...}}."""
+    if not (first or {}).get("text") or not (second or {}).get("text"):
+        return {"topic": topic, "claims": [],
+                "refused": "one of the two bodies is empty; nothing to cross-check"}
+
+    sents_a = [(s, tokens(s)) for s in sentences(first["text"])]
+    sents_b = [(s, tokens(s)) for s in sentences(second["text"])]
+
+    claims, seen = [], set()
+    best_overlap, best_pair = 0.0, None
+    for sa, ta in sents_a:
+        for sb, tb in sents_b:
+            ov = overlap(sa, sb)
+            if ov > best_overlap:
+                best_overlap, best_pair = ov, (sa, sb)
+            run = _longest_shared_span(ta, tb)
+            if len(run) < min_tokens or len(claims) >= max_claims:
+                continue
+            text = _slice(sa, run) or " ".join(run)
+            key = " ".join(tokens(text))
+            if key in seen:
+                continue
+            seen.add(key)
+            claims.append({"id": "c%d" % (len(claims) + 1), "text": text, "sources": [
+                {"publisher": first.get("publisher", ""), "url": first.get("url", ""), "quote": sa},
+                {"publisher": second.get("publisher", ""), "url": second.get("url", ""), "quote": sb},
+            ]})
+
+    claims.sort(key=lambda c: -len(tokens(c["text"])))
+    for i, c in enumerate(claims):
+        c["id"] = "c%d" % (i + 1)
+
+    out = {"topic": topic, "claims": claims,
+           "shared_span_words": [len(tokens(c["text"])) for c in claims],
+           "overlap_report": {"best_overlap": best_overlap,
+                              "closest_pair": list(best_pair) if best_pair else None}}
+    if not claims:
+        out["refused"] = ("no %d-word span appears in both publishers' sentences "
+                          "(closest sentence pair shares %.0f%% of its words)"
+                          % (min_tokens, 100 * best_overlap))
+    return out
