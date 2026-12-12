@@ -161,6 +161,10 @@ def _is_signoff(text):
     return text.strip() in candidates
 
 
+# A source phrase opening a line: "नासाका अनुसार ...", "नासा भन्छ ...", "विज्ञानका अनुसार ...".
+ATTRIBUTION_FRONT_RE = re.compile(r'^\s*(?:[\u0900-\u097F]+(?:का|को)?\s*अनुसार|[\u0900-\u097F]+\s*भन्छ)')
+
+
 def retry_hits(lines):
     """Rhythm and shape across the whole script. These ask for one repair, they do not block."""
     hits = []
@@ -177,6 +181,12 @@ def retry_hits(lines):
         if a == b:
             hits.append('same opener twice in a row (%s)' % a)
             break
+    # 2026-12-12: the English draft learned to stop leading every line with the source, and this stage put the
+    # attribution straight back at the front of three lines (नासाका अनुसार / नासा भन्छ). Soft: one repair, and a
+    # line that keeps it still ships, because the fact is intact.
+    fronted = [t for t in texts[1:] if ATTRIBUTION_FRONT_RE.match(t or '')]
+    if len(fronted) > 1:
+        hits.append('%d lines open with the source; put the attribution at the end or say it once' % len(fronted))
     for t in texts:
         for s in split_sentences(t):
             if len(digits(s)) > 1:
@@ -253,6 +263,8 @@ Shape, checked by code and asked for again if broken:
 - At most one number per sentence.
 - Repeat the key term rather than cycling synonyms. No triad lists. No slogan or recap after the close.
 - Do not open two lines the same way, and do not make every line the same length.
+- Never open a line with the source. Put the attribution at the END of the sentence, or say it once and leave the
+  other lines bare. Three lines opening with "नासाका अनुसार" / "नासा भन्छ" reads like a citation, not a person.
 
 Reply ONLY JSON: {"lines":[{"n":1,"text":"...","claims":[]}]}
 Return exactly %d lines, one per input line, in the same order and with the same n values. Do not merge or split lines.
