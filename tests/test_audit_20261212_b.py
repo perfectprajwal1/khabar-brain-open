@@ -70,8 +70,9 @@ def test_a_transport_error_is_unknown_not_refused(tmp_path):
     code, posts = _poster(tmp_path, [{'id': 't1', 'service': 'tiktok'}], fail_services=('tiktok',))
     assert code == 1
     assert posts[-1]['status'] == 'unknown'
-    # it holds its cap slot: 'unknown' is not a dead status
-    assert len(g.posts_today({'posts': posts}, NOW)) == 1
+    # it holds its cap slot: 'unknown' is not a dead status. buffer_post stamps the row with the real clock, so the
+    # counter is read with the real clock too; NOW is a fixed instant and the Nepal day rolls over at 18:15Z.
+    assert len(g.posts_today({'posts': posts}, datetime.datetime.now(datetime.timezone.utc))) == 1
     # and the gate will not re-post it on a guess
     allowed, why = g.decide('auto', cfg(), {'posts': posts}, NOW, '555', 'success', NE_CAP, 'on', '', VIDEO, True,
                             voice=VOICE, reel_lang='ne')
@@ -102,7 +103,7 @@ def test_a_retry_does_not_bring_an_older_refused_row_back_to_life(tmp_path):
     assert code == 0
     assert posts[0]['status'] == 'refused'      # the earlier refusal is history, not a live booking
     assert posts[1]['status'] == 'posted'
-    assert len(g.posts_today({'posts': posts}, NOW)) == 1
+    assert len(g.posts_today({'posts': posts}, datetime.datetime.now(datetime.timezone.utc))) == 1
 
 
 # ------------------------------------------------------------------ 4. the re-book path
