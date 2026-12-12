@@ -602,6 +602,19 @@ else:
                         normalize=normalize_script,log_path=out/'repair-log.json',
                         max_repairs=max(0,min(2,TOPIC_CALL_BUDGET-topic_calls()-_wreserve-1)))
                 except StageRejected as _we2:_werr=_we2
+        # 2026-12-12 (main): one second ask when length is the only failure. The band does not move.
+        if script and (os.environ.get('KB_NEWS_PATH') or '') == 'news':
+            import length_reask as _lr
+            if _lr.needed(script.get('lines') or [], LANG) and topic_calls() < TOPIC_CALL_BUDGET:
+                try:
+                    _s2, _m2 = llm.run('script', _lr.ask_text(p, script['lines'], LANG), shape='{"lines":[{"n":1,"text":"","claims":[],"emotion":"","role":""}],"pronunciations":{}}')
+                    _s2 = normalize_script(_s2) if _s2 and _s2.get('lines') else None
+                    if _s2:
+                        summary('## LENGTH RE-ASK: first draft %d words, outside the band; asked once more.'
+                                % _lr.count(script['lines']))
+                        script, m = _s2, _m2
+                except Exception as _le:
+                    summary('## LENGTH RE-ASK failed: ' + repr(_le)[:200])
         if script is None:
             # pk 2026-12-05 'do best': the model writer failed on an ADMITTED fact (its ledger
             # already passed the evidence gate). Build the script from the ledger's source
