@@ -482,6 +482,12 @@ else:
         from spoken_contract import CONTRACT, LONG_CONTRACT
         p += '\n'+CONTRACT
         if MIN_SECONDS: p += '\n'+_long_contract_text()
+    else:
+        # 2026-12-12: the opening contract was English-only, so a Nepali writer was told the hook's shape by nothing
+        # and wrote the headline (run 48934450301). Same numbers, said in the language it writes in, with an example
+        # of a headline and an example of a spoken beat.
+        from spoken_contract import CONTRACT_NE
+        p += '\n'+CONTRACT_NE
     if MIN_SECONDS and LANG=='en':
         from compact_story_prompts import writer as compact_writer
         p=compact_writer(research,list(STYLES))
@@ -705,6 +711,12 @@ else:
         from spoken_contract import CONTRACT, LONG_CONTRACT
         p += '\n'+CONTRACT
         if MIN_SECONDS: p += '\n'+_long_contract_text()
+    else:
+        # 2026-12-12: the opening contract was English-only, so a Nepali writer was told the hook's shape by nothing
+        # and wrote the headline (run 48934450301). Same numbers, said in the language it writes in, with an example
+        # of a headline and an example of a spoken beat.
+        from spoken_contract import CONTRACT_NE
+        p += '\n'+CONTRACT_NE
     if MIN_SECONDS and LANG=='en':
         from compact_story_prompts import humanizer as compact_humanizer
         p=compact_humanizer(script['lines'],research)
