@@ -2638,6 +2638,256 @@
    "span_note": "quote-first: 3 claims",
    "reserve_since": "2026-12-11",
    "expires": "2027-03-11"
+  },
+  {
+   "id": "tardigrade-dsup-protein",
+   "topic": "Tardigrades have a unique DNA shield protein",
+   "claim": "Tardigrades produce a protein called Dsup that binds to DNA and protects it from radiation damage.",
+   "category": "animal",
+   "wiki_title": "Tardigrade",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Tardigrade",
+     "quotes": [
+      "Tardigrade DNA is protected from radiation by the Dsup (\"damage suppressor\") protein."
+     ]
+    },
+    {
+     "org": "apod.nasa.gov",
+     "url": "https://apod.nasa.gov/apod/ap130306.html",
+     "quotes": [
+      "Tardigrades are so durable partly because they can repair their own DNA and reduce their body water content to a few percent."
+     ]
+    },
+    {
+     "org": "livescience.com",
+     "url": "https://www.livescience.com/63945-tardigrade-gifts.html",
+     "quotes": [
+      "They can also live through radiation, boiling liquid, extreme pressure and can even survive in space without any protection."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "Tardigrades produce a protein called Dsup.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Tardigrade",
+       "quotes": [
+        "Tardigrade DNA is protected from radiation by the Dsup (\"damage suppressor\") protein."
+       ]
+      },
+      {
+       "org": "apod.nasa.gov",
+       "url": "https://apod.nasa.gov/apod/ap130306.html",
+       "quotes": [
+        "Tardigrades are so durable partly because they can repair their own DNA and reduce their body water content to a few percent."
+       ]
+      },
+      {
+       "org": "livescience.com",
+       "url": "https://www.livescience.com/63945-tardigrade-gifts.html",
+       "quotes": [
+        "They can also live through radiation, boiling liquid, extreme pressure and can even survive in space without any protection."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Dsup binds to DNA and protects it from radiation damage.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Tardigrade",
+       "quotes": [
+        "Tardigrade DNA is protected from radiation by the Dsup (\"damage suppressor\") protein."
+       ]
+      },
+      {
+       "org": "apod.nasa.gov",
+       "url": "https://apod.nasa.gov/apod/ap130306.html",
+       "quotes": [
+        "Tardigrades are so durable partly because they can repair their own DNA and reduce their body water content to a few percent."
+       ]
+      },
+      {
+       "org": "livescience.com",
+       "url": "https://www.livescience.com/63945-tardigrade-gifts.html",
+       "quotes": [
+        "They can also live through radiation, boiling liquid, extreme pressure and can even survive in space without any protection."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "Tardigrades are immortal.",
+    "Dsup makes humans radiation-proof."
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-12 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-12",
+   "expires": "2027-03-12"
+  },
+  {
+   "id": "reindeer-eye-color-change",
+   "topic": "Reindeer eyes change color seasonally",
+   "claim": "Reindeer eyes change from gold in summer to blue in winter to capture more light in the dark Arctic months.",
+   "category": "animal",
+   "wiki_title": "Reindeer",
+   "sources": [
+    {
+     "org": "Wikipedia",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Reindeer",
+     "quotes": [
+      "The tapetum lucidum of Arctic reindeer eyes changes in color from gold in summer to blue in winter to improve their vision during times of continuous darkness, and perhaps enable them to better spot predators.",
+      "=== Eyes === A study by researchers from University College London in 2011 revealed that reindeer can see light with wavelengths as short as 320 nm (i."
+     ]
+    },
+    {
+     "org": "nationalgeographic.com",
+     "url": "https://www.nationalgeographic.com/animals/mammals/facts/reindeer",
+     "quotes": [
+      "Food and Drug Administration Reindeer are the only animal known to have eyes whose structure changes color seasonally—an adaptation that likely helps them survive in the long, dark days of winter.",
+      "(What color are reindeer eyes?"
+     ]
+    },
+    {
+     "org": "sciencedaily.com",
+     "url": "https://www.sciencedaily.com/articles/r/reindeer.htm",
+     "quotes": [
+      "29, 2013 � Researchers have discovered the eyes of Arctic reindeer change color through the seasons from gold to blue, adapting to extreme changes of light levels in their environment and helping detect .",
+      "full story Virology; Bacteria; Veterinary Medicine; Microbes and More Bright Eyes: Reindeers' Eyes Change from Blue to Gold With Arctic Seasons Oct."
+     ]
+    },
+    {
+     "org": "livescience.com",
+     "url": "https://www.livescience.com/62870-summer-solstice-animals.html",
+     "quotes": [
+      "(Image credit: Shutterstock) Reindeer also ignore the absence of a light-dark cycle during the summer months."
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "Reindeer eyes appear gold during the summer months and blue during the winter months.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Reindeer",
+       "quotes": [
+        "The tapetum lucidum of Arctic reindeer eyes changes in color from gold in summer to blue in winter to improve their vision during times of continuous darkness, and perhaps enable them to better spot predators."
+       ]
+      },
+      {
+       "org": "nationalgeographic.com",
+       "url": "https://www.nationalgeographic.com/animals/mammals/facts/reindeer",
+       "quotes": [
+        "Food and Drug Administration Reindeer are the only animal known to have eyes whose structure changes color seasonally—an adaptation that likely helps them survive in the long, dark days of winter."
+       ]
+      },
+      {
+       "org": "sciencedaily.com",
+       "url": "https://www.sciencedaily.com/articles/r/reindeer.htm",
+       "quotes": [
+        "29, 2013 � Researchers have discovered the eyes of Arctic reindeer change color through the seasons from gold to blue, adapting to extreme changes of light levels in their environment and helping detect ."
+       ]
+      },
+      {
+       "org": "livescience.com",
+       "url": "https://www.livescience.com/62870-summer-solstice-animals.html",
+       "quotes": [
+        "(Image credit: Shutterstock) Reindeer also ignore the absence of a light-dark cycle during the summer months."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "The color change occurs in the tapetum lucidum, a reflective layer behind the retina.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Reindeer",
+       "quotes": [
+        "The tapetum lucidum of Arctic reindeer eyes changes in color from gold in summer to blue in winter to improve their vision during times of continuous darkness, and perhaps enable them to better spot predators."
+       ]
+      },
+      {
+       "org": "nationalgeographic.com",
+       "url": "https://www.nationalgeographic.com/animals/mammals/facts/reindeer",
+       "quotes": [
+        "Food and Drug Administration Reindeer are the only animal known to have eyes whose structure changes color seasonally—an adaptation that likely helps them survive in the long, dark days of winter.",
+        "(What color are reindeer eyes?"
+       ]
+      },
+      {
+       "org": "sciencedaily.com",
+       "url": "https://www.sciencedaily.com/articles/r/reindeer.htm",
+       "quotes": [
+        "29, 2013 � Researchers have discovered the eyes of Arctic reindeer change color through the seasons from gold to blue, adapting to extreme changes of light levels in their environment and helping detect ."
+       ]
+      },
+      {
+       "org": "livescience.com",
+       "url": "https://www.livescience.com/62870-summer-solstice-animals.html",
+       "quotes": [
+        "(Image credit: Shutterstock) Reindeer also ignore the absence of a light-dark cycle during the summer months."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "The winter blue color increases the eye's sensitivity to the scarce blue light of the Arctic winter.",
+     "sources": [
+      {
+       "org": "Wikipedia",
+       "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Reindeer",
+       "quotes": [
+        "The tapetum lucidum of Arctic reindeer eyes changes in color from gold in summer to blue in winter to improve their vision during times of continuous darkness, and perhaps enable them to better spot predators."
+       ]
+      },
+      {
+       "org": "nationalgeographic.com",
+       "url": "https://www.nationalgeographic.com/animals/mammals/facts/reindeer",
+       "quotes": [
+        "Food and Drug Administration Reindeer are the only animal known to have eyes whose structure changes color seasonally—an adaptation that likely helps them survive in the long, dark days of winter."
+       ]
+      },
+      {
+       "org": "sciencedaily.com",
+       "url": "https://www.sciencedaily.com/articles/r/reindeer.htm",
+       "quotes": [
+        "29, 2013 � Researchers have discovered the eyes of Arctic reindeer change color through the seasons from gold to blue, adapting to extreme changes of light levels in their environment and helping detect ."
+       ]
+      },
+      {
+       "org": "livescience.com",
+       "url": "https://www.livescience.com/62870-summer-solstice-animals.html",
+       "quotes": [
+        "(Image credit: Shutterstock) Reindeer also ignore the absence of a light-dark cycle during the summer months."
+       ]
+      }
+     ]
+    }
+   ],
+   "do_not_state": [
+    "The exact wavelength of light captured",
+    "That no other mammal changes eye color",
+    "The specific month the change occurs"
+   ],
+   "tier": "A",
+   "discovered": true,
+   "note": "Discovered automatically 2026-12-12 (pk 2026-12-01 \"it should pick automatically any topic\"). Quotes extracted verbatim from live-fetched pages and verified by the same gates as a hand-written pack fact. Provider: nvidia.",
+   "reserve_since": "2026-12-12",
+   "expires": "2027-03-12"
   }
  ],
  "note": "Verified ahead of time by the same discovery gates as a hand-written pack fact (shape, extraction, offline audit, live evidence, writable) plus the production write-stage checks at admission (quote-first disagreement, ledger validation). Merged into the pack by autonomous_top at run start; consumption is recorded in used_history."

@@ -53,3 +53,16 @@ def test_the_tick_job_collects_before_it_sleeps():
     wf = (ROOT / '.github/workflows/khabar-brain-tick.yml').read_text(encoding='utf-8')
     assert 'chain_tick.py collect' in wf
     assert wf.index('chain_tick.py collect') < wf.index('chain_tick.py sleep')
+
+
+def test_the_tick_arms_its_successor_before_it_sleeps():
+    """A tick killed at the six-hour job limit never reaches its end, so the successor cannot wait for it."""
+    wf = (ROOT / '.github/workflows/khabar-brain-tick.yml').read_text(encoding='utf-8')
+    assert 'chain_tick.py arm-successor' in wf
+    assert wf.index('chain_tick.py arm-successor') < wf.index('chain_tick.py sleep')
+
+
+def test_arming_at_the_start_still_refuses_a_second_clock():
+    """The 2026-12-11 incident: arming on start spawned 21 ticks. needs_arm is what prevents a repeat."""
+    assert chain_tick.needs_arm([{'databaseId': 2, 'status': 'in_progress'}], 1) is False
+    assert chain_tick.needs_arm([{'databaseId': 1, 'status': 'in_progress'}], 1) is True
