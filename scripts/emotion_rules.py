@@ -101,6 +101,19 @@ def is_question(text):
     return t.rstrip('।').rstrip().endswith(('कि', 'छैन', 'किन', 'होला', 'हो त'))
 
 
+# Devanagari letters and matras, digits excluded: a currency marker may sit next to a digit ("रू५००") but not
+# inside a word. Run 48946781894 stopped the voice pass on "number/price line (रू)" for a line whose only "रू" was
+# the tail of a word - the marker matched as a substring, the line was forced to neutral, the three-in-a-row rule
+# pushed it back to conversational, and the two rules fought until the repair loop ran out.
+_DEVA_LETTER = '\u0900-\u0965\u0970-\u097F'
+
+
+def _currency_in(t, c):
+    if c.isascii():
+        return c in t
+    return re.search('(?<![' + _DEVA_LETTER + '])' + re.escape(c) + '(?![' + _DEVA_LETTER + '])', t) is not None
+
+
 def number_hits(text):
     t = text or ''
     found = []
@@ -109,7 +122,7 @@ def number_hits(text):
     if re.search('[' + DEVANAGARI_DIGITS + ']', t):
         found.append('devanagari-digit')
     for c in CURRENCY:
-        if c in t:
+        if _currency_in(t, c):
             found.append(c)
             break
     return found
@@ -307,7 +320,11 @@ def repair(lines, styles, findings, names=(), key_fact_index=None, closing_index
             for i in range(2, len(lines)):
                 if lines[i].get('emotion') == lines[i - 1].get('emotion') == lines[i - 2].get('emotion'):
                     neigh = (lines[i - 1].get('emotion'), lines[i + 1].get('emotion') if i + 1 < len(lines) else None)
-                    setk(i, _pick(ROTATION, styles, neigh), 'break a three-in-a-row on %r' % lines[i].get('emotion'))
+                    # 2026-12-12: a number, name or closing line may only take neutral/confident/warm, so this rule
+                    # must not undo the fact-safe repair on it (run 48946781894: the two rules fought to the stop).
+                    _why = restricted(lines, i, names, closing_index, key_fact_index)
+                    setk(i, _pick(ROTATION, styles, neigh, prefer_restricted=bool(_why)),
+                         'break a three-in-a-row on %r' % lines[i].get('emotion'))
         if 'fact-safe-tag' in rules:
             for i, l in enumerate(lines):
                 why = restricted(lines, i, names, closing_index, key_fact_index)
