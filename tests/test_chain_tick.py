@@ -79,9 +79,13 @@ class PlanTests(unittest.TestCase):
 
 class ConfigTests(unittest.TestCase):
     def test_the_slots_come_from_the_post_config(self):
+        # pk 2026-12-12 via main ("No time limit anytime can post"): the channel posts the moment a reel clears, so the
+        # config carries no slots and the immediate switch instead. The old fixed-slot reading is gone on purpose.
         import json
         cfg = json.loads((ROOT / 'assets/auto_post.json').read_text())
-        self.assertEqual(cfg['post_slots'], SLOTS)
+        self.assertEqual(cfg.get('post_mode'), 'immediate')
+        self.assertEqual(cfg['post_slots'], [])
+        self.assertEqual(cfg['max_posts_per_day'], 4)
 
 
 if __name__ == '__main__':
