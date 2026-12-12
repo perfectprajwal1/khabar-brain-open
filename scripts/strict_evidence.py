@@ -132,4 +132,24 @@ def normalize_script(value):
  for i,line in enumerate(value['lines'],1):
   if not isinstance(line,dict) or line.get('n')!=i or not isinstance(line.get('text'),str) or not line['text'].strip() or not isinstance(line.get('claims'),list) or not all(isinstance(c,str) for c in line['claims']) or not isinstance(line.get('emotion'),str) or not isinstance(line.get('role'),str):
    raise ValueError(f'Invalid writer line schema at{i}')
+ # 2026-12-12: the validators exempt exactly two uncited roles by name - 'rehook' (the mid-reel re-hook) and
+ # 'fixed' (an approved reaction phrase, only when KB_FIXED_LINES=1). The writer prompt now names them, but a
+ # model that writes 're-hook' or 'reaction' was silently treated as an unsupported statement and the whole
+ # written draft died at the validator (run of venus-nasa-facts, 2026-12-12: lines 3 and 5). Map the spellings
+ # onto the canonical roles. A 'reaction' line only becomes 'fixed' when its text IS one of the approved fixed
+ # phrases, so this cannot smuggle an invented statement into the exemption.
+ _ALIAS = {'re-hook': 'rehook', 're_hook': 'rehook', 'rehook': 'rehook', 'hook': 'hook', 'body': 'body',
+           'takeaway': 'takeaway', 'closing': 'takeaway', 'outro': 'takeaway', 'signoff': 'takeaway',
+           'sign-off': 'takeaway', 'sign_off': 'takeaway', 'fixed': 'fixed'}
+ for line in value['lines']:
+  role = str(line.get('role', '')).strip().lower()
+  if role in _ALIAS:
+   line['role'] = _ALIAS[role]
+  elif role in ('reaction', 'reaction-phrase', 'reaction_phrase'):
+   try:
+    from fact_composer import FIXED_LIBRARY
+    if line.get('text', '').strip() in FIXED_LIBRARY:
+     line['role'] = 'fixed'
+   except Exception:
+    pass
  return value
