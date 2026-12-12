@@ -32,7 +32,11 @@ jobs:
           python3 -c "import json,sys;sys.exit(0 if json.load(open('assets/auto_post.json')).get('enabled') is True else 1)" || exit 0
           busy=$(gh run list --repo "$REPO" --workflow khabar-brain-join-test.yml --status in_progress --status queued --json databaseId -q 'length' || echo 1)
           [ "$busy" = "0" ] || { echo "a join run is active"; exit 0; }
-          row=$(gh run list --repo "$REPO" --workflow khabar-brain-new-story-top.yml --branch main --limit 1 --json databaseId,status,conclusion,updatedAt -q '.[0]|select(.status=="completed" and .conclusion=="success" and ((.updatedAt|fromdateiso8601) > (now - 43200)))|"\(.databaseId) \(.updatedAt)"')
+          # main 2026-12-12 (pk: "Make it automatic so you don't have to do anything"): the branch filter is gone.
+          # A green build on news-reel is the same reel as a green build on main, and it was the one nobody joined:
+          # the in-workflow join step is conditioned on ref == main, so a build off main could never start its own
+          # GPU job. The join is still DISPATCHED from main, so that condition and the one-job locks are unchanged.
+          row=$(gh run list --repo "$REPO" --workflow khabar-brain-new-story-top.yml --limit 1 --json databaseId,status,conclusion,updatedAt,headBranch -q '.[0]|select(.status=="completed" and .conclusion=="success" and ((.updatedAt|fromdateiso8601) > (now - 43200)))|"\(.databaseId) \(.updatedAt)"')
           [ -n "$row" ] || { echo "no fresh successful top run"; exit 0; }
           tid=${row% *}; tat=${row# *}
           joins=$(gh run list --repo "$REPO" --workflow khabar-brain-join-test.yml --limit 10 --json createdAt -q "[.[] | select((.createdAt|fromdateiso8601) > ($(date -d "$tat" +%s) - 60))] | length")

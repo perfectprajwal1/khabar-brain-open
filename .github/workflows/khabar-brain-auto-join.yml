@@ -1,0 +1,45 @@
+name: Khabar Brain auto join (a green build starts its own GPU join)
+# main 2026-12-12 (pk via main: "Make it automatic so you don't have to do anything"). The seam this closes: after a
+# green build on news-reel a person had to dispatch the join, because the in-workflow join step is conditioned on
+# ref == main and that condition is what keeps one GPU job at a time.
+#
+# This workflow does not run the join. It dispatches the join workflow FROM main with the green build's run id, so
+# every guard in that workflow applies unchanged: ref == main, the kaggle-lipsync concurrency group, its "a join run is
+# already active" check, and the auto_post switch. The collector (khabar-brain-auto-collect.yml) keeps its own safety
+# net for the runs this trigger cannot see, which are the ones another workflow dispatched with GITHUB_TOKEN.
+'on':
+  workflow_run:
+    workflows: ["New story autonomous CPU top preview"]
+    types: [completed]
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: auto-join
+  cancel-in-progress: false
+jobs:
+  join:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      TOP_RUN: ${{ github.event.workflow_run.id }}
+      TOP_BRANCH: ${{ github.event.workflow_run.head_branch }}
+      TOP_AT: ${{ github.event.workflow_run.updated_at }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Start the join for this build, only if every guard holds
+        run: |
+          python3 -c "import json,sys;sys.exit(0 if json.load(open('assets/auto_post.json')).get('enabled') is True else 1)" || { echo "auto is off, join not started"; exit 0; }
+          busy=$(gh run list --repo "$REPO" --workflow khabar-brain-join-test.yml --status in_progress --status queued --json databaseId -q 'length' || echo 1)
+          [ "$busy" = "0" ] || { echo "a join run is active, not starting a second GPU job"; exit 0; }
+          # one join per build: the collector's safety net may already have started this one
+          tat=$(date -d "$TOP_AT" +%s 2>/dev/null || date +%s)
+          joins=$(gh run list --repo "$REPO" --workflow khabar-brain-join-test.yml --limit 10 --json createdAt -q "[.[] | select((.createdAt|fromdateiso8601) > ($tat - 60))] | length" || echo 1)
+          [ "$joins" = "0" ] || { echo "a join already exists after build $TOP_RUN"; exit 0; }
+          gh workflow run khabar-brain-join-test.yml --repo "$REPO" --ref main -f source_run="$TOP_RUN" -f push=push
+          echo "Join started for build $TOP_RUN (branch $TOP_BRANCH), ONE Kaggle GPU session, dispatched from main." | tee -a "$GITHUB_STEP_SUMMARY"
