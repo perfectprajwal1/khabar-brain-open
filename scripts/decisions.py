@@ -14,6 +14,13 @@ NEWS_PUBLISHERS_2026_12_12 = {
     'onlinekhabar.com': 'Nepal news, 55 items per feed read, bodies 4k+ chars, free feed, no key',
     'setopati.com': 'Nepal news, free feed, the second source that made the first automatic pick a Nepal story',
     'kathmandupost.com': 'Nepal news in English, 40 items per feed read, free feed, no key',
+    # 2026-12-12, main's yes (under pk's "stop bringing me decisions"). Measured: with the four above, a whole day's
+    # supply was ONE two-publisher story and it yielded three propositions against a four-proposition floor;
+    # Ratopati's free feed carried two more real pairs that day (Home Minister hospitalised, 6 propositions;
+    # Gatlhung's tin roofs, 8). Evidence does not move: a claim from it still needs a second independent publisher
+    # carrying it and a verbatim quote, and a false title-pair dies at evidence. Remove this line and the matching
+    # entry in validator/fact_rules.py together.
+    'ratopati.com': 'Nepal news, 30 items per feed read, free feed, no key (main 2026-12-12)',
 }
 
 # 2026-12-12 - the news/politics block is scoped, not deleted: reserve only, and bilingual. Reason: the block was

@@ -66,13 +66,31 @@ def attempt(story):
     if not first.get('text') or not second.get('text'):
         return None, 'bodies: first %d chars, second %d chars' % (
             len(first.get('text') or ''), len(second.get('text') or ''))
-    ledger = nc.build_ledger(story['title'], first, second)
+    # 2026-12-12: the unit is a whole sentence when the lane is paraphrase. Measured on the RPP convention story:
+    # build_ledger's longest-shared-span rule gave two claims and both were noun phrases (a party name, a job title),
+    # so the body-supply check refused a story that carries a dozen propositions. mine_ledger keeps every rule and
+    # takes one sentence per proposition, each one carried by a second publisher's page. In the strict lane the
+    # sentence has to be word for word in both pages, which almost never happens, so strict keeps the span rule it
+    # has always used.
+    from fact_rules import evidence_lane
+    if evidence_lane() == 'paraphrase':
+        ledger = nc.mine_ledger(story['title'], [first, second])
+    else:
+        ledger = nc.build_ledger(story['title'], first, second)
     if not ledger['claims']:
         return None, 'ledger: ' + ledger.get('refused', 'no claims')
     pages = [{'url': first['url'], 'text': first['text']}, {'url': second['url'], 'text': second['text']}]
     errors = validate_ledger(ledger, pages, path='news')
     if errors:
         return None, 'gate: ' + '; '.join(errors[:4])
+    # 2026-12-12: a story the body cannot be filled from is not a story this path can build. The check already
+    # exists downstream (topic_supply, before the writer); running it here costs nothing and lets the sweep move to
+    # the next story instead of writing a pack that the chain will refuse at S1. Nothing is loosened: the minimum is
+    # the same four propositions, and a story that yields fewer is still refused, just earlier and cheaper.
+    import topic_supply as ts
+    ok, why = ts.can_support(ledger, 'ne', path='news')
+    if not ok:
+        return None, why
     return _pack_entry(story, ledger), 'ok: %d claims' % len(ledger['claims'])
 
 
@@ -120,7 +138,6 @@ def main():
         tried += 1
         entry, verdict = attempt(story)
         print('try %d: %s | %s -> %s' % (tried, story['publisher'], story['title'][:70], verdict), flush=True)
-        sweep_log({'source': 'feed', 'publisher': story['publisher'], 'title': story['title'], 'verdict': verdict})
         sweep_log({'source': 'feed', 'publisher': story['publisher'], 'title': story['title'], 'verdict': verdict})
         if entry:
             pack = {'_note': 'Built automatically by scripts/news_story.py from two live publishers, strict lane. '
