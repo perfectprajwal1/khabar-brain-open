@@ -60,6 +60,9 @@ def probe(path):
 # never free a slot on a guess.
 DEAD_STATUSES = ('refused', 'pulled', 'missed', 'failed', 'unreconcilable')
 
+# The services this channel knows how to post to. A name outside this set is a config error, not a channel to try.
+CHANNEL_SERVICES = ('tiktok', 'youtube', 'facebook')
+
 
 # pk 2026-12-12 via main: four a day, counted over the Nepal day, and a fifth reel that clears WAITS for the next day
 # instead of being dropped. The gate still refuses it; the difference is that this exact reason is recognisable, so the
@@ -101,8 +104,18 @@ def decide(mode, cfg, ledger, now, source_run, source_conclusion, caption, ai_la
     # AI-voiced reels (GLM audit: label-off on true-fact AI voiceover is the policy risk).
     if ai_label != 'on' or cfg.get('ai_label') != 'on':
         why.append("TikTok AI label setting is not 'on'")
-    if [c.strip().lower() for c in channels.split(',') if c.strip()] != ['tiktok'] or cfg.get('channels') != ['tiktok']:
-        why.append('channels must be exactly: tiktok')
+    # pk 2026-12-12 via main: tiktok, youtube and facebook are all live in Buffer and every one of them gets the reel.
+    # The gate checks the names it is given, because the Buffer key is not in this step; which channels are actually
+    # live, and which are skipped, is decided and reported in buffer_post at post time.
+    want_ch = [str(c).strip().lower() for c in (cfg.get('channels') or [])]
+    got_ch = [c.strip().lower() for c in channels.split(',') if c.strip()]
+    if not want_ch:
+        why.append('auto_post.json names no channels to post to')
+    if got_ch and got_ch != want_ch:
+        why.append('auto_post.json channels %s do not match the channels this run posts to %s' % (want_ch, got_ch))
+    unknown = [c for c in want_ch if c not in CHANNEL_SERVICES]
+    if unknown:
+        why.append('unknown channel(s) in auto_post.json: %s' % ', '.join(unknown))
     if video:
         if (video['width'], video['height']) != (1080, 1920):
             why.append('video is not 1080x1920')
