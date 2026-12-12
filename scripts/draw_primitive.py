@@ -34,6 +34,11 @@ from __future__ import annotations
 TRIGGERS: dict[str, tuple[str, ...]] = {
     "gate": ("बन्द", "थुन", "समात", "पक्र", "खोल", "छोड", "फस", "अड्क", "लक", "छोप"),
     "direction": ("बढ", "घट", "फैल", "पुग", "भाग", "उक्ल", "ओर्ल", "सर्क",
+                  # 2026-12-12: reversal. "उल्टो दिशामा घुम्छ" (spins in the opposite direction) states a
+                  # direction as plainly as "बढ्छ" does, and the direction primitive is an arrow, which is what
+                  # the line says. The four-script corpus this list was measured on had no reversal line, so the
+                  # word was simply absent; it is the same relation in wording the corpus lacked, not a new one.
+                  "उल्ट",
                   # 2026-12-11 (main): the nominal and causative forms of the same four relations, so a line that
                   # states the relation with a noun or a causative still draws. Same relations, no new concept.
                   "बढाउ", "घटाउ", "वृद्धि", "ह्रास", "उकालो", "ओरालो", "गिरावट", "पतन", "फैलाव"),
