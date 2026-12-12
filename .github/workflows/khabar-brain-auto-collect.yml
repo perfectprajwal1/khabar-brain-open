@@ -4,7 +4,7 @@ name: Khabar Brain Kaggle collector (cheap poll, never a second GPU job)
     - cron: '7,27,47 * * * *'
   workflow_dispatch: {}
 permissions:
-  contents: read
+  contents: write   # the post reconciliation commits the ledger it corrects
   actions: write
 concurrency:
   group: auto-collect
@@ -76,3 +76,24 @@ jobs:
           [ -n "$top" ] || { echo "nothing pending"; exit 0; }
           gh workflow run khabar-brain-join-test.yml --repo "$REPO" --ref main -f source_run="$top" -f push=collect
           echo "Collecting the pending Kaggle session of top run $top (no new GPU job)." | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Reconcile the posting ledger against what TikTok actually published
+        # 2026-12-12 (main): every ledger entry since 2026-12-06 said 'scheduled' and nothing ever checked, so an empty
+        # day looked fine and no TikTok link was recorded anywhere. An entry is marked posted only when the platform
+        # says it published (recording the link); a booked-but-not-live post becomes a failure, not a success.
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+        run: |
+          set +e
+          python scripts/post_reconcile.py | tee reconcile.txt
+          code=$?
+          set -e
+          cat reconcile.txt >> "$GITHUB_STEP_SUMMARY"
+          if ! git diff --quiet assets/posted_ledger.json; then
+            git config user.name 'Instinct Agent'
+            git config user.email 'agent@instinct.com'
+            git add assets/posted_ledger.json
+            git commit -m "Ledger: reconcile booked posts against TikTok" || true
+            git pull --rebase --autostash -q origin main || true
+            git push -q origin HEAD:main || echo "::warning::could not push the reconciled ledger"
+          fi
+          exit $code

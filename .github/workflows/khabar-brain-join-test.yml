@@ -11,6 +11,11 @@ name: Khabar Brain new-story join test
         type: string
         required: true
         default: 'no'
+      esrgan:
+        description: 'Optional: "yes" adds the Real-ESRGAN face pass as a SECOND Kaggle session. Default no: one reel is one GPU job.'
+        type: string
+        required: false
+        default: 'no'
 
 permissions:
   contents: read
@@ -84,9 +89,13 @@ jobs:
       # own output, so no face clip is ever committed. One GPU job at a time: this only runs after the
       # lip-sync session has completed, it never cancels anything, and a failure falls back to the raw
       # face instead of failing the join.
-      - name: Sharpen the lip-synced face with the approved ESRGAN pass
+      # 2026-12-12 (main): this step pushed a SECOND Kaggle session for every reel, which breaks pk's one-GPU-job-
+      # at-a-time rule and is why one slow kernel blocked the day. The ESRGAN pass is parked as optional: a normal
+      # join is one session (the lip-sync kernel) and this step runs only when the dispatch asks for it. The manual
+      # route is .github/workflows/khabar-brain-esrgan-frames.yml, which is untouched.
+      - name: Sharpen the lip-synced face with the approved ESRGAN pass (opt-in, second GPU session)
         id: esrgan
-        if: (inputs.push == 'push' || inputs.push == 'collect') && (steps.kpush.outputs.done == 'true' || steps.kcollect.outputs.done == 'true' || steps.kpush2.outputs.done == 'true')
+        if: inputs.esrgan == 'yes' && (inputs.push == 'push' || inputs.push == 'collect') && (steps.kpush.outputs.done == 'true' || steps.kcollect.outputs.done == 'true' || steps.kpush2.outputs.done == 'true')
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
