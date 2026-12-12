@@ -50,9 +50,21 @@ def probe(path):
             'duration': float(f['duration']), 'bytes': int(f['size'])}
 
 
+# 2026-12-12 (main, GLM audit): the counter treated every status except 'refused' as a consumed slot, so a booking that
+# silently died still blocked later posts the same day. Only a LIVE booking holds a slot:
+#   attempting  the call may have gone out (fail-closed: it counts)
+#   scheduled   a live booking waiting for its slot
+#   posted      it happened
+# Everything else released the slot: refused, pulled, missed, failed, unreconcilable.
+# An entry with no status at all is an older record we cannot classify, and it counts (fail-closed): the counter must
+# never free a slot on a guess.
+DEAD_STATUSES = ('refused', 'pulled', 'missed', 'failed', 'unreconcilable')
+
+
 def posts_today(ledger, now):
     day = now.astimezone(TZ).date().isoformat()
-    return [p for p in ledger.get('posts', []) if str(p.get('at', ''))[:10] == day and p.get('status') != 'refused']
+    return [p for p in ledger.get('posts', [])
+            if str(p.get('at', ''))[:10] == day and p.get('status') not in DEAD_STATUSES]
 
 
 def decide(mode, cfg, ledger, now, source_run, source_conclusion, caption, ai_label, channels, video, have_key,
