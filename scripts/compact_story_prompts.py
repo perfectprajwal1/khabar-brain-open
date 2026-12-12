@@ -33,26 +33,17 @@ FIXED_LINES_NOTE = ('\nFIXED AND UNCITED LINES. Two support rules, applied per l
  '\nThe closing sign-off is exactly: "What should we explain next? Comment below."')
 
 def fixed_lines_writer_note():
- # 2026-12-12: the code gate (_fixed_lines_errors in brain.py, active whenever the workflow sets
- # KB_FIXED_LINES=1) refuses any uncited line that is not one of the approved fixed strings and requires the
- # last line to be the sign-off word for word, but only the REVIEWER prompt ever quoted those strings. The
- # writer was told "uncited lines are free", so its draft could not pass: run 48875049785 was rejected twice
- # (line 9 not an approved fixed line; last line not the sign-off) and every reel fell back to the composer,
- # which is where the filler lines 4 and 6 come from. The writer now sees the same closed inventory.
+ # 2026-12-12: the code gate (_fixed_lines_errors, active whenever the workflow sets KB_FIXED_LINES=1) refuses
+ # any uncited line that is not one of the approved fixed strings and requires the last line to be the sign-off
+ # word for word, but only the REVIEWER prompt quoted them. The writer was told "uncited lines are free", so its
+ # draft could not pass: run 48875049785 was rejected twice and every reel fell back to the composer.
  import viral_rules as _vr
  from fact_composer import FIXED_LIBRARY as _FL
  lib = ' / '.join('"%s"' % x for x in _FL)
- return ('\nFIXED LINES (checked by code, word for word; nothing here may be paraphrased):'
-         '\n- The LAST line must be exactly: "%s"' % _vr.SIGNOFF +
-         '\n- The mid-reel re-hook, if you use one, must be exactly: "%s"' % _vr.REHOOK +
-         '\n- Every other line with claims[] empty must be exactly one of these approved reaction phrases: ' + lib +
-         '\n- No other uncited line is allowed. If a line cannot carry a claim, cut it or cite it. '
-         'Use at most one re-hook and at most one reaction phrase.'
-         # The validators exempt these two uncited roles by name; a writer that invents its own role name
-         # ('re-hook', 'reaction') was refused as an unsupported statement (venus run, 2026-12-12).
-         '\nROLE NAMES (checked by code): hook for line 1, body for a cited line, rehook for the mid-reel re-hook, '
-         'fixed for an approved reaction phrase, takeaway for the last line. Use these exact words.')
-
+ return ('\nFIXED LINES (word for word, never paraphrase): last line exactly "%s". Mid-reel re-hook exactly "%s". '
+         'Any other uncited line exactly one of: %s. Nothing else uncited: cut it or cite it. At most one re-hook, '
+         'one reaction phrase.\nROLES (checked): hook (line 1), body (cited), rehook, fixed (approved phrase), '
+         'takeaway (last line).' % (_vr.SIGNOFF, _vr.REHOOK, lib))
 def _fixed_note():
  return fixed_lines_writer_note() if os.environ.get('KB_FIXED_LINES')=='1' else ''
 J=lambda x:json.dumps(x,ensure_ascii=False,separators=(',',':'))
@@ -70,8 +61,8 @@ WRITING RULES (each one is checked by code, none is ever relaxed):
 - Copy every number digit for digit exactly as the quotes write it.
 - Uncited lines (genuine non-factual questions, reactions) are free: conversational, contractions, short.
 Use conversational English, short clauses and contractions, no formal filler.
-LINE SHAPE (main 2026-12-12, on the flat first draft): do not open every line with the attribution. The hook carries NO attribution at all. Put the attribution at the END of a line ("Venus spins slowly, the opposite way to most planets, NASA says"), or state it ONCE for a run of lines and leave the rest bare. No two consecutive lines may open with the same word. A citation in front of every sentence reads like a report, not a person talking.
-EMOTIONS (checked by code): the hook may use any allowed emotion. From line 2 on, any line that contains a number or a name may only use neutral, confident or warm. A closing line that is a question is free. Use at least four different emotions across the script, and never put the same emotion on three lines in a row.
+LINE SHAPE (checked): the hook carries NO attribution. Put the attribution at the END of a line, or say it ONCE for a run of lines. No two consecutive lines open with the same word.
+EMOTIONS (checked): the hook is free; from line 2, a line with a number or a name takes only neutral, confident or warm; a question closing is free. Use 4+ distinct emotions, never three lines in a row on one.
 COUNT BEFORE YOU RETURN: add up the words across all of your lines. If the total is under75 or over95, revise the body (with explanations the ledger already supports, never filler and never a repeated claim) until the total is inside75-95, then return. Put that final count in the top-level field word_count. A draft under75 words is refused before it is voiced, so an uncounted draft wastes the run.
 Evidence ledger. The quotes below are the exact words each cited line must draw from: """+J(ledger(research,quotes=True))+'\n'+hint+'\nReturn ONLY JSON {"word_count":0,"lines":[{"n":1,"text":"...","claims":["c1"],"emotion":"curious","role":"hook"}]}. Use8-10 lines,75-95 words, sequential n, role hook/body/takeaway. Only the approved fixed lines below may have claims[]. Allowed emotions: '+J(emotions)+_fixed_note()
 def humanizer(lines,research):
@@ -88,7 +79,7 @@ REWRITE RULES (each one is checked by code, none is ever relaxed):
 - Keep the total word count between 75 and 95. Keep line count, order, n, claim IDs, emotion and role.
 - From line 2 on, a line that contains a number or a name keeps a neutral, confident or warm emotion.
 Polish like telling a friend; no added jokes, claims or guarantees. Return only JSON {"lines":[...]} matching input schema.
-Input:"""+J(lines)+'\nPermitted claims:'+J(ledger(research))+_fixed_note()
+Input:"""+J(lines)+'\nPermitted claims:'+J(ledger(research))+('\nAny line that is a fixed line (sign-off, re-hook, approved reaction phrase) comes back word for word.' if os.environ.get('KB_FIXED_LINES')=='1' else '')
 def review(lines,research):
  p='Review all English script lines against the exact fetched evidence below. Reject unsupported implications, stronger scope, causal leaps, changed quantities, repetition, and nonsense closing. Each entire proposition must be supported, not merely carry a claim ID. Uncited hook/closing must be a real nonfactual question. Chemical difference does not prove garlic never causes tears. Score opening criteria0-2: clarity,curiosity,nepal_relevance (universal appeal),payoff,speakable. Also answer two true/false gate questions: answer_leak is true when the opening line plus the first body line already state the final fact the script ends with; loop_closed is false when the script opens a question or gap that no spoken line answers before the last line. Return ONLY JSON {"scores":{"clarity":0,"curiosity":0,"nepal_relevance":0,"payoff":0,"speakable":0},"reasons":{},"misleading":false,"misleading_reason":"","answer_leak":false,"loop_closed":true,"claim_checks":[{"n":1,"supported":true,"reason":""}]}. Include every line in claim_checks.\nLedger:'+J(ledger(research,True))+'\nScript:'+J(lines)
  if os.environ.get('KB_HOOK_ANCHORS')=='1':p+=HOOK_ANCHORS  # anchors + calibrated pairs
