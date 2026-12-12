@@ -6,8 +6,10 @@ parent agent), with the safeguards in assets/auto_post.json. This script adds it
   - the TikTok channel is found by service name and must be exactly one, connected, unlocked
   - the ledger entry 'attempting' is committed to main BEFORE the post call, so a crash after the call can never cause
     a second post or exceed the daily cap (an attempt counts toward the cap)
-  - TikTok AI label off (isAiGenerated false, aiAssisted false), caption carries the agreed AI
-    disclosure line verbatim (per-story text and hashtags around it, pk 2026-12-01)
+  - TikTok AI label follows the setting the gate approved (pk 2026-12-09: label ON for AI-voiced reels). The
+    payload used to hardcode aiAssisted false / isAiGenerated false while buffer_gate.decide() required the config
+    field to be 'on', so the gate approved a value the API never received. One source now: the label the gate read.
+  - caption carries the agreed AI disclosure line verbatim (per-story text and hashtags around it, pk 2026-12-01)
 Env: BUFFER_API_KEY, VIDEO, VIDEO_URL, SOURCE_RUN, DRY_CHANNEL (test only: a bogus channel id, nothing can be posted).
 """
 import datetime
@@ -42,12 +44,24 @@ def pick_tiktok(channels):
     return ok[0]['id'] if len(ok) == 1 else None
 
 
-def build_input(channel_id, caption, video_url, due_at=None):
-    """due_at (aware UTC datetime) schedules the post for that slot; None keeps shareNow."""
+def label_is_on(ai_label):
+    """The one reading of the label setting, and it is deliberately the gate's exact comparison (`!= 'on'`), so the
+    payload cannot say True for a value the gate refused. No case folding: 'ON' is refused by the gate, and the payload
+    agrees."""
+    return ai_label == 'on'
+
+
+def build_input(channel_id, caption, video_url, due_at=None, ai_label=None):
+    """due_at (aware UTC datetime) schedules the post for that slot; None keeps shareNow.
+
+    ai_label is the value the gate approved. When it is 'on' the payload tells Buffer and TikTok that the post is
+    AI generated; anything else is sent as not-AI, which is the fail-closed direction (the gate refuses a post whose
+    label is not 'on', so a mismatched payload can only ever under-claim, never over-claim)."""
+    on = label_is_on(ai_label)
     inp = {'text': caption, 'channelId': channel_id, 'schedulingType': 'automatic',
            'mode': 'customScheduled' if due_at else 'shareNow',
-           'aiAssisted': False, 'assets': [{'video': {'url': video_url}}],
-           'metadata': {'tiktok': {'isAiGenerated': False}}}
+           'aiAssisted': on, 'assets': [{'video': {'url': video_url}}],
+           'metadata': {'tiktok': {'isAiGenerated': on}}}
     if due_at:
         inp['dueAt'] = post_slots.iso(due_at)
     return inp
@@ -153,7 +167,10 @@ def main():
             return 1
     if dry:
         due = None
-    res = gql(key, MUTATION, {'input': build_input(channel, caption, url, due)})
+    # the label the gate read, not a second opinion: same env, same config file
+    _label = a.get('AI_LABEL') or cfg.get('ai_label')
+    print('buffer_post: AI label from the gate setting: %r -> payload %r' % (_label, label_is_on(_label)))
+    res = gql(key, MUTATION, {'input': build_input(channel, caption, url, due, ai_label=_label)})
     data = ((res.get('data') or {}).get('createPost')) or {}
     print('buffer_post result: ' + json.dumps({k: v for k, v in res.items() if k != 'extensions'})[:600])
     if dry:
