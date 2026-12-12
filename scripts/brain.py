@@ -1064,7 +1064,11 @@ if MIN_SECONDS and (os.environ.get('KB_NEWS_PATH') or '') == 'news':
                                 shape='{"lines":[{"n":1,"text":"","claims":[],"emotion":"","role":""}]}')
             _fl = _lr2.lines_from(_fin)
             if _fl and len(_fl) == len(lines):
-                lines = _fl
+                # 2026-12-12: the ask returns wording only; its lines carried no emotion and the run died on
+                # KeyError('emotion') (run 48945005564) right after the ask had put the script at 84 words.
+                lines = _lr2.carry_metadata(lines, _fl)
+                save('script_humanized.json', {'_llm': m, 'lines': lines,
+                                               'pronunciations': script.get('pronunciations', {})})
                 summary('## LENGTH ASK (final): the script measured %d words; asked once for the band.'
                         % _lr2.count(_fl))
         except Exception as _le2:
