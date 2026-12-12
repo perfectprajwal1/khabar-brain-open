@@ -43,19 +43,38 @@ def prompt(lines, problems):
                                           for l in lines or []], ensure_ascii=False))
 
 
-def apply(lines, answer):
-    """The repaired lines with metadata carried over, or (None, why) when the answer cannot be trusted."""
+_DIGITS = re.compile(r'\d+(?:[.,]\d+)*')
+
+
+def apply(lines, answer, may_change=None):
+    """The repaired lines with metadata carried over, or (None, why) when the answer cannot be trusted.
+
+    2026-12-12 (audit): this used to take the model's text for EVERY line, so a repair could rewrite lines no gate had
+    refused. Only the lines named in the reasons may change now; any other line that differs is a rejected repair. A
+    repair may also never introduce or alter a number: every figure it says must already be in the line it replaced.
+    (Dropping one is allowed, so a shortened hook is still a legitimate repair; a new figure never is.) The Nepali
+    traceability check runs again on whatever comes back, in prevoice_gates.
+    """
     if isinstance(answer, dict):
         answer = answer.get('lines')
     if not isinstance(answer, list) or not answer:
         return None, 'the repair returned no lines'
     if len(answer) != len(lines or []):
         return None, 'the repair changed the line count (%d for %d)' % (len(answer), len(lines or []))
+    allowed = set(may_change) if may_change is not None else None
     out = []
     for old, new in zip(lines, answer):
         text = (new.get('text') or '').strip() if isinstance(new, dict) else ''
         if not text:
             return None, 'the repair returned an empty line at %s' % old.get('n')
+        if allowed is not None and old.get('n') not in allowed and text != (old.get('text') or '').strip():
+            return None, 'the repair changed line %s, which no gate refused' % old.get('n')
+        # traceability: a repair may not introduce or alter a number. Every figure it says must already be in the line
+        # it replaced. (It may drop one; a shortened hook is a legitimate repair, a new figure never is.)
+        _before = set(_DIGITS.findall(old.get('text') or ''))
+        _new = [d for d in _DIGITS.findall(text) if d not in _before]
+        if _new:
+            return None, 'the repair added a number to line %s: %s' % (old.get('n'), ', '.join(_new))
         fixed = dict(old)
         fixed['text'] = text
         out.append(fixed)

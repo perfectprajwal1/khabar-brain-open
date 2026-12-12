@@ -69,11 +69,10 @@ def _frozen_values():
     frozen_lines_ne defines FROZEN (English fixed line -> Nepali), NE_VALUES and SIGNOFF_NE. There is no separate
     REHOOK_NE constant, so the re-hook is covered as one of the frozen values rather than by a name of its own.
     """
-    try:
-        import frozen_lines_ne
-        return list(frozen_lines_ne.NE_VALUES), frozen_lines_ne.SIGNOFF_NE
-    except Exception:
-        return [], None
+    # 2026-12-12 (audit): this used to swallow an import error and return nothing, which silently switched off the
+    # frozen-line checks - the exact failure the checks exist to prevent. A missing module is now a problem, not a pass.
+    import frozen_lines_ne
+    return list(frozen_lines_ne.NE_VALUES), frozen_lines_ne.SIGNOFF_NE
 
 
 def frozen_rewrites(lines):
@@ -119,8 +118,13 @@ def signoff(lines):
 
 
 def problems(lines):
-    """Every reason the final Nepali lines may not ship. Empty list means they may."""
-    out = []
-    for hit in fragments(lines) + broken_joiners(lines) + frozen_rewrites(lines) + signoff(lines):
-        out.append('line %s: %s' % (hit['n'], hit['why']))
-    return out
+    """Every reason the final Nepali lines may not ship. Empty list means they may.
+
+    If the frozen-line module cannot be read at all, that is itself a reason: the reel cannot prove its fixed lines are
+    the frozen ones, so it does not ship.
+    """
+    try:
+        checks = fragments(lines) + broken_joiners(lines) + frozen_rewrites(lines) + signoff(lines)
+    except Exception as exc:
+        return ['the frozen-line check could not run: %r' % (exc,)]
+    return ['line %s: %s' % (hit['n'], hit['why']) for hit in checks]

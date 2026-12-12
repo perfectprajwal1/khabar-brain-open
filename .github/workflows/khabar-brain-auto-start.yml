@@ -36,19 +36,15 @@ jobs:
           done
           python3 scripts/pending_kaggle.py metas assets/dropped_joins.json > pending.txt || true
           [ -z "$(head -1 pending.txt)" ] || { echo "a Kaggle session is still pending (the collector handles it), not starting" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+          # 2026-12-12 (audit): this counted a rolling 24 hours over every status except refused, while the gate counts
+          # LIVE statuses on the Nepal day. Two counters that disagree is how a build gets started for a slot the gate
+          # will refuse. It now calls the gate's own counter, so there is one definition of "posted today".
           posts=$(python3 - <<'PY'
-          import json, datetime
+          import json, datetime, sys
+          sys.path.insert(0, 'scripts')
+          import buffer_gate
           now = datetime.datetime.now(datetime.timezone.utc)
-          n = 0
-          for p in json.load(open('assets/posted_ledger.json')).get('posts', []):
-              if p.get('status') == 'refused':
-                  continue
-              try:
-                  if (now - datetime.datetime.fromisoformat(p['at'])).total_seconds() < 86400:
-                      n += 1
-              except Exception:
-                  n += 1
-          print(n)
+          print(len(buffer_gate.posts_today(json.load(open('assets/posted_ledger.json')), now)))
           PY
           )
           cap=$(python3 -c "import json;print(json.load(open('assets/auto_post.json')).get('max_posts_per_day',3))")

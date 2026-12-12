@@ -29,12 +29,6 @@ jobs:
       UNTIL: ${{ inputs.until }}
     steps:
       - uses: actions/checkout@v4
-      - name: Arm a successor now, so a tick killed while it sleeps still leaves the clock running
-        # main 2026-12-12: a GitHub-hosted job is killed at six hours, which is exactly what a tick sleeping to the
-        # next slot runs into. The failure net at the end never runs for a killed job, so the successor is armed here,
-        # before the sleep. needs_arm refuses while any other tick is queued or running, so the clock stays single.
-        continue-on-error: true
-        run: python3 scripts/chain_tick.py arm-successor --until "${{ steps.plan.outputs.until }}"
       - name: Collect a finished Kaggle session if the collector's cron has gone quiet
         # main 2026-12-12 (pk: "Make it automatic so you don't have to do anything"): the collector's 20-minute cron
         # did not fire for six hours today while a finished reel sat on Kaggle. The clock is alive, so it collects:
@@ -45,6 +39,12 @@ jobs:
       - name: Work out when this tick sleeps to
         id: plan
         run: python3 scripts/chain_tick.py plan --until "$UNTIL" >> "$GITHUB_OUTPUT"
+      - name: Arm a successor now, so a tick killed while it sleeps still leaves the clock running
+        # main 2026-12-12: a GitHub-hosted job is killed at six hours, which is exactly what a tick sleeping to the
+        # next slot runs into. The failure net at the end never runs for a killed job, so the successor is armed here,
+        # before the sleep. needs_arm refuses while any other tick is queued or running, so the clock stays single.
+        continue-on-error: true
+        run: python3 scripts/chain_tick.py arm-successor --until "${{ steps.plan.outputs.until }}"
       - name: Sleep to the target
         run: python3 scripts/chain_tick.py sleep --seconds "${{ steps.plan.outputs.sleep }}"
       - name: Arm the next slot, then start the build
