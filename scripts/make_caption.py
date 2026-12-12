@@ -84,7 +84,10 @@ def main():
     (story / 'caption_post.txt').write_text(caption + '\n')
     # 2026-12-12 (main): YouTube takes a title. The story's own headline, short and plain, one line, and never invented
     # here: the research topic is the headline the pack carries, the hook is the fallback, and the caption the last.
-    title = ' '.join((topic or first or caption).split())[:100]
+    # main 2026-12-12: the title is the hook the reel opens with, in the reel's own language. It used to come from the
+    # research topic, which on a Nepali reel can still be the English topic line - a Nepali channel posting an English
+    # title. The hook is the words the viewer hears first; the topic and the caption are only fallbacks.
+    title = ' '.join((hook or topic or caption).split())[:100]
     (story / 'title.txt').write_text(title + '\n')
     print('posting caption built (%d chars, %d hashtags)' % (len(caption), caption.count('#')))
 

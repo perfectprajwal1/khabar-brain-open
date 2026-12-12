@@ -104,6 +104,7 @@ def test_make_caption_writes_the_youtube_title(tmp_path):
     subprocess.run([sys.executable, str(ROOT / 'scripts/make_caption.py'), str(story)], check=True,
                    capture_output=True)
     title = (story / 'title.txt').read_text(encoding='utf-8').strip()
-    assert title.startswith('गत्लाङका घरमा')
+    # main 2026-12-12: the title is the hook the reel opens with, not the research topic
+    assert title.startswith('गत्लाङ गाउँको')
     assert '\n' not in title
     assert (story / 'caption_post.txt').read_text(encoding='utf-8').strip()
