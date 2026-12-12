@@ -822,6 +822,16 @@ if LANG == 'ne':
 # pk 2026-12-10: an unknown emotion key is a hard stop, not a silent remap (the old EMO_FIX map is gone).
 # The arc rules are repaired offline first; whatever still breaks them stops the run before any voice.
 from emotion_rules import enforce as _enforce_emotions, names_from_claims as _names_from_claims
+def _budget_left():
+    """Whether the topic still has a model call to spend. topic_calls/TOPIC_CALL_BUDGET live inside the writer block's
+    scope, so outside it they are simply absent (run 48942435768: NameError). The budget is a courtesy limit, not a
+    gate, so an absent one counts as available."""
+    try:
+        return topic_calls() < TOPIC_CALL_BUDGET
+    except NameError:
+        return True
+
+
 def _emotion_pass(lines):
     return _enforce_emotions(lines, STYLES, names=_names_from_claims(research.get('claims')))
 
@@ -834,7 +844,7 @@ except SystemExit as _ee:
     # An invented key is a hard stop and stays one (no silent remap). What the writer gets is the same treatment as the
     # word band: told the exact list and asked once. Runs 48935975224, 48939814179 and 48940260086 all died on
     # "emotion 'concerned' is not in assets/voice/styles.json" after the prompt had merely listed the keys.
-    if 'is not in assets/voice/styles.json' not in str(_ee) or topic_calls() >= TOPIC_CALL_BUDGET:
+    if 'is not in assets/voice/styles.json' not in str(_ee) or not _budget_left():
         summary('Emotion plan blocked the run: ' + str(_ee)[:600])
         raise
     import emotion_rules as _er
@@ -1015,13 +1025,7 @@ from validate_draft import validate
 # the one length ask happens here too, on the lines that will actually be measured, once.
 if MIN_SECONDS and (os.environ.get('KB_NEWS_PATH') or '') == 'news':
     import length_reask as _lr2
-    try:
-        _budget_left = topic_calls() < TOPIC_CALL_BUDGET
-    except NameError:
-        # run 48941045442: topic_calls is defined inside the writer block's scope, not here. The budget is a courtesy
-        # limit on model calls, not a gate; without it the ask simply runs.
-        _budget_left = True
-    if _lr2.needed(lines, LANG) and _budget_left:
+    if _lr2.needed(lines, LANG) and _budget_left():
         try:
             _ask = _lr2.ask_text('Extend this script, keeping every line claim ids and order exactly as they are.',
                                  lines, LANG)
