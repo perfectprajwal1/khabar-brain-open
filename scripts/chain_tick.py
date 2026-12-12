@@ -343,7 +343,11 @@ if __name__ == '__main__':
     cmd = argv[0] if argv else ''
     def arg(name, default=''):
         return argv[argv.index('--' + name) + 1] if ('--' + name) in argv else default
-    if cmd == 'plan':
+    if cmd == 'collect':
+        ok, msg = ensure_collect()
+        print('collect: %s %s' % ('started' if ok else 'not started', msg))
+        raise SystemExit(0 if ok else 0)
+    elif cmd == 'plan':
         cmd_plan(arg('until'))
     elif cmd == 'sleep':
         cmd_sleep(arg('seconds', '0'))
@@ -352,5 +356,5 @@ if __name__ == '__main__':
     elif cmd == 'arm-next':
         raise SystemExit(cmd_arm_next(arg('until')))
     else:
-        print('usage: chain_tick.py plan|sleep|act|arm-next [--until ISO] [--seconds N] [--action build|hop]')
+        print('usage: chain_tick.py plan|sleep|act|arm-next|collect [--until ISO] [--seconds N] [--action build|hop]')
         raise SystemExit(2)

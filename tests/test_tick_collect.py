@@ -46,3 +46,10 @@ def test_the_interval_is_thirty_minutes():
     assert chain_tick.COLLECT_EVERY_MIN == 30
     assert chain_tick.collect_due([_run(29)], NOW) is False
     assert chain_tick.collect_due([_run(31)], NOW) is True
+
+
+def test_the_tick_job_collects_before_it_sleeps():
+    """A tick sleeps for hours, so collection cannot wait for the act step at the end of it."""
+    wf = (ROOT / '.github/workflows/khabar-brain-tick.yml').read_text(encoding='utf-8')
+    assert 'chain_tick.py collect' in wf
+    assert wf.index('chain_tick.py collect') < wf.index('chain_tick.py sleep')
