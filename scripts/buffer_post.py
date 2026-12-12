@@ -187,10 +187,9 @@ def main():
         for o in orgs:
             channels += gql(key, 'query($o: OrganizationId!){channels(input:{organizationId:$o}){id service isDisconnected isLocked}}',
                             {'o': o['id']})['data']['channels']
-        channel = pick_tiktok(channels)
-        if not channel:
-            print('buffer_post: NOT POSTED: need exactly one connected unlocked TikTok channel')
-            return 1
+        # 2026-12-12 (audit): the old single-TikTok precondition returned 1 here and killed YouTube and Facebook
+        # whenever TikTok was disconnected or duplicated. Which channels can take the reel is decided below, per
+        # channel, and a dead one is skipped and named instead of stopping the whole post.
         ledger = json.load(open('assets/posted_ledger.json'))
         # Resolve the slot BEFORE recording the attempt: a slot refusal must not strand an
         # 'attempting' entry that blocks this reel and counts toward the cap.
@@ -251,7 +250,14 @@ def main():
         svc = t['service']
         inp = build_input(t['channel_id'], caption, url, due, ai_label=_label, service=svc,
                           title=_title if svc == 'youtube' else None)
-        res = gql(key, MUTATION, {'input': inp})
+        # 2026-12-12 (audit): a transport error on one channel must not abandon the rest, and a post whose outcome is
+        # unknown is never retried. It is recorded as unknown and the loop moves on.
+        try:
+            res = gql(key, MUTATION, {'input': inp})
+        except Exception as exc:
+            print('buffer_post %s: transport error: %r' % (svc, exc))
+            results.append({'service': svc, 'ok': False, 'note': 'transport error, outcome unknown: %r' % (exc,)})
+            continue
         data = ((res.get('data') or {}).get('createPost')) or {}
         note = ''
         if not data.get('post') and svc == 'youtube' and inp.get('metadata', {}).get('youtube'):
@@ -259,7 +265,13 @@ def main():
             # post without it and record that the title did not go, rather than losing the channel to a guess.
             why = str(data.get('message') or res.get('errors'))[:160]
             inp = build_input(t['channel_id'], caption, url, due, ai_label=_label, service=svc)
-            res = gql(key, MUTATION, {'input': inp})
+            try:
+                res = gql(key, MUTATION, {'input': inp})
+            except Exception as exc:
+                print('buffer_post %s: transport error on the retry: %r' % (svc, exc))
+                results.append({'service': svc, 'ok': False,
+                                'note': 'title retry failed, outcome unknown: %r' % (exc,)})
+                continue
             data = ((res.get('data') or {}).get('createPost')) or {}
             note = 'title not accepted by Buffer (%s); posted the description only' % why
         print('buffer_post %s: %s' % (svc, json.dumps({k: v for k, v in res.items() if k != 'extensions'})[:400]))
@@ -287,7 +299,10 @@ def main():
             p['channels'] = [{'service': r['service'], 'post_id': r.get('post_id'), 'note': r.get('note') or ''}
                              for r in results]
             if ok:
-                p.update(status='scheduled' if due else 'posted', post_id=ok[0].get('post_id'))
+                # 2026-12-12 (audit): post_id is the TIKTOK row specifically. It used to be the first success, which
+                # may be Facebook, and post_reconcile then recorded a non-TikTok id as the tiktok_url.
+                _tt = next((r for r in ok if r['service'] == 'tiktok'), ok[0])
+                p.update(status='scheduled' if due else 'posted', post_id=_tt.get('post_id'))
                 if due:
                     p['scheduled_for'] = post_slots.iso(due)
             else:

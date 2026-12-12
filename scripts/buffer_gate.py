@@ -93,6 +93,9 @@ def decide(mode, cfg, ledger, now, source_run, source_conclusion, caption, ai_la
         why.append("the join run did not conclude 'success' (a gate or render check failed, or it is unfinished)")
     if not str(source_run).isdigit():
         why.append('source_run is not a run id')
+    # a caption that is missing entirely is a refusal, not a crash (2026-12-12, audit: None.strip() raised here, which
+    # made the gate fail with a traceback instead of a reason the collector could read)
+    caption = '' if caption is None else str(caption)
     cap = caption.strip()
     if not cap:
         why.append('caption is empty (the per-story caption is required; nothing invents one at post time)')
@@ -105,17 +108,21 @@ def decide(mode, cfg, ledger, now, source_run, source_conclusion, caption, ai_la
     if ai_label != 'on' or cfg.get('ai_label') != 'on':
         why.append("TikTok AI label setting is not 'on'")
     # pk 2026-12-12 via main: tiktok, youtube and facebook are all live in Buffer and every one of them gets the reel.
-    # The gate checks the names it is given, because the Buffer key is not in this step; which channels are actually
-    # live, and which are skipped, is decided and reported in buffer_post at post time.
+    # The run posts exactly what auto_post.json names, so that list IS the truth and the gate validates it directly.
+    # 2026-12-12 (found by an audit of my own change): this used to compare the config against a CHANNELS environment
+    # variable that the upload workflow never passed, so the gate fell back to 'tiktok' and refused EVERY automatic
+    # post with a reason that was not cap-only. Nothing about the channels a workflow passes can be allowed to decide
+    # this: a value a workflow has to remember to pass will drift again.
     want_ch = [str(c).strip().lower() for c in (cfg.get('channels') or [])]
-    got_ch = [c.strip().lower() for c in channels.split(',') if c.strip()]
     if not want_ch:
         why.append('auto_post.json names no channels to post to')
-    if got_ch and got_ch != want_ch:
-        why.append('auto_post.json channels %s do not match the channels this run posts to %s' % (want_ch, got_ch))
     unknown = [c for c in want_ch if c not in CHANNEL_SERVICES]
     if unknown:
         why.append('unknown channel(s) in auto_post.json: %s' % ', '.join(unknown))
+    if channels:
+        stray = [c.strip().lower() for c in channels.split(',') if c.strip() and c.strip().lower() not in want_ch]
+        if stray:
+            why.append('this run was told to post to %s, which auto_post.json does not name' % ', '.join(stray))
     if video:
         if (video['width'], video['height']) != (1080, 1920):
             why.append('video is not 1080x1920')
@@ -134,7 +141,10 @@ def decide(mode, cfg, ledger, now, source_run, source_conclusion, caption, ai_la
     cap = int(cfg.get('max_posts_per_day', 4))
     if len(posts_today(ledger, now)) >= cap:
         why.append(CAP_REASON % cap)
-    if any(str(p.get('source_run')) == str(source_run) for p in ledger.get('posts', [])):
+    # a REFUSED entry never posted, so it must not block the reel: a Buffer outage would otherwise drop a fully
+    # produced reel forever (2026-12-12, audit). Same exemption the origin check below already had.
+    if any(str(p.get('source_run')) == str(source_run) and p.get('status') != 'refused'
+           for p in ledger.get('posts', [])):
         why.append('this reel was already posted')
     # the ledger's source_run is the JOIN run id, so the check above never sees a second join of the SAME top
     # run (2026-12-08: two joins of one top run booked the same reel twice). The origin is the top run id from
@@ -178,7 +188,8 @@ def main():
         except Exception as exc:   # fail closed: an unreadable video is never uploaded
             print('probe failed: %r' % (exc,))
     cap_file = a.get('CAPTION_FILE', '')
-    caption = a.get('CAPTION', cfg.get('caption'))
+    # a missing caption must refuse cleanly, not raise on None.strip() (2026-12-12, audit)
+    caption = a.get('CAPTION') or cfg.get('caption') or ''
     if cap_file and os.path.exists(cap_file) and os.path.getsize(cap_file) > 0:
         caption = open(cap_file).read().strip()   # per-story caption built by scripts/make_caption.py
     voice = None

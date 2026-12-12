@@ -1253,7 +1253,7 @@ if _pv_blocking:
         try:
             _ans, _ = llm.run('script', _pvr.prompt(lines, _pv_blocking),
                               shape='{"lines":[{"n":1,"text":"","claims":[],"emotion":"","role":""}]}')
-            _fixed, _why = _pvr.apply(lines, _ans)
+            _fixed, _why = _pvr.apply(lines, _ans, may_change=_pvr.offending_lines(_pv_blocking, lines))
         except Exception as _exc:
             _fixed, _why = None, repr(_exc)[:200]
     else:
