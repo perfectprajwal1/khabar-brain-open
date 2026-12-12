@@ -30,3 +30,14 @@ def ask_text(prompt, lines, lang='ne') -> str:
             'Rewrite the whole script inside that band, at %d words. Keep the same propositions and the same claim ids, '
             'and extend the body lines with material the ledger already states - never add a fact it does not. This is '
             'the only reason the draft was refused.' % (count(lines), lo, hi, hi - 3))
+
+
+def lines_from(answer):
+    """The lines in a model answer, whether it wrapped them or returned the bare array (run 48941511200: the ask
+    returned a list and the caller called .get on it)."""
+    if isinstance(answer, list):
+        return answer or None
+    if isinstance(answer, dict):
+        got = answer.get('lines')
+        return got if isinstance(got, list) and got else None
+    return None

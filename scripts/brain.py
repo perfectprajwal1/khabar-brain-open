@@ -608,7 +608,7 @@ else:
             if _lr.needed(script.get('lines') or [], LANG) and topic_calls() < TOPIC_CALL_BUDGET:
                 try:
                     _s2, _m2 = llm.run('script', _lr.ask_text(p, script['lines'], LANG), shape='{"lines":[{"n":1,"text":"","claims":[],"emotion":"","role":""}],"pronunciations":{}}')
-                    _s2 = normalize_script(_s2) if _s2 and _s2.get('lines') else None
+                    _s2 = normalize_script({'lines': _lr.lines_from(_s2)}) if _lr.lines_from(_s2) else None
                     if _s2:
                         summary('## LENGTH RE-ASK: first draft %d words, outside the band; asked once more.'
                                 % _lr.count(script['lines']))
@@ -1029,8 +1029,9 @@ if MIN_SECONDS and (os.environ.get('KB_NEWS_PATH') or '') == 'news':
                                                              for l in lines], ensure_ascii=False)
             _fin, _fm = llm.run('script', _ask,
                                 shape='{"lines":[{"n":1,"text":"","claims":[],"emotion":"","role":""}]}')
-            if _fin and _fin.get('lines') and len(_fin['lines']) == len(lines):
-                lines = _fin['lines']
+            _fl = _lr2.lines_from(_fin)
+            if _fl and len(_fl) == len(lines):
+                lines = _fl
                 summary('## LENGTH ASK (final): the script measured %d words; asked once for the band.'
                         % _lr2.count(_fin['lines']))
         except Exception as _le2:
