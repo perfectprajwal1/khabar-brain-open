@@ -22,6 +22,18 @@ def begin_topic():
 def topic_calls():
  return 0 if _TOPIC_START is None else CALLS-_TOPIC_START
 
+def spend(stage):
+ # 2026-12-12 (audit): a model call made directly with llm.run (the emotion-key ask, the pre-voice repair) was invisible
+ # to this budget, so the topic allowance could be exceeded without the counter noticing. Every text-generation call
+ # goes through here, and a call the budget cannot afford is refused before it is made.
+ global CALLS
+ if CALLS>=MAX_TOTAL_CALLS:
+  raise StageRejected('Global'+str(MAX_TOTAL_CALLS)+' text-generation-call budget exhausted')
+ if _TOPIC_START is not None and topic_calls()>=TOPIC_CALL_BUDGET:
+  raise StageRejected('Topic'+str(TOPIC_CALL_BUDGET)+' text-generation-call budget exhausted; topic skipped so later topics keep their allowance')
+ CALLS+=1
+ return CALLS
+
 def generate(stage,prompt,request,validate,normalize=lambda x:x,log_path=None,max_repairs=MAX_REPAIRS):
  global CALLS
  feedback=[];history=[];seen=[];value=None

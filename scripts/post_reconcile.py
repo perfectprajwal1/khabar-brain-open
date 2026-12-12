@@ -34,6 +34,8 @@ PUBLISHED = ('sent', 'published', 'posted', 'live')
 DEAD = ('error', 'failed', 'bounced', 'rejected')
 
 # A slot that passed by more than this many minutes without the platform saying it published is a failure, not a wait.
+# 2026-12-12 (audit): the same grace, measured from the entry's own 'at', classifies an entry that has no slot at all
+# (immediate mode has no slot), so an 'attempting' row can no longer sit there holding a cap slot forever.
 GRACE_MINUTES = 45
 
 
@@ -61,6 +63,17 @@ def _link(remote):
     return None
 
 
+def _at(entry):
+    """When the entry was written. The clock for an entry that has no slot (immediate mode)."""
+    raw = entry.get('at')
+    if not raw:
+        return None
+    try:
+        return datetime.datetime.fromisoformat(str(raw).replace('Z', '+00:00'))
+    except Exception:
+        return None
+
+
 def _due(entry):
     raw = entry.get('scheduled_for') or entry.get('due_at')
     if not raw:
@@ -82,22 +95,81 @@ def classify(entry, remote, now):
     due = _due(entry)
     if due and now - due > datetime.timedelta(minutes=GRACE_MINUTES):
         # 2026-12-12 (main, GLM): 'missed', not 'failed'. The slot closed with nothing published, which releases the
-        # slot (buffer_gate.LIVE_STATUSES) and makes the reel re-bookable. 'failed' stays for a platform error.
+        # slot (buffer_gate.DEAD_STATUSES) and makes the reel re-bookable. 'failed' stays for a platform error.
         return 'missed', {'reason': 'slot closed at %s with nothing published' % due.isoformat(),
                           'platform_status': (remote or {}).get('status')}
     return 'scheduled', {'platform_status': (remote or {}).get('status')}
 
 
+def classify_without_id(entry, now):
+    """(status, detail) for an entry that recorded no post id: nothing came back from the channel call.
+
+    2026-12-12 (audit): these rows were never classified at all, so an 'attempting' entry with no slot held a cap slot
+    until a human edited the ledger. Age is the only evidence there is. Past the grace window the row becomes 'unknown':
+    it still holds the slot (buffer_gate.DEAD_STATUSES) and is still not exempt from the already-posted check, because
+    nobody knows whether the post exists, and it is now reported so a human can settle it. 'missed' would free the slot
+    and make the reel re-bookable, which risks posting the same reel twice on a call that did go through.
+    """
+    basis = _due(entry) or _at(entry)
+    if basis and now - basis > datetime.timedelta(minutes=GRACE_MINUTES):
+        return 'unknown', {'reason': 'the post call recorded no id and nothing confirmed it; check Buffer before this '
+                                    'reel is posted again'}
+    return None, {}
+
+
+def link_only(entry, remote):
+    """A posted entry that never recorded its link gets it here; its status is never changed."""
+    if not remote:
+        return None
+    st = str(remote.get('status') or '').lower()
+    if st in PUBLISHED:
+        return {'tiktok_url': _link(remote), 'platform_status': st}
+    return {'platform_status': st}
+
+
 def reconcile(ledger, now=None, read=read_post, key=None):
     """Update the ledger in place. Returns a summary dict; never claims a post is live without the platform saying so."""
     now = now or datetime.datetime.now(datetime.timezone.utc)
-    out = {'checked': 0, 'posted': [], 'failed': [], 'missed': [], 'unconfirmed': [], 'still_scheduled': []}
+    out = {'checked': 0, 'posted': [], 'failed': [], 'missed': [], 'unconfirmed': [], 'still_scheduled': [],
+           'unknown': [], 'linked': []}
     for entry in ledger.get('posts', []):
-        if entry.get('status') not in ('scheduled', 'attempting'):
+        # 2026-12-12 (audit): 'posted' rows are inspected too. Under immediate mode a post lands as 'posted' straight
+        # away, and nothing ever looked at it again, so no tiktok_url was recorded for a single immediate post.
+        if entry.get('status') == 'posted':
+            if entry.get('tiktok_url'):
+                continue
+            pid = str(entry.get('post_id') or '')
+            if not pid:
+                out['unknown'].append({'source_run': entry.get('source_run'),
+                                       'why': 'posted without a TikTok post id; there is no link to fetch'})
+                continue
+            out['checked'] += 1
+            remote, raw, shape = read(key, pid)
+            detail = link_only(entry, remote)
+            if detail is None:
+                out['unconfirmed'].append({'source_run': entry.get('source_run'), 'post_id': pid, 'raw': raw})
+                continue
+            entry.update({k: v for k, v in detail.items() if v})
+            entry['reconciled_at'] = now.isoformat()
+            if detail.get('tiktok_url'):
+                out['linked'].append({'source_run': entry.get('source_run'), 'tiktok_url': detail['tiktok_url']})
+            continue
+        if entry.get('status') not in ('scheduled', 'attempting', 'unknown'):
             continue
         pid = str(entry.get('post_id') or '')
         if not pid:
-            out['unconfirmed'].append({'source_run': entry.get('source_run'), 'why': 'no post id recorded'})
+            # an 'unknown' row that was already classified stays unknown; it is reported every sweep until a human
+            # settles it, and it never blocks the sweep's exit code
+            status, detail = classify_without_id(entry, now)
+            if entry.get('status') == 'unknown':
+                out['unknown'].append({'source_run': entry.get('source_run'), 'why': entry.get('reason') or 'unknown'})
+            elif status == 'unknown':
+                entry['status'] = 'unknown'
+                entry.update({k: v for k, v in detail.items() if v})
+                entry['reconciled_at'] = now.isoformat()
+                out['unknown'].append({'source_run': entry.get('source_run'), 'why': entry.get('reason')})
+            else:
+                out['unconfirmed'].append({'source_run': entry.get('source_run'), 'why': 'no post id recorded'})
             continue
         out['checked'] += 1
         remote, raw, shape = read(key, pid)
@@ -107,6 +179,14 @@ def reconcile(ledger, now=None, read=read_post, key=None):
         status, detail = classify(entry, remote, now)
         entry['reconciled_at'] = now.isoformat()
         entry.update({k: v for k, v in detail.items() if v})
+        if entry.get('status') == 'unknown' and status != 'posted':
+            # 2026-12-12 (main: "keep the unknown state non-retryable"): an unknown row is never reclassified as
+            # missed or failed. 'missed' is what makes a reel re-bookable, and this reel's call may have gone through.
+            # The platform's answer is recorded and the row stays unknown until a human settles it.
+            out['unknown'].append({'source_run': entry.get('source_run'),
+                                   'why': 'still unknown; the platform reports %r'
+                                          % ((remote or {}).get('status'),)})
+            continue
         if status == 'posted':
             entry['status'] = 'posted'
             out['posted'].append({'source_run': entry.get('source_run'), 'tiktok_url': entry.get('tiktok_url')})
@@ -121,6 +201,8 @@ def reconcile(ledger, now=None, read=read_post, key=None):
 def rebook_plan(entry, cfg, ledger, now=None):
     """The next free slot for a reel whose booking evaporated. Returns (plan|None, reason)."""
     now = now or datetime.datetime.now(datetime.timezone.utc)
+    if entry.get('status') != 'missed':
+        return None, 'only a missed booking can be re-booked; this one is %r' % (entry.get('status'),)
     if not entry.get('gate_passed'):
         return None, 'the booking does not record that it passed the gate; a re-book may only re-book a gated reel'
     cap = (entry.get('caption') or '').strip()
@@ -133,6 +215,12 @@ def rebook_plan(entry, cfg, ledger, now=None):
         due = post_slots.resolve_due(cfg, ledger, now)
     except post_slots.SlotError as exc:
         return None, 'no free slot: %s' % (exc,)
+    if due is None:
+        # 2026-12-12 (audit): in immediate mode resolve_due returns None, and the re-book path then sent shareNow with
+        # no gate and no cap check, and died in mark_rebook on iso(None) AFTER the post had gone out. A re-book is only
+        # ever a slot booking; anything else has to go through the gate like a new reel.
+        return None, ('immediate mode has no slot to re-book into, and a re-book must never post outside the gate; '
+                      'a lost reel is re-posted through the normal gated path')
     return {'caption': cap, 'video_url': url, 'due': due,
             'source_run': entry.get('source_run'), 'rebooked_from': entry.get('post_id')}, 'ok'
 
@@ -153,7 +241,7 @@ def mark_rebook(entry, post_id, due, now):
                        'reason': entry.get('reason'), 'at': now.isoformat()}
     entry['status'] = 'scheduled'
     entry['post_id'] = post_id
-    entry['scheduled_for'] = post_slots.iso(due)
+    entry['scheduled_for'] = post_slots.iso(due) if due else None
     return entry
 
 
@@ -176,6 +264,11 @@ def summarise(summary):
         lines.append('MISSED   run %s: %s (re-bookable)' % (f['source_run'], f.get('reason')))
     for f in summary['failed']:
         lines.append('FAILED   run %s: %s' % (f['source_run'], f.get('reason')))
+    for u in summary.get('linked', []):
+        lines.append('LINKED   run %s -> %s' % (u['source_run'], u['tiktok_url']))
+    for u in summary.get('unknown', []):
+        lines.append('UNKNOWN  run %s: %s (holds its cap slot; not re-posted on a guess)'
+                     % (u.get('source_run'), u.get('why')))
     for u in summary['unconfirmed']:
         lines.append('UNCONFIRMED run %s: the platform did not answer (%s)' % (u.get('source_run'), str(u.get('why') or u.get('raw'))[:120]))
     for s in summary['still_scheduled']:
@@ -211,12 +304,22 @@ def main():
                 break
             pid, detail = perform_rebook(key, channel, plan)
             if pid:
-                mark_rebook(entry, pid, plan['due'], now)
-                print('REBOOKED run %s -> %s (%s)' % (entry.get('source_run'), pid, detail))
+                # 2026-12-12 (audit): record the new post id FIRST, then the rest. If anything below raises, the ledger
+                # still knows this reel has a live booking and the next sweep cannot re-book it a second time.
+                entry['post_id'] = pid
+                entry['status'] = 'scheduled'
+                try:
+                    mark_rebook(entry, pid, plan['due'], now)
+                    print('REBOOKED run %s -> %s (%s)' % (entry.get('source_run'), pid, detail))
+                except Exception as exc:
+                    print('REBOOKED run %s -> %s, but recording it failed: %r' % (entry.get('source_run'), pid, exc))
             else:
                 print('REBOOK failed for run %s: %s' % (entry.get('source_run'), detail))
     if not dry:
-        json.dump(ledger, open(path, 'w'), indent=2)
+        try:
+            json.dump(ledger, open(path, 'w'), indent=2)
+        finally:
+            pass
     # A booked-but-not-live post is a failure, so the sweep notices it instead of reading a green run.
     return 1 if summary['failed'] else 0
 

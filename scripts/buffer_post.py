@@ -52,7 +52,10 @@ def wanted_channels(cfg):
 
 
 def pick_tiktok(channels):
-    """Exactly one connected, unlocked TikTok channel, else None."""
+    """Exactly one connected, unlocked TikTok channel, else None.
+
+    2026-12-12: no longer a precondition for posting - buffer_post posts to every configured channel that is live, and
+    post_reconcile uses this for its own re-book path."""
     ok = [c for c in channels if c.get('service') == 'tiktok' and not c.get('isDisconnected') and not c.get('isLocked')]
     return ok[0]['id'] if len(ok) == 1 else None
 
@@ -256,7 +259,11 @@ def main():
             res = gql(key, MUTATION, {'input': inp})
         except Exception as exc:
             print('buffer_post %s: transport error: %r' % (svc, exc))
-            results.append({'service': svc, 'ok': False, 'note': 'transport error, outcome unknown: %r' % (exc,)})
+            # 2026-12-12 (audit): this is the one case where we do NOT know whether the post happened. It is marked
+            # unknown, never refused: refused frees the daily-cap slot and is exempt from the already-posted checks, so
+            # stamping it on a timed-out call would invite a double post.
+            results.append({'service': svc, 'ok': False, 'unknown': True,
+                            'note': 'transport error, outcome unknown: %r' % (exc,)})
             continue
         data = ((res.get('data') or {}).get('createPost')) or {}
         note = ''
@@ -269,7 +276,7 @@ def main():
                 res = gql(key, MUTATION, {'input': inp})
             except Exception as exc:
                 print('buffer_post %s: transport error on the retry: %r' % (svc, exc))
-                results.append({'service': svc, 'ok': False,
+                results.append({'service': svc, 'ok': False, 'unknown': True,
                                 'note': 'title retry failed, outcome unknown: %r' % (exc,)})
                 continue
             data = ((res.get('data') or {}).get('createPost')) or {}
@@ -294,19 +301,33 @@ def main():
     if dry:
         return 0 if ok else 3
     ledger = json.load(open('assets/posted_ledger.json'))
-    for p in ledger['posts']:
-        if str(p.get('source_run')) == str(run):
-            p['channels'] = [{'service': r['service'], 'post_id': r.get('post_id'), 'note': r.get('note') or ''}
-                             for r in results]
-            if ok:
-                # 2026-12-12 (audit): post_id is the TIKTOK row specifically. It used to be the first success, which
-                # may be Facebook, and post_reconcile then recorded a non-TikTok id as the tiktok_url.
-                _tt = next((r for r in ok if r['service'] == 'tiktok'), ok[0])
-                p.update(status='scheduled' if due else 'posted', post_id=_tt.get('post_id'))
-                if due:
-                    p['scheduled_for'] = post_slots.iso(due)
-            else:
-                p['status'] = 'refused'
+    # 2026-12-12 (audit): update only the row THIS run wrote. Rewriting every row with the same source_run made an
+    # earlier refused row live again after a retry, and posts_today then counted one reel twice against the cap.
+    _mine = [i for i, p in enumerate(ledger['posts'])
+             if str(p.get('source_run')) == str(run) and p.get('status') == 'attempting']
+    _row = ledger['posts'][_mine[-1]] if _mine else None
+    if _row is None:
+        print('buffer_post: the ledger has no attempting row for this run; recording a fresh one so nothing is lost')
+        _row = {'source_run': str(run), 'at': datetime.datetime.now(datetime.timezone.utc).astimezone(TZ).isoformat()}
+        ledger['posts'].append(_row)
+    _row['channels'] = [{'service': r['service'], 'post_id': r.get('post_id'), 'note': r.get('note') or ''}
+                        for r in results]
+    if ok:
+        # 2026-12-12 (audit): post_id is the TIKTOK row or nothing. Falling back to whichever channel succeeded first
+        # recorded a YouTube id as the tiktok_url. With no TikTok post there is no TikTok id to record.
+        _tt = next((r for r in ok if r['service'] == 'tiktok'), None)
+        _row.update(status='scheduled' if due else 'posted')
+        if _tt and _tt.get('post_id'):
+            _row['post_id'] = _tt['post_id']
+        if due:
+            _row['scheduled_for'] = post_slots.iso(due)
+    elif any(r.get('unknown') for r in results):
+        # an outcome we do not know holds the cap like 'attempting' does (buffer_gate.DEAD_STATUSES) and is NOT exempt
+        # from the already-posted check, so nothing re-posts it on a guess. post_reconcile surfaces it for a human.
+        _row['status'] = 'unknown'
+        _row['reason'] = 'a channel call returned no answer; whether the post exists is unknown'
+    else:
+        _row['status'] = 'refused'
     json.dump(ledger, open('assets/posted_ledger.json', 'w'), indent=2)
     if ok:
         if not commit_ledger('Ledger: posted run %s to Buffer (%s)' % (run, ', '.join(r['service'] for r in ok))):
@@ -318,7 +339,8 @@ def main():
         if f:
             open(f, 'a').write('## Buffer channels: ' + summary + '\n')
         return 0
-    commit_ledger('Ledger: Buffer refused run %s on every channel' % run)
+    commit_ledger('Ledger: no channel took run %s (%s)'
+                  % (run, 'outcome unknown' if any(r.get('unknown') for r in results) else 'refused'))
     return 1
 
 if __name__ == '__main__':

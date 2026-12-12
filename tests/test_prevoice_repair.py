@@ -34,12 +34,14 @@ def test_only_the_refused_lines_are_named_in_the_ask():
 
 def test_the_repair_carries_metadata_and_never_takes_it_from_the_model():
     answer = {'lines': [{'n': 1, 'text': 'गत्लाङ गाउँको पुरानो पहिचान किन हराउँदै छ?'},
-                        {'n': 2, 'text': 'अनि यहाँका मान्छे अचम्म मान्छन्।', 'claims': ['WRONG'], 'emotion': 'sad'},
+                        # a repair may only reuse words the script already used (2026-12-12, audit)
+                        {'n': 2, 'text': 'अनि किन हराउँदै छ तल कमेन्ट गर्नुहोस्।', 'claims': ['WRONG'],
+                         'emotion': 'sad'},
                         {'n': 3, 'text': 'अर्को के बुझाउने? तल कमेन्ट गर्नुहोस्।'}]}
     fixed, why = pvr.apply(LINES, answer)
     assert why == ''
     assert fixed[1]['claims'] == ['c2'] and fixed[1]['emotion'] == 'serious'   # carried, not the model's
-    assert fixed[1]['text'] == 'अनि यहाँका मान्छे अचम्म मान्छन्।'              # the words are the model's
+    assert fixed[1]['text'] == 'अनि किन हराउँदै छ तल कमेन्ट गर्नुहोस्।'        # the words are the model's
     assert [l['n'] for l in fixed] == [1, 2, 3]
 
 
