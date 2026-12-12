@@ -76,7 +76,9 @@ def test_ensure_successor_arms_the_next_slot_when_this_tick_is_alone(monkeypatch
     monkeypatch.setattr(chain_tick, 'tick_runs', lambda limit=10: [_run(SELF, 'in_progress')])
     monkeypatch.setattr(chain_tick, 'dispatch_tick', lambda until: (sent.append(until), (True, ''))[1])
     assert chain_tick.ensure_successor(_at('2026-12-11T22:45:00Z'), self_id=SELF)
-    assert sent == [_at('2026-12-12T07:15:00Z')]
+    # pk 2026-12-12 via main ("No time limit anytime can post"): there are no posting slots to arm a build for any more,
+    # so the clock paces itself one hour ahead instead of aiming at a slot minus the lead.
+    assert sent == [_at('2026-12-11T23:45:01Z')]
 
 
 def test_ensure_successor_does_not_arm_while_another_tick_is_alive(monkeypatch):

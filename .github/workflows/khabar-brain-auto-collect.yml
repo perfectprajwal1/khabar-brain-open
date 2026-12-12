@@ -50,10 +50,25 @@ jobs:
           # Buffer upload retry (pk 2026-12-04 GLM audit fix via main): before, ANY buffer run
           # after the join - even a FAILED one - suppressed re-triggering and the reel was lost.
           # Now: a successful buffer run after the join skips; failed runs retry, capped at 2.
-          after=$(gh run list --repo "$REPO" --workflow khabar-brain-buffer-upload.yml --limit 10 --json createdAt,conclusion -q "[.[] | select((.createdAt|fromdateiso8601) > ($(date -d "$jat" +%s) - 60))]")
-          succeeded=$(printf '%s' "$after" | python3 -c "import json,sys;print(sum(1 for r in json.load(sys.stdin) if r.get('conclusion')=='success'))")
-          attempts=$(printf '%s' "$after" | python3 -c "import json,sys;print(len(json.load(sys.stdin)))")
-          [ "$succeeded" = "0" ] || { echo "a Buffer run already posted join $jid"; exit 0; }
+          after=$(gh run list --repo "$REPO" --workflow khabar-brain-buffer-upload.yml --limit 10 --json databaseId,createdAt,conclusion -q "[.[] | select((.createdAt|fromdateiso8601) > ($(date -d "$jat" +%s) - 60))]")
+          # pk 2026-12-12 via main: a cap refusal is not a failed reel. A run that left a buffer-capped artifact never
+          # posted and never counts as one of the two attempts; it only holds the reel until the Nepal day rolls over,
+          # at which point the next tick retries it. Everything else keeps the old reading: success posted it, a failure
+          # is an attempt and two failures stop the retries.
+          today=$(TZ=Asia/Kathmandu date +%F)
+          posted=0; capped_today=0; attempts=0
+          for rid in $(printf '%s' "$after" | python3 -c "import json,sys;[print(r['databaseId']) for r in json.load(sys.stdin)]"); do
+            if gh run download "$rid" --repo "$REPO" -n buffer-capped -D "cap/$rid" >/dev/null 2>&1 && [ -s "cap/$rid/capped.json" ]; then
+              day=$(python3 -c "import json;print(json.load(open('cap/$rid/capped.json')).get('nepal_day',''))")
+              [ "$day" = "$today" ] && capped_today=1
+              continue
+            fi
+            attempts=$((attempts + 1))
+            concl=$(printf '%s' "$after" | python3 -c "import json,sys;d=json.load(sys.stdin);print(next((r.get('conclusion') or '' for r in d if str(r['databaseId'])=='$rid'),''))")
+            [ "$concl" = "success" ] && posted=1
+          done
+          [ "$posted" = "0" ] || { echo "a Buffer run already posted join $jid"; exit 0; }
+          [ "$capped_today" = "0" ] || { echo "cap reached today for join $jid; it waits for the next Nepal day" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
           [ "$attempts" -lt 2 ] || { echo "Buffer already failed twice for join $jid; not retrying again"; exit 0; }
           mkdir -p chk && gh run download "$jid" --repo "$REPO" -n join-test -D chk || true
           [ -s chk/draft_reel.mp4 ] || { echo "join $jid has no reel yet"; exit 0; }
