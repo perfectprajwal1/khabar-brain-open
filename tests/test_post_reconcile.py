@@ -24,12 +24,14 @@ def test_published_by_the_platform_becomes_posted_with_the_link():
     assert s['posted'] and not s['failed']
 
 
-def test_booked_and_past_its_slot_without_publication_is_a_failure():
+def test_booked_and_past_its_slot_without_publication_is_missed():
+    """2026-12-12 (main, GLM): the slot closed with nothing published, so the entry is 'missed' - which releases the slot
+    and makes the reel re-bookable - rather than 'failed', which stays for a platform error."""
     led = _ledger()
     s = pr.reconcile(led, now=NOW, key='k', read=lambda k, p: ({'id': p, 'status': 'scheduled'}, {}, 'q'))
-    assert led['posts'][0]['status'] == 'failed'
-    assert 'does not report it published' in led['posts'][0]['reason']
-    assert s['failed']
+    assert led['posts'][0]['status'] == 'missed'
+    assert 'slot closed' in led['posts'][0]['reason']
+    assert s['missed']
 
 
 def test_still_within_grace_stays_scheduled():
@@ -56,3 +58,45 @@ def test_entries_already_posted_or_pulled_are_left_alone():
         led = _ledger(status=status)
         pr.reconcile(led, now=NOW, key='k', read=lambda k, p: ({'id': p, 'status': 'error'}, {}, 'q'))
         assert led['posts'][0]['status'] == status
+
+
+# --- slot close and re-booking (main, 2026-12-12: a dead booking must not block the day, and a rendered reel must not
+# --- be lost to a booking that evaporated)
+
+def test_a_closed_slot_with_nothing_published_is_missed_not_failed():
+    led = _ledger()
+    s = pr.reconcile(led, now=NOW, key='k', read=lambda k, p: ({'id': p, 'status': 'scheduled'}, {}, 'q'))
+    assert led['posts'][0]['status'] == 'missed'
+    assert s['missed'] and not s['failed']
+
+
+def test_a_missed_booking_no_longer_holds_a_slot():
+    import buffer_gate
+    now = NOW.astimezone(buffer_gate.TZ)
+    ledger = {'posts': [{'at': now.isoformat(), 'status': 'missed'},
+                        {'at': now.isoformat(), 'status': 'failed'},
+                        {'at': now.isoformat(), 'status': 'scheduled'}]}
+    assert len(buffer_gate.posts_today(ledger, now)) == 1
+
+
+def test_the_counter_still_counts_a_live_booking_and_a_post():
+    import buffer_gate
+    now = NOW.astimezone(buffer_gate.TZ)
+    ledger = {'posts': [{'at': now.isoformat(), 'status': 'attempting'},
+                        {'at': now.isoformat(), 'status': 'posted'},
+                        {'at': now.isoformat(), 'status': 'refused'}]}
+    assert len(buffer_gate.posts_today(ledger, now)) == 2
+
+
+def test_rebook_plan_refuses_when_no_slot_is_free():
+    entry = {'source_run': '1', 'status': 'missed', 'post_id': 'p1',
+             'video_url': 'https://x/y.mp4', 'caption': 'the caption #ai'}
+    plan, why = pr.rebook_plan(entry, {'post_slots': []}, {'posts': []}, now=NOW)
+    assert plan is None, why
+    assert 'no free slot' in why
+
+
+def test_rebook_refuses_without_a_stored_caption():
+    entry = {'source_run': '1', 'status': 'missed', 'post_id': 'p1', 'video_url': 'https://x/y.mp4'}
+    plan, why = pr.rebook_plan(entry, {'post_slots': []}, {'posts': []}, now=NOW)
+    assert plan is None and 'no caption' in why
