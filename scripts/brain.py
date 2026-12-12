@@ -1232,34 +1232,30 @@ if MIN_SECONDS and dur < MIN_SECONDS and dur >= nwords * 0.28 and (MIN_SECONDS -
 # one retry on the other free route, then stop before video and GPU. Skips cleanly when
 # faster-whisper is not installed (local runs without the checker keep the old behavior).
 def _voice_missing_lines():
+    from voice_coverage import voice_word_counts, voice_missing_lines
     try:
         from faster_whisper import WhisperModel
     except Exception:
         print('voice content check skipped: faster-whisper not installed', flush=True)
         return None
-    from collections import Counter
     try:
-        seg, _ = WhisperModel('small', device='cpu', compute_type='int8').transcribe(str(out / 'voice.mp3'), language='en', word_timestamps=True, beam_size=5)
+        # 2026-12-12 (main, audit): this transcribed every reel as English. On a Nepali reel whisper-as-English returns
+        # words the [a-z'] tokenizer cannot match, so every line scored full coverage on an empty token list and the
+        # check passed without meaning anything. Both halves are fixed: the reel's own spoken language (LANG is set to
+        # POST_LANG by the time this runs) and a Devanagari-aware tokenizer.
+        seg, _ = WhisperModel('small', device='cpu', compute_type='int8').transcribe(str(out / 'voice.mp3'), language=(LANG or 'en'), word_timestamps=True, beam_size=5)
     except Exception as exc:
         print('voice content check unavailable: %s' % repr(exc)[:200], flush=True)
         return None
-    have = Counter(p for s0 in seg for w in s0.words if w.word.strip() for p in re.findall(r"[a-z']+", w.word.lower()) if len(p) > 3)
+    have = voice_word_counts(w.word for s0 in seg for w in s0.words if w.word.strip())
     # 2026-12-05 diatom runs 47499613822/47499988707/47501281616: whisper-small collapses hyphens
     # ('nano-scale' spoken fine, transcribed 'nanoscale'), so a fully-spoken line scored 4/7 and
     # three reels died on a false 'line not spoken'. A line also passes on the joined-hyphen
     # reading of its own words; the 60% bar and the every-line requirement are unchanged, and a
     # line that is truly absent still scores ~0 under both readings.
-    def _cov(text):
-        toks = [p for t in text.split() for p in re.findall(r"[a-z']+", t.lower()) if len(p) > 3]
-        return (sum(1 for t in toks if have.get(t, 0) > 0) / len(toks)) if toks else 1.0
-    def _joined(text):
-        return re.sub(r"([A-Za-z])-([A-Za-z])", r"\1\2", text)
-    missing = []
-    for l in lines:
-        cov = max(_cov(l['text']), _cov(_joined(l['text'])))
-        if cov < 0.6:
-            missing.append(l['n'])
-    save('voice-coverage.json', {'script_lines': len(lines), 'missing_lines': missing, 'ok': not missing})
+    missing = voice_missing_lines(lines, have)
+    save('voice-coverage.json', {'script_lines': len(lines), 'missing_lines': missing, 'ok': not missing,
+                                 'language': LANG or 'en'})
     return missing
 
 _missing = _voice_missing_lines()

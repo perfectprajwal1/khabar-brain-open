@@ -43,7 +43,32 @@ def _cut_at_connector(text):
     return text
 
 
+_DEVANAGARI = __import__('re').compile(r"[\u0900-\u097F]")
+
+
+def _is_nepali(*texts):
+    return any(_DEVANAGARI.search(t or '') for t in texts)
+
+
+def nepali_words(text):
+    """The words this check compares in Nepali: the evidence gate's tokenizer, four characters or more."""
+    from strict_evidence import tokens
+    return [t for t in tokens(text or '') if len(t) >= 4]
+
+
+def nepali_stems(text):
+    """Nepali inflects at the end of a word (राप्रपा / राप्रपाको), so the comparison is on a four-character stem.
+
+    This is a REPAIR, not a loosening: before it the check tokenized Nepali with the English word rules, got nothing,
+    found zero overlap and dropped every Nepali fact - the same blindness the evidence gate had, one layer up. The rule
+    is unchanged (a claim must share a content word with the topic); the check can now read the word.
+    """
+    return {w[:4] for w in nepali_words(text)}
+
+
 def _content_count(label):
+    if _is_nepali(label):
+        return len(nepali_words(label))
     return len(content_drift._content_words(label)[0])
 import content_drift
 
@@ -60,6 +85,8 @@ def spoken_subset(claims, max_body=5):
 
 
 def overlap_words(discovery_topic, claim_text):
+    if _is_nepali(discovery_topic, claim_text):
+        return nepali_stems(discovery_topic) & nepali_stems(claim_text)
     dwords, _ = content_drift._content_words(discovery_topic or '')
     cwords, _ = content_drift._content_words(claim_text or '')
     # Inflections of a word are the same content word, exactly as

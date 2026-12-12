@@ -84,7 +84,7 @@ jobs:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
         run: |
           set +e
-          python scripts/post_reconcile.py | tee reconcile.txt
+          python scripts/post_reconcile.py --rebook | tee reconcile.txt
           code=$?
           set -e
           cat reconcile.txt >> "$GITHUB_STEP_SUMMARY"
