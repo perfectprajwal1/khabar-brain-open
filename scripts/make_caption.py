@@ -82,6 +82,10 @@ def main():
     if len(caption) > MAX_LEN:
         caption = '\n'.join([topic[:150]] + middle + [' '.join(tags)])
     (story / 'caption_post.txt').write_text(caption + '\n')
+    # 2026-12-12 (main): YouTube takes a title. The story's own headline, short and plain, one line, and never invented
+    # here: the research topic is the headline the pack carries, the hook is the fallback, and the caption the last.
+    title = ' '.join((topic or first or caption).split())[:100]
+    (story / 'title.txt').write_text(title + '\n')
     print('posting caption built (%d chars, %d hashtags)' % (len(caption), caption.count('#')))
 
 

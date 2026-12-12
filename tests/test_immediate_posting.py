@@ -42,7 +42,9 @@ def test_the_config_is_four_a_day_and_no_slots():
 
 
 def _decide(cfg, ledger, now):
-    return buffer_gate.decide('auto', cfg, ledger, now, '123456', 'success', 'क्याप्सन #khabarminute', 'on', 'tiktok',
+    # the channels argument follows the config: the gate now checks the configured set (tiktok, youtube, facebook)
+    return buffer_gate.decide('auto', cfg, ledger, now, '123456', 'success', 'क्याप्सन #khabarminute', 'on',
+                              ','.join(cfg.get('channels') or []),
                              {'width': 1080, 'height': 1920, 'pix_fmt': 'yuv420p', 'duration': 35.0, 'bytes': 1000},
                              True, voice={'used': 'km', 'primary': 'km', 'fell_back': False}, reel_lang='ne')
 
@@ -108,7 +110,8 @@ def test_a_capped_reel_is_never_dropped_and_never_a_posted_one(tmp_path):
     try:
         os.environ.update({'MODE': 'auto', 'SOURCE_RUN': '999999', 'SOURCE_CONCLUSION': 'success',
                            'CAPTION_FILE': 'reel/caption_post.txt', 'HAVE_KEY': 'yes', 'VIDEO': 'reel/draft_reel.mp4',
-                           'GITHUB_OUTPUT': str(out), 'AI_LABEL': 'on', 'CHANNELS': 'tiktok'})
+                           'GITHUB_OUTPUT': str(out), 'AI_LABEL': 'on',
+                           'CHANNELS': ','.join(_cfg().get('channels') or [])})
         buffer_gate.main()
         capped = json.loads((tmp_path / 'capped.json').read_text(encoding='utf-8'))
         assert capped['source_run'] == '999999'

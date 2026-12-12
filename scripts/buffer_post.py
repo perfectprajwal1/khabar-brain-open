@@ -38,10 +38,59 @@ def gql(key, query, variables=None):
         return json.loads(r.read())
 
 
+SERVICES = ('tiktok', 'youtube', 'facebook')
+
+
+def wanted_channels(cfg):
+    """The services auto_post.json asks for, in its order, restricted to the ones this code can post to."""
+    out = []
+    for c in (cfg or {}).get('channels') or []:
+        c = str(c).strip().lower()
+        if c in SERVICES and c not in out:
+            out.append(c)
+    return out
+
+
 def pick_tiktok(channels):
     """Exactly one connected, unlocked TikTok channel, else None."""
     ok = [c for c in channels if c.get('service') == 'tiktok' and not c.get('isDisconnected') and not c.get('isLocked')]
     return ok[0]['id'] if len(ok) == 1 else None
+
+
+def live_targets(channels, wanted):
+    """Every configured channel that can take the reel now, plus the ones that cannot with the reason why.
+
+    main 2026-12-12: a channel that is connected but dead is skipped and named, never a reason to fail the whole post.
+    A service with two connected channels is skipped rather than guessed, because posting the reel to a second
+    account pk did not name is worse than posting to two channels instead of three.
+    """
+    live, skipped = [], []
+    for svc in wanted:
+        mine = [c for c in channels or [] if str(c.get('service')).lower() == svc]
+        if not mine:
+            skipped.append({'service': svc, 'why': 'not connected in Buffer'})
+            continue
+        ok = [c for c in mine if not c.get('isDisconnected') and not c.get('isLocked')]
+        if not ok:
+            skipped.append({'service': svc, 'why': 'connected but disconnected or locked in Buffer'})
+            continue
+        if len(ok) > 1:
+            skipped.append({'service': svc, 'why': '%d connected channels for this service; refusing to guess'
+                                                    % len(ok)})
+            continue
+        live.append({'service': svc, 'channel_id': ok[0]['id'], 'name': ok[0].get('name') or ''})
+    return live, skipped
+
+
+def youtube_title(title_file, caption, hook=''):
+    """The YouTube title: the story's own headline, short and plain, one line, never invented here."""
+    try:
+        t = ' '.join(open(title_file, encoding='utf-8').read().split())
+    except Exception:
+        t = ''
+    if not t:
+        t = ' '.join((hook or caption or '').split('\n')[0].split())
+    return t[:100]
 
 
 def label_is_on(ai_label):
@@ -51,7 +100,7 @@ def label_is_on(ai_label):
     return ai_label == 'on'
 
 
-def build_input(channel_id, caption, video_url, due_at=None, ai_label=None):
+def build_input(channel_id, caption, video_url, due_at=None, ai_label=None, service='tiktok', title=None):
     """due_at (aware UTC datetime) schedules the post for that slot; None keeps shareNow.
 
     ai_label is the value the gate approved. When it is 'on' the payload tells Buffer and TikTok that the post is
@@ -62,6 +111,11 @@ def build_input(channel_id, caption, video_url, due_at=None, ai_label=None):
            'mode': 'customScheduled' if due_at else 'shareNow',
            'aiAssisted': on, 'assets': [{'video': {'url': video_url}}],
            'metadata': {'tiktok': {'isAiGenerated': on}}}
+    # YouTube takes a title as well as the description. Buffer's metadata shape for it is not something this repo has
+    # ever sent, so the post is attempted with it and retried without it if Buffer refuses the field; either way the
+    # outcome is reported rather than assumed.
+    if service == 'youtube' and title:
+        inp['metadata']['youtube'] = {'title': title}
     if due_at:
         inp['dueAt'] = post_slots.iso(due_at)
     return inp
@@ -176,34 +230,81 @@ def main():
     # the label the gate read, not a second opinion: same env, same config file
     _label = a.get('AI_LABEL') or cfg.get('ai_label')
     print('buffer_post: AI label from the gate setting: %r -> payload %r' % (_label, label_is_on(_label)))
-    res = gql(key, MUTATION, {'input': build_input(channel, caption, url, due, ai_label=_label)})
-    data = ((res.get('data') or {}).get('createPost')) or {}
-    print('buffer_post result: ' + json.dumps({k: v for k, v in res.items() if k != 'extensions'})[:600])
+    # pk 2026-12-12 via main: every live configured channel gets the reel. TikTok and Facebook take the caption as
+    # written; YouTube takes the story headline as a title and the caption as its description.
+    _title = youtube_title(a.get('TITLE_FILE', 'reel/title.txt'), caption)
     if dry:
-        return 0 if (data.get('message') or res.get('errors')) else 3   # a bogus channel must be refused
-    if data.get('post'):
-        # With a due time the reel is SCHEDULED, not live: it is reported 'scheduled' until
-        # TikTok shows it after dueAt (checked by the chain watch), never claimed as posted.
-        ledger = json.load(open('assets/posted_ledger.json'))
-        for p in ledger['posts']:
-            if str(p.get('source_run')) == str(run):
-                p.update(status='scheduled' if due else 'posted', post_id=data['post'].get('id'))
-                if due:
-                    p['scheduled_for'] = post_slots.iso(due)
-        print('buffer_post: accepted' + ('; scheduled for %s' % post_slots.iso(due) if due else '; posting now'))
-        json.dump(ledger, open('assets/posted_ledger.json', 'w'), indent=2)
-        if not commit_ledger('Ledger: posted run %s to Buffer' % run):
-            print('::warning::posted, but the final ledger commit failed; the attempting entry still blocks a repeat')
-        return 0
-    print('buffer_post: Buffer refused the post: %s' % (data.get('message') or res.get('errors')))
+        wanted = ['tiktok']
+        live, skipped = [{'service': 'tiktok', 'channel_id': channel, 'name': 'dry'}], []
+    else:
+        wanted = wanted_channels(cfg)
+        live, skipped = live_targets(channels, wanted)
+    if not live:
+        print('buffer_post: NOT POSTED: no configured channel is live (%s)'
+              % '; '.join('%s: %s' % (k['service'], k['why']) for k in skipped))
+        return 1
+    print('buffer_post: posting to %s; skipping %s'
+          % (', '.join(t['service'] for t in live),
+             ', '.join('%s (%s)' % (k['service'], k['why']) for k in skipped) or 'nothing'))
+    results = []
+    for t in live:
+        svc = t['service']
+        inp = build_input(t['channel_id'], caption, url, due, ai_label=_label, service=svc,
+                          title=_title if svc == 'youtube' else None)
+        res = gql(key, MUTATION, {'input': inp})
+        data = ((res.get('data') or {}).get('createPost')) or {}
+        note = ''
+        if not data.get('post') and svc == 'youtube' and inp.get('metadata', {}).get('youtube'):
+            # Buffer refused the title field (its shape for YouTube metadata is not documented here): retry the same
+            # post without it and record that the title did not go, rather than losing the channel to a guess.
+            why = str(data.get('message') or res.get('errors'))[:160]
+            inp = build_input(t['channel_id'], caption, url, due, ai_label=_label, service=svc)
+            res = gql(key, MUTATION, {'input': inp})
+            data = ((res.get('data') or {}).get('createPost')) or {}
+            note = 'title not accepted by Buffer (%s); posted the description only' % why
+        print('buffer_post %s: %s' % (svc, json.dumps({k: v for k, v in res.items() if k != 'extensions'})[:400]))
+        if dry:
+            results.append({'service': svc, 'ok': bool(data.get('message') or res.get('errors')),
+                            'note': 'dry run'})
+            continue
+        if data.get('post'):
+            results.append({'service': svc, 'ok': True, 'post_id': data['post'].get('id'), 'note': note})
+        else:
+            results.append({'service': svc, 'ok': False,
+                            'note': note or str(data.get('message') or res.get('errors'))[:200]})
+    for k in skipped:
+        results.append({'service': k['service'], 'ok': False, 'note': 'skipped: ' + k['why']})
+    ok = [r for r in results if r['ok']]
+    bad = [r for r in results if not r['ok']]
+    print('buffer_post: posted to %s%s' % (
+        ', '.join(r['service'] for r in ok) or 'nothing',
+        ('; not posted to ' + ', '.join('%s (%s)' % (r['service'], r['note']) for r in bad)) if bad else ''))
+    if dry:
+        return 0 if ok else 3
     ledger = json.load(open('assets/posted_ledger.json'))
     for p in ledger['posts']:
-        if str(p.get('source_run')) == str(run) and p.get('status') == 'attempting':
-            p['status'] = 'refused'
+        if str(p.get('source_run')) == str(run):
+            p['channels'] = [{'service': r['service'], 'post_id': r.get('post_id'), 'note': r.get('note') or ''}
+                             for r in results]
+            if ok:
+                p.update(status='scheduled' if due else 'posted', post_id=ok[0].get('post_id'))
+                if due:
+                    p['scheduled_for'] = post_slots.iso(due)
+            else:
+                p['status'] = 'refused'
     json.dump(ledger, open('assets/posted_ledger.json', 'w'), indent=2)
-    commit_ledger('Ledger: Buffer refused run %s' % run)
+    if ok:
+        if not commit_ledger('Ledger: posted run %s to Buffer (%s)' % (run, ', '.join(r['service'] for r in ok))):
+            print('::warning::posted, but the final ledger commit failed; the attempting entry still blocks a repeat')
+        summary = 'posted to ' + ', '.join(r['service'] for r in ok)
+        if bad:
+            summary += '; skipped ' + ', '.join('%s (%s)' % (r['service'], r['note']) for r in bad)
+        f = a.get('GITHUB_STEP_SUMMARY')
+        if f:
+            open(f, 'a').write('## Buffer channels: ' + summary + '\n')
+        return 0
+    commit_ledger('Ledger: Buffer refused run %s on every channel' % run)
     return 1
-
 
 if __name__ == '__main__':
     sys.exit(main())

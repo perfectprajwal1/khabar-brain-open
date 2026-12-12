@@ -86,6 +86,7 @@ jobs:
           VIDEO_URL: ${{ steps.host.outputs.url }}
           SOURCE_RUN: ${{ inputs.source_run }}
           CAPTION_FILE: reel/caption_post.txt
+          TITLE_FILE: reel/title.txt
           KB_SHARE_NOW: ${{ inputs.share_now == 'yes' && '1' || '' }}
         run: python scripts/buffer_post.py
       - name: Mark the produced fact as used only after the reel is accepted by Buffer
