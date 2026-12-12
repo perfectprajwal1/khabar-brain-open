@@ -53,3 +53,22 @@ EVIDENCE_LANE_2026_12_12 = {'switch': 'KB_EVIDENCE_LANE', 'default': 'strict', '
 # fewer, fuller sentences. Evidence untouched: four propositions still each need their quote, and a story that yields two
 # is refused rather than padded. Reserve path unchanged.
 NEWS_BODY_MATERIAL_2026_12_12 = {'propositions': 4, 'path': 'news', 'unchanged': '30 s, 75-95 words'}
+
+# 2026-12-12 - the Nepali voice proof is duration and pacing, not words heard; the English proof is unchanged.
+# main decided it: "replace the word-coverage proof on the Nepali path with a duration-and-pacing proof, and keep the
+# English one exactly as it is ... Write it as a weaker proof than the English one, plainly, not as an equivalent."
+# Why: the voice is a TTS reading our own script, so the failure that matters is dropped, truncated or garbled audio,
+# which is measurable without understanding the words. The measurement behind it (run 48947277928, 8 lines, 67 words,
+# validator green): whisper small heard 0 of 8 lines, whisper medium heard 2 of 8 (lines 2 and 6), and the fallback TTS
+# take heard 0 of 8 - the word check could not gate Nepali in either direction.
+# What the Nepali proof checks: total duration against the expected duration from the word count, per-line pacing
+# against the timeline, no silent hole longer than a sentence pause, no cut-off tail. The loudness band is unchanged.
+# It is WEAKER than the English check and must be described that way: a TTS that mispronounces a word still passes.
+# Whisper medium stays on the Nepali path as a report-only signal (voice-coverage.json, logged, never blocking) so the
+# size of the gap accumulates as evidence for pk.
+VOICE_PROOF_NEPALI_2026_12_12 = {
+    'english': 'words heard, unchanged, blocking',
+    'nepali': 'duration and pacing, blocking, weaker than the English proof',
+    'nepali_report_only': 'words heard with whisper medium (voice-coverage.json)',
+    'measured': {'whisper_small': '0 of 8 lines', 'whisper_medium': '2 of 8 lines', 'fallback_take': '0 of 8 lines'},
+}
