@@ -21,4 +21,13 @@ def test_it_states_the_six_line_minimum_and_what_four_propositions_means():
     text = word_band.news_length_brief('ne')
     assert 'SIX spoken lines' in text
     assert 'four fuller lines' in text
-    assert 'refused before the voice' in text
+    assert 'stops before the voice' in text
+
+
+def test_it_names_the_aim_inside_the_band():
+    """Run 48938514091: six lines but 53 words against 65-85. The band alone was not enough, so the prompt names the
+    middle of it and says to count."""
+    text = word_band.news_length_brief('ne')
+    assert 'aim for about %d' % word_band.target('ne') in text
+    assert 'Count the words' in text
+    assert '12 to 18 words each' in text
