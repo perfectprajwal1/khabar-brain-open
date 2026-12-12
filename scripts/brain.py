@@ -1010,6 +1010,25 @@ if LANG == 'en':   # card designer runs on the autonomous (MIN_SECONDS) path too
 # 6. validator (deterministic, fails closed)
 sys.path.insert(0, str(HERE / 'validator'))
 from validate_draft import validate
+# 2026-12-12: the length the validator measures is the FINAL lines, after the humanizer and the talking pass, and those
+# two can shorten a draft that was inside the band when the writer handed it over (measured: writer ~62, final 54). So
+# the one length ask happens here too, on the lines that will actually be measured, once.
+if MIN_SECONDS and (os.environ.get('KB_NEWS_PATH') or '') == 'news':
+    import length_reask as _lr2
+    if _lr2.needed(lines, LANG) and topic_calls() < TOPIC_CALL_BUDGET:
+        try:
+            _ask = _lr2.ask_text('Extend this script, keeping every line claim ids and order exactly as they are.',
+                                 lines, LANG)
+            _ask += '\n\nCurrent script:\n' + json.dumps([{'n': l['n'], 'text': l['text'], 'claims': l.get('claims', [])}
+                                                             for l in lines], ensure_ascii=False)
+            _fin, _fm = llm.run('script', _ask,
+                                shape='{"lines":[{"n":1,"text":"","claims":[],"emotion":"","role":""}]}')
+            if _fin and _fin.get('lines') and len(_fin['lines']) == len(lines):
+                lines = _fin['lines']
+                summary('## LENGTH ASK (final): the script measured %d words; asked once for the band.'
+                        % _lr2.count(_fin['lines']))
+        except Exception as _le2:
+            summary('## LENGTH ASK (final) failed: ' + repr(_le2)[:200])
 v = validate(research, lines, hook, plan, STYLES, ICONS, pages, lang=LANG, long_form=bool(MIN_SECONDS))
 v['errors'] = v['errors'] + ['card spec: ' + e for e in card_errs]; v['warnings'] = v['warnings'] + card_warn + emo_warn; v['ok'] = not v['errors']
 if not v['ok']:
