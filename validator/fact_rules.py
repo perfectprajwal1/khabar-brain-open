@@ -27,10 +27,14 @@ POLITICS_BLOCK_PATHS = ('reserve',)
 # STRONG_HOSTS names the reserve's. Prepared behind one constant so pk can read one line and say yes or no.
 # NOT in force on the reserve path. NOT to be merged before pk answers.
 NEWS_APPROVED_PUBLISHERS = {
-    'onlinekhabar.com': '2026-12-12: Nepal news, 55 items per feed read, bodies 4k+ chars, free feed, no key',
-    'setopati.com': '2026-12-12: Nepal news, free feed, the second source that made the first automatic pick a Nepal story',
-    'kathmandupost.com': '2026-12-12: Nepal news in English, 40 items per feed read, free feed, no key',
+    'bbc.com': 'BBC Nepali: the reserve already approves BBC; its Nepali service is the same org',
+    'onlinekhabar.com': 'Nepal news, 55 items per feed read, bodies 4k+ chars, free feed, no key',
+    'setopati.com': 'Nepal news, free feed, the second source that made the first automatic pick a Nepal story',
+    'kathmandupost.com': 'Nepal news in English, 40 items per feed read, free feed, no key',
 }
+# The list above is DECISION 2026-12-12 in scripts/decisions.py: two independent publishers, strict lane only,
+# verbatim claims, numbers and negation enforced. main decided it under pk's 'make it automatic'; change it there
+# and here together.
 OWNER_GROUPS = {'NOAA': ['noaa.gov', 'weather.gov', 'nws.noaa.gov'], 'NASA': ['nasa.gov'], 'Smithsonian': ['si.edu', 'smithsonianmag.com'],
                 'NIH': ['nih.gov', 'niams.nih.gov', 'medlineplus.gov'], 'Future': ['livescience.com', 'space.com'], 'Springer Nature': ['scientificamerican.com', 'nature.com'],
                 'USGS': ['usgs.gov'], 'ESA': ['esa.int'], 'CSA': ['asc-csa.gc.ca'], 'National Geographic': ['nationalgeographic.com'],

@@ -67,5 +67,9 @@ def test_every_other_rule_is_identical_on_both_paths():
 
 
 def test_approved_publisher_constant_carries_its_reason():
+    """Every publisher carries a one-line reason, and the decision itself is dated in scripts/decisions.py."""
     for host, reason in fr.NEWS_APPROVED_PUBLISHERS.items():
-        assert "2026-12-12" in reason, host
+        assert reason.strip(), host
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import decisions
+    assert decisions.NEWS_PUBLISHERS_2026_12_12 == fr.NEWS_APPROVED_PUBLISHERS
