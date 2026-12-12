@@ -304,6 +304,13 @@ def mine_ledger(topic, pages, lane=None, max_claims=MAX_CLAIMS, verify=None, oth
                 for candidate in theirs:
                     if len(mine_toks & set(tokens(candidate))) < 3:
                         continue
+                    # The partner quote needs the same furniture filter as the claim itself: measured 2026-12-12,
+                    # run 48937209472, where an article's own title line off ratopati's nav was attached as the
+                    # SECOND source's quote and the gate could not find it in the article.
+                    if is_chrome(candidate, other.get('publisher'), topic):
+                        continue
+                    if other_titles and _is_another_headline(candidate, other_titles):
+                        continue
                     if _supports(sentence, [sentence, candidate], lane) and _distinct_wording(sentence, candidate):
                         partner = (other, candidate)
                         break
