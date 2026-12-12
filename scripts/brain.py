@@ -512,6 +512,14 @@ else:
         # the prompt cannot drift from the check that measures it.
         import word_band as _wb
         p += '\n' + _wb.news_length_brief(LANG)
+        # 2026-12-12, run 48943795926: the script passed the validator and the presenter gate then refused it because the
+        # closing was the writer's own question instead of the frozen sign-off. The rule is real (the close is the same
+        # words on every reel), so the prompt now states it with the exact words, taken from the same constant the gate
+        # checks against.
+        if LANG == 'ne':
+            import frozen_lines_ne as _fl
+            p += ('\nCLOSING: the last line must be exactly this frozen sign-off, word for word, with no claim id: '
+                  '"' + _fl.SIGNOFF_NE + '"')
         if any(len(c.get('sources',[]))==1 for c in research['claims']):
             # Tier B (pk 2026-12-04 'do that'): a claim backed by one official whitelisted
             # source is spoken with attribution.
