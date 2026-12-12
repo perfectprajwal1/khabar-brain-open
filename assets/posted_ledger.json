@@ -66,78 +66,96 @@
     {
       "source_run": "47586056134",
       "at": "2026-12-06T05:57:23.571144+05:45",
-      "status": "scheduled",
+      "status": "unreconcilable",
       "video_url": "https://perfectprajwal1.github.io/khabar-brain-open/run-47586056134.mp4",
       "scheduled_for": "2026-12-06T01:45:00.000Z",
-      "post_id": "6b14a86a1835e1e9e9fcb89d"
+      "post_id": "6b14a86a1835e1e9e9fcb89d",
+      "prior_status": "scheduled",
+      "unreconcilable_reason": "booked before 2026-12-12 and never confirmed; the platform cannot confirm a slot that old, so this entry is neither a success nor a failure"
     },
     {
       "source_run": "47613625578",
       "at": "2026-12-06T11:24:46.154969+05:45",
-      "status": "scheduled",
+      "status": "unreconcilable",
       "video_url": "https://perfectprajwal1.github.io/khabar-brain-open/run-47613625578.mp4",
       "scheduled_for": "2026-12-06T10:15:00.000Z",
-      "post_id": "6b14f524917a597feb8ff4da"
+      "post_id": "6b14f524917a597feb8ff4da",
+      "prior_status": "scheduled",
+      "unreconcilable_reason": "booked before 2026-12-12 and never confirmed; the platform cannot confirm a slot that old, so this entry is neither a success nor a failure"
     },
     {
       "source_run": "47713409108",
       "at": "2026-12-07T04:50:45.977503+05:45",
-      "status": "scheduled",
+      "status": "unreconcilable",
       "video_url": "https://perfectprajwal1.github.io/khabar-brain-open/run-47713409108.mp4",
       "scheduled_for": "2026-12-07T01:45:00.000Z",
-      "post_id": "6b15ea4ee73672f5f7cb5f68"
+      "post_id": "6b15ea4ee73672f5f7cb5f68",
+      "prior_status": "scheduled",
+      "unreconcilable_reason": "booked before 2026-12-12 and never confirmed; the platform cannot confirm a slot that old, so this entry is neither a success nor a failure"
     },
     {
       "source_run": "47935774846",
       "at": "2026-12-08T04:42:02.701646+05:45",
-      "status": "scheduled",
+      "status": "unreconcilable",
       "video_url": "https://perfectprajwal1.github.io/khabar-brain-open/run-47935774846.mp4",
       "scheduled_for": "2026-12-08T01:45:00.000Z",
-      "post_id": "6b1739c003949e410af748d0"
+      "post_id": "6b1739c003949e410af748d0",
+      "prior_status": "scheduled",
+      "unreconcilable_reason": "booked before 2026-12-12 and never confirmed; the platform cannot confirm a slot that old, so this entry is neither a success nor a failure"
     },
     {
       "source_run": "47935823721",
       "at": "2026-12-08T05:01:12.287417+05:45",
-      "status": "scheduled",
+      "status": "unreconcilable",
       "video_url": "https://perfectprajwal1.github.io/khabar-brain-open/run-47935823721.mp4",
       "scheduled_for": "2026-12-08T10:15:00.000Z",
-      "post_id": "6b173e3f6da600ca1562eb09"
+      "post_id": "6b173e3f6da600ca1562eb09",
+      "prior_status": "scheduled",
+      "unreconcilable_reason": "booked before 2026-12-12 and never confirmed; the platform cannot confirm a slot that old, so this entry is neither a success nor a failure"
     },
     {
       "source_run": "48307207487",
       "at": "2026-12-09T18:52:45.580197+05:45",
-      "status": "scheduled",
+      "status": "unreconcilable",
       "video_url": "https://perfectprajwal1.github.io/khabar-brain-open/run-48307207487.mp4",
       "origin": "48293132699",
       "scheduled_for": "2026-12-09T14:15:00.000Z",
-      "post_id": "6b1952a4adeb549163f1286f"
+      "post_id": "6b1952a4adeb549163f1286f",
+      "prior_status": "scheduled",
+      "unreconcilable_reason": "booked before 2026-12-12 and never confirmed; the platform cannot confirm a slot that old, so this entry is neither a success nor a failure"
     },
     {
       "source_run": "48445074863",
       "at": "2026-12-10T06:54:34.488738+05:45",
-      "status": "scheduled",
+      "status": "unreconcilable",
       "video_url": "https://perfectprajwal1.github.io/khabar-brain-open/run-48445074863.mp4",
       "origin": "48435193981",
       "scheduled_for": "2026-12-10T01:45:00.000Z",
-      "post_id": "6b19fbd0cd9f69c76fc2227c"
+      "post_id": "6b19fbd0cd9f69c76fc2227c",
+      "prior_status": "scheduled",
+      "unreconcilable_reason": "booked before 2026-12-12 and never confirmed; the platform cannot confirm a slot that old, so this entry is neither a success nor a failure"
     },
     {
       "source_run": "48680721434",
       "at": "2026-12-11T06:11:41.169308+05:45",
-      "status": "scheduled",
+      "status": "unreconcilable",
       "video_url": "https://perfectprajwal1.github.io/khabar-brain-open/run-48680721434.mp4",
       "origin": "48680721434",
       "scheduled_for": "2026-12-11T01:45:00.000Z",
-      "post_id": "6b1b4343530e41ba4fe54565"
+      "post_id": "6b1b4343530e41ba4fe54565",
+      "prior_status": "scheduled",
+      "unreconcilable_reason": "booked before 2026-12-12 and never confirmed; the platform cannot confirm a slot that old, so this entry is neither a success nor a failure"
     },
     {
       "source_run": "48707643977",
       "at": "2026-12-11T09:42:03.583178+05:45",
-      "status": "scheduled",
+      "status": "unreconcilable",
       "video_url": "https://perfectprajwal1.github.io/khabar-brain-open/run-48707643977.mp4",
       "origin": "48699595203",
       "scheduled_for": "2026-12-11T10:15:00.000Z",
-      "post_id": "6b1b74918bef3245b354ed44"
+      "post_id": "6b1b74918bef3245b354ed44",
+      "prior_status": "scheduled",
+      "unreconcilable_reason": "booked before 2026-12-12 and never confirmed; the platform cannot confirm a slot that old, so this entry is neither a success nor a failure"
     },
     {
       "source_run": "48714668588",
