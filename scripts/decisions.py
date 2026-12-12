@@ -53,3 +53,14 @@ EVIDENCE_LANE_2026_12_12 = {'switch': 'KB_EVIDENCE_LANE', 'default': 'strict', '
 # fewer, fuller sentences. Evidence untouched: four propositions still each need their quote, and a story that yields two
 # is refused rather than padded. Reserve path unchanged.
 NEWS_BODY_MATERIAL_2026_12_12 = {'propositions': 4, 'path': 'news', 'unchanged': '30 s, 75-95 words'}
+
+# 2026-12-12 - the voice content check cannot gate a Nepali reel with any free ASR we have, and it stays as it is.
+# Measured on run 48947277928's voice.mp3 (8 lines, 67 words, frozen sign-off, validator green): whisper small heard
+# 0 of 8 lines (run 48945635079's audio), whisper medium heard 2 of 8 (lines 2 and 6), and the fallback TTS take heard
+# 0 of 8. The audio says the words; the ASR does not write Nepali closely enough to prove it. main 2026-12-12:
+# "If it does not, tell me the numbers and stop, and the check stays as it is with the fact recorded that no free ASR
+# we have can gate Nepali." The 0.60 bar and the every-line rule are unchanged; choosing a hosted ASR, a weaker
+# Nepali check, or shipping without the check is pk's decision, not a code change.
+VOICE_GATE_NEPALI_2026_12_12 = {'gate_unchanged': True, 'bar': 0.60, 'every_line': True,
+                                'small': '0 of 8 heard', 'medium': '2 of 8 heard (lines 2, 6)',
+                                'fallback_route': '0 of 8 heard', 'blocked_decision': 'hosted ASR, weaker Nepali check, or none'}
