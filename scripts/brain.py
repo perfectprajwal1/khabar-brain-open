@@ -796,14 +796,23 @@ else:
                 human,m=_mixed,{'provider':'fallback','role':'humanizer','note':'humanizer rejected; per-line salvage kept %d line(s) passing every check, the rest stay the un-humanized writer lines (pk 2026-12-05): %s'%(_kept,str(_he)[:100])}
     else:
         from bounded_repair import generate
+        # 2026-12-12 (main): ONE call out of the writer's allowance is held for the final length ask. The humanizer's
+        # repair loop was spending the topic's last calls (run 48944258793: four humanizer calls, then "Topic3
+        # text-generation-call budget exhausted" and the length ask skipped for want of a call). Total stays three.
+        from bounded_repair import TOPIC_CALL_BUDGET as _TCB, topic_calls as _tcalls
+        _hmax = min(2, max(0, _TCB - _tcalls() - 1))
+        import humanizer_guard as _hg2
         def human_errors_default(value):
             errors=[]
             if len(value['lines'])!=len(script['lines']):return ['Humanizer changed line count']
             for original,new in zip(script['lines'],value['lines']):
                 if original['claims']!=new['claims']:errors.append('Humanizer changed claim IDs')
                 if re.findall(r'\d+(?:\.\d+)?',original['text'])!=re.findall(r'\d+(?:\.\d+)?',new['text']):errors.append('Humanizer changed numbers')
+            # the band is measured on the lines the validator will see, so the stage that shortens them faces it here
+            _bb = _hg2.below_band(script['lines'], value['lines'], LANG)
+            if _bb: errors.append(_bb)
             return errors
-        human,m=generate('humanizer',p,lambda prompt:llm.run('humanizer',prompt,temperature=0.8),human_errors_default,max_repairs=2,
+        human,m=generate('humanizer',p,lambda prompt:llm.run('humanizer',prompt,temperature=0.8),human_errors_default,max_repairs=_hmax,
             normalize=normalize_script,log_path=out/'repair-log.json')
 human=normalize_script(human)
 lines = human['lines']
@@ -814,6 +823,14 @@ for a, b in zip(script['lines'], lines):          # do not launder altered metad
     if re.findall(r'\d+(?:\.\d+)?',a['text']) != re.findall(r'\d+(?:\.\d+)?',b['text']):
         raise SystemExit('Humanizer changed numeric wording; no voice')
     b['emotion'], b['role'] = a['emotion'], a.get('role', '')
+if LANG == 'ne':
+    # 2026-12-12 (main): a frozen line is frozen through every stage, not only the writer. Run 48944258793: the
+    # writer's close was exactly the frozen sign-off and the humanizer rewrote it into a different question, which
+    # the pre-voice gate refuses. The gate does not move; the humanizer gets the frozen text put back.
+    import humanizer_guard as _hg
+    _restored = _hg.restore_frozen(script['lines'], lines)
+    if _restored:
+        summary('## Frozen Nepali line restored after the humanizer\n' + ', '.join('line %s' % n for n in _restored))
 if str(m.get('provider')) == 'fallback' or 'writer-failure fallback' in str(m.get('note', '')):
     summary('Script fallback fired: ' + str(m.get('note', ''))[:300])
 # pk 2026-12-10 (main, "wire everything"): the Nepali spoken pass is a normal writer step for every Nepali reel,
