@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-12T00:34:34+00:00",
+  "at": "2026-12-12T06:04:42+00:00",
   "pending_top": null,
   "pending_top_polls": 0,
   "reserve_depth": 28,
@@ -25,7 +25,7 @@
     }
   },
   "alerts": [
-    "SELF-HEAL: top run 48704676929 dropped after 21.3 h pending with 5 empty collect(s); the collector will move to the next pending top."
+    "NOTHING BOOKED: auto is on and no reel has been booked in 24 h. The chain has stopped producing: check the clock (khabar-brain-tick.yml), the reserve facts and the newest build runs."
   ],
   "pending_since": null,
   "collect_dispatch": {},
