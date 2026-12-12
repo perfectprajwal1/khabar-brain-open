@@ -34,3 +34,9 @@ SCENE_CRAFT_2026_12_12 = {'fills_only': True, 'baseline': False}
 # its own, from a real news story, with a written script and at least one drawing, is the only proof that the
 # path works without a person in it.
 WIRING_BAR_2026_12_12 = 'a reel that passes every gate on its own, from a real news story, with a script and a drawing'
+
+# 2026-12-12 - the NEWS reel body needs FOUR distinct propositions, not six. main decided it under pk's "stop bringing me
+# decisions". The reel stays 30 seconds and 75-95 words (pk's rule); only the number of propositions changes, carried in
+# fewer, fuller sentences. Evidence untouched: four propositions still each need their quote, and a story that yields two
+# is refused rather than padded. Reserve path unchanged.
+NEWS_BODY_MATERIAL_2026_12_12 = {'propositions': 4, 'path': 'news', 'unchanged': '30 s, 75-95 words'}
