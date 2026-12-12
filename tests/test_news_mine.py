@@ -155,3 +155,15 @@ def test_another_story_headline_from_the_nav_is_not_a_proposition():
     b = dict(B, text=B['text'] + ' ' + nav + ' ।')
     with_titles = nc.mine_ledger(TOPIC, [a, b], lane='paraphrase', other_titles=titles)
     assert not any(nav[:20] in c['text'] for c in with_titles['claims'])
+
+
+def test_the_second_publishers_quote_is_not_a_nav_line_either():
+    """Run 48937209472: the claim was fine, but the SECOND source's quote was the site's own title line off its nav,
+    and the gate could not find it in the article. The furniture filter has to cover the partner quote too."""
+    nav_b = dict(B, text=PAD + ' ' + (
+        "गत्लाङका घरमा जस्तापाता छाना, पुरानो रूप फेरियो | Nepal's first 24-hour updated news portal - Ratopati "
+        'देउवा कांग्रेसको महाधिवेशन : उपसभापतिमा एनपी साउद ') + PAD)
+    ledger = nc.mine_ledger(TOPIC, [A, nav_b], lane='paraphrase')
+    for c in ledger['claims']:
+        for s in c['sources']:
+            assert 'Nepal' not in s['quote'] and 'Ratopati' not in s['quote'], s['quote']
