@@ -49,3 +49,14 @@ CONTRACT='''Opening contract: line1 is a separate complete spoken hook,2-7 words
 # measures the draft against it. The literal above is kept readable; this replaces its length sentence with the
 # one both languages derive from the same constant.
 LONG_CONTRACT = LONG_CONTRACT.replace('Draft80-90 words, accepted range75-95 words', wb.length_brief('en'))
+
+# 2026-12-12 (main): the opening contract above is only ever added when LANG == 'en', so the Nepali writer was given
+# the hook's word count by nothing at all and wrote the headline as line 1 - run 48934450301: opening
+# "गृहमन्त्री सुधन गुरूङ वीर अस्पताल भर्ना", 6 words with no verb, refused for being a headline rather than a spoken
+# beat. A word count is not a definition. This says what a spoken beat IS, with an example of each, and states the
+# same numbers the validator measures so the two cannot drift.
+CONTRACT_NE = '''ओपनिङ (पहिलो लाइन) को नियम: पहिलो लाइन बोलिने एउटा छोटो वाक्यांश हो, २ देखि ७ शब्द, ४८ अक्षरभन्दा छोटो, एउटै वाक्य, कुनै शब्द १८ अक्षरभन्दा लामो नहोस्। यो शीर्षक होइन: शीर्षकमा क्रिया हुँदैन र सुन्नेलाई प्रश्न वा जिज्ञासा दिँदैन। बोलिने वाक्यांशमा क्रिया हुन्छ वा सुन्नेलाई सिधै प्रश्न सोधिन्छ।
+नराम्रो (यो शीर्षक हो, प्रयोग नगर्नुहोस्): "गृहमन्त्री सुधन गुरूङ वीर अस्पताल भर्ना"
+राम्रो (यो बोलिने वाक्यांश हो): "कुकुरको टोकाइले गृहमन्त्री अस्पतालमा"
+अर्को राम्रो: "गृहमन्त्री किन अस्पताल भर्ना?"
+पहिलो लाइनमा अंक, दुई वाक्य, वा लामो पद नराख्नुहोस्; लामो व्याख्या र पद दोस्रो लाइनदेखि राख्नुहोस्। शरीरका लाइन ७ देखि १२ शब्दका हुन सक्छन्; पहिलो लाइनलाई यो छुट छैन। अन्तिम लाइन विषयसँग सम्बन्धित सरल प्रश्न हो, "यो वा त्यो" जस्तो विकल्प सोध्ने प्रश्न होइन। यी नियम मानवीकरणपछि पनि लागू हुन्छन्: पहिलो लाइन कहिल्यै लम्ब्याउनु हुँदैन।'''

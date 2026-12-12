@@ -131,7 +131,13 @@ def line_errors(lines, fixed_lines=None):
         if '=' in text:
             errs.append('line %s: contains markup (%r)' % (n, text[:60]))
         first = text.lstrip(_OPENERS)[:1]
-        if first and first.isalpha() and not first.isupper():
+        # 2026-12-12: the rule is "a line must not start lowercase", and it can only be asked of a script that HAS
+        # case. Devanagari has none: 'ग'.isupper() is False, so every Nepali line was reported as "starts mid-thought"
+        # - five of the eight errors the writer's M02 gate raised on the first news reel that reached it (run
+        # 48934450301). Same class of defect as the M01 stem and the Devanagari evidence gate: the check could not read
+        # the language. A character that is neither upper nor lower has no case, so the rule does not apply to it; the
+        # rule for Latin is untouched.
+        if first and first.isalpha() and first.islower() and not first.isupper():
             errs.append('line %s: starts mid-thought (lowercase %r)' % (n, text[:40]))
         core = _core(text)
         if core and core[-1] not in _TERMINAL and text.lower() not in fixed:
