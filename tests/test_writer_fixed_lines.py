@@ -52,7 +52,7 @@ class WriterSeesTheFixedLines(unittest.TestCase):
 
     def test_it_says_what_happens_to_an_uncited_line(self):
         p = prompt()
-        assert 'No other uncited line is allowed' in p
+        assert 'Nothing else uncited' in p
 
     def test_the_note_is_absent_when_the_flag_is_off(self):
         p = prompt('0')
@@ -69,8 +69,8 @@ class WriterSeesTheFixedLines(unittest.TestCase):
                 os.environ.pop('KB_FIXED_LINES', None)
             else:
                 os.environ['KB_FIXED_LINES'] = old
-        assert viral_rules.SIGNOFF in h
-        assert 'word for word' in h
+        # the inventory lives in the writer prompt (where the draft is made); the humanizer only has to leave it alone
+        assert 'comes back word for word' in h
 
 
 class SentenceStartIsNotAName(unittest.TestCase):
@@ -97,12 +97,12 @@ class TheOtherRulesTheCodeEnforces(unittest.TestCase):
 
     def test_attribution_is_not_allowed_to_open_every_line(self):
         p = prompt()
-        assert 'The hook carries NO attribution' in p
-        assert 'No two consecutive lines may open with the same word' in p
+        assert 'the hook carries NO attribution' in p
+        assert 'No two consecutive lines open with the same word' in p
 
     def test_the_emotion_rule_for_name_and_number_lines_is_stated(self):
         p = prompt()
-        assert 'contains a number or a name may only use neutral, confident or warm' in p
+        assert 'a line with a number or a name takes only neutral, confident or warm' in p
 
     def test_the_humanizer_is_told_not_to_change_the_line_count(self):
         h = c.humanizer([{'n': 1, 'text': 'x', 'claims': ['c1'], 'emotion': 'curious', 'role': 'hook'}], RESEARCH)
