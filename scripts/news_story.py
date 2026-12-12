@@ -41,9 +41,27 @@ def _pack_entry(story, ledger):
             'news_publishers': [s['org'] for s in sources]}
 
 
+def gate_body(url):
+    """The page text the GATE will check a quote against.
+
+    2026-12-12: the ledger used to quote news_feed.body_text(), which joins the headline onto the first paragraph.
+    The gate reads the page through sourcepack.page_text_from_raw(), where the headline and the paragraph are not
+    contiguous, so the quote was 'not found verbatim' and the build died at evidence C02 on a page that was fine.
+    Build the quote from the same extraction the gate uses and the two cannot disagree.
+    """
+    import sourcepack
+    return sourcepack.page_text_from_raw(url, sourcepack.get(url))
+
+
 def attempt(story):
     """One story: fetch, build the ledger, judge it. Returns (entry|None, verdict text)."""
     texts = nf.fetch_story_text(story)
+    for side in (texts['first'], texts.get('second') or {}):
+        if side.get('url'):
+            try:
+                side['text'] = gate_body(side['url'])
+            except Exception as exc:
+                side['error'] = type(exc).__name__ + ': ' + str(exc)[:120]
     first, second = texts['first'], texts.get('second') or {}
     if not first.get('text') or not second.get('text'):
         return None, 'bodies: first %d chars, second %d chars' % (

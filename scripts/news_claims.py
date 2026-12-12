@@ -36,24 +36,32 @@ def tokens(text):
     return _TOKEN.findall((text or "").lower())
 
 
+MAX_QUOTE = 200
+MIN_QUOTE = 20
+
+
 def sentences(text):
-    """Bounded sentences. Long ones are cut at MAX_SENT_TOKENS so one wall of text
-    cannot become a single quote that hides which sentence a claim came from."""
+    """Bounded sentences. Every quote must sit inside the gate's 20..220 character window, and a long paragraph is
+    cut at a space so it stays verbatim: measured 2026-12-12, the gate refused 'quote length 323 outside 20 to 220'
+    on a page whose paragraphs are long."""
     out = []
     for chunk in _SENT_SPLIT.split((text or "").strip()):
         chunk = " ".join(chunk.split())
-        if not chunk:
-            continue
-        if len(chunk) > 400:
-            # fall back to sentence-ish chunks by length; keep them bounded
-            words = chunk.split()
-            for i in range(0, len(words), 60):
-                piece = " ".join(words[i:i + 60]).strip()
-                if piece:
-                    out.append(piece)
-        else:
+        while len(chunk) > MAX_QUOTE:
+            cut = chunk.rfind(" ", 0, MAX_QUOTE)
+            if cut < 60:
+                cut = MAX_QUOTE
+            out.append(chunk[:cut].strip())
+            chunk = chunk[cut:].strip()
+        if chunk:
             out.append(chunk)
-    return out
+    merged = []
+    for c in out:
+        if merged and len(c) < MIN_QUOTE and len(merged[-1]) + 1 + len(c) <= MAX_QUOTE:
+            merged[-1] = merged[-1] + " " + c
+        else:
+            merged.append(c)
+    return [c for c in merged if len(c) >= MIN_QUOTE]
 
 
 def _longest_shared_span(a_toks, b_toks):
