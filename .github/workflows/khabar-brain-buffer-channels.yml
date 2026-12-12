@@ -1,0 +1,24 @@
+name: Khabar Brain buffer channels (read-only)
+# main 2026-12-12: what the Buffer account is connected to, printed and nothing else. It never posts and never
+# schedules; it exists so the gate's channel rule can be set from facts instead of assumptions.
+'on':
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  channels:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: List the connected channels
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+        run: |
+          python3 scripts/buffer_channels.py | tee channels.txt
+          { echo '## Buffer channels'; echo '```'; cat channels.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
