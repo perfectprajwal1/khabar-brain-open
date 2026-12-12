@@ -31,3 +31,5 @@ export const PrimDirectionPrint: React.FC = () => <Frame headline="प्रय�
 export const PrimGatePressure: React.FC = () => <Frame headline="मेकानिजमले मुख लक भएर बन्द हुन्छ" kind="gate" variant="pressure" />;
 export const PrimGateSeam: React.FC = () => <Frame headline="मेकानिजमले मुख लक भएर बन्द हुन्छ" kind="gate" variant="seam" />;
 export const PrimCause: React.FC = () => <Frame headline="ब्राइन मिसिँदैन किनभने घनत्व फरक छ" kind="cause" />;
+
+export const PrimLayering: React.FC = () => <Frame headline="बाक्लो बादलमुनि ज्वालामुखी र भत्किएका पहाड छन्" kind="layering" />;

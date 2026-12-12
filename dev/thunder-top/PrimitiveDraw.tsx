@@ -291,46 +291,99 @@ export const PrimitiveDraw: React.FC<{kind: PrimitiveKind; local: number; width?
       );
     }
     if (kind === 'layering') {
-      // 2026-12-12 (pk via main: a reel of cards is not the level he wants): the LAYERING relation, drawn as a
-      // band of cloud lying over a broken ridge. Same material as the arrow - tapered fills, the gold gradient,
-      // one red accent, the contact shadow, the paper grain - so it belongs to the same hand.
-      // The line it serves is "बाक्लो बादलमुनि ज्वालामुखी र भत्किएका पहाड छन्" (under the thick clouds there are
-      // volcanoes and broken mountains): the band is the cloud, the ridge is the broken ground, and the red peak
-      // is the one thing that crosses between them, which is the fact.
-      // Clearance: every stroke stays CLEARANCE inside the box, and the band never touches the ridge.
-      const L = CLEARANCE, R = 900 - CLEARANCE, TOP = 120, RIDGE = 330;
-      // the ridge is broken in two places: three runs of ground, gaps of 46px between them
-      const runs: [number, number][][] = [
-        [[L, RIDGE - 10], [150, RIDGE - 44], [232, RIDGE + 6], [286, RIDGE - 18]],
-        [[332, RIDGE - 18], [402, RIDGE - 60], [470, RIDGE - 12], [520, RIDGE - 34]],
-        [[566, RIDGE - 34], [648, RIDGE - 78], [724, RIDGE - 20], [R, RIDGE - 40]],
-      ];
-      const wipe = interpolate(local, [2, 30], [0, 1], {...clamp, easing: OUT});
-      const settle = interpolate(local, [30, 46], [4, 0], {...clamp, easing: OUT});
-      const bandW = interpolate(local, [10, 40], [30, 46], {...clamp, easing: OUT});
-      // the band: one tapered run from the left edge to the right, sitting well above the ridge
-      const bandPts: [number, number][] = [[L, TOP + 46], [300, TOP + 10], [600, TOP + 34], [R, TOP]];
+      // 2026-12-12 (GLM via main, applied): the old band read as a CHART - straight band edges, one uniform
+      // zigzag, a single flat fill, symmetry, and a baseline under everything. This is a SCENE instead:
+      //   one filled mountain silhouette with steep 3:1 peaks, a volcano with a real crater notch set off
+      //   centre, a darker back ridge behind it with one lighter facet, and three overlapping cloud clumps
+      //   with real gaps between the groups. A cloud overlaps the volcano, so the layers occlude each other.
+      //   There is no bottom edge: the silhouette is masked into a vertical fade and dissolves into the dark.
+      // Fills only, no stroked outlines. The white-stroke craft belongs to a standalone object like the arrow,
+      // where the stroke IS the shape; a scene carries no stroke. Proportions follow GLM's grid (every feature
+      // at least ~36px in this 900px box, one stroke weight where a stroke exists), colours are the house KM
+      // palette rather than its hexes, and the draw-in keeps the house timing (wipe 2 to 30, settle 30 to 46).
+      const GOLD_HI = '#FFE96B', GOLD_MID = '#DCA400', GOLD_DEEP = '#A87A00', GOLD_BACK = '#6B4E00', GOLD_FAR = '#4A3600';
+      const draw = interpolate(local, [2, 30], [0, 1], {...clamp, easing: OUT});
+      const settle = interpolate(local, [30, 46], [10, 0], {...clamp, easing: OUT});
+      const vent = interpolate(local, [22, 38], [0, 1], clamp);
+
+      // A cloud clump: a bumpy top with a flat base, so several of them read as weather rather than as a bar.
+      // A cloud clump: bumpy on BOTH sides. A flat base is a band edge, and a band edge is what made the old
+      // drawing read as a chart, so the underside is lumpy too and the clumps overlap each other's bases.
+      const clump = (x0: number, cy: number, w: number, h: number) =>
+        `M ${x0} ${cy}` +
+        ` C ${x0 + w * 0.02} ${cy - h * 0.55} ${x0 + w * 0.16} ${cy - h * 0.78} ${x0 + w * 0.26} ${cy - h * 0.34}` +
+        ` C ${x0 + w * 0.32} ${cy - h * 0.98} ${x0 + w * 0.50} ${cy - h * 1.02} ${x0 + w * 0.57} ${cy - h * 0.38}` +
+        ` C ${x0 + w * 0.63} ${cy - h * 0.92} ${x0 + w * 0.80} ${cy - h * 0.86} ${x0 + w * 0.85} ${cy - h * 0.28}` +
+        ` C ${x0 + w * 0.93} ${cy - h * 0.6} ${x0 + w * 0.99} ${cy - h * 0.24} ${x0 + w} ${cy + h * 0.1}` +
+        ` C ${x0 + w * 0.88} ${cy + h * 0.34} ${x0 + w * 0.78} ${cy + h * 0.2} ${x0 + w * 0.68} ${cy + h * 0.42}` +
+        ` C ${x0 + w * 0.56} ${cy + h * 0.62} ${x0 + w * 0.44} ${cy + h * 0.36} ${x0 + w * 0.33} ${cy + h * 0.5}` +
+        ` C ${x0 + w * 0.2} ${cy + h * 0.66} ${x0 + w * 0.08} ${cy + h * 0.3} ${x0} ${cy} Z`;
+
+      // The back ridge: darker, higher-frequency, and it never reaches the bottom, so it sits behind.
+      const backRidge =
+        'M 10 246 L 92 168 L 150 222 L 232 150 L 300 218 L 366 178 L 444 226 L 520 168 L 600 222 ' +
+        'L 684 160 L 772 214 L 890 166 L 890 430 L 10 430 Z';
+      // The near silhouette: steep peaks (about 3:1 height to half-width) with shoulders, so it is broken
+      // ground rather than a sawtooth.
+      const nearRidge =
+        'M 10 372 L 88 244 L 128 268 L 172 296 L 214 214 L 250 150 L 286 226 L 322 300 L 360 250 ' +
+        'L 396 232 L 430 306 L 466 330 L 500 288 L 700 356 L 736 276 L 762 258 L 792 300 L 828 326 ' +
+        'L 862 280 L 890 262 L 890 430 L 10 430 Z';
+      // The volcano: off centre, tall enough that its crater clears the cloud, with a notch cut into the top.
+      const volcano = 'M 498 372 L 546 162 L 574 162 L 590 206 L 630 206 L 650 162 L 678 162 L 730 372 Z';
+
       return (
         <g filter={shadow === 'print' ? undefined : 'url(#kbInk)'}>
           <defs>
+            <linearGradient id="kbLaySky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor={GOLD_HI} />
+              <stop offset="0.55" stopColor={GOLD_MID} />
+              <stop offset="1" stopColor={GOLD_DEEP} />
+            </linearGradient>
+            {/* a darker cloud tone for the clumps behind, so an overlap reads as depth rather than as a seam */}
+            <linearGradient id="kbLayFar" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor={GOLD_MID} />
+              <stop offset="0.6" stopColor={GOLD_DEEP} />
+              <stop offset="1" stopColor={GOLD_BACK} />
+            </linearGradient>
+            {/* no bottom edge: the ground dissolves into the panel instead of ending on a line */}
+            <linearGradient id="kbLayFade" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#ffffff" stopOpacity="1" />
+              <stop offset="0.62" stopColor="#ffffff" stopOpacity="1" />
+              <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+            </linearGradient>
+            <mask id="kbLayDissolve" maskUnits="userSpaceOnUse" x="0" y="0" width="900" height="430">
+              <rect x="0" y="0" width="900" height="430" fill="url(#kbLayFade)" />
+            </mask>
             <clipPath id="kbLayWipe">
-              <rect x={0} y={0} width={900 * wipe} height={430} />
+              <rect x="0" y="0" width={900 * draw} height="430" />
             </clipPath>
           </defs>
           <g clipPath="url(#kbLayWipe)">
-            {/* the broken ground */}
-            {runs.map((run, i) => (
-              <path key={i} d={taperPath(run, 14, 20)} fill="url(#kbGold)" opacity={0.9} />
-            ))}
-            {/* the cloud band over it, with its own soft edge so it reads as material, not a bar */}
-            <g transform={`translate(0 ${settle})`}>
-              <path d={taperPath(bandPts, bandW * 0.8, bandW)} fill="url(#kbGold)" opacity={0.92} />
-              <path d={taperPath(bandPts.map(([x, y]) => [x, y + 10] as [number, number]), bandW * 0.5, bandW * 0.7)}
-                    fill={BRAND_YELLOW} opacity={0.18} />
+            <g mask="url(#kbLayDissolve)">
+              {/* the back range, darker and behind */}
+              <path d={backRidge} fill={GOLD_BACK} opacity={0.95} />
+              {/* the near silhouette, one filled mass */}
+              <path d={nearRidge} fill="url(#kbLaySky)" />
+              {/* one lighter facet on the big peak, so the mass has a lit side */}
+              <path d="M 250 150 L 232 202 L 200 292 L 172 296 L 214 214 Z" fill={GOLD_HI} opacity={0.15} />
+              {/* the volcano, in front of the silhouette, so it occludes it */}
+              <path d={volcano} fill="url(#kbLaySky)" />
+              <path d="M 546 162 L 590 206 L 546 206 Z" fill={GOLD_HI} opacity={0.16} />
+              {/* the vent: the one red accent, sitting in the crater notch */}
+              <g opacity={vent}>
+                <path d="M 590 206 L 630 206 L 624 226 L 596 226 Z" fill="url(#kbHot)" />
+                <path d="M 596 224 L 624 224 L 618 240 L 602 240 Z" fill="url(#kbHot)" opacity={0.5} />
+              </g>
+              {/* three overlapping cloud clumps with real gaps between the groups; the third lies over the
+                  volcano's summit, which is what makes the layers read as layers */}
+              <g transform={`translate(0 ${settle})`}>
+                <path d={clump(0, 206, 252, 66)} fill="url(#kbLayFar)" />
+                <path d={clump(668, 200, 210, 50)} fill="url(#kbLayFar)" />
+                <path d={clump(150, 152, 300, 92)} fill="url(#kbLaySky)" />
+                <path d={clump(400, 264, 320, 56)} fill="url(#kbLaySky)" />
+              </g>
             </g>
-            {/* the one thing that crosses the boundary: the peak under the cloud, in red */}
-            <path d={taperPath([[398, RIDGE - 6], [430, RIDGE - 96], [462, RIDGE - 6]], 26, 6)}
-                  fill={BRAND_RED} opacity={interpolate(local, [18, 34], [0, 1], clamp)} />
           </g>
         </g>
       );

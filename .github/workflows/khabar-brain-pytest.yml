@@ -1,7 +1,10 @@
 name: Khabar Brain pytest gates
 'on':
+  # 2026-12-12 (main): a PR can sit with no check at all when its branch never triggers the suite - layering-primitive
+  # (PR #160) had zero runs while every other branch ran, so that merge had to go on a local suite. Every branch now
+  # triggers the suite, so a check always exists to read before a merge.
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
   workflow_dispatch: {}
 permissions:

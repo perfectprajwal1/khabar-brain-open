@@ -1,0 +1,145 @@
+"""Reconcile the posting ledger against what the platform actually published (main, 2026-12-12).
+
+The problem this closes: every ledger entry since 2026-12-06 says 'scheduled' and nothing ever checked. The system
+could not tell a live reel from a queued one, no TikTok link was recorded anywhere, and an empty day looked fine.
+
+pk's rule (2026-12-01, relayed): the confirmation is the real TikTok link, not a Buffer status. So:
+  * an entry becomes 'posted' only when the platform says it published, and then the link is recorded;
+  * an entry whose slot has passed and which the platform does not report as published becomes 'failed' with the
+    reason, so a booked-but-not-live post surfaces as a failure instead of sitting there looking scheduled;
+  * anything the API does not answer stays exactly as it is and is reported 'unconfirmed'. Nothing is ever assumed
+    live, and nothing is marked posted on a guess.
+
+Read-only against Buffer: this module never posts, deletes or edits. Writes go to the local ledger only.
+
+Env: BUFFER_API_KEY. Usage: python scripts/post_reconcile.py [--dry-run] [--ledger PATH]
+"""
+import datetime
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import buffer_post
+
+# Buffer's GraphQL surface has changed shape before, so the reader tries the widest query first and falls back to the
+# narrow one. Whichever answers is what gets used; a shape that errors is recorded, not silently skipped.
+QUERY_SHAPES = (
+    'query { post(id: "%s") { id status sentAt externalLink } }',
+    'query { post(id: "%s") { id status } }',
+)
+
+PUBLISHED = ('sent', 'published', 'posted', 'live')
+DEAD = ('error', 'failed', 'bounced', 'rejected')
+
+# A slot that passed by more than this many minutes without the platform saying it published is a failure, not a wait.
+GRACE_MINUTES = 45
+
+
+def read_post(key, post_id):
+    """(fields, raw, shape) for one post. fields is None when no shape answered."""
+    last = None
+    for shape in QUERY_SHAPES:
+        try:
+            res = buffer_post.gql(key, shape % post_id)
+        except Exception as exc:
+            last = {'error': type(exc).__name__ + ': ' + str(exc)[:160]}
+            continue
+        data = ((res or {}).get('data') or {}).get('post')
+        if data:
+            return data, res, shape
+        last = res
+    return None, last, None
+
+
+def _link(remote):
+    for k in ('externalLink', 'externalUrl', 'link', 'url', 'permalink'):
+        v = (remote or {}).get(k)
+        if v:
+            return str(v)
+    return None
+
+
+def _due(entry):
+    raw = entry.get('scheduled_for') or entry.get('due_at')
+    if not raw:
+        return None
+    try:
+        return datetime.datetime.fromisoformat(str(raw).replace('Z', '+00:00'))
+    except Exception:
+        return None
+
+
+def classify(entry, remote, now):
+    """(status, detail) for one ledger entry. Only ever narrows what the ledger may claim."""
+    if remote:
+        st = str(remote.get('status') or '').lower()
+        if st in PUBLISHED:
+            return 'posted', {'tiktok_url': _link(remote), 'platform_status': st}
+        if st in DEAD:
+            return 'failed', {'reason': 'platform reports %r' % st, 'platform_status': st}
+    due = _due(entry)
+    if due and now - due > datetime.timedelta(minutes=GRACE_MINUTES):
+        return 'failed', {'reason': 'booked for %s and the platform does not report it published'
+                                    % due.isoformat(), 'platform_status': (remote or {}).get('status')}
+    return 'scheduled', {'platform_status': (remote or {}).get('status')}
+
+
+def reconcile(ledger, now=None, read=read_post, key=None):
+    """Update the ledger in place. Returns a summary dict; never claims a post is live without the platform saying so."""
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    out = {'checked': 0, 'posted': [], 'failed': [], 'unconfirmed': [], 'still_scheduled': []}
+    for entry in ledger.get('posts', []):
+        if entry.get('status') not in ('scheduled', 'attempting'):
+            continue
+        pid = str(entry.get('post_id') or '')
+        if not pid:
+            out['unconfirmed'].append({'source_run': entry.get('source_run'), 'why': 'no post id recorded'})
+            continue
+        out['checked'] += 1
+        remote, raw, shape = read(key, pid)
+        if remote is None:
+            out['unconfirmed'].append({'source_run': entry.get('source_run'), 'post_id': pid, 'raw': raw})
+            continue
+        status, detail = classify(entry, remote, now)
+        entry['reconciled_at'] = now.isoformat()
+        entry.update({k: v for k, v in detail.items() if v})
+        if status == 'posted':
+            entry['status'] = 'posted'
+            out['posted'].append({'source_run': entry.get('source_run'), 'tiktok_url': entry.get('tiktok_url')})
+        elif status == 'failed':
+            entry['status'] = 'failed'
+            out['failed'].append({'source_run': entry.get('source_run'), 'reason': entry.get('reason')})
+        else:
+            out['still_scheduled'].append({'source_run': entry.get('source_run')})
+    return out
+
+
+def summarise(summary):
+    lines = ['Reconciled %d ledger entries against Buffer/TikTok.' % summary['checked']]
+    for p in summary['posted']:
+        lines.append('POSTED   run %s -> %s' % (p['source_run'], p.get('tiktok_url') or 'NO LINK RECORDED'))
+    for f in summary['failed']:
+        lines.append('FAILED   run %s: %s' % (f['source_run'], f.get('reason')))
+    for u in summary['unconfirmed']:
+        lines.append('UNCONFIRMED run %s: the platform did not answer (%s)' % (u.get('source_run'), str(u.get('why') or u.get('raw'))[:120]))
+    for s in summary['still_scheduled']:
+        lines.append('SCHEDULED run %s: booked, not yet due' % s['source_run'])
+    return '\n'.join(lines)
+
+
+def main():
+    dry = '--dry-run' in sys.argv
+    path = sys.argv[sys.argv.index('--ledger') + 1] if '--ledger' in sys.argv else 'assets/posted_ledger.json'
+    ledger = json.load(open(path))
+    key = os.environ.get('BUFFER_API_KEY') or ''
+    summary = reconcile(ledger, read=read_post, key=key)
+    print(summarise(summary))
+    if not dry:
+        json.dump(ledger, open(path, 'w'), indent=2)
+    # A booked-but-not-live post is a failure, so the sweep notices it instead of reading a green run.
+    return 1 if summary['failed'] else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
