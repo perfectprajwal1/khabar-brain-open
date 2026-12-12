@@ -73,3 +73,19 @@ def test_approved_publisher_constant_carries_its_reason():
     sys.path.insert(0, str(ROOT / "scripts"))
     import decisions
     assert decisions.NEWS_PUBLISHERS_2026_12_12 == fr.NEWS_APPROVED_PUBLISHERS
+
+
+def test_env_decides_the_path_when_no_caller_passes_it(monkeypatch=None):
+    """Every stage of a news run must agree: brain.py passed path='news' and the evidence stage did not, so the
+    reserve's publisher list and the news/politics block judged a Nepali news claim (measured 2026-12-12)."""
+    import os
+    url = "https://www.onlinekhabar.com/story"
+    fact = _fact("निर्वाचनको नतिजा घोषणा भयो")
+    pages = {url: {"status": "ok", "text": PAGE}}
+    os.environ.pop("KB_NEWS_PATH", None)
+    assert any("news/politics" in e for e in fr.check_fact(fact, pages)[0])
+    os.environ["KB_NEWS_PATH"] = "news"
+    try:
+        assert not any("news/politics" in e for e in fr.check_fact(fact, pages)[0])
+    finally:
+        os.environ.pop("KB_NEWS_PATH", None)

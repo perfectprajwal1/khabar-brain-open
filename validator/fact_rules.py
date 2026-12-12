@@ -91,12 +91,18 @@ def single_nasa(srcs):
 def required_sources(claim):
     return 2 if numbers(claim) else 1
 
-def check_fact(fact, pages, path='reserve'):
+def check_fact(fact, pages, path=None):
     """fact: pack entry. pages: {url: {'status': 'ok'|error text, 'text': str}}. Returns (errors, warnings).
-    path: 'reserve' (default, the evergreen science path, behaviour unchanged) or 'news'. Exactly two rules
+    path: 'reserve' (default, the evergreen science path, behaviour unchanged) or 'news'. When it is not passed the
+    KB_NEWS_PATH environment variable decides, so every stage of a news run agrees without threading the flag through
+    each caller - measured 2026-12-12: brain.py passed path='news' but the evidence stage called check_fact without it,
+    so a Nepali news claim was judged against the reserve's publisher list and its news/politics block. Exactly two rules
     are path-scoped: the news/politics block applies to the reserve and not to news, and
     NEWS_APPROVED_PUBLISHERS counts as approved publishers on news only. Every other rule is identical."""
     E, W = [], []
+    if path is None:
+        import os
+        path = os.environ.get('KB_NEWS_PATH') or 'reserve'
     srcs = fact.get('sources', [])
     claim = fact.get('claim', '')
     needed=required_sources(claim)
