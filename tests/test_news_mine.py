@@ -12,8 +12,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'scripts'))
 sys.path.insert(0, str(HERE.parent / 'validator'))
-os.environ['KB_NEWS_PATH'] = 'news'
-os.environ['KB_EVIDENCE_LANE'] = 'paraphrase'
+# No import-time environment changes: pytest imports every test module in one process, and setting KB_NEWS_PATH /
+# KB_EVIDENCE_LANE here would decide the path and the lane for unrelated tests (measured: five failures in
+# test_fact_rules_paths and test_paraphrase_evidence). The lane and the path are passed in explicitly below.
 
 import news_claims as nc  # noqa: E402
 import topic_supply as ts  # noqa: E402
@@ -44,27 +45,27 @@ B = {'publisher': 'Publisher B', 'url': 'https://www.setopati.com/social/000001'
 
 
 def test_mining_finds_one_proposition_per_sentence():
-    ledger = nc.mine_ledger(TOPIC, [A, B])
+    ledger = nc.mine_ledger(TOPIC, [A, B], lane='paraphrase')
     assert len(ledger['claims']) >= 4, ledger.get('refused') or [c['text'] for c in ledger['claims']]
     # the same two pages under the old rule: the shared spans, not the propositions
     assert len(nc.build_ledger(TOPIC, A, B)['claims']) < len(ledger['claims'])
 
 
 def test_every_mined_claim_carries_two_publishers():
-    for c in nc.mine_ledger(TOPIC, [A, B])['claims']:
+    for c in nc.mine_ledger(TOPIC, [A, B], lane='paraphrase')['claims']:
         orgs = {s['publisher'] for s in c['sources']}
         assert orgs == {'Publisher A', 'Publisher B'}, (c['text'], orgs)
         assert all(s['quote'] for s in c['sources'])
 
 
 def test_mined_ledger_passes_the_production_gate():
-    ledger = nc.mine_ledger(TOPIC, [A, B])
-    errors = validate_ledger({'topic': TOPIC, 'claims': ledger['claims']}, [A, B], path='news')
+    ledger = nc.mine_ledger(TOPIC, [A, B], lane='paraphrase')
+    errors = validate_ledger({'topic': TOPIC, 'claims': ledger['claims']}, [A, B], paraphrase=True, path='news')
     assert errors == [], errors
 
 
 def test_page_furniture_is_not_a_proposition():
-    texts = [c['text'] for c in nc.mine_ledger(TOPIC, [A, B])['claims']]
+    texts = [c['text'] for c in nc.mine_ledger(TOPIC, [A, B], lane='paraphrase')['claims']]
     assert not any('Publisher A' in t for t in texts), texts
     assert nc.is_chrome('राप्रपाको आठौँ महाधिवेशन भोलिदेखि – Publisher A', 'Publisher A')
     assert not nc.is_chrome('महाधिवेशनले नयाँ नेतृत्व चयन गर्नेछ ।', 'Publisher A')
@@ -73,7 +74,7 @@ def test_page_furniture_is_not_a_proposition():
 def test_a_near_copy_is_not_a_second_source():
     """The gate refuses two sources wording a claim almost identically, so mining must not offer one."""
     copy_b = dict(B, text=A['text'])
-    ledger = nc.mine_ledger(TOPIC, [A, copy_b])
+    ledger = nc.mine_ledger(TOPIC, [A, copy_b], lane='paraphrase')
     assert ledger['claims'] == [], [c['text'] for c in ledger['claims']]
 
 
@@ -81,14 +82,14 @@ def test_two_propositions_are_still_refused_on_the_news_path():
     """Four is the floor, and a story that yields two is refused rather than padded - mining does not change that."""
     thin_a = dict(A, text=PAD + ' महाधिवेशन भोलिदेखि सुरु हुँदैछ । ' + PAD)
     thin_b = dict(B, text=PAD + ' महाधिवेशन भोलिदेखि सुरु हुनेछ । ' + PAD)
-    ledger = nc.mine_ledger(TOPIC, [thin_a, thin_b])
+    ledger = nc.mine_ledger(TOPIC, [thin_a, thin_b], lane='paraphrase')
     assert len(ledger['claims']) <= 2
     ok, reason = ts.can_support(ledger, 'ne', path='news')
     assert not ok and 'body needs 4' in reason, reason
 
 
 def test_one_publisher_is_not_enough():
-    ledger = nc.mine_ledger(TOPIC, [A])
+    ledger = nc.mine_ledger(TOPIC, [A], lane='paraphrase')
     assert ledger['claims'] == [] and 'two independent publishers' in ledger['refused']
 
 
@@ -100,4 +101,4 @@ def test_ratopati_is_an_approved_publisher_and_a_feed():
     import news_feed
     assert 'ratopati.com' in fact_rules.NEWS_APPROVED_PUBLISHERS
     assert any('ratopati.com' in f[1] for f in news_feed.FEEDS)
-    assert decisions.NEWS_PUBLISHERS_2026_12_12['added'] == 'ratopati.com'
+    assert 'ratopati.com' in decisions.NEWS_PUBLISHERS_2026_12_12

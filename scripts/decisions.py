@@ -14,6 +14,13 @@ NEWS_PUBLISHERS_2026_12_12 = {
     'onlinekhabar.com': 'Nepal news, 55 items per feed read, bodies 4k+ chars, free feed, no key',
     'setopati.com': 'Nepal news, free feed, the second source that made the first automatic pick a Nepal story',
     'kathmandupost.com': 'Nepal news in English, 40 items per feed read, free feed, no key',
+    # 2026-12-12, main's yes (under pk's "stop bringing me decisions"). Measured: with the four above, a whole day's
+    # supply was ONE two-publisher story and it yielded three propositions against a four-proposition floor;
+    # Ratopati's free feed carried two more real pairs that day (Home Minister hospitalised, 6 propositions;
+    # Gatlhung's tin roofs, 8). Evidence does not move: a claim from it still needs a second independent publisher
+    # carrying it and a verbatim quote, and a false title-pair dies at evidence. Remove this line and the matching
+    # entry in validator/fact_rules.py together.
+    'ratopati.com': 'Nepal news, 30 items per feed read, free feed, no key (main 2026-12-12)',
 }
 
 # 2026-12-12 - the news/politics block is scoped, not deleted: reserve only, and bilingual. Reason: the block was
@@ -46,12 +53,3 @@ EVIDENCE_LANE_2026_12_12 = {'switch': 'KB_EVIDENCE_LANE', 'default': 'strict', '
 # fewer, fuller sentences. Evidence untouched: four propositions still each need their quote, and a story that yields two
 # is refused rather than padded. Reserve path unchanged.
 NEWS_BODY_MATERIAL_2026_12_12 = {'propositions': 4, 'path': 'news', 'unchanged': '30 s, 75-95 words'}
-
-# 2026-12-12 - ratopati.com joins the approved news publishers (main's yes, under pk's "stop bringing me decisions").
-# Reason, measured: with bbc.com, onlinekhabar.com, setopati.com and kathmandupost.com the whole day's supply was ONE
-# two-publisher story, and it yielded three propositions against the four-proposition floor. Ratopati's free feed
-# carried two more real pairs that day (Home Minister hospitalised, 6 propositions; Gatlhung's tin roofs, 8).
-# Evidence does not move: a claim still needs a second independent publisher carrying it and a verbatim quote, and a
-# false pair dies at evidence. Remove this line and the entry in validator/fact_rules.py together.
-NEWS_PUBLISHERS_2026_12_12 = {'added': 'ratopati.com', 'approved_by': 'main',
-                               'reason': 'one two-publisher story for a whole day; two more real pairs with Ratopati'}
