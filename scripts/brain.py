@@ -824,6 +824,19 @@ if LANG == 'ne':
 from emotion_rules import enforce as _enforce_emotions, names_from_claims as _names_from_claims
 try:
     lines, _emo_report = _enforce_emotions(lines, STYLES, names=_names_from_claims(research.get('claims')))
+except Exception as _ee:
+    # 2026-12-12: an invented key is a hard stop and stays one (no silent remap). What the writer gets is the same
+    # treatment as the word band: told the exact list and asked once. Runs 48935975224 and 48939814179 both died on
+    # "emotion 'concerned' is not in assets/voice/styles.json" after the prompt had merely listed the keys.
+    if 'is not in assets/voice/styles.json' not in str(_ee) or topic_calls() >= TOPIC_CALL_BUDGET:
+        raise
+    import emotion_rules as _er
+    _ans, _am = llm.run('hook_ideas', _er.key_fix_prompt(lines, STYLES), temperature=0.0,
+                        shape='{"emotions":[{"n":1,"emotion":""}]}')
+    _ans = dict(_ans or {}, keys=set(k for k in STYLES if not k.startswith('_')))
+    lines = _er.apply_keys(lines, _ans)
+    summary('## EMOTION KEY ASK: the draft used a key outside the list; asked once with the list, words unchanged.')
+    lines, _emo_report = _enforce_emotions(lines, STYLES, names=_names_from_claims(research.get('claims')))
 except SystemExit as _emo_stop:
     summary('Emotion plan blocked the run: ' + str(_emo_stop)[:600])
     raise
