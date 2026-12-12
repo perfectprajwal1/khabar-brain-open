@@ -1,0 +1,38 @@
+name: Khabar Brain own channel resolve (read-only)
+# main 2026-12-12: resolve this channel's id from its handle with the Data API, so pk is never asked for something we
+# can look up. Prints the id; it does not set anything and it does not touch a build.
+'on':
+  workflow_dispatch:
+    inputs:
+      handle:
+        description: 'Channel handle, with the @'
+        type: string
+        required: false
+        default: '@KhabarMinuteNepal'
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Resolve the handle
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          HANDLE: ${{ inputs.handle }}
+        run: |
+          python3 - <<'PY' | tee resolved.txt
+          import os, sys
+          sys.path.insert(0, 'scripts')
+          import own_metrics
+          got = own_metrics.resolve_handle(os.environ.get('HANDLE', ''))
+          print('handle: %s' % os.environ.get('HANDLE'))
+          print('channel id: %s' % (got or 'DID NOT RESOLVE'))
+          PY
+          { echo '## Own channel'; echo '```'; cat resolved.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

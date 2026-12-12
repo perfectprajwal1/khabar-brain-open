@@ -25,6 +25,24 @@ def configured():
     return bool(os.environ.get('OWN_CHANNEL_ID')) and bool(os.environ.get('YOUTUBE_API_KEY'))
 
 
+def resolve_handle(handle, key=None, opener=None):
+    """The channel id for an @handle, from the Data API. '' when it does not resolve; never raises."""
+    if not handle:
+        return ''
+    key = key or os.environ.get('YOUTUBE_API_KEY')
+    if not key:
+        return ''
+    q = urllib.parse.urlencode({'part': 'id', 'forHandle': handle, 'key': key})
+    open_ = opener or urllib.request.urlopen
+    try:
+        with open_('https://www.googleapis.com/youtube/v3/channels?' + q, timeout=30) as r:
+            data = json.loads(r.read())
+        items = data.get('items') or []
+        return str((items[0] or {}).get('id') or '') if items else ''
+    except Exception:
+        return ''
+
+
 def video_ids(ledger):
     """The YouTube post ids already booked in the ledger, newest last."""
     out = []

@@ -1244,6 +1244,34 @@ import prevoice_gates
 _pv_blocking, _pv_advisory = prevoice_gates.run(out, globals().get('F'))
 save('prevoice-gates.json', {'ok': not _pv_blocking, 'problems': _pv_blocking, 'advisory': _pv_advisory})
 if _pv_blocking:
+    # main 2026-12-12: "Feed the blocking reasons back into the writer the way the existing retry loop does, bounded,
+    # and if the second attempt still fails then it fails closed." One repair ask, on the refused lines only, then the
+    # SAME gates run again. Nothing is loosened: a reel that would have failed before still fails.
+    import prevoice_repair as _pvr
+    _fixed, _why = None, 'no topic call left'
+    if _budget_left():
+        try:
+            _ans, _ = llm.run('script', _pvr.prompt(lines, _pv_blocking),
+                              shape='{"lines":[{"n":1,"text":"","claims":[],"emotion":"","role":""}]}')
+            _fixed, _why = _pvr.apply(lines, _ans)
+        except Exception as _exc:
+            _fixed, _why = None, repr(_exc)[:200]
+    else:
+        _why = 'the topic has no model call left for a repair'
+    if _fixed:
+        lines = _fixed
+        script['lines'] = lines
+        save('script.json', script)
+        save('script_humanized.json', {'_llm': m, 'lines': lines,
+                                       'pronunciations': script.get('pronunciations', {})})
+        _pv_blocking, _pv_advisory = prevoice_gates.run(out, globals().get('F'))
+        save('prevoice-gates.json', {'ok': not _pv_blocking, 'problems': _pv_blocking, 'advisory': _pv_advisory,
+                                     'repaired': True})
+        summary('## PRE-VOICE REPAIR: the refused lines were rewritten once%s'
+                % ('' if not _pv_blocking else '; still failing: ' + '; '.join(_pv_blocking)))
+    else:
+        summary('## PRE-VOICE REPAIR not attempted: %s' % _why)
+if _pv_blocking:
     raise SystemExit('Pre-voice gates refused the script: ' + '; '.join(_pv_blocking))
 
 # 7. Gemini voice with per-line emotion
