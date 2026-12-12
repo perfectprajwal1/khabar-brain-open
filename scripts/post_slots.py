@@ -67,9 +67,24 @@ def next_free_slot(now, slots, ledger):
     return cand
 
 
+def immediate(cfg):
+    """True when the channel posts the moment a reel clears its checks.
+
+    pk 2026-12-12 via main: "No time limit anytime can post" and "Remove time limit from buffer". There are no fixed
+    slots any more; the only limits are a failed check and the daily cap. The config switch is post_mode: immediate,
+    so the old slot behaviour is still available by removing it.
+    """
+    return str((cfg or {}).get('post_mode') or '').strip().lower() == 'immediate'
+
+
 def resolve_due(cfg, ledger, now):
-    """The due datetime for a new post, or SlotError. Fail closed: pk's 2026-12-03 slots are
-    the approved posting behavior, so missing/invalid config must never fall back to shareNow."""
+    """The due datetime for a new post, or None for "publish now", or SlotError.
+
+    In immediate mode the answer is None: buffer_post sends shareNow, so the reel is not added to any queue and Buffer's
+    own posting schedule never holds it. Otherwise the approved slots decide, and a missing or invalid slot list still
+    fails closed rather than falling back to shareNow."""
+    if immediate(cfg):
+        return None
     slots = (cfg or {}).get('post_slots')
     if not parse(slots):
         raise SlotError('post_slots missing or invalid in auto_post.json; refusing to post outside the approved slots')

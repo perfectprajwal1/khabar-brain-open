@@ -42,6 +42,12 @@ def next_target(now, slots, lead_min=LEAD_MIN, holds=None):
 
     A slot whose lead has already passed is skipped, because a build started now would land after it."""
     holds = _holds() if holds is None else holds
+    if not post_slots.parse(slots):
+        # pk 2026-12-12 via main ("No time limit anytime can post"): there are no slots to aim a build at any more, so
+        # the clock paces builds instead of chasing a slot. One hour keeps the tick alive and bounded; auto-start's own
+        # guards (auto_post, a chain run already active, a pending Kaggle session, the daily cap) still decide whether a
+        # build actually starts, so this cannot turn into a build loop.
+        return now + datetime.timedelta(minutes=60)
     slot = post_slots.next_slot(now, slots)
     for _ in range(8):
         candidate = slot - datetime.timedelta(minutes=lead_min)

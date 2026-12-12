@@ -62,6 +62,16 @@ jobs:
           HAVE_KEY: ${{ secrets.BUFFER_API_KEY != '' && 'yes' || '' }}
           VOICE_OK: ${{ inputs.voice_ok == 'yes' && 'yes' || 'no' }}
         run: python scripts/buffer_gate.py
+      - name: Record a cap-only refusal for the collector (this reel waits for tomorrow)
+        # pk 2026-12-12 via main: a fifth reel that clears waits for the next Nepal day instead of being dropped. This
+        # marker is how the collector tells "the cap was full" apart from "the reel failed", so it neither counts as an
+        # attempt nor lets the reel look posted.
+        if: steps.gate.outputs.capped == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: buffer-capped
+          path: capped.json
+          retention-days: 3
       - name: Host the finished reel publicly (only after the gate allowed it; only draft_reel.mp4)
         id: host
         if: steps.gate.outputs.allowed == 'true'

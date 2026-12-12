@@ -61,6 +61,17 @@ def probe(path):
 DEAD_STATUSES = ('refused', 'pulled', 'missed', 'failed', 'unreconcilable')
 
 
+# pk 2026-12-12 via main: four a day, counted over the Nepal day, and a fifth reel that clears WAITS for the next day
+# instead of being dropped. The gate still refuses it; the difference is that this exact reason is recognisable, so the
+# collector can hold the reel for tomorrow rather than spending its retries or calling the reel posted.
+CAP_REASON = 'daily cap of %d posts reached'
+
+
+def capped_only(reasons):
+    """True when the daily cap is the ONLY thing standing between the reel and Buffer."""
+    return bool(reasons) and all(str(r).startswith('daily cap of ') for r in reasons)
+
+
 def posts_today(ledger, now):
     day = now.astimezone(TZ).date().isoformat()
     return [p for p in ledger.get('posts', [])
@@ -103,11 +114,13 @@ def decide(mode, cfg, ledger, now, source_run, source_conclusion, caption, ai_la
             why.append('video is too large')
     else:
         why.append('no video found')
-    if not post_slots.parse(cfg.get('post_slots')):
+    # pk 2026-12-12 via main ("No time limit anytime can post"): in immediate mode there are no slots to check, and a
+    # reel publishes as soon as it clears. Any other mode keeps the old slot requirement, fail closed.
+    if not post_slots.immediate(cfg) and not post_slots.parse(cfg.get('post_slots')):
         why.append('post_slots missing or invalid in auto_post.json (posting outside the approved slots is not allowed)')
-    cap = int(cfg.get('max_posts_per_day', 3))
+    cap = int(cfg.get('max_posts_per_day', 4))
     if len(posts_today(ledger, now)) >= cap:
-        why.append('daily cap of %d posts reached' % cap)
+        why.append(CAP_REASON % cap)
     if any(str(p.get('source_run')) == str(source_run) for p in ledger.get('posts', [])):
         why.append('this reel was already posted')
     # the ledger's source_run is the JOIN run id, so the check above never sees a second join of the SAME top
@@ -201,6 +214,17 @@ def main():
     o = a.get('GITHUB_OUTPUT')
     if o:
         open(o, 'a').write('allowed=%s\n' % ('true' if allowed else 'false'))
+    # a cap-only refusal is not a failed reel: record it where the collector can see it, with the Nepal day it belongs
+    # to, so the collector holds it for tomorrow instead of counting it as an attempt or as a post.
+    if not allowed and capped_only(why):
+        capped = {'source_run': a.get('SOURCE_RUN', ''), 'origin': origin,
+                  'nepal_day': datetime.datetime.now(datetime.timezone.utc).astimezone(TZ).date().isoformat(),
+                  'cap': int(cfg.get('max_posts_per_day', 4)), 'at': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                  'reason': why}
+        json.dump(capped, open('capped.json', 'w'), indent=2)
+        print('## cap reached: this reel waits for the next Nepal day (capped.json written)')
+        if o:
+            open(o, 'a').write('capped=true\n')
 
 
 if __name__ == '__main__':
