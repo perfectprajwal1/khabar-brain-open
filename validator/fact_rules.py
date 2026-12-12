@@ -12,7 +12,25 @@ from urllib.parse import urlparse
 
 NUMWORDS = 'one two three four five six seven eight nine ten eleven twelve hundred thousand million billion'.split()
 SCOPE = ['all', 'every', 'only', 'first', 'always', 'never', 'most', 'biggest', 'largest', 'smallest', 'fastest', 'best', 'worst', 'no one', 'nobody', 'everyone', 'any']
+# 2026-12-12 (main, relayed from pk): this list was written for the evergreen science reserve and it
+# refuses news and politics outright. On the NEWS path that is wrong by definition, so the block is now
+# scoped per path: it still applies to the reserve (check_fact(path='reserve'), the default) and does not
+# apply to the news path (path='news'). It is also bilingual now, because an English-only block is the
+# worse version of the bug: a Nepali claim about an election slipped past a rule that only read English.
 BAD = ['election', 'minister', 'political', 'parliament', 'cricket', 'football', 'breaking news']
+BAD_NE = ['चुनाव', 'निर्वाचन', 'मन्त्री', 'मन्त्रालय', 'राजनीति', 'राजनीतिक', 'संसद', 'संसदीय',
+          'क्रिकेट', 'फुटबल', 'ताजा खबर', 'प्रधानमन्त्री', 'प्रधानमंत्री', 'दल', 'पार्टी']
+# Paths the news/politics block applies to. 'news' is deliberately absent.
+POLITICS_BLOCK_PATHS = ('reserve',)
+
+# 2026-12-12: the news path needs to know which Nepali publishers count as an approved publisher, the way
+# STRONG_HOSTS names the reserve's. Prepared behind one constant so pk can read one line and say yes or no.
+# NOT in force on the reserve path. NOT to be merged before pk answers.
+NEWS_APPROVED_PUBLISHERS = {
+    'onlinekhabar.com': '2026-12-12: Nepal news, 55 items per feed read, bodies 4k+ chars, free feed, no key',
+    'setopati.com': '2026-12-12: Nepal news, free feed, the second source that made the first automatic pick a Nepal story',
+    'kathmandupost.com': '2026-12-12: Nepal news in English, 40 items per feed read, free feed, no key',
+}
 OWNER_GROUPS = {'NOAA': ['noaa.gov', 'weather.gov', 'nws.noaa.gov'], 'NASA': ['nasa.gov'], 'Smithsonian': ['si.edu', 'smithsonianmag.com'],
                 'NIH': ['nih.gov', 'niams.nih.gov', 'medlineplus.gov'], 'Future': ['livescience.com', 'space.com'], 'Springer Nature': ['scientificamerican.com', 'nature.com'],
                 'USGS': ['usgs.gov'], 'ESA': ['esa.int'], 'CSA': ['asc-csa.gc.ca'], 'National Geographic': ['nationalgeographic.com'],
@@ -47,9 +65,11 @@ def numbers(text):
 
 
 STRONG_HOSTS={'wikipedia.org','nasa.gov','esa.int','noaa.gov','usgs.gov','nih.gov','si.edu','smithsonianmag.com','scientificamerican.com','nature.com','livescience.com','space.com','nationalgeographic.com','bbc.com','bbc.co.uk','sciencefocus.com','discovermagazine.com','clevelandclinic.org','poison.org','seattleaquarium.org','nwf.org','unesco.org','ntb.gov.np'}
-def strong_source(url):
+def strong_source(url,path='reserve'):
     h=host(url)
-    return any(h==d or h.endswith('.'+d) for d in STRONG_HOSTS) or h.endswith('.edu') or h.endswith('.gov')
+    if any(h==d or h.endswith('.'+d) for d in STRONG_HOSTS) or h.endswith('.edu') or h.endswith('.gov'):return True
+    if path=='news' and any(h==d or h.endswith('.'+d) for d in NEWS_APPROVED_PUBLISHERS):return True
+    return False
 OFFICIAL_SINGLE_HOSTS=('nasa.gov','usgs.gov','noaa.gov','whc.unesco.org','ntb.gov.np','nationalzoo.si.edu','esa.int','who.int','un.org')
 # whc.unesco.org (heritage niche), ntb.gov.np (Nepal tourism) and nationalzoo.si.edu (animals):
 # pk approved all three 2026-12-02 under the same one-official-page rule as USGS (relayed by main).
@@ -67,14 +87,17 @@ def single_nasa(srcs):
 def required_sources(claim):
     return 2 if numbers(claim) else 1
 
-def check_fact(fact, pages):
-    """fact: pack entry. pages: {url: {'status': 'ok'|error text, 'text': str}}. Returns (errors, warnings)."""
+def check_fact(fact, pages, path='reserve'):
+    """fact: pack entry. pages: {url: {'status': 'ok'|error text, 'text': str}}. Returns (errors, warnings).
+    path: 'reserve' (default, the evergreen science path, behaviour unchanged) or 'news'. Exactly two rules
+    are path-scoped: the news/politics block applies to the reserve and not to news, and
+    NEWS_APPROVED_PUBLISHERS counts as approved publishers on news only. Every other rule is identical."""
     E, W = [], []
     srcs = fact.get('sources', [])
     claim = fact.get('claim', '')
     needed=required_sources(claim)
     if len(srcs)<needed and not single_nasa(srcs):E.append(f'needs {needed} or more sources')
-    if needed==1 and not single_official(srcs) and not any(strong_source(s.get('url','')) for s in srcs):E.append('plain fact needs an approved strong source')
+    if needed==1 and not single_official(srcs) and not any(strong_source(s.get('url',''),path=path) for s in srcs):E.append('plain fact needs an approved strong source')
     owners = [owner(s['url']) for s in srcs]
     if len(set(owners)) < len(owners):
         E.append(f'sources share an owner group: {owners}')
@@ -122,8 +145,9 @@ def check_fact(fact, pages):
         for j in range(i + 1, len(qsets)):
             if qsets[i] and qsets[j] and difflib.SequenceMatcher(None, norm(qsets[i]), norm(qsets[j])).ratio() > 0.8:
                 E.append('two sources use near-identical wording (one may copy the other)')
-    blob = cl + ' ' + norm(fact.get('topic', ''))
-    for b in BAD:
-        if b in blob: E.append(f'topic touches news/politics/sport: {b}')
+    if path in POLITICS_BLOCK_PATHS:
+        blob = cl + ' ' + norm(fact.get('topic', ''))
+        for b in BAD + BAD_NE:
+            if b in blob: E.append(f'topic touches news/politics/sport: {b}')
     if fact.get('do_not_state'): W.append('numbers differ between sources; script must not state: ' + ', '.join(fact['do_not_state']))
     return E, W
