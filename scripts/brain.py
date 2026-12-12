@@ -499,9 +499,13 @@ else:
     # the shape instruction has to match the material or the writer fills the gap with filler. The 30 seconds and 75-95
     # words do not move: the same words go into fewer, fuller sentences.
     if (os.environ.get('KB_NEWS_PATH') or '') == 'news':
-        p += ('\nNEWS SHAPE: the body carries FOUR distinct propositions, not six. Write FEWER, FULLER sentences: the '
-              'same total words in longer lines. Never pad, never split one proposition across two lines to reach a '
-              'count, and never add a fact the ledger does not state.')
+        # 2026-12-12 (main, 12:26): the writer kept using four of the pack's eight propositions and landing at 54-62
+        # words against a floor of 65. It is not short of material. Six propositions, one body line each, with a hook
+        # and a closing, is eight lines and lands inside the band without touching the number.
+        p += ('\nNEWS SHAPE: the body carries SIX distinct propositions, one per line, each from the ledger - the pack '
+              'has eight, so use six of them. With the hook and the closing that is eight spoken lines. Never pad, '
+              'never split one proposition across two lines to reach a count, and never add a fact the ledger does '
+              'not state.')
         # 2026-12-12, run 48938122029: "fewer fuller sentences" was read as fewer SHORT sentences - the writer returned
         # five lines and 39 words against a validator that wants 6 to 11 lines and 65 to 85 words, so a good script
         # died on length alone. The shape note now states the line count and the word band, taken from word_band so

@@ -106,8 +106,8 @@ def news_length_brief(lang: str = "en") -> str:
     # path 2026-12-12: aim 75 gave 53 words, then 62 words, both under the 65 floor. A draft aimed at the top lands
     # inside the band.
     aim = hi - 3
-    return ('NEWS LENGTH: SIX spoken lines at minimum - one hook, one line per proposition (four), one closing - and the '
-            'whole script must be %d to %d spoken words in %s: aim for about %d. Four propositions means four fuller '
-            'lines of roughly 12 to 18 words each, not fewer short ones. Measured 2026-12-12: a five-line forty-word '
-            'draft was refused, then a six-line fifty-three-word draft was refused for the same reason. Count the words '
-            'before you answer; the run stops before the voice if the script is short.' % (lo, hi, lang, aim))
+    return ('NEWS LENGTH: EIGHT spoken lines - one hook, SIX body lines (one proposition each, the ledger carries eight '
+            'so use six), one closing - and the whole script must be %d to %d spoken words in %s: aim for about %d. A '
+            'body line is roughly 9 to 12 words. Measured 2026-12-12: drafts of five and six lines came back at 39, 53, '
+            '61, 62 and 54 words and were refused for being short, while the ledger had the material for eight lines. '
+            'Count the words before you answer; the run stops before the voice if the script is short.' % (lo, hi, lang, aim))
