@@ -22,6 +22,17 @@ export function isDevanagari(text: string): boolean { return /[\u0900-\u097F]/.t
 export function headlineTracking(text: string): number { return isDevanagari(text) ? -0.6 : -2.4; }
 const WORD_GAP = 18; // matches columnGap in the Headline component
 const LINE_HEIGHT = 1.02; // matches the headline lineHeight in KhabarTopPanel
+
+// pk 2026-12-12 via main, on the Venus rebuild frames: a multi-row Devanagari card set at Latin leading put the
+// descender of "सूर्य" (the ू) onto "चन्द्रमापछि" on the row below, still legible as a mistake at phone size.
+// Mukta draws that tail well below the Latin descender the 1.02-1.13 leadings were tuned for, so a multi-row
+// Devanagari stack gets its own leading. A single-row card is untouched: with one row there is nothing to collide
+// with, and its height budget should not change.
+export const DEVANAGARI_STACK_LEADING = 1.38;
+export function kineticLineHeight(lines: string[], base: number): number {
+  if (!lines || lines.length < 2) return base;
+  return lines.some(isDevanagari) ? Math.max(base, DEVANAGARI_STACK_LEADING) : base;
+}
 const LADDER = [124, 112, 104, 96, 88, 77, 64, 56, 48, 42, 36, 30, 26, 22, 18];
 
 // Greedy word-wrap estimate of the rendered headline height in px.
