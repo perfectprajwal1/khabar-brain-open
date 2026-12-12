@@ -210,7 +210,9 @@ for topic_index,(score,fid) in enumerate(ranked,1):
  _path=os.environ.get('KB_NEWS_PATH') or 'reserve'
  # 2026-12-12: a news story arrives as its own pack and is judged on the news path. Empty KB_NEWS_PACK keeps
  # the reserve path exactly as it was.
- sys.argv=['brain.py',str(attempt),'--fact',fid,'--lang','en','--min-seconds','30','--post-lang',_post_lang]+(['--no-voice'] if _SCRIPT_ONLY else [])+(['--pack',_pack,'--path',_path] if _pack else [])
+ # 2026-12-12: a news pack is Nepali, so it is drafted in Nepali. See scripts/brain_args.py.
+ import brain_args
+ sys.argv=brain_args.for_attempt(attempt,fid,_pack,_path,_SCRIPT_ONLY,_post_lang)
  try:
   runpy.run_path(str(ROOT/'scripts/brain.py'),run_name='__main__')
  except StageRejected as exc:
