@@ -89,7 +89,7 @@ def test_the_counter_still_counts_a_live_booking_and_a_post():
 
 
 def test_rebook_plan_refuses_when_no_slot_is_free():
-    entry = {'source_run': '1', 'status': 'missed', 'post_id': 'p1',
+    entry = {'source_run': '1', 'status': 'missed', 'post_id': 'p1', 'gate_passed': True,
              'video_url': 'https://x/y.mp4', 'caption': 'the caption #ai'}
     plan, why = pr.rebook_plan(entry, {'post_slots': []}, {'posts': []}, now=NOW)
     assert plan is None, why
@@ -97,6 +97,35 @@ def test_rebook_plan_refuses_when_no_slot_is_free():
 
 
 def test_rebook_refuses_without_a_stored_caption():
-    entry = {'source_run': '1', 'status': 'missed', 'post_id': 'p1', 'video_url': 'https://x/y.mp4'}
+    entry = {'source_run': '1', 'status': 'missed', 'post_id': 'p1', 'gate_passed': True,
+             'video_url': 'https://x/y.mp4'}
     plan, why = pr.rebook_plan(entry, {'post_slots': []}, {'posts': []}, now=NOW)
     assert plan is None and 'no caption' in why
+
+
+# --- re-booking is wired (main 2026-12-12): only a gated reel, same file, and the record says it is a re-book
+
+def test_a_booking_without_a_gate_record_cannot_be_rebooked():
+    entry = {'source_run': '1', 'status': 'missed', 'post_id': 'p1', 'video_url': 'https://x/y.mp4',
+             'caption': 'cap #ai', 'scheduled_for': '2026-12-12T03:00:00.000Z'}
+    plan, why = pr.rebook_plan(entry, {'post_slots': ['20:00']}, {'posts': []}, now=NOW)
+    assert plan is None and 'passed the gate' in why
+
+
+def test_a_gated_missed_reel_gets_a_plan_for_the_next_slot():
+    entry = {'source_run': '1', 'status': 'missed', 'post_id': 'p1', 'video_url': 'https://x/y.mp4',
+             'caption': 'cap #ai', 'gate_passed': True, 'scheduled_for': '2026-12-12T03:00:00.000Z'}
+    plan, why = pr.rebook_plan(entry, {'post_slots': ['20:00']}, {'posts': []}, now=NOW)
+    assert plan, why
+    assert plan['video_url'] == 'https://x/y.mp4' and plan['caption'] == 'cap #ai'
+
+
+def test_mark_rebook_records_the_original_slot_and_reason():
+    entry = {'source_run': '1', 'status': 'missed', 'post_id': 'p1', 'scheduled_for': '2026-12-12T03:00:00.000Z',
+             'reason': 'slot closed at 2026-12-12T03:00:00+00:00 with nothing published'}
+    due = datetime.datetime(2026, 12, 12, 14, 15, tzinfo=datetime.timezone.utc)
+    pr.mark_rebook(entry, 'p2', due, NOW)
+    assert entry['status'] == 'scheduled' and entry['post_id'] == 'p2'
+    assert entry['rebook']['of_post_id'] == 'p1'
+    assert entry['rebook']['original_slot'] == '2026-12-12T03:00:00.000Z'
+    assert 'slot closed' in entry['rebook']['reason']

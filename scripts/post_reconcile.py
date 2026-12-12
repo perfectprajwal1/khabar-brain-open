@@ -121,6 +121,8 @@ def reconcile(ledger, now=None, read=read_post, key=None):
 def rebook_plan(entry, cfg, ledger, now=None):
     """The next free slot for a reel whose booking evaporated. Returns (plan|None, reason)."""
     now = now or datetime.datetime.now(datetime.timezone.utc)
+    if not entry.get('gate_passed'):
+        return None, 'the booking does not record that it passed the gate; a re-book may only re-book a gated reel'
     cap = (entry.get('caption') or '').strip()
     url = entry.get('video_url') or ''
     if not cap:
@@ -133,6 +135,26 @@ def rebook_plan(entry, cfg, ledger, now=None):
         return None, 'no free slot: %s' % (exc,)
     return {'caption': cap, 'video_url': url, 'due': due,
             'source_run': entry.get('source_run'), 'rebooked_from': entry.get('post_id')}, 'ok'
+
+
+def tiktok_channel(key):
+    """The one connected TikTok channel, the same rule buffer_post uses."""
+    orgs = buffer_post.gql(key, 'query{account{organizations{id}}}')['data']['account']['organizations']
+    channels = []
+    for o in orgs:
+        channels += buffer_post.gql(key, 'query($o: OrganizationId!){channels(input:{organizationId:$o}){id service isDisconnected isLocked}}',
+                                    {'o': o['id']})['data']['channels']
+    return buffer_post.pick_tiktok(channels)
+
+
+def mark_rebook(entry, post_id, due, now):
+    """The ledger record for a re-book: the same reel, a new slot, and why - never mistakable for a fresh reel."""
+    entry['rebook'] = {'of_post_id': entry.get('post_id'), 'original_slot': entry.get('scheduled_for'),
+                       'reason': entry.get('reason'), 'at': now.isoformat()}
+    entry['status'] = 'scheduled'
+    entry['post_id'] = post_id
+    entry['scheduled_for'] = post_slots.iso(due)
+    return entry
 
 
 def perform_rebook(key, channel_id, plan):
@@ -168,6 +190,31 @@ def main():
     key = os.environ.get('BUFFER_API_KEY') or ''
     summary = reconcile(ledger, read=read_post, key=key)
     print(summarise(summary))
+    # 2026-12-12 (main): a reel that passed every gate and was lost to a booking that evaporated is re-booked into the
+    # next free slot. Only a gated entry can be re-booked, the same file and caption are used, and the ledger records it
+    # as a re-book of a missed slot. Opt-in per run so a sweep never posts by surprise.
+    if '--rebook' in sys.argv and summary.get('missed'):
+        cfg = json.load(open('assets/auto_post.json'))
+        now = datetime.datetime.now(datetime.timezone.utc)
+        channel = None
+        for entry in ledger.get('posts', []):
+            if entry.get('status') != 'missed':
+                continue
+            plan, why = rebook_plan(entry, cfg, ledger, now)
+            if not plan:
+                print('REBOOK refused for run %s: %s' % (entry.get('source_run'), why))
+                continue
+            if channel is None:
+                channel = tiktok_channel(key)
+            if not channel:
+                print('REBOOK refused: no single connected TikTok channel')
+                break
+            pid, detail = perform_rebook(key, channel, plan)
+            if pid:
+                mark_rebook(entry, pid, plan['due'], now)
+                print('REBOOKED run %s -> %s (%s)' % (entry.get('source_run'), pid, detail))
+            else:
+                print('REBOOK failed for run %s: %s' % (entry.get('source_run'), detail))
     if not dry:
         json.dump(ledger, open(path, 'w'), indent=2)
     # A booked-but-not-live post is a failure, so the sweep notices it instead of reading a green run.
