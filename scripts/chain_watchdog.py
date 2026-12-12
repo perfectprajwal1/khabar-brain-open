@@ -3,12 +3,14 @@ khabar-brain-watchdog.yml every ~25 min and by hand).
 
 What it does, all read-only against GitHub and idempotent against the repo:
 1. SELF-HEAL the collector wedge: when pending_kaggle lists the SAME top run
-   for more than 3 watchdog polls in a row (its Kaggle session expired, so
-   every collect attempt fails artifact-not-found and re-marks it pending),
-   that top run is appended to assets/dropped_joins.json with a reason and
-   date. The collector then skips it and the chain moves on. The Kaggle
-   session itself is NEVER cancelled - it expires on Kaggle's side (pk's rule:
-   only pk cancels a session; parent-confirmed 2026-12-09).
+   and that top run is older than a Kaggle kernel can run (12 h) and its last
+   three collect runs came back with nothing, that top run is appended to
+   assets/dropped_joins.json with a reason and date. The collector then skips
+   it and the chain moves on. The age floor is what keeps a live session from
+   being retired early; a full day pending is retired whatever the collects
+   did, so a dead top can never wedge the chain again. The Kaggle session
+   itself is NEVER cancelled - it expires on Kaggle's side (pk's rule: only pk
+   cancels a session; parent-confirmed 2026-12-09).
 2. STATUS FILE assets/chain_status.json: reserve depth, pending-facts count,
    posted-ledger size, the newest researcher funnel counters, and the last
    completed run + last success per watched workflow.
@@ -36,9 +38,16 @@ DROPS = 'assets/dropped_joins.json'
 # A reel waiting on a pending Kaggle session must not depend on that cron, so the watchdog starts the
 # collect itself, at most once per COLLECT_EVERY_MIN per pending top run and never while one is in flight.
 COLLECT_EVERY_MIN = 15
-# The self-heal drop is time-based, not poll-based: the watchdog now starts the collect itself, so a poll
-# count would depend on how often GitHub fires the watchdog cron (measured hours apart, but not guaranteed).
-# A session that has produced nothing for this long is treated as expired and the chain moves on.
+# The self-heal drop is evidence-based, not poll-based: a poll count depends on how often GitHub fires this
+# cron (measured hours apart, but not guaranteed). A pending top is retired when its Kaggle session cannot
+# still be alive AND its collects keep coming back empty. The 12 h floor is Kaggle's own kernel limit: nothing
+# can still be running past it, so a live session is never retired early. The 24 h backstop retires a top
+# whatever the collects did, so a broken dispatch can never wedge the chain the way top 48704676929 did
+# (three empty collects, watchdog dead since PR #119, auto-start declining every slot).
+KAGGLE_KERNEL_MAX_MIN = 12 * 60
+EMPTY_COLLECT_LIMIT = 3
+PENDING_ABSOLUTE_MAX_MIN = 24 * 60
+# Kept as the default for pending_expired(); the retirement rule passes its own limit.
 PENDING_MAX_MIN = 6 * 60
 # workflow file -> minutes after which a missing success is stale (its cron period, rounded up)
 # Only the researcher still runs on a cron nobody has replaced. auto-start and auto-collect are gone from this
@@ -141,6 +150,71 @@ def pending_expired(since, limit_min=PENDING_MAX_MIN):
     return age is not None and age > limit_min
 
 
+def run_created_at(rid):
+    """When the top run itself was created. The age of the session comes from this, not from when this sweep
+    first noticed it, so a status file that lost the top cannot restart the clock every sweep."""
+    if not rid:
+        return None
+    try:
+        return json.loads(gh('run', 'view', str(rid), '--repo', REPO, '--json', 'createdAt') or '{}').get('createdAt')
+    except Exception:
+        return None
+
+
+def collect_evidence(limit=12):
+    """One record per recent join run: which top it collected, and whether it produced any kaggle_out file.
+
+    A collect that comes back with nothing is what a dead Kaggle session looks like from here, so the evidence
+    has to be read from the runs themselves. Unreadable artifacts are skipped, never counted as empty."""
+    try:
+        hist = json.loads(gh('run', 'list', '--repo', REPO, '--workflow', 'khabar-brain-join-test.yml',
+                             '--branch', 'main', '--limit', str(limit), '--json',
+                             'databaseId,status,conclusion') or '[]')
+    except Exception:
+        return []
+    recs = []
+    with tempfile.TemporaryDirectory() as root:
+        for r in hist:
+            if r.get('status') != 'completed':
+                continue
+            rid = str(r.get('databaseId') or '')
+            if not rid.isdigit():
+                continue
+            dest = os.path.join(root, rid)
+            subprocess.run(['gh', 'run', 'download', rid, '--repo', REPO, '-n', 'join-test', '-D', dest],
+                           capture_output=True)
+            meta = load(os.path.join(dest, 'join-meta.json'), None)
+            if not isinstance(meta, dict):
+                continue
+            produced = any(files for _, _, files in os.walk(os.path.join(dest, 'kaggle_out')))
+            recs.append({'run': rid, 'top_run': str(meta.get('top_run') or ''),
+                         'mode': str(meta.get('mode') or ''), 'reel': bool(meta.get('reel')),
+                         'produced': produced})
+    return recs
+
+
+def empty_collects(top, evidence):
+    """How many collect runs for this top came back with nothing, counting back from the newest.
+
+    A collect that produced a reel ends the run of empties: the session was alive after all."""
+    n = 0
+    for r in sorted(evidence or [], key=lambda x: int(x['run'])):
+        if r.get('top_run') != str(top) or r.get('mode') != 'collect':
+            continue
+        n = 0 if (r.get('produced') or r.get('reel')) else n + 1
+    return n
+
+
+def retire_due(top, since, evidence):
+    """Whether a pending top run should be dropped: its session cannot be alive and its collects keep failing."""
+    if not top:
+        return False
+    if pending_expired(since, PENDING_ABSOLUTE_MAX_MIN):
+        return True
+    return pending_expired(since, KAGGLE_KERNEL_MAX_MIN) and \
+        empty_collects(top, evidence) >= EMPTY_COLLECT_LIMIT
+
+
 def age_minutes(iso):
     try:
         t = datetime.datetime.fromisoformat(iso.replace('Z', '+00:00'))
@@ -171,27 +245,40 @@ def main():
     now = datetime.datetime.now(datetime.timezone.utc)
     status = load(STATUS, {})
     alerts = []
+    # Every file this sweep reads is loaded before anything reads a value out of it: the NOTHING BOOKED check
+    # used `ledger` a few lines above its own load, which raised UnboundLocalError on every run from PR #119
+    # until this fix, and the workflow's `| tee` reported the crash as a green run.
+    ledger = load('assets/posted_ledger.json', {})
+    reserve = load('assets/facts/reserve.json', {})
+    pending_facts = load('assets/research/pending_facts.json', {})
 
     top = pending_top()
     same_top = bool(top) and str(status.get('pending_top') or '') == str(top)
     polls = status.get('pending_top_polls', 0) + 1 if same_top else 1
-    since = status.get('pending_since') if same_top else None
+    since = run_created_at(top) if top else None
+    if top and not since:
+        since = status.get('pending_since') if same_top else None
     if top and not since:
         since = now.isoformat(timespec='seconds')
-    if top and pending_expired(since):
-        drops = load(DROPS, {'top_runs': []})
-        known = {str(t) for t in drops.get('top_runs', [])}
-        if top not in known:
-            drops.setdefault('top_runs', []).append(str(top))
-            drops.setdefault('entries', []).append({
-                'top_run': str(top), 'at': now.isoformat(timespec='seconds'),
-                'reason': 'watchdog self-heal: pending for more than %d min since %s with no reel '
-                          '(expired Kaggle session or a collect that cannot produce one). '
-                          'Session never cancelled - it expires on Kaggle\'s side.' % (PENDING_MAX_MIN, since)})
-            save(DROPS, drops)
-            alerts.append('SELF-HEAL: top run %s dropped after %.0f min pending; the collector '
-                          'will move to the next pending top.' % (top, age_minutes(since) or 0))
-        top, polls, since = None, 0, None
+    if top and pending_expired(since, KAGGLE_KERNEL_MAX_MIN):
+        evidence = collect_evidence()
+        empties = empty_collects(top, evidence)
+        if retire_due(top, since, evidence):
+            drops = load(DROPS, {'top_runs': []})
+            known = {str(t) for t in drops.get('top_runs', [])}
+            if top not in known:
+                drops.setdefault('top_runs', []).append(str(top))
+                drops.setdefault('entries', []).append({
+                    'top_run': str(top), 'at': now.isoformat(timespec='seconds'),
+                    'reason': 'watchdog self-heal: pending since %s (%.1f h) with %d collect(s) that produced '
+                              'nothing, and older than a Kaggle kernel can run. The session is expired. '
+                              'Session never cancelled - it expires on Kaggle\'s side.'
+                              % (since, (age_minutes(since) or 0) / 60.0, empties)})
+                save(DROPS, drops)
+                alerts.append('SELF-HEAL: top run %s dropped after %.1f h pending with %d empty collect(s); the '
+                              'collector will move to the next pending top.'
+                              % (top, (age_minutes(since) or 0) / 60.0, empties))
+            top, polls, since = None, 0, None
 
     dispatch = status.get('collect_dispatch') or {}
     if top:
@@ -239,9 +326,7 @@ def main():
                       'producing: check the clock (khabar-brain-tick.yml), the reserve facts and the newest '
                       'build runs.' % BOOKED_WINDOW_H)
 
-    reserve = load('assets/facts/reserve.json', {})
-    pending_facts = load('assets/research/pending_facts.json', {})
-    ledger = load('assets/posted_ledger.json', {})
+
 
     per_wf = {}
     for wf, stale in STALE_AFTER.items():
