@@ -19,7 +19,7 @@ const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 // node it points at. tests/test_primitive_clearance.py holds the numbers to this constant.
 export const CLEARANCE = 34;
 
-export type PrimitiveKind = 'direction' | 'gate' | 'cause';
+export type PrimitiveKind = 'direction' | 'gate' | 'cause' | 'layering';
 type Variant = 'pressure' | 'seam';
 
 const progress = (local: number, from = 6, to = 34) =>
@@ -290,6 +290,51 @@ export const PrimitiveDraw: React.FC<{kind: PrimitiveKind; local: number; width?
         </g>
       );
     }
+    if (kind === 'layering') {
+      // 2026-12-12 (pk via main: a reel of cards is not the level he wants): the LAYERING relation, drawn as a
+      // band of cloud lying over a broken ridge. Same material as the arrow - tapered fills, the gold gradient,
+      // one red accent, the contact shadow, the paper grain - so it belongs to the same hand.
+      // The line it serves is "बाक्लो बादलमुनि ज्वालामुखी र भत्किएका पहाड छन्" (under the thick clouds there are
+      // volcanoes and broken mountains): the band is the cloud, the ridge is the broken ground, and the red peak
+      // is the one thing that crosses between them, which is the fact.
+      // Clearance: every stroke stays CLEARANCE inside the box, and the band never touches the ridge.
+      const L = CLEARANCE, R = 900 - CLEARANCE, TOP = 120, RIDGE = 330;
+      // the ridge is broken in two places: three runs of ground, gaps of 46px between them
+      const runs: [number, number][][] = [
+        [[L, RIDGE - 10], [150, RIDGE - 44], [232, RIDGE + 6], [286, RIDGE - 18]],
+        [[332, RIDGE - 18], [402, RIDGE - 60], [470, RIDGE - 12], [520, RIDGE - 34]],
+        [[566, RIDGE - 34], [648, RIDGE - 78], [724, RIDGE - 20], [R, RIDGE - 40]],
+      ];
+      const wipe = interpolate(local, [2, 30], [0, 1], {...clamp, easing: OUT});
+      const settle = interpolate(local, [30, 46], [4, 0], {...clamp, easing: OUT});
+      const bandW = interpolate(local, [10, 40], [30, 46], {...clamp, easing: OUT});
+      // the band: one tapered run from the left edge to the right, sitting well above the ridge
+      const bandPts: [number, number][] = [[L, TOP + 46], [300, TOP + 10], [600, TOP + 34], [R, TOP]];
+      return (
+        <g filter={shadow === 'print' ? undefined : 'url(#kbInk)'}>
+          <defs>
+            <clipPath id="kbLayWipe">
+              <rect x={0} y={0} width={900 * wipe} height={430} />
+            </clipPath>
+          </defs>
+          <g clipPath="url(#kbLayWipe)">
+            {/* the broken ground */}
+            {runs.map((run, i) => (
+              <path key={i} d={taperPath(run, 14, 20)} fill="url(#kbGold)" opacity={0.9} />
+            ))}
+            {/* the cloud band over it, with its own soft edge so it reads as material, not a bar */}
+            <g transform={`translate(0 ${settle})`}>
+              <path d={taperPath(bandPts, bandW * 0.8, bandW)} fill="url(#kbGold)" opacity={0.92} />
+              <path d={taperPath(bandPts.map(([x, y]) => [x, y + 10] as [number, number]), bandW * 0.5, bandW * 0.7)}
+                    fill={BRAND_YELLOW} opacity={0.18} />
+            </g>
+            {/* the one thing that crosses the boundary: the peak under the cloud, in red */}
+            <path d={taperPath([[398, RIDGE - 6], [430, RIDGE - 96], [462, RIDGE - 6]], 26, 6)}
+                  fill={BRAND_RED} opacity={interpolate(local, [18, 34], [0, 1], clamp)} />
+          </g>
+        </g>
+      );
+    }
     // cause: the connector is one cubic with both control points on the midpoint x (d3 curveBumpX reduced), so
     // it leaves the cause and lands on the effect horizontally. Same material as the direction: taper, ghost,
     // one red accent at the cause, the head as the stroke's arrival, off-axis in the left two thirds.
@@ -328,6 +373,7 @@ export const PrimitiveDraw: React.FC<{kind: PrimitiveKind; local: number; width?
         </g>
       </g>
     );
+
   };
 
   return (

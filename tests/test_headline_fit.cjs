@@ -42,3 +42,13 @@ assert.equal(kineticLineHeight(['सूर्य र','चन्द्रमा�
 assert(DEVANAGARI_STACK_LEADING>=1.3,'the added room has to cover a Devanagari descender');
 assert.equal(kineticLineHeight(['सूर्य र','चन्द्रमापछि'],1.38),1.38,'never below the caller base');
 console.log('devanagari stack leading assertions pass');
+
+// A card carrying a drawn primitive must not take the bare text branch, or the drawing never renders.
+const {isBareCard}=ctx.exports;
+const base={no_icon:true};
+assert.equal(isBareCard(base),true,'a plain text card is bare');
+assert.equal(isBareCard({...base,primitive:'layering'}),false,'a drawn card is not a bare text card');
+assert.equal(isBareCard({...base,primitive:'direction'}),false,'a drawn card is not a bare text card');
+assert.equal(isBareCard({...base,stock_video:{}}),false,'a stock card was already not bare');
+assert.equal(isBareCard({...base,icon_key:'k',icons:{k:{}}}),false,'an icon card was already not bare');
+console.log('bare-card assertions pass');

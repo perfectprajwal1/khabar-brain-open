@@ -75,3 +75,14 @@ export function fillHeadlineSize(title: string): number {
   }
   return 22;
 }
+
+
+// A card with no clip, no icon and no art is a TEXT card: bigger type, centred, no filler. A card that carries a
+// drawn primitive is NOT one of those - the drawing needs the lower panel - but the bare test used to ignore the
+// primitive field, so every card place_primitives drew on still rendered as a bare text card and the drawing never
+// appeared (venus reel, 2026-12-12: one card selected, nothing drawn in the frame).
+export function isBareCard(scene: any): boolean {
+  return scene.no_icon === true && !scene.stock_video && !scene.card_video && !scene.typography
+    && !scene.pop_text && !scene.sticker && !scene.svg_markup && !scene.primitive
+    && !(scene.icon_key && scene.icons && scene.icons[scene.icon_key]);
+}
