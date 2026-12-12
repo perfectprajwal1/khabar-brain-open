@@ -133,3 +133,22 @@ class SalvageByLineNumber(unittest.TestCase):
         last = {'lines': [{'n': 2, 'text': 'B2', 'claims': ['c2'], 'emotion': 'warm', 'role': 'body'}]}
         mixed, kept = bounded_repair.salvage(self.ORIG, last, lambda v: [])
         assert mixed is None and kept == 0
+
+
+class NepaliAttribution(unittest.TestCase):
+    """The English draft learned to stop leading every line with the source; the Nepali stage put it back."""
+
+    def _hits(self, texts):
+        import talking_pass_ne
+        lines = [{'n': i + 1, 'text': t} for i, t in enumerate(texts)]
+        return [h for h in talking_pass_ne.retry_hits(lines) if 'source' in h]
+
+    def test_three_fronted_lines_ask_for_one_repair(self):
+        assert self._hits(['भेनस पृथ्वीको नराम्रो जुम्ल्याहा हो त?',
+                           'नासाका अनुसार भेनसको आकार र बनावट पृथ्वीजस्तै छ।',
+                           'नासा भन्छ, भेनस अरू ग्रहभन्दा उल्टो दिशामा बिस्तारै घुम्छ।',
+                           'नासाका अनुसार भेनसका धेरै ठाउँको नाम महिलाको नामबाट राखिएको छ।'])
+
+    def test_an_attribution_at_the_end_is_clean(self):
+        assert not self._hits(['भेनस पृथ्वीको नराम्रो जुम्ल्याहा हो त?',
+                               'भेनसको आकार र बनावट पृथ्वीजस्तै छ, नासाका अनुसार।'])

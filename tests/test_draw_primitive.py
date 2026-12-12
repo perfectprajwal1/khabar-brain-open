@@ -82,3 +82,17 @@ def test_a_stem_inside_a_longer_word_does_not_count():
 def test_a_stem_still_matches_its_inflections_at_a_word_start():
     assert dp.triggers_in("यिनको मुख भित्रको मेकानिजमले लक भएर बस्छ") == ["gate"]
     assert dp.triggers_in("प्रयोग बढ्दै जाँदा महसुल दर पनि बढ्छ") == ["direction"]
+
+
+def test_reversal_states_a_direction():
+    # "उल्टो दिशामा घुम्छ" (spins in the opposite direction) is a direction statement; the corpus the list was
+    # measured on had no reversal line, so the word was simply absent (venus reel, 2026-12-12).
+    assert dp.triggers_in("नासा भन्छ, शुक्र अरू ग्रहभन्दा उल्टो दिशामा बिस्तारै घुम्छ।") == ["direction"]
+    name, why = dp.select(_card("नासा भन्छ, शुक्र अरू ग्रहभन्दा उल्टो दिशामा बिस्तारै घुम्छ।"))
+    assert (name, why) == ("direction", "ok")
+
+
+def test_a_hedged_line_still_draws_nothing():
+    # the venus line that states a cause also says "सबैभन्दा नजिकको" (the closest), so R2 refuses it
+    line = "नासाका अनुसार शुक्रको आकार र बनोट पृथ्वीजस्तै छ। त्यसैले यसलाई पृथ्वीको दुष्ट जुम्ल्याहा पनि भनिन्छ।"
+    assert dp.select(_card(line))[0] is None
