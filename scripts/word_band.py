@@ -101,7 +101,11 @@ def news_length_brief(lang: str = "en") -> str:
     85. The shape is a rule, so the prompt states it with the numbers the check uses.
     """
     lo, hi = band(lang)
-    aim = target(lang)
+    # Aim near the top, not the middle: the same lesson the English path already carries (KB_WORD_TARGET 82 in the
+    # workflow, "78 was set for the Nepali ceiling and the writer undershot it by six every time"). Measured on this
+    # path 2026-12-12: aim 75 gave 53 words, then 62 words, both under the 65 floor. A draft aimed at the top lands
+    # inside the band.
+    aim = hi - 3
     return ('NEWS LENGTH: SIX spoken lines at minimum - one hook, one line per proposition (four), one closing - and the '
             'whole script must be %d to %d spoken words in %s: aim for about %d. Four propositions means four fuller '
             'lines of roughly 12 to 18 words each, not fewer short ones. Measured 2026-12-12: a five-line forty-word '
