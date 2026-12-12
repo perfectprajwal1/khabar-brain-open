@@ -142,3 +142,16 @@ def test_a_claim_that_cannot_be_found_twice_is_not_a_claim():
     assert len(fewer['claims']) < len(same['claims']), [c['text'] for c in fewer['claims']]
     for c in fewer['claims']:
         assert all(s['url'] != A['url'] for s in c['sources']), c['text']
+
+
+def test_another_story_headline_from_the_nav_is_not_a_proposition():
+    """Run 48936343088: the miner took a related-article headline off ratopati's nav strip as a proposition about the
+    Home Minister. A page's nav is made of today's other headlines, so a sentence that IS one of them is a link."""
+    nav = 'पिउँदिन भन्दाभन्दै पिलायो साथीले गीतमा वकिलको डान्स भाइरल'
+    titles = [nav, 'सिरहामा हवाई फायर गरी गाँजासहित पूर्ववडाध्यक्ष पक्राउ']
+    assert nc._is_another_headline(nav, titles)
+    assert not nc._is_another_headline('महाधिवेशनले नयाँ नेतृत्व चयन गर्नेछ ।', titles)
+    a = dict(A, text=A['text'] + ' ' + nav + ' ।')
+    b = dict(B, text=B['text'] + ' ' + nav + ' ।')
+    with_titles = nc.mine_ledger(TOPIC, [a, b], lane='paraphrase', other_titles=titles)
+    assert not any(nav[:20] in c['text'] for c in with_titles['claims'])

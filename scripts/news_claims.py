@@ -226,6 +226,18 @@ def is_chrome(sentence, publisher='', topic=''):
     return False
 
 
+def _is_another_headline(sentence, titles, floor=0.5):
+    """True when a sentence is another story's headline, i.e. a nav link that came along with the page text."""
+    mine = {t[:4] for t in tokens(sentence) if len(t) >= 4}
+    if not mine:
+        return False
+    for title in titles:
+        theirs = {t[:4] for t in tokens(title) if len(t) >= 4}
+        if theirs and len(mine & theirs) / len(mine | theirs) >= floor:
+            return True
+    return False
+
+
 def _supports(claim, quotes, lane):
     """The gate's own support test, so a mined claim is one the gate will accept."""
     from strict_evidence import full_quote_support, full_quote_support_paraphrase
@@ -243,7 +255,7 @@ def _distinct_wording(claim, other):
     return difflib.SequenceMatcher(None, norm(claim), norm(other)).ratio() <= 0.8
 
 
-def mine_ledger(topic, pages, lane=None, max_claims=MAX_CLAIMS, verify=None):
+def mine_ledger(topic, pages, lane=None, max_claims=MAX_CLAIMS, verify=None, other_titles=()):
     """pages: [{'publisher','url','text'}]. Returns the ledger shape brain.py consumes, claims as whole sentences.
 
     Each claim is a sentence from one publisher that a second, independent publisher's page also carries. The
@@ -255,6 +267,12 @@ def mine_ledger(topic, pages, lane=None, max_claims=MAX_CLAIMS, verify=None):
     run itself fetched, because the extraction the pack was built from carried the article's title and nav and the
     run's did not. When verify is given, both quotes must appear in it too, so the pack cannot carry a sentence that
     only one of two fetches produced.
+
+    other_titles: the titles of the OTHER stories in today's feeds. A page's text carries its own nav strip, and that
+    strip is other outlets' headlines - measured 2026-12-12, run 48936343088, where the miner took
+    "पिउँदिन भन्दाभन्दै पिलायो साथीले गीतमा वकिलको डान्स भाइरल" as a proposition about the Home Minister. A sentence
+    that IS another story's headline is a link, not a proposition, and it is dropped here. This is what makes a quote
+    come from the article rather than from whatever else the page holds.
     """
     from fact_rules import evidence_lane
     from claim_disagreement import signature
@@ -270,6 +288,8 @@ def mine_ledger(topic, pages, lane=None, max_claims=MAX_CLAIMS, verify=None):
     for page, mine in sents:
         for sentence in mine:
             if is_chrome(sentence, page.get('publisher'), topic):
+                continue
+            if other_titles and _is_another_headline(sentence, other_titles):
                 continue
             if topic_terms and not (topic_terms & {t[:4] for t in tokens(sentence) if len(t) >= 4}):
                 continue
