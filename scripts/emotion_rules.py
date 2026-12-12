@@ -397,3 +397,31 @@ def key_rule_text(styles):
     return ('Allowed emotion KEYS (use these exact strings, nothing else): ' + ', '.join(keys)
             + '. The delivery notes above are descriptions, not keys: pick the key whose meaning fits, never a new '
               'word. A key outside this list stops the run before the voice pass.')
+
+
+def match_checks_to_lines(checks, lines):
+    """Give each review check the line number it belongs to when the reviewer answered with the line TEXT instead.
+
+    Run 48937691364: the semantic review came back about the right script but every entry carried `line` (the text) and
+    no `n`, so the gate saw five checks with n=None against lines 1..5, called the review incomplete, and stopped the
+    run before the voice. The review was complete; the answer was just shaped differently than the shape asked for.
+
+    Nothing is accepted here that was not already: a check still has to say supported: true for its line, an entry that
+    matches no line stays unmatched, and every check is passed through untouched apart from the number.
+    """
+    def key(text):
+        return ' '.join((text or '').split()).strip(' ।.!?').strip()
+
+    by_text = {}
+    for l in lines or []:
+        by_text.setdefault(key(l.get('text')), l.get('n'))
+    out = []
+    for c in checks or []:
+        if not isinstance(c, dict):
+            out.append(c)
+            continue
+        if c.get('n') is None:
+            n = by_text.get(key(c.get('line') or c.get('text') or ''))
+            c = dict(c, n=n)
+        out.append(c)
+    return out

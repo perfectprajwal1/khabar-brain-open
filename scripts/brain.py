@@ -889,7 +889,9 @@ if COMPOSED and MIN_SECONDS and LANG == 'en' and hook.get('total', 0) < 7 and sc
         break
     save('hook.json', hook)
 if MIN_SECONDS:
-    checks=hook.get('claim_checks',[])
+    # 2026-12-12: a review that answers with the line text instead of the number is still a review of those lines.
+    from emotion_rules import match_checks_to_lines as _match_checks
+    hook['claim_checks']=checks=_match_checks(hook.get('claim_checks',[]),lines)
     if len(checks)!=len(lines) or {c.get('n') for c in checks}!={l['n'] for l in lines} or any(c.get('supported') is not True for c in checks):
         from preview_policy import enabled
         from fact_rules import numbers
