@@ -222,6 +222,21 @@ def test_an_attempting_row_with_no_slot_is_classified_by_its_own_age():
     assert len(g.posts_today(led, NOW)) == 2
 
 
+def test_an_unknown_row_is_never_reclassified_as_rebookable():
+    """main: keep the unknown state non-retryable. A row whose call may have gone out must never become 'missed',
+    because 'missed' is what makes the sweep re-book it."""
+    entry = {'source_run': '9', 'status': 'unknown', 'post_id': 'p9',
+             'scheduled_for': (NOW - datetime.timedelta(hours=3)).isoformat(), 'gate_passed': True,
+             'caption': NE_CAP, 'video_url': 'https://x/y.mp4'}
+    led = {'posts': [entry]}
+    out = pr.reconcile(led, now=NOW, read=lambda key, pid: ({'status': 'queued'}, {}, 'x'), key='k')
+    assert entry['status'] == 'unknown'
+    assert out['missed'] == [] and out['unknown']
+    # and the re-book path itself refuses anything that is not a missed booking
+    plan, why = pr.rebook_plan(entry, cfg(post_mode='slots', post_slots=['07:30']), led, NOW)
+    assert plan is None and 'missed' in why
+
+
 # ------------------------------------------------------------------ 9 + 10. the two leftovers
 
 def test_the_gate_does_not_default_a_missing_channel_list(tmp_path):

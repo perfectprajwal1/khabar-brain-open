@@ -179,6 +179,14 @@ def reconcile(ledger, now=None, read=read_post, key=None):
         status, detail = classify(entry, remote, now)
         entry['reconciled_at'] = now.isoformat()
         entry.update({k: v for k, v in detail.items() if v})
+        if entry.get('status') == 'unknown' and status != 'posted':
+            # 2026-12-12 (main: "keep the unknown state non-retryable"): an unknown row is never reclassified as
+            # missed or failed. 'missed' is what makes a reel re-bookable, and this reel's call may have gone through.
+            # The platform's answer is recorded and the row stays unknown until a human settles it.
+            out['unknown'].append({'source_run': entry.get('source_run'),
+                                   'why': 'still unknown; the platform reports %r'
+                                          % ((remote or {}).get('status'),)})
+            continue
         if status == 'posted':
             entry['status'] = 'posted'
             out['posted'].append({'source_run': entry.get('source_run'), 'tiktok_url': entry.get('tiktok_url')})
@@ -193,6 +201,8 @@ def reconcile(ledger, now=None, read=read_post, key=None):
 def rebook_plan(entry, cfg, ledger, now=None):
     """The next free slot for a reel whose booking evaporated. Returns (plan|None, reason)."""
     now = now or datetime.datetime.now(datetime.timezone.utc)
+    if entry.get('status') != 'missed':
+        return None, 'only a missed booking can be re-booked; this one is %r' % (entry.get('status'),)
     if not entry.get('gate_passed'):
         return None, 'the booking does not record that it passed the gate; a re-book may only re-book a gated reel'
     cap = (entry.get('caption') or '').strip()
