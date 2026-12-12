@@ -1,0 +1,52 @@
+name: Khabar Brain own metrics (daily, read-only)
+# main 2026-12-12: "let own_metrics run daily, still inert on any error." This workflow only reads this channel's own
+# video statistics and writes them next to the ledger. It never posts, never changes a gate, never fails a build, and
+# with OWN_CHANNEL_ID unset it does nothing at all.
+'on':
+  schedule:
+    - cron: '18 3 * * *'   # 08:48 NPT, off the :00/:30 rush
+  workflow_dispatch: {}
+permissions:
+  contents: write   # only assets/own_metrics.json
+jobs:
+  metrics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Read this channel's own numbers
+        continue-on-error: true
+        env:
+          OWN_CHANNEL_ID: ${{ secrets.OWN_CHANNEL_ID }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: |
+          python3 - <<'PY' | tee own-metrics.txt
+          import json, sys
+          sys.path.insert(0, 'scripts')
+          import own_metrics
+          ledger = {}
+          try:
+              ledger = json.load(open('assets/posted_ledger.json'))
+          except Exception:
+              pass
+          report = own_metrics.report(ledger)
+          print(json.dumps(report, indent=2, ensure_ascii=False))
+          if report.get('configured'):
+              json.dump(report, open('assets/own_metrics.json', 'w'), indent=2, ensure_ascii=False)
+          PY
+          { echo '## Own channel metrics'; echo '```'; cat own-metrics.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the numbers in the repo, and never fail on it
+        continue-on-error: true
+        run: |
+          git config user.name 'khabar-brain-bot'
+          git config user.email 'noreply@example.com'
+          git add assets/own_metrics.json 2>/dev/null || true
+          if git diff --quiet --cached; then echo 'no change'; else
+            git commit -m 'Own channel metrics (read-only)'
+            git push || { git pull --rebase origin main && git push; } || echo 'metrics push failed, not blocking'
+          fi
