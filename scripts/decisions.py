@@ -41,3 +41,8 @@ WIRING_BAR_2026_12_12 = 'a reel that passes every gate on its own, from a real n
 # KB_EVIDENCE_LANE=paraphrase for the loose reading, =strict (or unset) for the current one. One constant, not a rewrite.
 EVIDENCE_LANE_2026_12_12 = {'switch': 'KB_EVIDENCE_LANE', 'default': 'strict', 'values': ('strict', 'paraphrase'),
                             'pk_quote': 'Loosen it (2026-12-09 12:11)', 'open_question': 'is paraphrase the lawful reading?'}
+# 2026-12-12 - the NEWS reel body needs FOUR distinct propositions, not six. main decided it under pk's "stop bringing me
+# decisions". The reel stays 30 seconds and 75-95 words (pk's rule); only the number of propositions changes, carried in
+# fewer, fuller sentences. Evidence untouched: four propositions still each need their quote, and a story that yields two
+# is refused rather than padded. Reserve path unchanged.
+NEWS_BODY_MATERIAL_2026_12_12 = {'propositions': 4, 'path': 'news', 'unchanged': '30 s, 75-95 words'}

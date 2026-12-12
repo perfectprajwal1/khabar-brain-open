@@ -430,7 +430,8 @@ _supply_ok, _supply_why = _supply.can_support({'ledger': {'claims': research['cl
 save('topic-supply.json', {'ok': _supply_ok, 'reason': _supply_why,
                            'claims': len(research['claims']),
                            'distinct': _supply.distinct_propositions({'ledger': {'claims': research['claims']}}),
-                           'body_lines': _supply.body_lines(LANG)})
+                           'body_lines': _supply.body_lines(LANG, os.environ.get('KB_NEWS_PATH') or 'reserve'),
+                           'path': os.environ.get('KB_NEWS_PATH') or 'reserve'})
 if not _supply_ok:
     raise Stop(_supply_why)
 
@@ -484,6 +485,13 @@ else:
     if MIN_SECONDS and LANG=='en':
         from compact_story_prompts import writer as compact_writer
         p=compact_writer(research,list(STYLES))
+    # 2026-12-12 (main, under pk's 'stop bringing me decisions'): the news body carries FOUR propositions, not six, and
+    # the shape instruction has to match the material or the writer fills the gap with filler. The 30 seconds and 75-95
+    # words do not move: the same words go into fewer, fuller sentences.
+    if (os.environ.get('KB_NEWS_PATH') or '') == 'news':
+        p += ('\nNEWS SHAPE: the body carries FOUR distinct propositions, not six. Write FEWER, FULLER sentences: the '
+              'same total words in longer lines. Never pad, never split one proposition across two lines to reach a '
+              'count, and never add a fact the ledger does not state.')
         if any(len(c.get('sources',[]))==1 for c in research['claims']):
             # Tier B (pk 2026-12-04 'do that'): a claim backed by one official whitelisted
             # source is spoken with attribution.
