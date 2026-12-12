@@ -55,6 +55,8 @@ def _long_contract_text():
     return LONG_CONTRACT
 STYLES = json.loads((HERE / 'assets/voice/styles.json').read_text())
 STYLES.pop('_note', None)
+from emotion_rules import key_rule_text as _key_rule_text  # noqa: E402
+_key_rule = _key_rule_text(STYLES)
 PRON = json.loads((HERE / 'assets/voice/pronunciations.json').read_text())
 PRON.pop('_note', None)
 ICONS = json.loads((HERE / 'assets/icons.json').read_text())
@@ -445,6 +447,7 @@ Research ledger (facts you may use, nothing else):
 Every factual line must list the claim ids it uses; non-factual lines (hook question, takeaway) use [].
 {sk('voice-director')}
 For each line YOU choose the emotion that fits its meaning, from this list of names with their delivery: {json.dumps(STYLES, ensure_ascii=False)}. Design an arc and vary the emotions, never flat.
+{_key_rule}
 Reply ONLY JSON: {{"lines":[{{"n":1,"text":"...","claims":["c1"],"emotion":"curious","role":"hook|body|takeaway"}}],"pronunciations":{{"Latin term":"देवनागरी"}},"flags":["lines whose meaning was hard to keep"]}}"""
 if LANG == 'en':
     from icon_index import pick as pick_icons
@@ -468,6 +471,7 @@ Research ledger (facts you may use, nothing else):
 Every factual line, including a factual hook or closing, must list its supporting claim ids. Only a genuinely non-factual question may use [].
 Voice direction: choose one emotion per line from the list below. Style strings are short English directions. The line text is read verbatim.
 For each line YOU choose the emotion that fits its meaning, from this list of names with their delivery: {json.dumps(STYLES, ensure_ascii=False)}. Design an arc and vary the emotions, never flat.
+{_key_rule}
 Also design the top card for this reel as the "card" object (schema in the card recipes above): only icons from the allowed list, every number, row and the stamp cite claim ids and use only words and numbers from those claims.
 Reply ONLY JSON: {{"lines":[{{"n":1,"text":"...","claims":["c1"],"emotion":"curious","role":"hook|body|takeaway"}}],"hook_style":"curiosity|bold|story|value|question","card":{{"template":"beats","title":"...[[word]]...","tag_icon":"heart","kicker":"Science fact","number":3,"number_label":"","number_sub":"","number_claims":["c1"],"rows":[{{"icon":"heart","left":"","right":"","badge":"","badge_icon":"lightning","claims":["c1"]}}],"stamp":"","stamp_claims":["c1"]}},"pronunciations":{{}},"flags":["lines whose meaning was hard to keep"]}}"""
 PINNED = F.get('pinned_script') if FACT_ID else None

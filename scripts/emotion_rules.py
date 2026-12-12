@@ -381,3 +381,19 @@ def enforce(lines, styles, names=(), key_fact_index=None, closing_index=None, pr
         raise EmotionError('Emotion rules stopped the voice pass after repair: '
                            + '; '.join(f['message'] for f in after))
     return fixed, report
+
+
+def key_rule_text(styles):
+    """The line the writer prompt needs so it cannot pick an emotion name that does not exist.
+
+    Run 48935975224: the first Nepali news reel to clear the word band and the opening died here - line 3 used
+    'concerned', which is not one of the 86 keys in assets/voice/styles.json. The prompt did carry the styles dict,
+    but as name-to-delivery prose, and the model answered with the prose word instead of the key. The rule is
+    unchanged and stays hard ("no silent remap"): a line must carry exactly one key from the list, and the run stops
+    rather than guessing what 'concerned' meant. This just states the list plainly, next to the prose, and says what
+    happens if a name is invented.
+    """
+    keys = sorted(k for k in (styles or {}) if not k.startswith('_'))
+    return ('Allowed emotion KEYS (use these exact strings, nothing else): ' + ', '.join(keys)
+            + '. The delivery notes above are descriptions, not keys: pick the key whose meaning fits, never a new '
+              'word. A key outside this list stops the run before the voice pass.')
