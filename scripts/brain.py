@@ -498,6 +498,13 @@ else:
     # 2026-12-12 (main, under pk's 'stop bringing me decisions'): the news body carries FOUR propositions, not six, and
     # the shape instruction has to match the material or the writer fills the gap with filler. The 30 seconds and 75-95
     # words do not move: the same words go into fewer, fuller sentences.
+    # 2026-12-13: these two were initialised only inside the news-only block below, so on the reserve path the writer's
+    # StageRejected handler read an unbound name and crashed with NameError('chosen_hook') instead of reporting the real
+    # refusal (5 of 26 topics in run 49022222918). They are bound here, before every conditional that the try below sits
+    # in, so the handler can always read them. The hook fanout itself stays inside the news block: which hooks are
+    # chosen, and what the writer is asked for, does not change.
+    chosen_hook = None
+    _hook_hint = ''
     if (os.environ.get('KB_NEWS_PATH') or '') == 'news':
         # 2026-12-12 (main, 12:26): the writer kept using four of the pack's eight propositions and landing at 54-62
         # words against a floor of 65. It is not short of material. Six propositions, one body line each, with a hook
@@ -528,8 +535,6 @@ else:
         p+='\n'+viral_rules.VIRAL_BRIEF
         p+='\nBRAND RULES (pk 2026-12-04; most are also hard-checked by code elsewhere): '+json.dumps(json.loads((HERE/'assets'/'brand_rules.json').read_text())['rules'],ensure_ascii=False)
         import os
-        chosen_hook=None
-        _hook_hint=''
         _forced_hook=os.environ.get('KB_FORCE_HOOK','').strip()
         if _forced_hook:
             # pk 2026-12-11 via main: a directed hook replaces the fanout for this run. It is used word for

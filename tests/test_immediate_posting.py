@@ -90,8 +90,10 @@ def test_a_capped_reel_is_never_dropped_and_never_a_posted_one(tmp_path):
 
     if not shutil.which('ffmpeg'):
         return
-    now = datetime.datetime(2026, 12, 12, 8, 0, tzinfo=datetime.timezone.utc)
-    day = now.astimezone(TZ)
+    # buffer_gate.main() counts posts_today() with the REAL clock, so the seeded ledger has to sit on the real Nepal
+    # day. With a fixed instant this test passed only until the Nepal day rolled over (it went red at 18:15Z on
+    # 2026-12-12 and failed every run after that).
+    day = datetime.datetime.now(TZ)
     (tmp_path / 'assets').mkdir()
     (tmp_path / 'reel').mkdir()
     (tmp_path / 'assets/auto_post.json').write_text(json.dumps(_cfg()), encoding='utf-8')
