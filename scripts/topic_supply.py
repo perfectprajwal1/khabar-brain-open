@@ -19,6 +19,14 @@ import word_band as wb
 # Two of the lines are the hook and the takeaway, which carry no claim.
 NON_FACTUAL_LINES = 2
 
+# 2026-12-12 (main, deciding under pk's 'stop bringing me decisions'): the NEWS path needs FOUR distinct propositions
+# for its body, not six. The reel stays 30 seconds and 75-95 words; what changes is how many propositions that is made
+# of, carried in fewer, fuller sentences. News gives two or three provable points from two publishers, and four is
+# reachable without padding. The six-proposition body was our shape, not pk's rule. Evidence does not move: four
+# propositions still each need their quote, and a story that yields two is still refused rather than padded.
+NEWS_BODY_MATERIAL_MIN = 4
+NEWS_MATERIAL_PATHS = ('news',)
+
 
 def claims(ledger) -> list[dict]:
     """The claim list from either a bare ledger or the {ledger: {...}} record the build writes."""
@@ -43,14 +51,19 @@ def distinct_propositions(ledger) -> int:
     return len(seen)
 
 
-def body_lines(lang: str = "en") -> int:
-    """The body lines the prompt asks for: the line floor minus the hook and the takeaway."""
+def body_lines(lang: str = "en", path: str = "reserve") -> int:
+    """The propositions the body needs. News asks for NEWS_BODY_MATERIAL_MIN; the reserve keeps the line floor."""
+    if path in NEWS_MATERIAL_PATHS:
+        return NEWS_BODY_MATERIAL_MIN
     return max(1, wb.line_floor(lang) - NON_FACTUAL_LINES)
 
 
-def can_support(ledger, lang: str = "en") -> tuple[bool, str]:
+def can_support(ledger, lang: str = "en", path: str | None = None) -> tuple[bool, str]:
     """(True, ok) when the material can fill the body with claims; otherwise (False, the refusing test)."""
-    need = body_lines(lang)
+    if path is None:
+        import os
+        path = os.environ.get('KB_NEWS_PATH') or 'reserve'
+    need = body_lines(lang, path)
     have = distinct_propositions(ledger)
     if have >= need:
         return True, "ok: %d distinct propositions for %d body lines" % (have, need)
