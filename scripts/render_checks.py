@@ -281,7 +281,7 @@ def check_face_settle(video, crop='1080:960:0:960', window_s=1.0, ratio=2.5, sam
     return []
 
 
-def run_all(video, loudness=True, expect_size=None, colour=None, face_crop='1080:960:0:960', face_only=False):
+def run_all(video, loudness=True, expect_size=None, colour=None, face_crop='1080:960:0:960', face_only=False, no_face=False):
     problems = []
     if face_only:
         if not face_crop:
@@ -305,8 +305,13 @@ def run_all(video, loudness=True, expect_size=None, colour=None, face_crop='1080
             problems.append('loudness: ' + p)
     for p in check_ink(video):
         problems.append('ink: ' + p)
-    for p in check_face_settle(video, crop=face_crop):
-        problems.append('face: ' + p)
+    # main 2026-12-12: "the check is called face-settle and it is measuring a render that has no face in it ... the
+    # fix is to put it where it belongs rather than to change the hook style pk approved." The top-only render has no
+    # face panel, and its hook headline rises by design, so the face-settle check runs only on the renders that carry
+    # the panel: the raw lipsync render (--face-only) and the joined reel. The limit and the check itself are untouched.
+    if not no_face:
+        for p in check_face_settle(video, crop=face_crop):
+            problems.append('face: ' + p)
     if colour:
         source, reel_crop, src_crop = colour
         for p in check_colour(video, source, reel_crop=reel_crop, src_crop=src_crop):
@@ -328,10 +333,12 @@ if __name__ == '__main__':
     # 2026-12-11: the joined face check samples the face panel only. Its default used to take the whole bottom
     # half, which includes the caption band, so a moving caption could fail a face that was settled.
     face_only = '--face-only' in sys.argv
+    # a render with no face panel in it (the top-only file) is judged by the checks it already has
+    no_face = '--no-face' in sys.argv
     face_crop = (sys.argv[sys.argv.index('--face-crop') + 1] if '--face-crop' in sys.argv
                  else (None if face_only else '1080:600:0:1100'))
     problems = run_all(video, expect_size=expect, colour=colour, face_crop=face_crop,
-                       face_only=face_only)
+                       face_only=face_only, no_face=no_face)
     report = {'video': video, 'ok': not problems, 'problems': problems}
     if out_path:
         open(out_path, 'w').write(json.dumps(report, indent=2))

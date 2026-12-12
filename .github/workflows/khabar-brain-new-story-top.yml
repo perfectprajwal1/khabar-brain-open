@@ -162,7 +162,7 @@ jobs:
           python scripts/stock_motion.py new-story apply
           ffmpeg -y -i new-story/top-with-stock.mp4 -i new-story/voice-with-music.wav -map 0:v -map 1:a -c:v copy -af apad,loudnorm=I=-18:TP=-1.5:LRA=11,alimiter=limit=0.70:level=false -c:a aac -shortest new-story/new-story-top-voiced.mp4
           python scripts/encoded_audio_qc.py new-story/new-story-top-voiced.mp4
-          python scripts/render_checks.py new-story/new-story-top-voiced.mp4 --json new-story/render-checks.json --expect-size 1080x960
+          python scripts/render_checks.py new-story/new-story-top-voiced.mp4 --json new-story/render-checks.json --expect-size 1080x960 --no-face
           ffmpeg -v error -i new-story/new-story-top-voiced.mp4 -f null -
           ffmpeg -y -ss 2 -i new-story/new-story-top-voiced.mp4 -frames:v 1 new-story/check.png
       - name: Build the per-story posting caption (hook + AI disclosure + hashtags)
