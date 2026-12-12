@@ -29,6 +29,13 @@ jobs:
       UNTIL: ${{ inputs.until }}
     steps:
       - uses: actions/checkout@v4
+      - name: Collect a finished Kaggle session if the collector's cron has gone quiet
+        # main 2026-12-12 (pk: "Make it automatic so you don't have to do anything"): the collector's 20-minute cron
+        # did not fire for six hours today while a finished reel sat on Kaggle. The clock is alive, so it collects:
+        # once per tick, only when no collection is running and the last one is at least 30 minutes old, and the
+        # collector keeps its own concurrency group and guards, so the two movers cannot collide.
+        continue-on-error: true
+        run: python3 scripts/chain_tick.py collect
       - name: Work out when this tick sleeps to
         id: plan
         run: python3 scripts/chain_tick.py plan --until "$UNTIL" >> "$GITHUB_OUTPUT"
