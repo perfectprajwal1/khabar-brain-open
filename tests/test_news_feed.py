@@ -84,3 +84,43 @@ class BodyTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class RankingTests(unittest.TestCase):
+    """This channel's business first: Nepal, then a viewer's own money, health, travel, prices or rights."""
+
+    NEPAL_MONEY = {'publisher': 'A', 'title': 'निष्क्रिय खाताको करिब २० अर्ब रुपैयाँ राज्यकोषमा जाने बाटो खुला',
+                   'summary': 'राष्ट्र बैंकको नयाँ व्यवस्था', 'url': 'u1', 'published': 'Fri, 11 Dec 2026 03:00:00 GMT'}
+    WORLD = {'publisher': 'B', 'title': 'इजरेलमा गादी आइजन्कोट नयाँ प्रधानमन्त्री, नेतन्याहूले गरे घोषणा',
+             'summary': 'इजरेलका पूर्वसैन्य प्रमुख', 'url': 'u2', 'published': 'Fri, 11 Dec 2026 12:00:00 GMT'}
+
+    def test_a_nepal_money_story_outranks_a_newer_world_story(self):
+        assert nf.rank_score(self.NEPAL_MONEY) > nf.rank_score(self.WORLD)
+
+    def test_a_foreign_story_that_uses_life_words_never_outranks_a_nepal_story(self):
+        # the real case: a Maldives cyclone story used नागरिक and विपद् and ranked above Nepali money stories
+        cyclone = {'title': 'समुद्री आँधीका कारण माल्दिभ्समा राष्ट्रिय विपद् घोषणा',
+                   'summary': 'चार हजारभन्दा बढी नागरिक अस्थायी आश्रयस्थलमा'}
+        nepal_plain = {'title': 'काठमाडौंमा आज बिदा', 'summary': ''}
+        assert nf.rank_score(nepal_plain) > nf.rank_score(cyclone)
+
+    def test_recency_breaks_ties_inside_a_rank_only(self):
+        a = dict(self.WORLD, publisher='A', url='ua', published='Fri, 11 Dec 2026 03:00:00 GMT')
+        b = dict(self.WORLD, publisher='B', url='ub', published='Fri, 11 Dec 2026 12:00:00 GMT')
+        # same words in both titles, so they are the same story to the matcher; recency picks the newer one
+        story = nf.pick([a, b])
+        assert story['url'] == 'ub'
+
+    def test_the_ranking_picks_the_nepal_story_even_when_the_world_story_is_newer(self):
+        second = dict(self.NEPAL_MONEY, publisher='B', url='u1b')
+        world2 = dict(self.WORLD, publisher='A', url='u2b')
+        story = nf.pick([self.WORLD, world2, self.NEPAL_MONEY, second])
+        assert story['title'].startswith('निष्क्रिय खाताको')
+        assert story['single_source'] is False
+
+    def test_the_top_ranked_story_without_a_second_source_drops_to_the_next(self):
+        world2 = dict(self.WORLD, publisher='A', url='u2b')
+        # the Nepal story is alone, the world story has two publishers: the rule drops to the next rank
+        story = nf.pick([self.NEPAL_MONEY, self.WORLD, world2])
+        assert story['single_source'] is False
+        assert story['title'].startswith('इजरेलमा')
