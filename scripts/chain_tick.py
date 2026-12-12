@@ -157,6 +157,58 @@ def dispatch_build():
     return _gh('workflow', 'run', 'khabar-brain-auto-start.yml', '--repo', REPO, '--ref', 'main')
 
 
+COLLECT_EVERY_MIN = 30
+COLLECT_WF = 'khabar-brain-auto-collect.yml'
+
+
+def collect_runs(limit=5):
+    """The newest collector runs as gh reports them, or None when the list cannot be read."""
+    ok, out = _gh_raw('run', 'list', '--repo', REPO, '--workflow', COLLECT_WF,
+                      '--limit', str(limit), '--json', 'status,databaseId,createdAt')
+    if not ok:
+        return None
+    try:
+        return json.loads(out or '[]')
+    except ValueError:
+        return None
+
+
+def collect_due(runs, now, every_min=COLLECT_EVERY_MIN):
+    """Whether the clock should start a collection itself.
+
+    main 2026-12-12 (pk: "Make it automatic so you don't have to do anything"): the collector's twenty-minute cron
+    is best-effort and GitHub is currently delaying it - on 2026-12-12 it did not fire for six hours while a finished
+    reel sat on Kaggle. The tick is alive and is already the chain's own clock, so it starts a collection when none is
+    running and the last one is older than every_min. Two movers with the collector's own locks beats one that GitHub
+    can starve; the collector's cron stays as the second path.
+    """
+    if runs is None:
+        return False          # unreadable list: the collector's own cron is still there, do not guess
+    for r in runs:
+        if r.get('status') in ('queued', 'in_progress'):
+            return False      # a collection is already running or waiting: never a second mover
+    if not runs:
+        return True
+    try:
+        last = datetime.datetime.fromisoformat(str(runs[0].get('createdAt')).replace('Z', '+00:00'))
+    except Exception:
+        return False
+    return (now - last) >= datetime.timedelta(minutes=every_min)
+
+
+def dispatch_collect():
+    return _gh('workflow', 'run', COLLECT_WF, '--repo', REPO, '--ref', 'main')
+
+
+def ensure_collect(now=None):
+    """Start a collection if one is due. Returns (started, message); never raises."""
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    if not collect_due(collect_runs(), now):
+        return False, 'a collection is running or recent, so the clock did not start one'
+    ok, msg = dispatch_collect()
+    return ok, msg
+
+
 def _cfg():
     return json.loads(Path(CONFIG).read_text())
 
@@ -246,6 +298,10 @@ def cmd_act(action, until_arg):
         return 0 if ok else 1
     until = (datetime.datetime.strptime(until_arg, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc)
              if until_arg else now)
+    # collect before building: a finished Kaggle session is a reel nobody has posted yet, and the collector's cron
+    # cannot be relied on. Guarded inside ensure_collect (auto off, a collection already live, one per 30 min).
+    c_ok, c_msg = ensure_collect(now)
+    print('collect: %s %s' % ('started' if c_ok else 'not started', c_msg))
     # arm the next slot BEFORE the build, so a failed build cannot stop the clock. This is the only place the
     # clock is armed: arming on start made every tick the newest run and spawned 21 ticks in five minutes.
     armed = ensure_successor(until, self_id=os.environ.get('GITHUB_RUN_ID'))
