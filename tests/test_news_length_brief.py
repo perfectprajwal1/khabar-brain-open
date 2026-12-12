@@ -19,8 +19,8 @@ def test_the_sentence_carries_the_band_the_validator_uses():
 
 def test_it_states_the_six_line_minimum_and_what_four_propositions_means():
     text = word_band.news_length_brief('ne')
-    assert 'SIX spoken lines' in text
-    assert 'four fuller lines' in text
+    assert 'EIGHT spoken lines' in text
+    assert 'SIX body lines' in text
     assert 'stops before the voice' in text
 
 
@@ -31,4 +31,4 @@ def test_it_names_the_aim_inside_the_band():
     lo, hi = word_band.band('ne')
     assert 'aim for about %d' % (hi - 3) in text
     assert 'Count the words' in text
-    assert '12 to 18 words each' in text
+    assert '9 to 12 words' in text
