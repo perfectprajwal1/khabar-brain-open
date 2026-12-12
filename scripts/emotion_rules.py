@@ -425,3 +425,31 @@ def match_checks_to_lines(checks, lines):
             c = dict(c, n=n)
         out.append(c)
     return out
+
+
+def key_fix_prompt(lines, styles):
+    """One ask: the same lines, with a key from the list for each. Never a remap by code."""
+    keys = sorted(k for k in (styles or {}) if not k.startswith('_'))
+    body = '\n'.join('%d. %s' % (l.get('n'), (l.get('text') or '')[:160]) for l in lines or [])
+    return ('Every line below needs exactly one emotion key from this list, and nothing else: ' + ', '.join(keys)
+            + '.\nDo not change the words. Do not invent a key. A key outside the list stops the run.\n'
+              'Return ONLY JSON: {"emotions":[{"n":1,"emotion":"one-key-from-the-list"}]}\n\n' + body)
+
+
+def apply_keys(lines, answer):
+    """Put the answered keys onto the lines. A key outside the list is ignored, so the check still decides."""
+    allowed = set((answer or {}).get('keys') or [])
+    got = {}
+    for e in (answer or {}).get('emotions', []) if isinstance(answer, dict) else []:
+        try:
+            got[int(e.get('n'))] = str(e.get('emotion') or '').strip()
+        except Exception:
+            continue
+    out = []
+    for l in lines or []:
+        try:
+            key = got.get(int(l.get('n')))
+        except Exception:
+            key = None
+        out.append(dict(l, emotion=key) if key and (not allowed or key in allowed) else dict(l))
+    return out
