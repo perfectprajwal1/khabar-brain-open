@@ -29,7 +29,13 @@ STARTER_STOP = {'The', 'A', 'An', 'In', 'It', 'They', 'These', 'This', 'That', '
                 'Its', 'His', 'Her', 'He', 'She', 'One', 'Two', 'Three', 'No', 'Not', 'Never',
                 'Always', 'Today', 'Now', 'Then', 'After', 'Before', 'During', 'While',
                 'Because', 'Also', 'Just', 'Even', 'Still', 'Only', 'About', 'Around', 'Nearly',
-                'Almost', 'Yes', 'Well', 'Picture', 'Imagine'}
+                'Almost', 'Yes', 'Well', 'Picture', 'Imagine', 'Yet', 'Its', 'Their', 'Because',
+                'Then', 'Meanwhile', 'However', 'Instead', 'Thus', 'Hence', 'Despite', 'Unlike',
+                'Within', 'Across', 'Under', 'Over', 'Above', 'Below', 'Between', 'Among',
+                'Through', 'Once', 'Since', 'Until', 'Unless', 'Although', 'Though', 'Whether',
+                'Where', 'Which', 'Who', 'Whose', 'Than', 'Such', 'Same', 'Other', 'Another',
+                'Each', 'Both', 'Either', 'Neither', 'All', 'Any', 'More', 'Less', 'Few', 'Several',
+                'Nothing', 'Something', 'Everything', 'Anything', 'Nobody', 'Someone', 'Everyone'}
 _CONVERTED = {'second', 'minute', 'hour', 'mg', 'g', 'kg', 'ml', 'litre'}  # canonical_tokens normalizes these
 
 
@@ -51,8 +57,12 @@ def features(text):
     bare = {t for i, t in enumerate(ts)
             if re.fullmatch(r'\d+(\.\d+)?', t)
             and not (i + 1 < len(ts) and UNIT_ALIASES.get(ts[i + 1], ts[i + 1]) in _UNIT_VALUES)}
+    # A capitalised word that OPENS a sentence is a starter, not a name: run 48875049785 rejected a line for
+    # "name ['Yet'] not in the source sentences" because the stop list was only applied to the very first word of
+    # the whole line. Sentence starts are found from the text itself, and the stop list still does the work.
+    starts = {m.start(1) for m in re.finditer(r'(?:^|[.!?]\s+)([A-Za-z])', text or '')}
     names = {m.group(0) for m in re.finditer(r'\b[A-Z][a-z]{2,}\b', text or '')
-             if m.start() > 0 or m.group(0) not in STARTER_STOP}
+             if not (m.start() in starts and m.group(0) in STARTER_STOP)}
     return {'quantities': {(v, u) for v, u in quantities(text or '') if u not in _CONVERTED} | norm,
             'numbers': (bare - years),
             'number_words': NUMBER_WORDS & set(ts),

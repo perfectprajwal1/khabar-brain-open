@@ -728,7 +728,7 @@ else:
             from bounded_repair import salvage as _salvage
             try:_last=normalize_script(json.loads(json.dumps(getattr(_he,'value',None))))
             except Exception:_last=None
-            _mixed,_kept=_salvage(script['lines'],_last,human_errors)
+            _mixed,_kept=_salvage(script['lines'],_last,human_errors,match_by_n=True)
             if _mixed and _kept:
                 human,m=_mixed,{'provider':'fallback','role':'humanizer','note':'humanizer rejected; per-line salvage kept %d line(s) passing every check, the rest stay the un-humanized writer lines (pk 2026-12-05): %s'%(_kept,str(_he)[:100])}
     else:
