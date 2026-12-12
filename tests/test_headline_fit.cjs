@@ -31,3 +31,14 @@ for(let n=1;n<=1000;n+=7){
 }
 assert.equal(headlineFontSize('word '.repeat(300).trim()),18);
 console.log('headline fit assertions pass');
+
+// A multi-row Devanagari card must not set its rows at Latin leading: the Venus rebuild put the ू of "सूर्य" onto
+// "चन्द्रमापछि" on the row below, still legible as a mistake at phone size (pk 2026-12-12 via main).
+const {kineticLineHeight, DEVANAGARI_STACK_LEADING}=ctx.exports;
+assert.equal(kineticLineHeight(['one two','three four'],1.13),1.13,'Latin stack keeps its leading');
+assert.equal(kineticLineHeight(['सूर्य'],1.13),1.13,'a single row has nothing to collide with');
+assert.equal(kineticLineHeight(['सूर्य र','चन्द्रमापछि आकाशमा','सबैभन्दा चम्किलो'],1.13),DEVANAGARI_STACK_LEADING,
+  'a multi-row Devanagari card gets the descender leading');
+assert(DEVANAGARI_STACK_LEADING>=1.3,'the added room has to cover a Devanagari descender');
+assert.equal(kineticLineHeight(['सूर्य र','चन्द्रमापछि'],1.38),1.38,'never below the caller base');
+console.log('devanagari stack leading assertions pass');
