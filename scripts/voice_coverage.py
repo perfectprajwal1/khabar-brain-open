@@ -13,6 +13,10 @@ import re
 # "गद्लांको पट्चान किनो हरावदैसा?", which scored 0.00 to 0.22 exact coverage on every line against a 0.60 bar, so the
 # check failed the whole reel while the audio said the words. The bar and the rule do not move; the ASR gets a model
 # that can read the language. English keeps small.
+# Measured after that change (run 48947277928, 8 lines, 67 words): medium heard 2 of 8 lines, small heard 0 of 8 on the
+# run before it, and the fallback TTS take heard 0 of 8. So no free ASR we have can gate a Nepali reel yet; the bar and
+# the every-line rule are unchanged and the choice of a hosted ASR or a weaker Nepali check is pk's (decisions.py,
+# VOICE_GATE_NEPALI_2026_12_12).
 ASR_MODEL = {'ne': 'medium'}
 
 
