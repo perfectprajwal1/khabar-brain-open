@@ -2,8 +2,30 @@
 import re
 from decimal import Decimal
 
+# 2026-12-12 (main, relayed from pk): the gate was not strict on Nepali, it was BLIND.
+# tokens() matched [a-z]+|\d+ only, so 'राप्रपाको महाधिवेशन आजदेखि' produced no tokens at all and both
+# full_quote_support and full_quote_support_paraphrase answered 'Empty claim' for every Nepali claim -
+# refused before their content was looked at. Nothing about the rules changes here; the tokenizer simply
+# sees the language the channel publishes in.
+#  * Devanagari letters and combining marks are words: \u0900-\u0963 and \u0971-\u097F. The danda and
+#    double danda (0964, 0965) and the abbreviation sign (0970) are PUNCTUATION and are excluded, or '।'
+#    would tokenize as a word and an empty Nepali claim would pass the gate. Digits 0966-096F are folded to
+#    ASCII before matching so a number stays a number.
+#  * Devanagari digits are folded to ASCII, so '५' is the token '5'. That is what makes numbers bite in
+#    Nepali: the number becomes an ordinary content token, and the existing ordered-proposition rule
+#    already requires every claim token to appear in the quote.
+_DEVANAGARI_DIGITS = str.maketrans('०१२३४५६७८९', '0123456789')
+_TOKEN_RE = re.compile(r"\d+(?:\.\d+)?|[a-z]+(?:'[a-z]+)?|[\u0900-\u0963\u0971-\u097F]+")
+
 def tokens(text):
- return re.findall(r"[a-z]+(?:'[a-z]+)?|\d+(?:\.\d+)?",text.lower().replace('\u2019',"'"))
+ return _TOKEN_RE.findall(text.lower().replace('\u2019',"'").translate(_DEVANAGARI_DIGITS))
+
+# Negation must bite in Nepali too, or a claim and a quote that disagree about the polarity of the same
+# event would pass on identical wording. Deliberately conservative: only tokens that can only negate.
+# 'नै' is emphatic ('यही नै'), not a negator, and is NOT here.
+NEGATORS={'not','no','never','without',"doesn't","cannot","can't",
+          'छैन','छैनन्','होइन','हुँदैन','गर्दैन','गर्दैनन्','सक्दैन','दिँदैन','थिएन','भएन','पर्दैन',
+          'चाहिँदैन','कहिल्यै','बिना','नभएको','नगरेको','अभाव','न'}
 
 UNIT_ALIASES={
  's':'second','sec':'second','secs':'second','seconds':'second',
@@ -97,7 +119,7 @@ def full_quote_support_paraphrase(claim,quotes,min_quotes=2,allow_reorder=False,
   return all(union[t]>=n or t in topic_ts or t in CONNECTIVES for t,n in Counter(wanted).items())
  for i,quote in enumerate(quotes):
   got=proposition_tokens(quote)
-  neg=lambda ts:any(t in {'not','no','never','without',"doesn't","cannot","can't"} for t in ts)
+  neg=lambda ts:any(t in NEGATORS for t in ts)
   if neg(wanted)!=neg(got):errors.append(f'source{i+1}: negation mismatch')
   canonical_quantities=lambda ts:{tuple(ts[j:j+2]) for j in range(len(ts)-1) if ts[j+1] in {'time_s','mass_mg','volume_ml'}}
   convertible=canonical_quantities(wanted)<=canonical_quantities(got)
@@ -116,7 +138,7 @@ def full_quote_support(claim,quotes,min_quotes=2):
  if not wanted:return ['Empty claim']
  for i,quote in enumerate(quotes):
   got=proposition_tokens(quote)
-  neg=lambda ts:any(t in {'not','no','never','without',"doesn't","cannot","can't"} for t in ts)
+  neg=lambda ts:any(t in NEGATORS for t in ts)
   if neg(wanted)!=neg(got):errors.append(f'source{i+1}: negation mismatch')
   canonical_quantities=lambda ts:{tuple(ts[j:j+2]) for j in range(len(ts)-1) if ts[j+1] in {'time_s','mass_mg','volume_ml'}}
   convertible=canonical_quantities(wanted)<=canonical_quantities(got)
