@@ -33,3 +33,15 @@ def test_a_valid_answer_is_applied_and_words_are_untouched():
     assert out[0]['emotion'] == 'calm'
     assert out[0]['text'] == LINES[0]['text']
     assert out[1]['emotion'] == 'serious'
+
+
+def test_emotion_error_is_a_systemexit_so_the_ask_must_catch_systemexit():
+    """Run 48940260086: the ask never fired because EmotionError derives from SystemExit and the handler caught
+    Exception. This pins the class relationship the handler depends on."""
+    assert issubclass(er.EmotionError, SystemExit)
+    try:
+        er.enforce([{'n': 1, 'text': 'काठको छाना हटाउँदा चिसो बढ्यो।', 'emotion': 'concerned'}], STYLES)
+    except SystemExit as exc:
+        assert 'is not in assets/voice/styles.json' in str(exc)
+    else:
+        raise AssertionError('an invented key must stop the run')

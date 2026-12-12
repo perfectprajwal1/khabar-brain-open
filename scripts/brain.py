@@ -822,13 +822,20 @@ if LANG == 'ne':
 # pk 2026-12-10: an unknown emotion key is a hard stop, not a silent remap (the old EMO_FIX map is gone).
 # The arc rules are repaired offline first; whatever still breaks them stops the run before any voice.
 from emotion_rules import enforce as _enforce_emotions, names_from_claims as _names_from_claims
+def _emotion_pass(lines):
+    return _enforce_emotions(lines, STYLES, names=_names_from_claims(research.get('claims')))
+
+
 try:
-    lines, _emo_report = _enforce_emotions(lines, STYLES, names=_names_from_claims(research.get('claims')))
-except Exception as _ee:
-    # 2026-12-12: an invented key is a hard stop and stays one (no silent remap). What the writer gets is the same
-    # treatment as the word band: told the exact list and asked once. Runs 48935975224 and 48939814179 both died on
+    lines, _emo_report = _emotion_pass(lines)
+except SystemExit as _ee:
+    # 2026-12-12: EmotionError IS a SystemExit, so this has to catch SystemExit - my first version caught Exception
+    # and never fired (run 48940260086 died on the same key with no ask in the log).
+    # An invented key is a hard stop and stays one (no silent remap). What the writer gets is the same treatment as the
+    # word band: told the exact list and asked once. Runs 48935975224, 48939814179 and 48940260086 all died on
     # "emotion 'concerned' is not in assets/voice/styles.json" after the prompt had merely listed the keys.
     if 'is not in assets/voice/styles.json' not in str(_ee) or topic_calls() >= TOPIC_CALL_BUDGET:
+        summary('Emotion plan blocked the run: ' + str(_ee)[:600])
         raise
     import emotion_rules as _er
     _ans, _am = llm.run('hook_ideas', _er.key_fix_prompt(lines, STYLES), temperature=0.0,
@@ -836,10 +843,11 @@ except Exception as _ee:
     _ans = dict(_ans or {}, keys=set(k for k in STYLES if not k.startswith('_')))
     lines = _er.apply_keys(lines, _ans)
     summary('## EMOTION KEY ASK: the draft used a key outside the list; asked once with the list, words unchanged.')
-    lines, _emo_report = _enforce_emotions(lines, STYLES, names=_names_from_claims(research.get('claims')))
-except SystemExit as _emo_stop:
-    summary('Emotion plan blocked the run: ' + str(_emo_stop)[:600])
-    raise
+    try:
+        lines, _emo_report = _emotion_pass(lines)
+    except SystemExit as _emo_stop:
+        summary('Emotion plan blocked the run after the key ask: ' + str(_emo_stop)[:600])
+        raise
 save('emotions-check.json', _emo_report)
 emo_warn = ['emotion line %s: %s -> %s (%s)' % (c['n'], c['from'], c['to'], c['why']) for c in _emo_report['changes']]
 if emo_warn:
