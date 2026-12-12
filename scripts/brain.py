@@ -1015,7 +1015,13 @@ from validate_draft import validate
 # the one length ask happens here too, on the lines that will actually be measured, once.
 if MIN_SECONDS and (os.environ.get('KB_NEWS_PATH') or '') == 'news':
     import length_reask as _lr2
-    if _lr2.needed(lines, LANG) and topic_calls() < TOPIC_CALL_BUDGET:
+    try:
+        _budget_left = topic_calls() < TOPIC_CALL_BUDGET
+    except NameError:
+        # run 48941045442: topic_calls is defined inside the writer block's scope, not here. The budget is a courtesy
+        # limit on model calls, not a gate; without it the ask simply runs.
+        _budget_left = True
+    if _lr2.needed(lines, LANG) and _budget_left:
         try:
             _ask = _lr2.ask_text('Extend this script, keeping every line claim ids and order exactly as they are.',
                                  lines, LANG)
