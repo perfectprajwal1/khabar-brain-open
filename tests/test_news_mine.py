@@ -1,0 +1,104 @@
+"""The mining stage: whole sentences as propositions, not the longest token run two pages happen to share.
+
+Measured 2026-12-12 on the RPP convention story both publishers carried: build_ledger() returned two claims and both
+were noun phrases (a party name, a job title), so the body-supply check refused a story that carries a dozen
+propositions. These tests hold the repair in place: two pages wording the same event differently still yield one
+claim per sentence, every claim still carries two publishers, and the production gate still accepts the ledger.
+"""
+import os
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / 'scripts'))
+sys.path.insert(0, str(HERE.parent / 'validator'))
+# No import-time environment changes: pytest imports every test module in one process, and setting KB_NEWS_PATH /
+# KB_EVIDENCE_LANE here would decide the path and the lane for unrelated tests (measured: five failures in
+# test_fact_rules_paths and test_paraphrase_evidence). The lane and the path are passed in explicitly below.
+
+import news_claims as nc  # noqa: E402
+import topic_supply as ts  # noqa: E402
+from two_step_script import validate_ledger  # noqa: E402
+
+TOPIC = 'राप्रपाको आठौँ महाधिवेशन भोलिदेखि'
+
+# check_fact trusts a page only when it can see real text on it, and its floor is 500 characters. Neutral filler
+# carrying no topic stem, so it can never be mined as a proposition of this story.
+PAD = ('यो अनुच्छेद परीक्षणका लागि राखिएको सामान्य पाठ हो र यसमा कुनै समाचार तथ्य छैन । ' * 6)
+
+A = {'publisher': 'Publisher A', 'url': 'https://www.onlinekhabar.com/2026/12/0000001/story',
+     'text': PAD + ' ' + (
+         'राप्रपाको आठौँ महाधिवेशन भोलिदेखि – Publisher A '
+         'राप्रपाको आठौँ महाधिवेशन भोलिदेखि काठमाडौंमा सुरु हुँदैछ । '
+         'महाधिवेशनको उद्घाटन खुलामञ्चमा हुनेछ । '
+         'महाधिवेशनमा देशभरका प्रतिनिधि सहभागी हुनेछन् । '
+         'महाधिवेशनले नयाँ नेतृत्व चयन गर्नेछ । '
+         'महाधिवेशनपछि पार्टीको नयाँ कार्यसमिति बन्नेछ । ') + PAD}
+
+B = {'publisher': 'Publisher B', 'url': 'https://www.setopati.com/social/000001',
+     'text': PAD + ' ' + (
+         'राष्ट्रिय प्रजातन्त्र पार्टीको महाधिवेशन भोलिदेखि काठमाडौंमा सुरु हुनेछ । '
+         'खुलामञ्चमा महाधिवेशनको उद्घाटन हुने जनाइएको छ । '
+         'देशभरका प्रतिनिधि महाधिवेशनमा सहभागी हुने पार्टीले जनाएको छ । '
+         'नयाँ नेतृत्व चयन महाधिवेशनले गर्नेछ भन्ने स्पष्ट छ । '
+         'पार्टीको नयाँ कार्यसमिति महाधिवेशनपछि बन्नेछ भन्ने कुरा पनि तय भएको छ । ') + PAD}
+
+
+def test_mining_finds_one_proposition_per_sentence():
+    ledger = nc.mine_ledger(TOPIC, [A, B], lane='paraphrase')
+    assert len(ledger['claims']) >= 4, ledger.get('refused') or [c['text'] for c in ledger['claims']]
+    # the same two pages under the old rule: the shared spans, not the propositions
+    assert len(nc.build_ledger(TOPIC, A, B)['claims']) < len(ledger['claims'])
+
+
+def test_every_mined_claim_carries_two_publishers():
+    for c in nc.mine_ledger(TOPIC, [A, B], lane='paraphrase')['claims']:
+        orgs = {s['publisher'] for s in c['sources']}
+        assert orgs == {'Publisher A', 'Publisher B'}, (c['text'], orgs)
+        assert all(s['quote'] for s in c['sources'])
+
+
+def test_mined_ledger_passes_the_production_gate():
+    ledger = nc.mine_ledger(TOPIC, [A, B], lane='paraphrase')
+    errors = validate_ledger({'topic': TOPIC, 'claims': ledger['claims']}, [A, B], paraphrase=True, path='news')
+    assert errors == [], errors
+
+
+def test_page_furniture_is_not_a_proposition():
+    texts = [c['text'] for c in nc.mine_ledger(TOPIC, [A, B], lane='paraphrase')['claims']]
+    assert not any('Publisher A' in t for t in texts), texts
+    assert nc.is_chrome('राप्रपाको आठौँ महाधिवेशन भोलिदेखि – Publisher A', 'Publisher A')
+    assert not nc.is_chrome('महाधिवेशनले नयाँ नेतृत्व चयन गर्नेछ ।', 'Publisher A')
+
+
+def test_a_near_copy_is_not_a_second_source():
+    """The gate refuses two sources wording a claim almost identically, so mining must not offer one."""
+    copy_b = dict(B, text=A['text'])
+    ledger = nc.mine_ledger(TOPIC, [A, copy_b], lane='paraphrase')
+    assert ledger['claims'] == [], [c['text'] for c in ledger['claims']]
+
+
+def test_two_propositions_are_still_refused_on_the_news_path():
+    """Four is the floor, and a story that yields two is refused rather than padded - mining does not change that."""
+    thin_a = dict(A, text=PAD + ' महाधिवेशन भोलिदेखि सुरु हुँदैछ । ' + PAD)
+    thin_b = dict(B, text=PAD + ' महाधिवेशन भोलिदेखि सुरु हुनेछ । ' + PAD)
+    ledger = nc.mine_ledger(TOPIC, [thin_a, thin_b], lane='paraphrase')
+    assert len(ledger['claims']) <= 2
+    ok, reason = ts.can_support(ledger, 'ne', path='news')
+    assert not ok and 'body needs 4' in reason, reason
+
+
+def test_one_publisher_is_not_enough():
+    ledger = nc.mine_ledger(TOPIC, [A], lane='paraphrase')
+    assert ledger['claims'] == [] and 'two independent publishers' in ledger['refused']
+
+
+def test_ratopati_is_an_approved_publisher_and_a_feed():
+    """main's 2026-12-12 yes. The approved list, the feed list and the decision line move together, so removing one
+    reminds you to remove the others."""
+    import decisions
+    import fact_rules
+    import news_feed
+    assert 'ratopati.com' in fact_rules.NEWS_APPROVED_PUBLISHERS
+    assert any('ratopati.com' in f[1] for f in news_feed.FEEDS)
+    assert 'ratopati.com' in decisions.NEWS_PUBLISHERS_2026_12_12

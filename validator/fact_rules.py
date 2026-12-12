@@ -31,6 +31,12 @@ NEWS_APPROVED_PUBLISHERS = {
     'onlinekhabar.com': 'Nepal news, 55 items per feed read, bodies 4k+ chars, free feed, no key',
     'setopati.com': 'Nepal news, free feed, the second source that made the first automatic pick a Nepal story',
     'kathmandupost.com': 'Nepal news in English, 40 items per feed read, free feed, no key',
+    # 2026-12-12, main's yes: a fifth outlet, because on this day the four above carried exactly one two-publisher
+    # story between them and it yielded three propositions. Ratopati is a mainstream Nepali portal, free feed, 30
+    # items, no key. Nothing about evidence moves: a claim from it still needs a second publisher carrying it and a
+    # verbatim quote, and pairing on titles is crude enough that four of the six pairs it created today were
+    # different events - those die at evidence, they cannot reach a reel.
+    'ratopati.com': 'Nepal news, 30 items per feed read, free feed, no key (main 2026-12-12)',
 }
 # The list above is DECISION 2026-12-12 in scripts/decisions.py: two independent publishers, strict lane only,
 # verbatim claims, numbers and negation enforced. main decided it under pk's 'make it automatic'; change it there
@@ -80,6 +86,19 @@ OFFICIAL_SINGLE_HOSTS=('nasa.gov','usgs.gov','noaa.gov','whc.unesco.org','ntb.go
 # esa.int, who.int, un.org and any .gov host: pk 2026-12-04 'do that' (fallback ladder Tier B,
 # relayed by main): one official whitelisted source - NASA, ESA, WHO, UN, NOAA, USGS or a govt
 # page - may carry a claim alone; the script speaks it with attribution ('NASA says ...').
+# 2026-12-12: an official DOCUMENT is the strong source for the news path, so a government notice may carry a claim
+# alone. '.gov.np' does not end with '.gov', so the host check cannot see it; these are named explicitly and they
+# apply on the news path only. Accepted document types are listed in scripts/news_docs.py.
+NEWS_OFFICIAL_DOC_HOSTS = ('dhm.gov.np', 'mohp.gov.np')
+
+
+def single_official_news(srcs):
+    if len(srcs) != 1:
+        return False
+    h = host(srcs[0].get('url', ''))
+    return any(h == d or h.endswith('.' + d) for d in NEWS_OFFICIAL_DOC_HOSTS)
+
+
 def single_official(srcs):
     """A claim whose ONLY source is one official whitelisted page may stand on that one page: nasa.gov (space niche, pk 2026-11-27), usgs.gov (earth niche, pk picked it 2026-11-28 under the same one-official-page rule), and the Tier B hosts above plus .gov (pk 2026-12-04). Quote verbatim, number and scope checks still apply."""
     if len(srcs)!=1:return False
@@ -91,17 +110,38 @@ def single_nasa(srcs):
 def required_sources(claim):
     return 2 if numbers(claim) else 1
 
-def check_fact(fact, pages, path='reserve'):
+# 2026-12-12: the evidence lane is a SWITCH, not an assumption. pk's 2026-12-09 12:11 "Loosen it" reads as the two
+# sources together covering the claim, not each sentence word for word in both; asked again 12-11, unanswered, and the
+# code drifted back to verbatim-in-both. Both readings are available; the default does not move until pk answers.
+EVIDENCE_LANES = ('strict', 'paraphrase')
+EVIDENCE_LANE_DEFAULT = 'strict'
+
+
+def evidence_lane(lane=None):
+    import os
+    lane = lane or os.environ.get('KB_EVIDENCE_LANE') or EVIDENCE_LANE_DEFAULT
+    return lane if lane in EVIDENCE_LANES else EVIDENCE_LANE_DEFAULT
+
+
+def check_fact(fact, pages, path=None, lane=None):
     """fact: pack entry. pages: {url: {'status': 'ok'|error text, 'text': str}}. Returns (errors, warnings).
-    path: 'reserve' (default, the evergreen science path, behaviour unchanged) or 'news'. Exactly two rules
+    path: 'reserve' (default, the evergreen science path, behaviour unchanged) or 'news'. When it is not passed the
+    KB_NEWS_PATH environment variable decides, so every stage of a news run agrees without threading the flag through
+    each caller - measured 2026-12-12: brain.py passed path='news' but the evidence stage called check_fact without it,
+    so a Nepali news claim was judged against the reserve's publisher list and its news/politics block. Exactly two rules
     are path-scoped: the news/politics block applies to the reserve and not to news, and
     NEWS_APPROVED_PUBLISHERS counts as approved publishers on news only. Every other rule is identical."""
     E, W = [], []
+    if path is None:
+        import os
+        path = os.environ.get('KB_NEWS_PATH') or 'reserve'
+    lane = evidence_lane(lane)
     srcs = fact.get('sources', [])
     claim = fact.get('claim', '')
     needed=required_sources(claim)
-    if len(srcs)<needed and not single_nasa(srcs):E.append(f'needs {needed} or more sources')
-    if needed==1 and not single_official(srcs) and not any(strong_source(s.get('url',''),path=path) for s in srcs):E.append('plain fact needs an approved strong source')
+    _one_official = single_official(srcs) or (path == 'news' and single_official_news(srcs))
+    if len(srcs)<needed and not _one_official:E.append(f'needs {needed} or more sources')
+    if needed==1 and not _one_official and not any(strong_source(s.get('url',''),path=path) for s in srcs):E.append('plain fact needs an approved strong source')
     owners = [owner(s['url']) for s in srcs]
     if len(set(owners)) < len(owners):
         E.append(f'sources share an owner group: {owners}')

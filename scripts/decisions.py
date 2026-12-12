@@ -14,6 +14,13 @@ NEWS_PUBLISHERS_2026_12_12 = {
     'onlinekhabar.com': 'Nepal news, 55 items per feed read, bodies 4k+ chars, free feed, no key',
     'setopati.com': 'Nepal news, free feed, the second source that made the first automatic pick a Nepal story',
     'kathmandupost.com': 'Nepal news in English, 40 items per feed read, free feed, no key',
+    # 2026-12-12, main's yes (under pk's "stop bringing me decisions"). Measured: with the four above, a whole day's
+    # supply was ONE two-publisher story and it yielded three propositions against a four-proposition floor;
+    # Ratopati's free feed carried two more real pairs that day (Home Minister hospitalised, 6 propositions;
+    # Gatlhung's tin roofs, 8). Evidence does not move: a claim from it still needs a second independent publisher
+    # carrying it and a verbatim quote, and a false title-pair dies at evidence. Remove this line and the matching
+    # entry in validator/fact_rules.py together.
+    'ratopati.com': 'Nepal news, 30 items per feed read, free feed, no key (main 2026-12-12)',
 }
 
 # 2026-12-12 - the news/politics block is scoped, not deleted: reserve only, and bilingual. Reason: the block was
@@ -35,6 +42,12 @@ SCENE_CRAFT_2026_12_12 = {'fills_only': True, 'baseline': False}
 # path works without a person in it.
 WIRING_BAR_2026_12_12 = 'a reel that passes every gate on its own, from a real news story, with a script and a drawing'
 
+# 2026-12-12 - the evidence lane is a SWITCH, both readings available, default strict until pk answers.
+# pk 2026-12-09 12:11: "Loosen it" - read as the two sources together covering the full claim, not each sentence stated
+# word for word by both. Asked again 2026-12-11, unanswered, and the code drifted back to verbatim-in-both. Set
+# KB_EVIDENCE_LANE=paraphrase for the loose reading, =strict (or unset) for the current one. One constant, not a rewrite.
+EVIDENCE_LANE_2026_12_12 = {'switch': 'KB_EVIDENCE_LANE', 'default': 'strict', 'values': ('strict', 'paraphrase'),
+                            'pk_quote': 'Loosen it (2026-12-09 12:11)', 'open_question': 'is paraphrase the lawful reading?'}
 # 2026-12-12 - the NEWS reel body needs FOUR distinct propositions, not six. main decided it under pk's "stop bringing me
 # decisions". The reel stays 30 seconds and 75-95 words (pk's rule); only the number of propositions changes, carried in
 # fewer, fuller sentences. Evidence untouched: four propositions still each need their quote, and a story that yields two

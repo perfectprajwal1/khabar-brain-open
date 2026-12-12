@@ -1,0 +1,151 @@
+{
+ "_note": "Built automatically by scripts/news_story.py from two live publishers, strict lane. Not wired into the posting path.",
+ "facts": [
+  {
+   "id": "news-44686697",
+   "topic": "गृहमन्त्री सुधन गुरूङ वीर अस्पताल भर्ना",
+   "sources": [
+    {
+     "org": "Setopati",
+     "url": "https://www.setopati.com/social/404625",
+     "quotes": [
+      "तर कुकुरले टोकेको घाउमा संक्रमण फैलिएपछि उनी अस्पताल भर्ना भएको वीर अस्पतालका एक अधिकारीले जानकारी दिए।"
+     ]
+    },
+    {
+     "org": "Ratopati",
+     "url": "https://www.ratopati.com/story/611239/home-minister-gurung-bir-admitted-to-hospital-after-dog-bite-infection",
+     "quotes": [
+      "कुकुरले टोकेको ठाउँमा संक्रमण भएपछि गृहमन्त्री गुरुङ वीर अस्पताल भर्ना | Nepal's first 24-hour updated news portal - Ratopati मुलुकको आर्थिक विकासका लागि सरकार, निजी क्षेत्र र बैंकिङ क्षेत्र बिच"
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "text": "तर कुकुरले टोकेको घाउमा संक्रमण फैलिएपछि उनी अस्पताल भर्ना भएको वीर अस्पतालका एक अधिकारीले जानकारी दिए।",
+     "sources": [
+      {
+       "org": "Setopati",
+       "url": "https://www.setopati.com/social/404625",
+       "quotes": [
+        "तर कुकुरले टोकेको घाउमा संक्रमण फैलिएपछि उनी अस्पताल भर्ना भएको वीर अस्पतालका एक अधिकारीले जानकारी दिए।"
+       ]
+      },
+      {
+       "org": "Ratopati",
+       "url": "https://www.ratopati.com/story/611239/home-minister-gurung-bir-admitted-to-hospital-after-dog-bite-infection",
+       "quotes": [
+        "कुकुरले टोकेको ठाउँमा संक्रमण भएपछि गृहमन्त्री गुरुङ वीर अस्पताल भर्ना | Nepal's first 24-hour updated news portal - Ratopati मुलुकको आर्थिक विकासका लागि सरकार, निजी क्षेत्र र बैंकिङ क्षेत्र बिच"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "रास्वपा धार्चे गाउँपालिकाका नेता किसन गुरूङले गृहमन्त्री गुरूङ शुक्रबार अस्पताल भर्ना भएको जानकारी दिए।",
+     "sources": [
+      {
+       "org": "Setopati",
+       "url": "https://www.setopati.com/social/404625",
+       "quotes": [
+        "रास्वपा धार्चे गाउँपालिकाका नेता किसन गुरूङले गृहमन्त्री गुरूङ शुक्रबार अस्पताल भर्ना भएको जानकारी दिए।"
+       ]
+      },
+      {
+       "org": "Ratopati",
+       "url": "https://www.ratopati.com/story/611239/home-minister-gurung-bir-admitted-to-hospital-after-dog-bite-infection",
+       "quotes": [
+        "कुकुरले टोकेको ठाउँमा संक्रमण भएपछि गृहमन्त्री गुरुङ वीर अस्पताल भर्ना | Nepal's first 24-hour updated news portal - Ratopati मुलुकको आर्थिक विकासका लागि सरकार, निजी क्षेत्र र बैंकिङ क्षेत्र बिच"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "अस्पतालका निर्देशक डा. विकास नेपालले गृहमन्त्री गुरुङ भर्ना भएको पुष्टि गरे ।",
+     "sources": [
+      {
+       "org": "Ratopati",
+       "url": "https://www.ratopati.com/story/611239/home-minister-gurung-bir-admitted-to-hospital-after-dog-bite-infection",
+       "quotes": [
+        "अस्पतालका निर्देशक डा. विकास नेपालले गृहमन्त्री गुरुङ भर्ना भएको पुष्टि गरे ।"
+       ]
+      },
+      {
+       "org": "Setopati",
+       "url": "https://www.setopati.com/social/404625",
+       "quotes": [
+        "गृहमन्त्री सुधन गुरूङ वीर अस्पताल भर्ना :: सेतोपाटी संवाददाता :: Setopati गृहमन्त्री सुधन गुरूङ वीर अस्पताल भर्ना गृहमन्त्री सुधन गुरूङ अस्पताल भर्ना भएको छ।"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c4",
+     "text": "कुकुरले टोकेको ठाउँमा संक्रमण देखिएपछि उनी अस्पताल भर्ना भएका हुन् ।",
+     "sources": [
+      {
+       "org": "Ratopati",
+       "url": "https://www.ratopati.com/story/611239/home-minister-gurung-bir-admitted-to-hospital-after-dog-bite-infection",
+       "quotes": [
+        "कुकुरले टोकेको ठाउँमा संक्रमण देखिएपछि उनी अस्पताल भर्ना भएका हुन् ।"
+       ]
+      },
+      {
+       "org": "Setopati",
+       "url": "https://www.setopati.com/social/404625",
+       "quotes": [
+        "शुक्रबार उनी वीर अस्पताल भर्ना भएका हुन्।"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c5",
+     "text": "गृहमन्त्री सुधन गुरुङ वीर अस्पताल भर्ना भएका छन् ।",
+     "sources": [
+      {
+       "org": "Ratopati",
+       "url": "https://www.ratopati.com/story/611239/home-minister-gurung-bir-admitted-to-hospital-after-dog-bite-infection",
+       "quotes": [
+        "गृहमन्त्री सुधन गुरुङ वीर अस्पताल भर्ना भएका छन् ।"
+       ]
+      },
+      {
+       "org": "Setopati",
+       "url": "https://www.setopati.com/social/404625",
+       "quotes": [
+        "गृहमन्त्री सुधन गुरूङ वीर अस्पताल भर्ना :: सेतोपाटी संवाददाता :: Setopati गृहमन्त्री सुधन गुरूङ वीर अस्पताल भर्ना गृहमन्त्री सुधन गुरूङ अस्पताल भर्ना भएको छ।"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c6",
+     "text": "शुक्रबार उनी वीर अस्पताल भर्ना भएका हुन्।",
+     "sources": [
+      {
+       "org": "Setopati",
+       "url": "https://www.setopati.com/social/404625",
+       "quotes": [
+        "शुक्रबार उनी वीर अस्पताल भर्ना भएका हुन्।"
+       ]
+      },
+      {
+       "org": "Ratopati",
+       "url": "https://www.ratopati.com/story/611239/home-minister-gurung-bir-admitted-to-hospital-after-dog-bite-infection",
+       "quotes": [
+        "कुकुरले टोकेको ठाउँमा संक्रमण भएपछि गृहमन्त्री गुरुङ वीर अस्पताल भर्ना | Nepal's first 24-hour updated news portal - Ratopati मुलुकको आर्थिक विकासका लागि सरकार, निजी क्षेत्र र बैंकिङ क्षेत्र बिच"
+       ]
+      }
+     ]
+    }
+   ],
+   "news_publishers": [
+    "Setopati",
+    "Ratopati"
+   ]
+  }
+ ]
+}

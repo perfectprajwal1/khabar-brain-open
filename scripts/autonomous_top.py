@@ -97,9 +97,20 @@ ranked=_ranked_pack+_ranked_disc
 # ranked first; the evidence gate, the writer and every other gate still decide, this only changes order.
 if _reserve_ids:
  ranked=sorted(ranked,key=lambda t:0 if t[1] in _reserve_ids else 1)
+# 2026-12-12: a news story arrives as its own one-fact pack (assets/facts/news_pack.json). When KB_NEWS_PACK is
+# set that pack is the candidate set, so the fact can be admitted by id; the reserve path is untouched when it is
+# empty. Without this the news fact was never in `facts`, so the id filter returned nothing and the run reported
+# "no admitted story" while a perfectly good story sat in the pack.
+_news_pack=os.environ.get('KB_NEWS_PACK') or ''
+_pack_path=(ROOT/_news_pack) if _news_pack else (ROOT/'assets/facts/fact_pack.json')
+facts={f['id']:f for f in json.loads(_pack_path.read_text())['facts']}
 only=os.environ.get('KB_ONLY_FACT')
-if only:ranked=[(score,fid) for score,fid in pick(set()) if fid==only]
-facts={f['id']:f for f in json.loads((ROOT/'assets/facts/fact_pack.json').read_text())['facts']}
+if only:
+ ranked=[(score,fid) for score,fid in pick(set()) if fid==only]
+ if not ranked and only in facts:
+  ranked=[(0,only)]
+elif _news_pack:
+ ranked=[(0,fid) for fid in facts]
 # 2026-12-11: discovery MERGES its candidates into fact_pack.json during the run, so by ranking time a discovered
 # topic is indistinguishable from a verified pack fact and my first ranking attempt reordered nothing. This
 # snapshot is the pack as it stood before this run added anything, which is the thing that should rank first.
@@ -116,7 +127,7 @@ for _fid,_problems in admit_bad:
   failure_log.record(out,_fid,'admission','A01','; '.join(str(p) for p in _problems)[:400])
 # pk 2026-12-01 'it should pick automatically any topic': when every approved fact is used,
 # discover new ones FIRST (model proposes, live sources decide, same gates), then rank again.
-if not any(fid in admitted_ids for _,fid in ranked):
+if (not _news_pack) and (not any(fid in admitted_ids for _,fid in ranked)):
  try:
   import discover_facts
   new=discover_facts.discover(out,maxn=int(os.environ.get('KB_DISCOVERY_MAX','8')),apply=True)
@@ -195,7 +206,11 @@ for topic_index,(score,fid) in enumerate(ranked,1):
  # 2026-12-11 (pk via main): show the story and the six lines before any TTS money is spent.
  # Same picker, same evidence gate, same writer, same Nepali stage; only the voice and the render stop.
  _SCRIPT_ONLY = os.environ.get('KB_SCRIPT_ONLY') == '1'
- sys.argv=['brain.py',str(attempt),'--fact',fid,'--lang','en','--min-seconds','30','--post-lang',_post_lang]+(['--no-voice'] if _SCRIPT_ONLY else [])
+ _pack=os.environ.get('KB_NEWS_PACK') or ''
+ _path=os.environ.get('KB_NEWS_PATH') or 'reserve'
+ # 2026-12-12: a news story arrives as its own pack and is judged on the news path. Empty KB_NEWS_PACK keeps
+ # the reserve path exactly as it was.
+ sys.argv=['brain.py',str(attempt),'--fact',fid,'--lang','en','--min-seconds','30','--post-lang',_post_lang]+(['--no-voice'] if _SCRIPT_ONLY else [])+(['--pack',_pack,'--path',_path] if _pack else [])
  try:
   runpy.run_path(str(ROOT/'scripts/brain.py'),run_name='__main__')
  except StageRejected as exc:
