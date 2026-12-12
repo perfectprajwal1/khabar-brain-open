@@ -1361,6 +1361,7 @@ if MIN_SECONDS and dur < MIN_SECONDS and dur >= nwords * 0.28 and (MIN_SECONDS -
 # one retry on the other free route, then stop before video and GPU. Skips cleanly when
 # faster-whisper is not installed (local runs without the checker keep the old behavior).
 def _voice_missing_lines():
+    import voice_coverage
     from voice_coverage import voice_word_counts, voice_missing_lines
     try:
         from faster_whisper import WhisperModel
@@ -1372,7 +1373,7 @@ def _voice_missing_lines():
         # words the [a-z'] tokenizer cannot match, so every line scored full coverage on an empty token list and the
         # check passed without meaning anything. Both halves are fixed: the reel's own spoken language (LANG is set to
         # POST_LANG by the time this runs) and a Devanagari-aware tokenizer.
-        seg, _ = WhisperModel('small', device='cpu', compute_type='int8').transcribe(str(out / 'voice.mp3'), language=(LANG or 'en'), word_timestamps=True, beam_size=5)
+        seg, _ = WhisperModel(voice_coverage.model_for(LANG), device='cpu', compute_type='int8').transcribe(str(out / 'voice.mp3'), language=(LANG or 'en'), word_timestamps=True, beam_size=5)
     except Exception as exc:
         print('voice content check unavailable: %s' % repr(exc)[:200], flush=True)
         return None
