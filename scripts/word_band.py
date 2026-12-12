@@ -13,6 +13,8 @@ prevoice_gates, edge_glue.
 """
 from __future__ import annotations
 
+import os
+
 BANDS: dict[str, tuple[int, int]] = {
     "en": (75, 95),
     "ne": (65, 85),
@@ -27,9 +29,26 @@ LINES: dict[str, tuple[int, int]] = {
 }
 
 
+# 2026-12-12 (main, pk: raise the English floor to 78 for a Nepali reel): a Nepali rendering lands 11 to 12 words
+# under its English draft on the production path (measured on venus-nasa-facts: 79 -> 67, 72 -> 61), because Nepali
+# writes postpositions onto the noun and packs clauses the English spells out. So an English draft legally inside
+# 75-95 could render under the Nepali floor of 65, and the reel died at the translation step through no fault of
+# the translator. For a reel that will be voiced in Nepali the English floor moves to the Nepali floor plus that
+# measured loss. The Nepali band itself does not move: pk's 65 to 85 is untouched.
+POST_FLOOR: dict[str, int] = {"ne": 78}
+
+
+def post_lang() -> str:
+    """The language the verified lines will be voiced in, when it differs from the drafting language."""
+    return (os.environ.get("KB_POST_LANG") or "").strip().lower()
+
+
 def band(lang: str = "en") -> tuple[int, int]:
     """The accepted word range for a language. Unknown languages get English, never a wider band."""
-    return BANDS.get((lang or "en").lower(), BANDS["en"])
+    lo, hi = BANDS.get((lang or "en").lower(), BANDS["en"])
+    if (lang or "en").lower() == "en" and post_lang() in POST_FLOOR:
+        lo = max(lo, POST_FLOOR[post_lang()])
+    return lo, hi
 
 
 def line_floor(lang: str = "en") -> int:

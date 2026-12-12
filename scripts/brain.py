@@ -41,6 +41,9 @@ topic_in, voice_name, no_voice = arg('--topic'), arg('--voice', gemini.TTS_VOICE
 # around 86 in Nepali and misses the ceiling on every render (run 48690717937: four renders, all 86-87 words).
 # The accepted English range is untouched; only the drafting target the prompt asks for moves.
 _POST_LANG_EARLY = arg('--post-lang', '')
+# word_band reads this: a reel voiced in Nepali needs a higher English floor, or its rendering lands under the
+# Nepali floor (see POST_FLOOR in word_band.py). Set before anything imports the band.
+os.environ['KB_POST_LANG'] = _POST_LANG_EARLY
 
 
 def _long_contract_text():
