@@ -2,189 +2,189 @@
  "_note": "Built automatically by scripts/news_story.py from two live publishers, strict lane. Not wired into the posting path.",
  "facts": [
   {
-   "id": "news-44686697",
-   "topic": "गृहमन्त्री सुधन गुरूङ वीर अस्पताल भर्ना",
+   "id": "news-69025662",
+   "topic": "गत्लाङका घरमा जस्तापाता छाना, फेरियो ‘ब्ल्याक भिलेज’को पुरानो रूप",
    "sources": [
     {
-     "org": "Ratopati",
-     "url": "https://www.ratopati.com/story/611239/home-minister-gurung-bir-admitted-to-hospital-after-dog-bite-infection",
+     "org": "Onlinekhabar",
+     "url": "https://www.onlinekhabar.com/2026/12/2075580/zinc-sheet-roofs-on-houses-in-gatlang-changing-the-old-look-of-black-village",
      "quotes": [
-      "‘पिउँदिन भन्दाभन्दै पिलायो साथीले’ गीतमा वकिलको डान्स भाइरल जबरजस्ती करणी गरेको अभियोगमा युवक पक्राउ कुकुरले टोकेको ठाउँमा संक्रमण भएपछि गृहमन्त्री गुरुङ वीर अस्पताल भर्ना कुकुरले टोकेको ठाउँमा"
+      "“काठको घर जाडोमा पनि न्यानो हुन्थ्यो, हिउँ पर्दा पनि भित्र सुत्न गाह्रो हुँदैनथ्यो”, उनले भने, “पहिचान त हरायो, तैपनि कामधन्दा र पर्यटन चलाउन खोजिरहेका छौँ।” हिमालको नजिकै भएकाले गत्लाङमा मङ्सिर"
      ]
     },
     {
-     "org": "Setopati",
-     "url": "https://www.setopati.com/social/404625",
+     "org": "Ratopati",
+     "url": "https://www.ratopati.com/story/611233/zinc-plated-roofs-on-houses-in-gatlang-the-old-look-has-been-changed",
      "quotes": [
-      "गृहमन्त्री सुधन गुरूङ वीर अस्पताल भर्ना :: सेतोपाटी संवाददाता :: Setopati गृहमन्त्री सुधन गुरूङ वीर अस्पताल भर्ना गृहमन्त्री सुधन गुरूङ अस्पताल भर्ना भएको छ।"
+      "पहिले ढुङ्गाको गारो, काठको छाना र भित्रसमेत काठैकाठ हालेर बनाइएका दुईतले घर यहाँको चिनारी थिए ।"
      ]
     }
    ],
    "claims": [
     {
      "id": "c1",
-     "text": "‘पिउँदिन भन्दाभन्दै पिलायो साथीले’ गीतमा वकिलको डान्स भाइरल जबरजस्ती करणी गरेको अभियोगमा युवक पक्राउ कुकुरले टोकेको ठाउँमा संक्रमण भएपछि गृहमन्त्री गुरुङ वीर अस्पताल भर्ना कुकुरले टोकेको ठाउँमा",
+     "text": "“काठको घर जाडोमा पनि न्यानो हुन्थ्यो, हिउँ पर्दा पनि भित्र सुत्न गाह्रो हुँदैनथ्यो”, उनले भने, “पहिचान त हरायो, तैपनि कामधन्दा र पर्यटन चलाउन खोजिरहेका छौँ।” हिमालको नजिकै भएकाले गत्लाङमा मङ्सिर",
      "sources": [
       {
-       "org": "Ratopati",
-       "url": "https://www.ratopati.com/story/611239/home-minister-gurung-bir-admitted-to-hospital-after-dog-bite-infection",
+       "org": "Onlinekhabar",
+       "url": "https://www.onlinekhabar.com/2026/12/2075580/zinc-sheet-roofs-on-houses-in-gatlang-changing-the-old-look-of-black-village",
        "quotes": [
-        "‘पिउँदिन भन्दाभन्दै पिलायो साथीले’ गीतमा वकिलको डान्स भाइरल जबरजस्ती करणी गरेको अभियोगमा युवक पक्राउ कुकुरले टोकेको ठाउँमा संक्रमण भएपछि गृहमन्त्री गुरुङ वीर अस्पताल भर्ना कुकुरले टोकेको ठाउँमा"
+        "“काठको घर जाडोमा पनि न्यानो हुन्थ्यो, हिउँ पर्दा पनि भित्र सुत्न गाह्रो हुँदैनथ्यो”, उनले भने, “पहिचान त हरायो, तैपनि कामधन्दा र पर्यटन चलाउन खोजिरहेका छौँ।” हिमालको नजिकै भएकाले गत्लाङमा मङ्सिर"
        ]
       },
       {
-       "org": "Setopati",
-       "url": "https://www.setopati.com/social/404625",
+       "org": "Ratopati",
+       "url": "https://www.ratopati.com/story/611233/zinc-plated-roofs-on-houses-in-gatlang-the-old-look-has-been-changed",
        "quotes": [
-        "गृहमन्त्री सुधन गुरूङ वीर अस्पताल भर्ना :: सेतोपाटी संवाददाता :: Setopati गृहमन्त्री सुधन गुरूङ वीर अस्पताल भर्ना गृहमन्त्री सुधन गुरूङ अस्पताल भर्ना भएको छ।"
+        "पहिले ढुङ्गाको गारो, काठको छाना र भित्रसमेत काठैकाठ हालेर बनाइएका दुईतले घर यहाँको चिनारी थिए ।"
        ]
       }
      ]
     },
     {
      "id": "c2",
-     "text": "संक्रमण भएपछि गृहमन्त्री गुरुङ वीर अस्पताल भर्ना प्रधानमन्त्री आउने भएपछि सुरक्षा व्यवस्था कडा, दुई हजार सुरक्षाकर्मी परिचालन, ड्रोन उडाउन प्रतिबन्ध अन्तत: विद्यार्थी सङ्गठन खारेजीमा गृहमन्त्रीलाई",
+     "text": "स्थानीयले पुरानो काठे घरको मौलिकता जोगाउन नसक्दा गत्लाङमा पर्यटकको आगमन घटेको र पर्यटन प्रभावित भएको बताएका छन्।",
      "sources": [
       {
-       "org": "Ratopati",
-       "url": "https://www.ratopati.com/story/611239/home-minister-gurung-bir-admitted-to-hospital-after-dog-bite-infection",
+       "org": "Onlinekhabar",
+       "url": "https://www.onlinekhabar.com/2026/12/2075580/zinc-sheet-roofs-on-houses-in-gatlang-changing-the-old-look-of-black-village",
        "quotes": [
-        "संक्रमण भएपछि गृहमन्त्री गुरुङ वीर अस्पताल भर्ना प्रधानमन्त्री आउने भएपछि सुरक्षा व्यवस्था कडा, दुई हजार सुरक्षाकर्मी परिचालन, ड्रोन उडाउन प्रतिबन्ध अन्तत: विद्यार्थी सङ्गठन खारेजीमा गृहमन्त्रीलाई"
+        "स्थानीयले पुरानो काठे घरको मौलिकता जोगाउन नसक्दा गत्लाङमा पर्यटकको आगमन घटेको र पर्यटन प्रभावित भएको बताएका छन्।"
        ]
       },
       {
-       "org": "Setopati",
-       "url": "https://www.setopati.com/social/404625",
+       "org": "Ratopati",
+       "url": "https://www.ratopati.com/story/611233/zinc-plated-roofs-on-houses-in-gatlang-the-old-look-has-been-changed",
        "quotes": [
-        "गृहमन्त्री सुधन गुरूङ वीर अस्पताल भर्ना :: सेतोपाटी संवाददाता :: Setopati गृहमन्त्री सुधन गुरूङ वीर अस्पताल भर्ना गृहमन्त्री सुधन गुरूङ अस्पताल भर्ना भएको छ।"
+        "“काठको घर जति जाडोमा पनि न्यानो हुन्थ्यो, हिउँ पर्दा पनि भित्र सुत्न गाह्रो हुँदैनथ्यो”, उनले भने, “पहिचान त हरायो, तैपनि कामधन्दा र पर्यटन चलाउन खोजिरहेका छौँ ।” हिमालको नजिकै भएकाले गत्लाङमा मङ्सिर"
        ]
       }
      ]
     },
     {
      "id": "c3",
-     "text": "तर कुकुरले टोकेको घाउमा संक्रमण फैलिएपछि उनी अस्पताल भर्ना भएको वीर अस्पतालका एक अधिकारीले जानकारी दिए।",
+     "text": "पुरानो स्वरूपको झल्को दिन केहीले जस्तामा कालो रङ लगाएका छन् भने थोरैले मात्र काठकै छाना राखेका छन्।",
      "sources": [
       {
-       "org": "Setopati",
-       "url": "https://www.setopati.com/social/404625",
+       "org": "Onlinekhabar",
+       "url": "https://www.onlinekhabar.com/2026/12/2075580/zinc-sheet-roofs-on-houses-in-gatlang-changing-the-old-look-of-black-village",
        "quotes": [
-        "तर कुकुरले टोकेको घाउमा संक्रमण फैलिएपछि उनी अस्पताल भर्ना भएको वीर अस्पतालका एक अधिकारीले जानकारी दिए।"
+        "पुरानो स्वरूपको झल्को दिन केहीले जस्तामा कालो रङ लगाएका छन् भने थोरैले मात्र काठकै छाना राखेका छन्।"
        ]
       },
       {
        "org": "Ratopati",
-       "url": "https://www.ratopati.com/story/611239/home-minister-gurung-bir-admitted-to-hospital-after-dog-bite-infection",
+       "url": "https://www.ratopati.com/story/611233/zinc-plated-roofs-on-houses-in-gatlang-the-old-look-has-been-changed",
        "quotes": [
-        "कुकुरले टोकेको ठाउँमा संक्रमण भएपछि गृहमन्त्री गुरुङ वीर अस्पताल भर्ना | Nepal's first 24-hour updated news portal - Ratopati देउवा कांग्रेसको महाधिवेशन : उपसभापतिमा एनपी साउद र महामन्त्रीमा मोहन"
+        "कालो काठको छाना र उस्तै घरका कारण ‘ब्ल्याक भिलेज’ भनेर चिनिँदै आएको आमाछोदिङमो गाउँपालिका–३ मा पर्ने गत्लाङ गाउँको पुरानो रूप फेरिएको छ ।"
        ]
       }
      ]
     },
     {
      "id": "c4",
-     "text": "रास्वपा धार्चे गाउँपालिकाका नेता किसन गुरूङले गृहमन्त्री गुरूङ शुक्रबार अस्पताल भर्ना भएको जानकारी दिए।",
+     "text": "पहिले ढुङ्गाको गारो, काठको छाना र भित्रसमेत काठैकाठ प्रयोग गरेर बनाइएका दुईतले घर यहाँको पहिचान थिए।",
      "sources": [
       {
-       "org": "Setopati",
-       "url": "https://www.setopati.com/social/404625",
+       "org": "Onlinekhabar",
+       "url": "https://www.onlinekhabar.com/2026/12/2075580/zinc-sheet-roofs-on-houses-in-gatlang-changing-the-old-look-of-black-village",
        "quotes": [
-        "रास्वपा धार्चे गाउँपालिकाका नेता किसन गुरूङले गृहमन्त्री गुरूङ शुक्रबार अस्पताल भर्ना भएको जानकारी दिए।"
+        "पहिले ढुङ्गाको गारो, काठको छाना र भित्रसमेत काठैकाठ प्रयोग गरेर बनाइएका दुईतले घर यहाँको पहिचान थिए।"
        ]
       },
       {
        "org": "Ratopati",
-       "url": "https://www.ratopati.com/story/611239/home-minister-gurung-bir-admitted-to-hospital-after-dog-bite-infection",
+       "url": "https://www.ratopati.com/story/611233/zinc-plated-roofs-on-houses-in-gatlang-the-old-look-has-been-changed",
        "quotes": [
-        "कुकुरले टोकेको ठाउँमा संक्रमण भएपछि गृहमन्त्री गुरुङ वीर अस्पताल भर्ना | Nepal's first 24-hour updated news portal - Ratopati देउवा कांग्रेसको महाधिवेशन : उपसभापतिमा एनपी साउद र महामन्त्रीमा मोहन"
+        "कालो काठको छाना र उस्तै घरका कारण ‘ब्ल्याक भिलेज’ भनेर चिनिँदै आएको आमाछोदिङमो गाउँपालिका–३ मा पर्ने गत्लाङ गाउँको पुरानो रूप फेरिएको छ ।"
        ]
       }
      ]
     },
     {
      "id": "c5",
-     "text": "अस्पतालका निर्देशक डा. विकास नेपालले गृहमन्त्री गुरुङ भर्ना भएको पुष्टि गरे ।",
+     "text": "काठको छानाले घरभित्र न्यानो राख्थ्यो भने जस्तापातामा हिउँ लामो समयसम्म जमेर बस्दा चिसो झन् बढ्छ।",
      "sources": [
       {
-       "org": "Ratopati",
-       "url": "https://www.ratopati.com/story/611239/home-minister-gurung-bir-admitted-to-hospital-after-dog-bite-infection",
+       "org": "Onlinekhabar",
+       "url": "https://www.onlinekhabar.com/2026/12/2075580/zinc-sheet-roofs-on-houses-in-gatlang-changing-the-old-look-of-black-village",
        "quotes": [
-        "अस्पतालका निर्देशक डा. विकास नेपालले गृहमन्त्री गुरुङ भर्ना भएको पुष्टि गरे ।"
+        "काठको छानाले घरभित्र न्यानो राख्थ्यो भने जस्तापातामा हिउँ लामो समयसम्म जमेर बस्दा चिसो झन् बढ्छ।"
        ]
       },
       {
-       "org": "Setopati",
-       "url": "https://www.setopati.com/social/404625",
+       "org": "Ratopati",
+       "url": "https://www.ratopati.com/story/611233/zinc-plated-roofs-on-houses-in-gatlang-the-old-look-has-been-changed",
        "quotes": [
-        "गृहमन्त्री सुधन गुरूङ वीर अस्पताल भर्ना :: सेतोपाटी संवाददाता :: Setopati गृहमन्त्री सुधन गुरूङ वीर अस्पताल भर्ना गृहमन्त्री सुधन गुरूङ अस्पताल भर्ना भएको छ।"
+        "“काठको घर जति जाडोमा पनि न्यानो हुन्थ्यो, हिउँ पर्दा पनि भित्र सुत्न गाह्रो हुँदैनथ्यो”, उनले भने, “पहिचान त हरायो, तैपनि कामधन्दा र पर्यटन चलाउन खोजिरहेका छौँ ।” हिमालको नजिकै भएकाले गत्लाङमा मङ्सिर"
        ]
       }
      ]
     },
     {
      "id": "c6",
-     "text": "कुकुरले टोकेको ठाउँमा संक्रमण देखिएपछि उनी अस्पताल भर्ना भएका हुन् ।",
+     "text": "अर्का स्थानीय सार्की तामाङ पुरानो बस्ती जोगाउन नसक्दा पर्यटकको आगमन घटेको बताउँछन्।",
      "sources": [
       {
-       "org": "Ratopati",
-       "url": "https://www.ratopati.com/story/611239/home-minister-gurung-bir-admitted-to-hospital-after-dog-bite-infection",
+       "org": "Onlinekhabar",
+       "url": "https://www.onlinekhabar.com/2026/12/2075580/zinc-sheet-roofs-on-houses-in-gatlang-changing-the-old-look-of-black-village",
        "quotes": [
-        "कुकुरले टोकेको ठाउँमा संक्रमण देखिएपछि उनी अस्पताल भर्ना भएका हुन् ।"
+        "अर्का स्थानीय सार्की तामाङ पुरानो बस्ती जोगाउन नसक्दा पर्यटकको आगमन घटेको बताउँछन्।"
        ]
       },
       {
-       "org": "Setopati",
-       "url": "https://www.setopati.com/social/404625",
+       "org": "Ratopati",
+       "url": "https://www.ratopati.com/story/611233/zinc-plated-roofs-on-houses-in-gatlang-the-old-look-has-been-changed",
        "quotes": [
-        "शुक्रबार उनी वीर अस्पताल भर्ना भएका हुन्।"
+        "स्थानीय छूपसिङ्गी तामाङ भूकम्पपछि गाउँको पुरानो चिनारी हराउँदै गएको बताउछन् ।"
        ]
       }
      ]
     },
     {
      "id": "c7",
-     "text": "गृहमन्त्री सुधन गुरुङ वीर अस्पताल भर्ना भएका छन् ।",
+     "text": "विसं २०७२ को भूकम्पले पुराना घर भत्काएपछि पुनर्निर्माणको शैली फेरियो।",
      "sources": [
       {
-       "org": "Ratopati",
-       "url": "https://www.ratopati.com/story/611239/home-minister-gurung-bir-admitted-to-hospital-after-dog-bite-infection",
+       "org": "Onlinekhabar",
+       "url": "https://www.onlinekhabar.com/2026/12/2075580/zinc-sheet-roofs-on-houses-in-gatlang-changing-the-old-look-of-black-village",
        "quotes": [
-        "गृहमन्त्री सुधन गुरुङ वीर अस्पताल भर्ना भएका छन् ।"
+        "विसं २०७२ को भूकम्पले पुराना घर भत्काएपछि पुनर्निर्माणको शैली फेरियो।"
        ]
       },
       {
-       "org": "Setopati",
-       "url": "https://www.setopati.com/social/404625",
+       "org": "Ratopati",
+       "url": "https://www.ratopati.com/story/611233/zinc-plated-roofs-on-houses-in-gatlang-the-old-look-has-been-changed",
        "quotes": [
-        "गृहमन्त्री सुधन गुरूङ वीर अस्पताल भर्ना :: सेतोपाटी संवाददाता :: Setopati गृहमन्त्री सुधन गुरूङ वीर अस्पताल भर्ना गृहमन्त्री सुधन गुरूङ अस्पताल भर्ना भएको छ।"
+        "“२०७२ को भूकम्पले गाउँलाई रङ्गीचङ्गी बनाइदियो”, उनले भने, “बाढीले बाटो नै बन्द गरिदिएर झनै असर पारेको बेला गत्लाङलाई माथि उठाउन हामी सबै लाग्नुपर्ने छ ।” आमाछोदिङमो गाउँपालिकाकी उपाध्यक्ष चण्डिका"
        ]
       }
      ]
     },
     {
      "id": "c8",
-     "text": "शुक्रबार उनी वीर अस्पताल भर्ना भएका हुन्।",
+     "text": "राहतमा जस्तापाता आएपछि धेरैले घरमा जस्ताकै छाना लगाए।",
      "sources": [
       {
-       "org": "Setopati",
-       "url": "https://www.setopati.com/social/404625",
+       "org": "Onlinekhabar",
+       "url": "https://www.onlinekhabar.com/2026/12/2075580/zinc-sheet-roofs-on-houses-in-gatlang-changing-the-old-look-of-black-village",
        "quotes": [
-        "शुक्रबार उनी वीर अस्पताल भर्ना भएका हुन्।"
+        "राहतमा जस्तापाता आएपछि धेरैले घरमा जस्ताकै छाना लगाए।"
        ]
       },
       {
        "org": "Ratopati",
-       "url": "https://www.ratopati.com/story/611239/home-minister-gurung-bir-admitted-to-hospital-after-dog-bite-infection",
+       "url": "https://www.ratopati.com/story/611233/zinc-plated-roofs-on-houses-in-gatlang-the-old-look-has-been-changed",
        "quotes": [
-        "कुकुरले टोकेको ठाउँमा संक्रमण भएपछि गृहमन्त्री गुरुङ वीर अस्पताल भर्ना | Nepal's first 24-hour updated news portal - Ratopati देउवा कांग्रेसको महाधिवेशन : उपसभापतिमा एनपी साउद र महामन्त्रीमा मोहन"
+        "गत्लाङका घरमा जस्तापाता छाना, पुरानो रूप फेरियो | Nepal's first 24-hour updated news portal - Ratopati बाघको आक्रमणबाट महिलाको मृत्यु देउवा कांग्रेसको महाधिवेशन : उपसभापतिमा एनपी साउद र महामन्त्रीमा"
        ]
       }
      ]
     }
    ],
    "news_publishers": [
-    "Ratopati",
-    "Setopati"
+    "Onlinekhabar",
+    "Ratopati"
    ]
   }
  ]
