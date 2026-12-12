@@ -158,7 +158,10 @@ def main():
                  'status': 'attempting', 'video_url': url,
                  # 2026-12-12: stored with the booking so a reel whose slot evaporated can be re-booked from the same
                  # rendered file, without re-rendering and without inventing words at post time.
-                 'caption': caption}
+                 'caption': caption,
+                 # 2026-12-12: this line is only reached after buffer_gate.decide() allowed the post, so the entry can
+                 # carry that fact. A re-book may only ever re-book an entry that has it.
+                 'gate_passed': True}
         if origin:
             entry['origin'] = origin   # the top run id: the gate refuses a second booking of the same reel
         if due:
