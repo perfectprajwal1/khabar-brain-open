@@ -46,7 +46,8 @@
     "sunlight",
     "tree-communication",
     "trees-communicate",
-    "wombat"
+    "wombat",
+    "bengal-tiger-india"
   ],
   "gate_blocked_note": "Topics that failed the gates in 2+ runs are blocked here so discovery stops re-proposing them; remove one only after its sources are fixed. 2026-12-04: added 6 discovery-candidate slugs (4 unique topics, model renames included) that looped across runs 47220472946, 47226906976, 47237132235 - star-death-gold is a permanent banned-word reject, the others failed source/quote audits twice.",
   "gate_blocked_since": {
@@ -64,7 +65,8 @@
     "sunlight": "2026-12-11",
     "tree-communication": "2026-12-05",
     "trees-communicate": "2026-12-05",
-    "wombat": "2026-12-11"
+    "wombat": "2026-12-11",
+    "bengal-tiger-india": "2026-12-12"
   },
   "gate_blocked_record": {
     "wombat": {
@@ -98,9 +100,9 @@
       "reason": "verify_facts approved today; on probation, one gate failure re-blocks"
     },
     "bengal-tiger-india": {
-      "status": "unblocked",
-      "at": "2026-12-11",
-      "reason": "verify_facts approved today; on probation, one gate failure re-blocks"
+      "status": "re-blocked",
+      "at": "2026-12-12",
+      "reason": "failed a gate on probation: write:M02:expanded source ledger rejected before script: cN: sourceN: ordered proposition tokens missing (controlled paraphrase); "
     },
     "sunlight": {
       "status": "blocked",
@@ -218,25 +220,16 @@
           "chars": 14782
         }
       }
+    }
+  },
+  "source_blocked_since": {
+    "earth-magnetic-field-reversals": {
+      "failures": 1,
+      "since": "2026-12-12"
     },
-    "bengal-tiger-india": {
-      "unblocked_at": "2026-12-11",
-      "probation": true,
-      "verified_at": "2026-12-11T07:43Z",
-      "pages": {
-        "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Bengal+tiger": {
-          "status": "ok",
-          "chars": 49247
-        },
-        "https://www.nationalgeographic.com/animals/mammals/facts/bengal-tiger": {
-          "status": "ok",
-          "chars": 4350
-        },
-        "https://www.livescience.com/27441-tigers.html": {
-          "status": "ok",
-          "chars": 19594
-        }
-      }
+    "fungi-own-kingdom": {
+      "failures": 1,
+      "since": "2026-12-12"
     }
   }
 }
