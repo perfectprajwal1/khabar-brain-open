@@ -5,7 +5,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent.parent/'validator'))
 from fact_rules import check_fact,required_sources,single_nasa
 from strict_evidence import full_quote_support
 
-def validate_ledger(ledger,pages,paraphrase=False,path='reserve'):
+def validate_ledger(ledger,pages,paraphrase=None,path='reserve'):
  # paraphrase=True (discovered-fact path only, pk 2026-12-04 'Yes lose' via main):
  # full_quote_support_paraphrase replaces the contiguous verbatim run inside each
  # source's quote with an ordered token match; negation/numbers/units stay strict.
@@ -27,6 +27,11 @@ def validate_ledger(ledger,pages,paraphrase=False,path='reserve'):
   # Same gate, given the claim's real quotes.
   e,_=check_fact({'topic':ledger.get('topic',''),'claim':c.get('text',''),'sources':[{'org':s.get('publisher',''),'url':s.get('url',''),'quotes':_source_quotes({'sources':[s]})} for s in sources]},pg,path=path)
   from strict_evidence import full_quote_support,full_quote_support_paraphrase
+  # 2026-12-12: paraphrase=None means "ask the lane switch"; an explicit True/False still wins, so old callers are
+  # unchanged and the whole run follows one env var, KB_EVIDENCE_LANE.
+  if paraphrase is None:
+   import fact_rules as _fr
+   paraphrase = _fr.evidence_lane() == 'paraphrase'
   support=(lambda c,q,min_quotes=2: full_quote_support_paraphrase(c,q,min_quotes=min_quotes,allow_reorder=True,topic=ledger.get('topic',''))) if paraphrase else full_quote_support
   _quotes=[q for s in sources for q in _source_quotes({'sources':[s]})]
   e+=support(c.get('text',''),_quotes,min_quotes=(1 if single_nasa(sources) else required_sources(c.get('text',''))))

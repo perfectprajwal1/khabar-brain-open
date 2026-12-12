@@ -132,8 +132,14 @@ def build_ledger(topic, first, second, min_tokens=MIN_SPAN_TOKENS, max_claims=MA
             # The claim must pass the production evidence gate in the same lane the pack path uses: the proposition
             # verbatim in BOTH publishers' quotes. A span the two only nearly share (a typo, an inflected verb) is
             # not a claim, and the news path calls the strict lane and nothing else.
-            from strict_evidence import full_quote_support
-            if full_quote_support(text, [sa, sb], min_quotes=2):
+            from strict_evidence import full_quote_support, full_quote_support_paraphrase
+            from fact_rules import evidence_lane
+            if evidence_lane() == 'paraphrase':
+                # pk 2026-12-09 "Loosen it": the two sources together cover the claim, so a proposition one states and
+                # the other supports in other words counts. Numbers and negation still bite.
+                if full_quote_support_paraphrase(text, [sa, sb], min_quotes=1, allow_reorder=True, topic=topic):
+                    continue
+            elif full_quote_support(text, [sa, sb], min_quotes=2):
                 continue
             # The evidence stage also refuses a numeric claim when the two publishers' sentences disagree on
             # numbers (claim_disagreement: 8,198 voters vs 17,000 voters around the same 5,945 votes - measured

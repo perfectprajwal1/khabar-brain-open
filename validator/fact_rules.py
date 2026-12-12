@@ -104,7 +104,20 @@ def single_nasa(srcs):
 def required_sources(claim):
     return 2 if numbers(claim) else 1
 
-def check_fact(fact, pages, path=None):
+# 2026-12-12: the evidence lane is a SWITCH, not an assumption. pk's 2026-12-09 12:11 "Loosen it" reads as the two
+# sources together covering the claim, not each sentence word for word in both; asked again 12-11, unanswered, and the
+# code drifted back to verbatim-in-both. Both readings are available; the default does not move until pk answers.
+EVIDENCE_LANES = ('strict', 'paraphrase')
+EVIDENCE_LANE_DEFAULT = 'strict'
+
+
+def evidence_lane(lane=None):
+    import os
+    lane = lane or os.environ.get('KB_EVIDENCE_LANE') or EVIDENCE_LANE_DEFAULT
+    return lane if lane in EVIDENCE_LANES else EVIDENCE_LANE_DEFAULT
+
+
+def check_fact(fact, pages, path=None, lane=None):
     """fact: pack entry. pages: {url: {'status': 'ok'|error text, 'text': str}}. Returns (errors, warnings).
     path: 'reserve' (default, the evergreen science path, behaviour unchanged) or 'news'. When it is not passed the
     KB_NEWS_PATH environment variable decides, so every stage of a news run agrees without threading the flag through
@@ -116,6 +129,7 @@ def check_fact(fact, pages, path=None):
     if path is None:
         import os
         path = os.environ.get('KB_NEWS_PATH') or 'reserve'
+    lane = evidence_lane(lane)
     srcs = fact.get('sources', [])
     claim = fact.get('claim', '')
     needed=required_sources(claim)

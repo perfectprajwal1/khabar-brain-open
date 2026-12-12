@@ -34,3 +34,10 @@ SCENE_CRAFT_2026_12_12 = {'fills_only': True, 'baseline': False}
 # its own, from a real news story, with a written script and at least one drawing, is the only proof that the
 # path works without a person in it.
 WIRING_BAR_2026_12_12 = 'a reel that passes every gate on its own, from a real news story, with a script and a drawing'
+
+# 2026-12-12 - the evidence lane is a SWITCH, both readings available, default strict until pk answers.
+# pk 2026-12-09 12:11: "Loosen it" - read as the two sources together covering the full claim, not each sentence stated
+# word for word by both. Asked again 2026-12-11, unanswered, and the code drifted back to verbatim-in-both. Set
+# KB_EVIDENCE_LANE=paraphrase for the loose reading, =strict (or unset) for the current one. One constant, not a rewrite.
+EVIDENCE_LANE_2026_12_12 = {'switch': 'KB_EVIDENCE_LANE', 'default': 'strict', 'values': ('strict', 'paraphrase'),
+                            'pk_quote': 'Loosen it (2026-12-09 12:11)', 'open_question': 'is paraphrase the lawful reading?'}

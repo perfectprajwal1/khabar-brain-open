@@ -104,8 +104,14 @@ def main():
         return 1
     items, report = nf.poll()
     print('feeds:', ', '.join('%s %s(%d)' % (r['publisher'], r['status'], r['count']) for r in report), flush=True)
+    # 2026-12-12: "point it at today's best YouTube-signalled topic" - a hint filters the candidates to that subject,
+    # so the YouTube signal decides WHAT and the feeds still decide whether it can be proved.
+    hint = sys.argv[sys.argv.index('--topic-hint') + 1] if '--topic-hint' in sys.argv else ''
+    hint_stems = {t[:4] for t in nc.tokens(hint)} if hint else set()
     seen, tried = set(), 0
     for story in nf.candidates(items):
+        if hint_stems and not (hint_stems & {t[:4] for t in nc.tokens(story['title'])}):
+            continue
         if story['title'] in seen:
             continue
         seen.add(story['title'])
