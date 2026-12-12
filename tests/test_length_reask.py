@@ -42,3 +42,11 @@ def test_the_ask_carries_the_measured_count_and_the_band():
 def test_the_band_is_untouched():
     """The one thing this change must not do."""
     assert word_band.band('ne') == (65, 85)
+
+
+def test_the_answer_may_be_a_bare_array():
+    """Run 48941511200: the ask came back as a list and the caller called .get on it."""
+    assert lr.lines_from([{'n': 1, 'text': 'x'}]) == [{'n': 1, 'text': 'x'}]
+    assert lr.lines_from({'lines': [{'n': 1, 'text': 'y'}]}) == [{'n': 1, 'text': 'y'}]
+    assert lr.lines_from({'lines': []}) is None
+    assert lr.lines_from(None) is None
