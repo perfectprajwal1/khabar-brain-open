@@ -604,6 +604,51 @@ if MIN_SECONDS and LANG=='en':
     if COMPOSED: errors+=_viral_composed_errors(script['lines'])+_readability_errors(script['lines'])   # run 48423792547: a composed last-resort script shipped a hook line that line 2 repeated verbatim, made a voice, and died at the timeline step. Readability is shape-only, never truth, so it applies to code-built scripts too.
     elif not PINNED: errors+=_wiki_markup_errors(script['lines'])+_readability_errors(script['lines'])+_viral_writer_errors(script['lines'])+quote_support_errors(script['lines'],research['claims'],paraphrase=_PARA)  # GLM 2026-12-05: writer-path scripts only; PINNED stays pk-approved, COMPOSED is verbatim by construction
     if not COMPOSED: errors+=_fixed_lines_errors(script['lines'])
+    # 2026-12-12: a draft that is ONLY short gets one or two evidence-backed lines added by code, because the
+    # writer's own word count is fabricated (it reported 82 and 86 while writing 72). Every other error still
+    # refuses immediately, and each added line faces the same per-line checks the writer faces.
+    # 2026-12-12 (run 48869687339): the 72-word draft is the COMPOSER's, not the writer's. The writer was
+    # rejected twice (fixed-line and sign-off rules, then 98 words on the retry) and the composed fallback
+    # lands at 72 every time, so the repair has to cover composed scripts too.
+    if not PINNED and errors:
+        import length_repair
+        if length_repair.is_short_band_error(errors):
+            from spoken_contract import check as _band_check
+            import word_band as _wb
+
+            def _line_errors(line):
+                # Judge the line INSIDE the script it will live in: a whole-script rule (the fixed sign-off,
+                # the opening shape, the band) is only meaningful against the whole script, and the script
+                # already fails one of them (that is why we are here). So the line is refused only for an
+                # error it INTRODUCES, plus the band, which the repair exists to fix.
+                candidate = length_repair.insert_line(script, line)
+                e = (check(candidate['lines'], long_form=True)
+                     + unsupported_guarantees(candidate['lines'], research['claims'])
+                     + digit_drift(candidate['lines'], research['claims'])
+                     + _drift_errs(candidate['lines'], research['claims'])
+                     + _readability_errors(candidate['lines'])
+                     + _wiki_markup_errors(candidate['lines'])
+                     + quote_support_errors(candidate['lines'], research['claims'], paraphrase=_PARA)
+                     + (_viral_composed_errors(candidate['lines']) if COMPOSED else [])
+                     + ([] if COMPOSED else _fixed_lines_errors(candidate['lines'])))
+                before = {str(x) for x in errors}
+                return [str(x) for x in e
+                        if str(x) not in before and 'words before voice' not in str(x)]
+
+            script, _added, _notes = length_repair.add_lines(
+                script, research, lambda pr: llm.run('script', pr, shape='{"text":"","claims":["c1"]}'), _line_errors,
+                band_floor=_wb.band(LANG)[0], save=lambda sc: save('length-repair.json', sc))
+            save('length-repair-log.json', {'added': _added, 'notes': _notes,
+                                            'words': length_repair.word_count(script['lines'])})
+            errors = (check(script['lines'], long_form=True)
+                      + unsupported_guarantees(script['lines'], research['claims'])
+                      + digit_drift(script['lines'], research['claims'])
+                      + _drift_errs(script['lines'], research['claims'])
+                      + _readability_errors(script['lines'])
+                      + _wiki_markup_errors(script['lines'])
+                      + _viral_writer_errors(script['lines'])
+                      + quote_support_errors(script['lines'], research['claims'], paraphrase=_PARA)
+                      + _fixed_lines_errors(script['lines']))
     save('writer-check.json',{'ok':not errors,'errors':errors})
     if errors:raise SystemExit('Writer rejected before humanizer/voice: '+'; '.join(errors))
 script['_llm'] = m

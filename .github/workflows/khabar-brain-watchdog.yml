@@ -22,9 +22,11 @@ jobs:
           ref: main
       - name: Watchdog sweep (idempotent; retries may redo work, never rewrite state)
         run: |
+          set -o pipefail   # without this the tee below reports a crashed sweep as a green run (it did, PR #119 to 2026-12-12)
           python3 scripts/chain_watchdog.py | tee watchdog.out
           cat watchdog.out >> "$GITHUB_STEP_SUMMARY"
       - name: Commit chain status and any self-heal drop
+        if: always()   # a blocking alert exits 1 after writing the drop; the state must still be committed
         run: |
           git config user.name 'khabar-brain-bot'
           git config user.email 'khabar-brain-bot@users.noreply.github.com'

@@ -46,7 +46,8 @@ WRITING RULES (each one is checked by code, none is ever relaxed):
 - Copy every number digit for digit exactly as the quotes write it.
 - Uncited lines (genuine non-factual questions, reactions) are free: conversational, contractions, short.
 Use conversational English, short clauses and contractions, no formal filler.
-Evidence ledger. The quotes below are the exact words each cited line must draw from: """+J(ledger(research,quotes=True))+'\n'+hint+'\nReturn ONLY JSON {"lines":[{"n":1,"text":"...","claims":["c1"],"emotion":"curious","role":"hook"}]}. Use8-10 lines,75-95 words, sequential n, role hook/body/takeaway. Only genuine non-factual questions may have claims[]. Allowed emotions: '+J(emotions)
+COUNT BEFORE YOU RETURN: add up the words across all of your lines. If the total is under75 or over95, revise the body (with explanations the ledger already supports, never filler and never a repeated claim) until the total is inside75-95, then return. Put that final count in the top-level field word_count. A draft under75 words is refused before it is voiced, so an uncounted draft wastes the run.
+Evidence ledger. The quotes below are the exact words each cited line must draw from: """+J(ledger(research,quotes=True))+'\n'+hint+'\nReturn ONLY JSON {"word_count":0,"lines":[{"n":1,"text":"...","claims":["c1"],"emotion":"curious","role":"hook"}]}. Use8-10 lines,75-95 words, sequential n, role hook/body/takeaway. Only genuine non-factual questions may have claims[]. Allowed emotions: '+J(emotions)
 def humanizer(lines,research):
  # GLM 2026-12-05: the drop-only word rule now applies on ALL paths (it used to be appended
  # only on the discovered-fact path in brain.py; that append is removed). Prompt-only
