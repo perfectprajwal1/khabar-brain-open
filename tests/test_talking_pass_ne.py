@@ -17,9 +17,11 @@ class Frozen(unittest.TestCase):
             calls.append(prompt)
             raise AssertionError('the model must not be called when every line is approved')
 
-        out, report = tp.talk(lines(), run, approved={1: 'नेपालमा मूल्य किन बढ्छ?', 2: 'दर हरेक वर्ष फेरिन्छ।'})
+        approved = {'1': 'नेपालमा मूल्य किन बढ्छ?', '2': 'दर हरेक वर्ष फेरिन्छ।'}
+        reel = [{'n': 1, 'text': approved['1'], 'claims': []}, {'n': 2, 'text': approved['2'], 'claims': []}]
+        out, report = tp.talk(reel, run, approved=approved)
         self.assertEqual(calls, [])
-        self.assertEqual([l['text'] for l in out], ['नेपालमा मूल्य किन बढ्छ?', 'दर हरेक वर्ष फेरिन्छ।'])
+        self.assertEqual([l['text'] for l in out], [approved['1'], approved['2']])
         self.assertEqual([r['kept'] for r in report], ['frozen', 'frozen'])
 
     def test_only_unapproved_lines_go_to_the_model(self):
@@ -29,7 +31,10 @@ class Frozen(unittest.TestCase):
             seen['prompt'] = prompt
             return {'lines': [{'n': 2, 'text': 'दर हरेक वर्ष फेरिन्छ।', 'claims': []}]}, {'provider': 'fake'}
 
-        out, report = tp.talk(lines(), run, approved={1: 'नेपालमा मूल्य किन बढ्छ?'})
+        approved = {'1': 'नेपालमा मूल्य किन बढ्छ?'}
+        reel = lines()
+        reel[0]['text'] = approved['1']
+        out, report = tp.talk(reel, run, approved=approved)
         self.assertIn('अचम्ममा पर्नुहुनेछ', seen['prompt'])           # the line that needs work is in the prompt
         self.assertNotIn('कहिल्यै लागेको छ', seen['prompt'])          # the approved line is not in the prompt
         self.assertNotIn('नेपालमा मूल्य किन बढ्छ?', seen['prompt'])   # nor its approved text

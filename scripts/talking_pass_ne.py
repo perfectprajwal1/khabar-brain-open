@@ -322,6 +322,11 @@ def _talk_subset(lines, run, log_path=None, max_repairs=2, keep_digits=False):
     return out['lines'], report
 
 
+def norm_approved(text):
+    """The comparison the freeze uses: whitespace and end punctuation do not make a different line."""
+    return ' '.join((text or '').split()).strip(' ।.!?').strip()
+
+
 def talk(lines, run, log_path=None, max_repairs=2, keep_digits=False, approved=None):
     """Approved lines are frozen: their exact text is kept and never sent to the model (main 2026-12-10).
 
@@ -329,14 +334,20 @@ def talk(lines, run, log_path=None, max_repairs=2, keep_digits=False, approved=N
     the lines he marks, or the lines with no approved text yet, go through the rewrite.
     approved: {n: text}
     """
-    approved = {str(k): v for k, v in (approved or {}).items()}
-    keep = [l for l in lines if str(l['n']) in approved]
-    work = [l for l in lines if str(l['n']) not in approved]
+    # 2026-12-12: the freeze matched the approved script BY LINE NUMBER, so every new reel had its first lines
+    # replaced with the approved script's words. Measured on run 48936719185: the Gatlhung tin-roofs reel came out of
+    # this pass as the approved electricity-prices script, and the run then died at M02 because the semantic review
+    # was checking one script's lines against another's. approved_lines.json freezes by position inside ONE approved
+    # script (see scripts/frozen_lines_ne.py); a line is only ever frozen here when it IS the approved text. Same
+    # guarantee - approved copy is never rewritten - and no other reel can inherit it.
+    approved = {norm_approved(v): v for v in (approved or {}).values() if v}
+    keep = [l for l in lines if norm_approved(l.get('text')) in approved]
+    work = [l for l in lines if norm_approved(l.get('text')) not in approved]
     out_by_n, rep_by_n = {}, {}
     for l in keep:
-        out_by_n[l['n']] = dict(l, text=approved[str(l['n'])])
-        rep_by_n[l['n']] = {'n': l['n'], 'kept': 'frozen', 'reason': 'approved text, not rewritten',
-                            'text': approved[str(l['n'])]}
+        text = approved[norm_approved(l.get('text'))]
+        out_by_n[l['n']] = dict(l, text=text)
+        rep_by_n[l['n']] = {'n': l['n'], 'kept': 'frozen', 'reason': 'approved text, not rewritten', 'text': text}
     if work:
         sub_out, sub_rep = _talk_subset(work, run, log_path=log_path, max_repairs=max_repairs,
                                         keep_digits=keep_digits)
