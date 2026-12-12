@@ -502,6 +502,12 @@ else:
         p += ('\nNEWS SHAPE: the body carries FOUR distinct propositions, not six. Write FEWER, FULLER sentences: the '
               'same total words in longer lines. Never pad, never split one proposition across two lines to reach a '
               'count, and never add a fact the ledger does not state.')
+        # 2026-12-12, run 48938122029: "fewer fuller sentences" was read as fewer SHORT sentences - the writer returned
+        # five lines and 39 words against a validator that wants 6 to 11 lines and 65 to 85 words, so a good script
+        # died on length alone. The shape note now states the line count and the word band, taken from word_band so
+        # the prompt cannot drift from the check that measures it.
+        import word_band as _wb
+        p += '\n' + _wb.news_length_brief(LANG)
         if any(len(c.get('sources',[]))==1 for c in research['claims']):
             # Tier B (pk 2026-12-04 'do that'): a claim backed by one official whitelisted
             # source is spoken with attribution.

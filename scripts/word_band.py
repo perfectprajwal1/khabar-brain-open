@@ -91,3 +91,16 @@ def prompt_line(lang: str = "en", lines: tuple[int, int] = (8, 10)) -> str:
     """The same band as it appears inside a writer prompt."""
     lo, hi = band(lang)
     return "Use %d-%d lines, %d-%d words" % (lines[0], lines[1], lo, hi)
+
+
+def news_length_brief(lang: str = "en") -> str:
+    """The NEWS length sentence for the writer prompt, derived from the band the validator measures.
+
+    Run 48938122029: "the body carries four propositions, write fewer fuller sentences" was read as fewer SHORT
+    sentences, and the writer returned five lines and 39 words against a validator that wants 6 to 11 lines and 65 to
+    85. The shape is a rule, so the prompt states it with the numbers the check uses.
+    """
+    lo, hi = band(lang)
+    return ('NEWS LENGTH: SIX spoken lines at minimum - one hook, one line per proposition (four), one closing - and the '
+            'whole script must be %d to %d spoken words in %s. Four propositions means four fuller lines, not fewer '
+            'short ones: a five-line, forty-word draft is refused before the voice.' % (lo, hi, lang))
