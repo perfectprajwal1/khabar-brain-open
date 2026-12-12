@@ -1033,7 +1033,7 @@ if MIN_SECONDS and (os.environ.get('KB_NEWS_PATH') or '') == 'news':
             if _fl and len(_fl) == len(lines):
                 lines = _fl
                 summary('## LENGTH ASK (final): the script measured %d words; asked once for the band.'
-                        % _lr2.count(_fin['lines']))
+                        % _lr2.count(_fl))
         except Exception as _le2:
             summary('## LENGTH ASK (final) failed: ' + repr(_le2)[:200])
 v = validate(research, lines, hook, plan, STYLES, ICONS, pages, lang=LANG, long_form=bool(MIN_SECONDS))
