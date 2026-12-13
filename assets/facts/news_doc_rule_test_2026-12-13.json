@@ -1,0 +1,63 @@
+{
+ "_note": "Local test of the proposed official-document quotation rule, 2026-12-13 NPT. Run on the NRB Monetary Policy 2083/84 first-quarter review with its real extracted text and the real publisher pages. No production file, host list, gate, workflow or pool was changed; the rule was prototyped in /tmp and every verdict comes from fact_rules.check_fact with that one swap applied.",
+ "rule_tested": "For a claim whose two sources are one accepted official document and one approved publisher: drop the 'two sources use near-identical wording' refusal and require instead that the publisher's quote share a contiguous run of at least 5 words with the document's own quote.",
+ "result_positive": [
+  {
+   "pair": "document + Ratopati 608670",
+   "claims_built": 1,
+   "baseline_accepted": 1,
+   "doc_rule_accepted": 1
+  },
+  {
+   "pair": "document + Ratopati 608671",
+   "claims_built": 2,
+   "baseline_accepted": 1,
+   "doc_rule_accepted": 2
+  },
+  {
+   "pair": "document + Onlinekhabar 2068235",
+   "claims_built": 3,
+   "baseline_accepted": 3,
+   "doc_rule_accepted": 3
+  }
+ ],
+ "headline": "The rule does not move a real pair from three accepted claims to four. The best pair stays at three, because the two-page ledger only yields three claims at all. The rule recovers the one claim the copy rule was refusing (Ratopati 608671: 1 to 2) and adds nothing beyond that. Four is out of reach without changing where the claims come from.",
+ "controls": [
+  {
+   "name": "mismatched quote, non-numeric claim",
+   "setup": "a document sentence paired with an unrelated publisher sentence from a real page (shared run 0 words)",
+   "baseline": "ACCEPTED",
+   "doc_rule": "REJECTED: publisher does not reproduce document wording (shared run 0)",
+   "reading": "The current rule accepts a document claim with an unrelated publisher quote. The proposed containment requirement is strictly stronger than the rule it replaces, not weaker."
+  },
+  {
+   "name": "two outlets copying each other, no document in the pair",
+   "setup": "the Bhote Koshi pair the copy rule refuses today (Onlinekhabar x Ratopati, 8 claims)",
+   "baseline": "two sources use near-identical wording",
+   "doc_rule": "two sources use near-identical wording",
+   "reading": "Unchanged: the rule only ever applies when one side is an accepted official document."
+  }
+ ],
+ "independent_publication_vs_verification": {
+  "finding": "Ratopati and Onlinekhabar repeating NRB's figures is independent PUBLICATION of one official claim, not independent verification of it. Neither outlet measured inflation or reserves; both quote the same central bank. Nothing in this document pair corroborates NRB's numbers the way a second measurement would.",
+  "consequence": "Any story built this way must attribute the figures to the document ('राष्ट्र बैंकका अनुसार'), which is what the existing single-official path already does for NASA, USGS, WHO and .gov pages."
+ },
+ "option_b_measurement": {
+  "what": "numeric propositions in the document that a single-source attributed claim could state",
+  "count": 36,
+  "examples": [
+   "आर्थिक वर्ष २०८३/८४ मा मुद्रास्फीति ५.५ प्रतिशतको हाराहारीमा रहने प्रक्षेपण गरिएकोमा...",
+   "...औसत उपभोक्ता मुद्रास्फीति ६.२२ प्रतिशत रहेको छ ।",
+   "...विस्तृत मुद्राप्रदायको वृद्धिदर १४.० प्रतिशत र निजी क्षेत्रतर्फ जाने कर्जाको वृद्धिदर ११.० प्रतिशत..."
+  ]
+ },
+ "exact_decision": {
+  "ask": "May one accepted Nepali official document carry its own numeric claim alone, spoken with attribution, exactly as the reserve path already allows for NASA, USGS, WHO and any .gov page?",
+  "if_yes": "The NRB review alone yields 36 numeric propositions; a 4 to 8 claim story with real figures is available without any publisher, and a publisher that quotes the document remains a second voice rather than a requirement.",
+  "if_no": "Document stories stay at three claims or fewer and cannot clear the four-proposition floor, so the money lane stays empty until the news rules themselves change.",
+  "also_needed_either_way": [
+   "PDF extraction in sourcepack, raw mode",
+   "nrb.org.np or .gov.np accepted as a document host"
+  ]
+ }
+}

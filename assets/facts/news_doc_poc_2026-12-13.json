@@ -1,0 +1,158 @@
+{
+ "_note": "Bounded proof of concept, prepared 2026-12-13 NPT on reserve/refresh-nepal-lanes. One story, one official document, independent reporting of the same concrete facts. No host approved, no source waived, no gate changed, nothing merged or posted, automation untouched. Every verdict below comes from the production functions themselves (news_claims.build_ledger, two_step_script.validate_ledger, topic_supply.can_support, fact_rules.check_fact) run on the document's extracted text.",
+ "story": {
+  "document": "Nepal Rastra Bank, Monetary Policy 2083/84 First Quarter Review",
+  "url": "https://www.nrb.org.np/contents/uploads/2026/12/Monetary_Policy_83_84_Q1_Review-2.pdf",
+  "pages": 5,
+  "pdf_created": "2026-11-30",
+  "host": "nrb.org.np",
+  "host_accepted_today": false,
+  "extraction": "pdftotext -raw gives clean Devanagari; pdftotext -layout splits conjuncts ('रहे को' 20 times, 'रहेको' 0). Raw mode: 'रहेको' 20 times, 'रहे को' 0."
+ },
+ "genuine_matches": [
+  {
+   "fact": "Average consumer inflation in the first three months of FY 2083/84 was 6.22 percent",
+   "pdf": {
+    "page": 1,
+    "quote": "वर्षको पहिलो तीन महिनाको औसत उपभोक्ता मुद्रास्फीति ६.२२ प्रतिशत रहेको छ"
+   },
+   "press": [
+    {
+     "outlet": "Ratopati",
+     "url": "https://www.ratopati.com/story/608671/first-quarterly-review-of-monetary-policy-made-public-credit-flow-increased",
+     "quote": "पहिलो तीन महिनाको औसत उपभोक्ता मुद्रास्फीति ६.२२ प्रतिशत रहेको छ"
+    },
+    {
+     "outlet": "Onlinekhabar",
+     "url": "https://www.onlinekhabar.com/2026/11/2068235/quarterly-review-keeping-monetary-policy-arrangements-unchanged",
+     "quote": "पहिलो तीन महिनाको औसत उपभोक्ता मुद्रास्फीति ६.२२ प्रतिशत रहेको केन्द्रीय बंैंकले जनाएको छ"
+    }
+   ]
+  },
+  {
+   "fact": "Policy rate held at 4.25 percent, corridor floor 2.75 percent",
+   "pdf": {
+    "page": 5,
+    "quote": "हालको नीतिगत दरलाई ४.२५ प्रतिशतमा यथावत् राखी ब्याजदर करिडोरको तल्लो सीमा"
+   },
+   "press": [
+    {
+     "outlet": "Ratopati",
+     "url": "https://www.ratopati.com/story/608670/the-first-quarterly-review-of-monetary-policy-has-been-made-public-what-changes-have-been-made",
+     "quote": "हालको नीतिगत दर ४.२५ प्रतिशत, ब्याजदर करिडोरको तल्लो सीमा (स्थायी निक्षेप सुविधा दर) २.७५ प्रतिशत"
+    },
+    {
+     "outlet": "Onlinekhabar",
+     "url": "https://www.onlinekhabar.com/2026/11/2068235/quarterly-review-keeping-monetary-policy-arrangements-unchanged",
+     "quote": "नीतिगत दर ४.२५ प्रतिशत यथावत् राखेको छ"
+    }
+   ]
+  },
+  {
+   "fact": "Broad money grew 13.7 percent and private sector credit 8.3 percent year on year at end-Ashoj",
+   "pdf": {
+    "page": 2,
+    "quote": "असोज मसान्तमा विस्तृत मुद्राप्रदाय १३.७ प्रतिशत र बैंक तथा वित्तीय संस्थाबाट निजी क्षेत्रतर्फ प्रवाहित कर्जा ८.३ प्रतिशतले वृद्धि भएको छ"
+   },
+   "press": [
+    {
+     "outlet": "Ratopati",
+     "url": "https://www.ratopati.com/story/608671/first-quarterly-review-of-monetary-policy-made-public-credit-flow-increased",
+     "quote": "निजी क्षेत्रतर्फ प्रवाहित कर्जा ८.३ प्रतिशतले र निक्षेप १३.७ प्रतिशतले विस्तार भएको छ"
+    },
+    {
+     "outlet": "Onlinekhabar",
+     "url": "https://www.onlinekhabar.com/2026/11/2068235/quarterly-review-keeping-monetary-policy-arrangements-unchanged",
+     "quote": "विस्तृत मुद्राप्रदाय १३.७ र बैंक तथा वित्तीय संस्थाबाट निजी क्षेत्रतर्फ प्रवाहित कर्जा ८.३ प्रतिशत वृद्धि भएको छ"
+    }
+   ]
+  },
+  {
+   "fact": "Commercial bank weighted average deposit rate 3.07 percent, lending rate 6.31 percent (a year earlier 3.85 and 7.50)",
+   "pdf": {
+    "page": 2,
+    "quote": "२०८३ असोज मसान्तमा वाणिज्य बैंकहरूको निक्षेपको भारित औसत ब्याजदर ३.०७ प्रतिशत र कर्जाको भारित औसत ब्याजदर ६.३१ प्रतिशत रहेको छ"
+   },
+   "press": [
+    {
+     "outlet": "Ratopati",
+     "url": "https://www.ratopati.com/story/608671/first-quarterly-review-of-monetary-policy-made-public-credit-flow-increased",
+     "quote": "वाणिज्य बैंकहरूको निक्षेपको भारित औसत ब्याजदर ३.०७ प्रतिशत र कर्जाको भारित औसत ब्याजदर ६.३१ प्रतिशतमा झरेको छ"
+    }
+   ]
+  },
+  {
+   "fact": "Foreign exchange reserves at end-Ashoj cover 17.2 months of goods and services imports",
+   "pdf": {
+    "page": 1,
+    "quote": "२०८३ असोज मसान्तमा कायम विदेशी विनिमय सञ्चिति १७.२ महिनाको वस्तु तथा सेवा आयात धान्न पर्याप्त"
+   },
+   "press": [
+    {
+     "outlet": "Ratopati",
+     "url": "https://www.ratopati.com/story/608671/first-quarterly-review-of-monetary-policy-made-public-credit-flow-increased",
+     "quote": "उक्त सञ्चितिले १७.२ महिनाको वस्तु तथा सेवा आयात धान्न पर्याप्त हुने राष्ट्र बैंकले जनाएको छ"
+    },
+    {
+     "outlet": "Onlinekhabar",
+     "url": "https://www.onlinekhabar.com/2026/11/2068235/quarterly-review-keeping-monetary-policy-arrangements-unchanged",
+     "quote": "विदेशी विनिमय सञ्चिति १७.२ महिनाको वस्तु तथा सेवा आयात धान्न पर्याप्त छ"
+    }
+   ]
+  },
+  {
+   "fact": "Year-on-year consumer inflation rose from 1.47 percent (Asoj 2082) to 6.37 percent (Asoj 2083); food and beverages from -2.54 to 8.04 percent",
+   "pdf": {
+    "page": 4,
+    "quote": "२०८२ असोजमा १.४७ प्रतिशत रहेको वार्षिक विन्दुगत उपभोक्ता मुद्रास्फीति २०८३ असोजमा ६.३७ प्रतिशत रहेको छ"
+   },
+   "press": []
+  }
+ ],
+ "what_the_code_accepts": [
+  {
+   "run": "document text + Ratopati 608670",
+   "ledger_claims": 1,
+   "validate_ledger": "Need 2-8 distinct supported claims",
+   "topic_supply": "S1 thin material: 1 proposition, needs 4"
+  },
+  {
+   "run": "document text + Ratopati 608671",
+   "ledger_claims": 2,
+   "validate_ledger": "c1: two sources use near-identical wording (one may copy the other)",
+   "topic_supply": "S1 thin material: 2 propositions, needs 4"
+  },
+  {
+   "run": "document text + Onlinekhabar 2068235",
+   "ledger_claims": 3,
+   "validate_ledger": "no errors",
+   "topic_supply": "S1 thin material: 3 propositions, needs 4"
+  },
+  {
+   "run": "claim sourced only from the NRB document",
+   "check_fact": "needs 2 or more sources"
+  }
+ ],
+ "conclusion": [
+  "The pair is good journalism: six concrete propositions in the document are independently reported, several word for word.",
+  "The code cannot use it, and not only because the PDF is unreadable: with the text in hand the best pair still yields 3 accepted claims against a floor of 4, and the claim that matches most exactly is refused as a copy.",
+  "A publisher that quotes the central bank faithfully is the correct behaviour for a document story, and it is exactly what the near-identical rule refuses."
+ ],
+ "smallest_change_needed": [
+  {
+   "part": 1,
+   "change": "Read PDFs in scripts/sourcepack.py, using pdftotext -raw semantics.",
+   "why": "The document is a PDF; sourcepack has no PDF path at all. Raw mode keeps conjuncts intact; layout mode splits 20 of them in this file alone."
+  },
+  {
+   "part": 2,
+   "change": "Accept nrb.org.np (or .gov.np generally) as a document host in news_docs.OFFICIAL_DOC_HOSTS / fact_rules.NEWS_OFFICIAL_DOC_HOSTS.",
+   "why": "'.gov.np' does not end in '.gov', so no host check can see it. This is the trust decision, and it is pk's."
+  },
+  {
+   "part": 3,
+   "change": "When one side is an accepted official document, do not run the near-identical rule on the claim; require the publisher's quote to contain the document's wording instead.",
+   "why": "The two-source rule asks for corroboration, and the copy rule refuses the only honest form of it for a document story. This is the one rule change, and it is narrower than the copy rule it replaces: identical wording against a named official document is a stronger claim than paraphrase."
+  }
+ ]
+}
