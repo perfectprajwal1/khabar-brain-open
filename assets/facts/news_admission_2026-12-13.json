@@ -1,0 +1,114 @@
+{
+ "_note": "Evidence for a reserve refresh, prepared 2026-12-13 NPT on branch reserve/refresh-nepal-lanes. Nothing here is a pool and nothing reads it: the production reserve (assets/facts/reserve.json) and the news pack are untouched. Produced by scripts/news_admission_report.py, which runs the production judge (news_story.attempt) once per candidate.",
+ "date_npt": "2026-12-13",
+ "candidates_available": 10,
+ "production_lane": {
+  "lane": "strict",
+  "passed": 0,
+  "tally": {
+   "near-identical": 4,
+   "no 5-word span": 5,
+   "gate: Need2-8 distinct supported claims;": 1
+  },
+  "rows": [
+   {
+    "publisher": "Onlinekhabar",
+    "title": "भोटेकोशी बाढी प्रभावित क्षेत्रको पुन:निर्माणसँगै पर्यटन प्रवर्द्धन गर्ने निर्णय",
+    "second": "Ratopati",
+    "verdict": "gate: c1: two sources use near-identical wording (one may copy the other); c2: two sources use near-identical wording (one may copy the other); c3: two sources use near-identical wording (one may copy the other); c5: two sources use near-identical wording (one may copy the other)",
+    "kind": "near-identical",
+    "claims": 0
+   },
+   {
+    "publisher": "Onlinekhabar",
+    "title": "दशौँ राष्ट्रिय खेलकुद : कबड्डीमा एपीएफलाई दुई स्वर्ण",
+    "second": "Setopati",
+    "verdict": "ledger: no 5-word span appears in both publishers' sentences (closest sentence pair shares 50% of its words)",
+    "kind": "no 5-word span",
+    "claims": 0
+   },
+   {
+    "publisher": "Onlinekhabar",
+    "title": "सामाजिक सुरक्षा कोषको रकम श्रमिककै हितमा खर्च गरौँ : पद्मा अर्याल",
+    "second": "Ratopati",
+    "verdict": "gate: c1: two sources use near-identical wording (one may copy the other); c2: two sources use near-identical wording (one may copy the other)",
+    "kind": "near-identical",
+    "claims": 0
+   },
+   {
+    "publisher": "Onlinekhabar",
+    "title": "उसुमा आर्मी टिम च्याम्पियन",
+    "second": "Setopati",
+    "verdict": "ledger: no 5-word span appears in both publishers' sentences (closest sentence pair shares 52% of its words)",
+    "kind": "no 5-word span",
+    "claims": 0
+   },
+   {
+    "publisher": "Onlinekhabar",
+    "title": "भुटानमाथि १४६ रनको फराकिलो जित निकाल्दै नेपाल ए फाइनलमा",
+    "second": "Ratopati",
+    "verdict": "gate: Need2-8 distinct supported claims; never pad facts; c1: two sources use near-identical wording (one may copy the other)",
+    "kind": "near-identical",
+    "claims": 0
+   },
+   {
+    "publisher": "Onlinekhabar",
+    "title": "लेकसाइडमा ‘अपरेसन सभ्यता’: एक महिनामा २४३ जना कारबाहीमा",
+    "second": "Ratopati",
+    "verdict": "gate: c1: two sources use near-identical wording (one may copy the other); c2: two sources use near-identical wording (one may copy the other); c3: two sources use near-identical wording (one may copy the other); c4: two sources use near-identical wording (one may copy the other)",
+    "kind": "near-identical",
+    "claims": 0
+   },
+   {
+    "publisher": "Onlinekhabar",
+    "title": "दशौँ राष्ट्रिय खेलकुद : आर्चरीमा आर्मीको वर्चस्व",
+    "second": "Setopati",
+    "verdict": "ledger: no 5-word span appears in both publishers' sentences (closest sentence pair shares 53% of its words)",
+    "kind": "no 5-word span",
+    "claims": 0
+   },
+   {
+    "publisher": "Onlinekhabar",
+    "title": "दशौँ राष्ट्रिय खेलकुद : म्याराथनमा सुशिल र राममायाले जिते स्वर्ण",
+    "second": "Setopati",
+    "verdict": "ledger: no 5-word span appears in both publishers' sentences (closest sentence pair shares 50% of its words)",
+    "kind": "no 5-word span",
+    "claims": 0
+   },
+   {
+    "publisher": "Ratopati",
+    "title": "सर्बियाको विस्फोटक कारखानामा भीषण विस्फोट, ११ जनाको मृत्यु",
+    "second": "BBC Nepali",
+    "verdict": "ledger: no 5-word span appears in both publishers' sentences (closest sentence pair shares 40% of its words)",
+    "kind": "no 5-word span",
+    "claims": 0
+   },
+   {
+    "publisher": "Ratopati",
+    "title": "आर्चरीमा आर्मी बन्यो च्याम्पियन, पुलिस दोस्रो",
+    "second": "Onlinekhabar",
+    "verdict": "gate: Need2-8 distinct supported claims; never pad facts",
+    "kind": "gate: Need2-8 distinct supported claims;",
+    "claims": 0
+   }
+  ]
+ },
+ "paraphrase_lane_measurement": {
+  "note": "Measured with KB_EVIDENCE_LANE=paraphrase for comparison only. No production file or config was changed; the variable was set for this one command.",
+  "lane": "paraphrase",
+  "passed": 10,
+  "tally": {
+   "pass": 10
+  },
+  "second_source_support": {
+   "claims_with_two_sources": 72,
+   "claims_whose_second_quote_shares_under_half_the_claim_words": 62,
+   "median_share": 0.22,
+   "meaning": "Under the paraphrase lane each claim is admitted even when the second publisher's quoted sentence does not carry the claim: the pairing is by token overlap, not by proposition."
+  }
+ },
+ "document_lane_measurement": {
+  "note": "KB_NEWS_DOCS=1, unmodified: every candidate URL on dhm.gov.np and mohp.gov.np was a listing page.",
+  "result": "no document produced"
+ }
+}
