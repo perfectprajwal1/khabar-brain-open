@@ -10,8 +10,15 @@ It is a report, not a pool: it writes nothing to a production path, it changes n
 output. The lane is whatever KB_EVIDENCE_LANE says, exactly as the chain reads it, so with no override this
 reports what the chain would do today. Setting that variable changes the measurement, never the production config.
 
+A candidate can also be a pair you name yourself (an official release and the publishers that carry it), which is
+how the same-proposition question gets asked beyond what the feeds happen to pair today:
+
+    python scripts/news_admission_report.py --pairs pairs.json
+
+where pairs.json is [{"label": "...", "pub1": "...", "url1": "...", "pub2": "...", "url2": "...", "title": "..."}].
+
 Usage:
-    python scripts/news_admission_report.py [--out /tmp/news_admission.json] [--limit N]
+    python scripts/news_admission_report.py [--out /tmp/news_admission.json] [--limit N] [--pairs pairs.json]
 """
 import json
 import sys
@@ -41,17 +48,25 @@ def main():
     argv = sys.argv[1:]
     out = Path(argv[argv.index('--out') + 1]) if '--out' in argv else Path('/tmp/news_admission.json')
     limit = int(argv[argv.index('--limit') + 1]) if '--limit' in argv else 0
-    items, report = nf.poll()
-    print('feeds: ' + ', '.join('%s %s(%d)' % (r['publisher'], r['status'], r['count']) for r in report), flush=True)
+    pairs = Path(argv[argv.index('--pairs') + 1]) if '--pairs' in argv else None
+    if pairs:
+        stories = [{'publisher': p['pub1'], 'url': p['url1'], 'title': p['title'],
+                    'second': {'publisher': p['pub2'], 'url': p['url2'], 'title': p.get('title2') or p['title']},
+                    '_label': p.get('label') or p['pub1'] + '+' + p['pub2']} for p in json.loads(pairs.read_text())]
+        print('pairs: %d from %s' % (len(stories), pairs), flush=True)
+    else:
+        items, report = nf.poll()
+        print('feeds: ' + ', '.join('%s %s(%d)' % (r['publisher'], r['status'], r['count']) for r in report), flush=True)
+        stories = nf.candidates(items)[:limit or None]
     print('lane: ' + evidence_lane(), flush=True)
     rows = []
-    for story in nf.candidates(items)[:limit or None]:
+    for story in stories:
         entry, verdict = ns.attempt(story)
-        rows.append({'publisher': story['publisher'], 'title': story['title'],
+        rows.append({'publisher': story['publisher'], 'title': story.get('_label') or story['title'],
                      'second': (story.get('second') or {}).get('publisher'),
                      'verdict': verdict, 'kind': verdict_kind(verdict),
                      'claims': len(entry['claims']) if entry else 0})
-        print('%-12s %-46s -> %s' % (story['publisher'], story['title'][:46], verdict[:110]), flush=True)
+        print('%-12s %-46s -> %s' % (story['publisher'], (story.get('_label') or story['title'])[:46], verdict[:110]), flush=True)
     tally = Counter(r['kind'] for r in rows)
     payload = {'lane': evidence_lane(), 'candidates': len(rows), 'tally': dict(tally), 'rows': rows}
     out.write_text(json.dumps(payload, ensure_ascii=False, indent=1))

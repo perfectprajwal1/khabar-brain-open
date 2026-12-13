@@ -1,0 +1,129 @@
+{
+ "_note": "Research leads and admission results, prepared 2026-12-13 NPT on reserve/refresh-nepal-lanes. Everything here is a LEAD, not an approved production source: no policy list, gate, workflow or pool file was changed and nothing reads this file. The verdicts come from the production judge (news_story.attempt) run through scripts/news_admission_report.py --pairs.",
+ "date_npt": "2026-12-13",
+ "official_releases_verified": [
+  {
+   "host": "nsonepal.gov.np",
+   "publisher": "National Statistics Office",
+   "url": "https://nsonepal.gov.np/content/13470/press-release-on-consumer-price-index/",
+   "what": "Consumer Price Index press release",
+   "page_text_chars": 494,
+   "has_pdf_attachment": true,
+   "pdf_text_extraction_in_sourcepack": false,
+   "strong_source_reserve": false,
+   "strong_source_news": false,
+   "accepted_official_document_news": false,
+   "rules_that_refuse_it": [
+    "plain fact needs an approved strong source",
+    "needs 2 or more distinct sources"
+   ]
+  },
+  {
+   "host": "nrb.org.np",
+   "publisher": "Nepal Rastra Bank",
+   "url": "https://www.nrb.org.np/bkd/%e0%a4%b8%e0%a5%82%e0%a4%9a%e0%a4%a8%e0%a4%be-%e0%a4%b8%e0%a5%82%e0%a4%9a%e0%a4%a8%e0%a4%be-%e0%a4%b8%e0%a5%82%e0%a4%9a%e0%a4%a8%e0%a4%be/",
+   "what": "Notice on updating and closing bank accounts (the dormant-account route)",
+   "page_text_chars": 679,
+   "has_pdf_attachment": true,
+   "pdf_text_extraction_in_sourcepack": false,
+   "strong_source_reserve": false,
+   "strong_source_news": false,
+   "accepted_official_document_news": false,
+   "rules_that_refuse_it": [
+    "plain fact needs an approved strong source",
+    "needs 2 or more distinct sources"
+   ]
+  }
+ ],
+ "same_proposition_pairs": {
+  "note": "Pairs named by hand, each one a fresh Nepal money or public-service subject carried by two approved publishers. Every one asks the same question the feeds ask, so the unchanged rules judge them.",
+  "candidates": 7,
+  "passed": 0,
+  "tally": {
+   "no 5-word span": 5,
+   "gate: Need2-8 distinct supported claims;": 1,
+   "near-identical": 1
+  },
+  "rows": [
+   {
+    "publisher": "BBC Nepali",
+    "title": "dormant bbc+rato557198",
+    "second": "Ratopati",
+    "verdict": "ledger: no 5-word span appears in both publishers' sentences (closest sentence pair shares 55% of its words)",
+    "kind": "no 5-word span",
+    "claims": 0
+   },
+   {
+    "publisher": "BBC Nepali",
+    "title": "dormant bbc+rato553646",
+    "second": "Ratopati",
+    "verdict": "gate: Need2-8 distinct supported claims; never pad facts",
+    "kind": "gate: Need2-8 distinct supported claims;",
+    "claims": 0
+   },
+   {
+    "publisher": "BBC Nepali",
+    "title": "dormant bbc+KP",
+    "second": "Kathmandu Post",
+    "verdict": "ledger: no 5-word span appears in both publishers' sentences (closest sentence pair shares 12% of its words)",
+    "kind": "no 5-word span",
+    "claims": 0
+   },
+   {
+    "publisher": "Onlinekhabar",
+    "title": "cpi-ok+rato",
+    "second": "Ratopati",
+    "verdict": "gate: c1: two sources use near-identical wording (one may copy the other); c2: two sources use near-identical wording (one may copy the other)",
+    "kind": "near-identical",
+    "claims": 0
+   },
+   {
+    "publisher": "BBC Nepali",
+    "title": "cpi-bbc+rato",
+    "second": "Ratopati",
+    "verdict": "ledger: no 5-word span appears in both publishers' sentences (closest sentence pair shares 62% of its words)",
+    "kind": "no 5-word span",
+    "claims": 0
+   },
+   {
+    "publisher": "BBC Nepali",
+    "title": "cpi-bbc+ok",
+    "second": "Onlinekhabar",
+    "verdict": "ledger: no 5-word span appears in both publishers' sentences (closest sentence pair shares 60% of its words)",
+    "kind": "no 5-word span",
+    "claims": 0
+   },
+   {
+    "publisher": "Ratopati",
+    "title": "cpi-rato2+ok",
+    "second": "Onlinekhabar",
+    "verdict": "ledger: no 5-word span appears in both publishers' sentences (closest sentence pair shares 100% of its words)",
+    "kind": "no 5-word span",
+    "claims": 0
+   }
+  ]
+ },
+ "structural_observations": [
+  "Kathmandu Post is the only English-language outlet among the five approved publishers, so it can never share a five-word Nepali span with the other four. On the strict lane it is effectively unusable as a second source.",
+  "cpi-rato2+ok shares 100% of its words with the other publisher's sentence and is still refused: the rule wants five identical words in the same order, not the same set of words.",
+  "Publishers that copy each other's wire copy are refused as near-identical; publishers that write it their own way are refused for sharing no wording. Both refusals are correct on their own and together they leave a band that ordinary Nepali reporting rarely lands in: 0 of 17 real pairs passed today.",
+  "fact_pack_audit refuses a single approved publisher ('needs 2 or more distinct sources') even where check_fact would allow a number-free claim from that same strong source, so the pack gate is stricter than the evidence rule it stands in front of."
+ ],
+ "source_policy_decisions": [
+  {
+   "decision": "Accept .gov.np document hosts on the news path (at least nsonepal.gov.np and nrb.org.np).",
+   "why": "'.gov.np' does not end in '.gov', so neither the reserve nor the news path can see a genuine Nepali government release today. This is the one change that would let a money or public-service story stand on an official document, which is the shape the strict lane was built for.",
+   "who": "pk, a trust decision; scripts/news_docs.py says adding a host is one."
+  },
+  {
+   "decision": "Add PDF text extraction to the source pack.",
+   "why": "Both verified official pages are landing pages (494 and 679 characters of page text) whose substance is a PDF or a script-loaded attachment. scripts/sourcepack.py has no PDF path at all, so approving a host without this would still yield an empty document.",
+   "who": "engineering, but it is a gate input change, so it is pk's call with main."
+  },
+  {
+   "decision": "Decide whether an approved publisher alone may carry a number-free evergreen claim.",
+   "why": "check_fact already allows it through strong_source, but fact_pack_audit refuses it before that, so no single-publisher evergreen explainer can enter the pack. Either the audit learns the same rule or the answer stays no.",
+   "who": "pk / main, because it decides what an evergreen explainer may stand on."
+  }
+ ]
+}
