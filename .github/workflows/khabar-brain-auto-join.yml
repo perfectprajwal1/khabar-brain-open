@@ -19,7 +19,12 @@ concurrency:
   cancel-in-progress: false
 jobs:
   join:
-    if: github.event.workflow_run.conclusion == 'success'
+    # 2026-12-16 (pk via main, 'go on the guard'): a green build on ANY branch used to start a real join on
+    # main, and with it a Kaggle GPU session. Measured tonight: builds 49819370322 and 49846806178 ran on
+    # branch news/wire-news-pack-dispatch and pushed kernel versions 51 and 52. The header comment above says
+    # this seam exists so that 'the in-workflow join step is conditioned on ref == main' stays the guard; it was
+    # not, because this trigger never looked at the branch. A branch build now cannot start a join or a GPU job.
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     env:
