@@ -221,6 +221,32 @@ def retry_hits(lines):
     return hits
 
 
+def digit_drift(value, orig):
+    """Hard guard, run before every other check: the humanizer may not touch a digit or a number word.
+
+    2026-12-16 (pk via main, 'make it run'): run 49804282377 lost news-69025662 because line 3 changed २०७२ into
+    दुई हजार on both attempts. The pronunciation map already says how that year is spoken, so the rewrite had no
+    business touching it. This rejects the response on that alone, names the line and the exact string, and runs
+    ahead of the register/shape checks so the repair instruction the model sees is the digit rule, not a list.
+    """
+    lines = value.get('lines') if isinstance(value, dict) else None
+    if not isinstance(lines, list) or len(lines) != len(orig):
+        return []
+    out = []
+    for o, n in zip(orig, lines):
+        t = (n or {}).get('text', '') if isinstance(n, dict) else ''
+        od, nd = digits(o['text']), digits(t)
+        if od != nd:
+            out.append('line %s: DIGITS CHANGED (%s -> %s); copy every digit exactly as written, never spell it out'
+                       % (o['n'], od, nd))
+            continue
+        ow, nw = number_words(o['text']), number_words(t)
+        if ow != nw:
+            out.append('line %s: NUMBER WORDS CHANGED (%s -> %s); copy every number word exactly as written'
+                       % (o['n'], ow, nw))
+    return out
+
+
 def errors(value, orig, keep_digits=False):
     lines = value.get('lines')
     if not isinstance(lines, list) or len(lines) != len(orig):
@@ -258,7 +284,9 @@ Shape, checked by code and asked for again if broken:
 - If a line has a second sentence, it must add information the first sentence did not have. Never spend a sentence
   telling the viewer how they will feel: no "you will be amazed", no "this will shock you", no promised reaction.
   The feeling has to come from the fact itself. If nothing informational fits, the line is one sentence.
-- The whole script should come to %d to %d spoken words, so it still fills the reel's length. Short sentences, not a shorter reel.
+- The whole script must come to %d to %d spoken words; the check accepts %d to %d. Count the words before you
+  answer: a script outside that window is sent back, and a rewrite sent back twice is dropped.
+  Short sentences, not a shorter reel.
 - At least one line of %d words or fewer, somewhere in the script (somewhere, not on every card).
 - At most one number per sentence.
 - Repeat the key term rather than cycling synonyms. No triad lists. No slogan or recap after the close.
@@ -287,7 +315,8 @@ def _talk_subset(lines, run, log_path=None, max_repairs=2, keep_digits=False):
     """
     from bounded_repair import generate, StageRejected
     orig = json.loads(json.dumps(lines))
-    prompt = PROMPT % (MAX_WORDS, TOTAL_WORDS[0], TOTAL_WORDS[1], SHORT_LINE, len(orig),
+    prompt = PROMPT % (MAX_WORDS, TOTAL_WORDS[0], TOTAL_WORDS[1], TOTAL_WORDS[0] - 2, TOTAL_WORDS[1] + 3,
+                       SHORT_LINE, len(orig),
                        json.dumps([{'n': l['n'], 'text': l['text']} for l in orig], ensure_ascii=False))
     if keep_digits:
         # main 2026-12-11: the new-story path requires digit identity (nepali_pass enforces it), so the
@@ -295,7 +324,7 @@ def _talk_subset(lines, run, log_path=None, max_repairs=2, keep_digits=False):
         prompt = prompt.replace('- No digits in the spoken text: write the number the way it is said.\n', '')
     try:
         out, meta = generate('humanizer', prompt, lambda p: run('humanizer', p, temperature=0.5),
-                             lambda v: errors(v, orig, keep_digits), max_repairs=max_repairs, log_path=log_path)
+                             lambda v: digit_drift(v, orig) + errors(v, orig, keep_digits), max_repairs=max_repairs, log_path=log_path)
     except StageRejected as exc:
         print('ne talking pass: model could not meet the checks (%s); every line stays as written' % repr(exc)[:200], flush=True)
         return orig, [{'n': o['n'], 'kept': 'original', 'reason': 'rejected after repairs', 'text': o['text']} for o in orig]

@@ -9,7 +9,11 @@ def note(msg):
  print('bounded_repair: '+str(msg)[:400],flush=True)
 MAX_REPAIRS=3
 MAX_TOTAL_CALLS=12
-TOPIC_CALL_BUDGET=int(os.environ.get('TOPIC_CALL_BUDGET','3'))
+# 2026-12-16 (pk via main, 'make it run'): 3 calls is sized for the reserve path, where the evidence gate
+# usually rejects before the writer. On the news path the gate admits and the writer has to converge:
+# measured on run 49804282377 (news-69025662), one story spent hook 1 + script 1 + humanizer 1 with two
+# repairs = 5 calls and needed a 6th, so news gets 7 (6 measured plus one) and the reserve keeps 3.
+TOPIC_CALL_BUDGET=int(os.environ.get('TOPIC_CALL_BUDGET') or (7 if (os.environ.get('KB_NEWS_PATH') or 'reserve') == 'news' else 3))
 CALLS=0
 _TOPIC_START=None
 

@@ -587,7 +587,9 @@ else:
         # burns all TOPIC_CALL_BUDGET calls leaves talking_pass at 0 when the composed
         # fallback takes over, and the reel ships fully verbatim (today's no-video runs).
         # The writer now gets at most TOPIC_CALL_BUDGET-1 calls across both its stages.
-        _wreserve=1
+        # 2026-12-16 (pk via main, 'make it run'): on the news path the talking pass needs its own room
+        # (one call plus its two repairs), so three calls are held back there instead of one. Reserve is unchanged.
+        _wreserve=3 if (os.environ.get('KB_NEWS_PATH') or '') == 'news' else 1
         try:
             # A forced hook gets one repair, reserving the topic's remaining calls for the
             # hook-free escape below (TOPIC_CALL_BUDGET=3 default: 2 calls here, 1 there):
@@ -839,7 +841,11 @@ if LANG == 'ne':
     import talking_pass_ne
     _appr_path = Path(os.environ.get('KB_NE_APPROVED', str(HERE / 'assets/voice/approved_lines.json')))
     _appr = json.loads(_appr_path.read_text(encoding='utf-8')) if _appr_path.exists() else {}
-    _ne_lines, _ne_report = talking_pass_ne.talk(lines, llm.run, approved=_appr, log_path=str(out / 'repair-log-ne.json'))
+    # 2026-12-16 (pk via main, 'make it run'): keep_digits=True. Every other Nepali stage already requires digit
+    # identity (nepali_repair, prevoice_gates), but this call did not, so the pass told the model "write the
+    # number the way it is said" and then rejected the rewrite for changing २०७२ into words. Both answers were
+    # refused, which is why news-69025662 could never converge however many calls it got.
+    _ne_lines, _ne_report = talking_pass_ne.talk(lines, llm.run, approved=_appr, keep_digits=True, log_path=str(out / 'repair-log-ne.json'))
     lines = _ne_lines
     save('talking-pass-ne.json', {'report': _ne_report, 'approved': sorted(_appr, key=str)})
     _debt = talking_pass_ne.register_debt(_ne_report)
