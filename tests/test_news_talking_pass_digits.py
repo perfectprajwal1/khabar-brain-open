@@ -60,3 +60,17 @@ def test_the_news_path_gets_room_to_converge_and_the_reserve_does_not(monkeypatc
     assert importlib.reload(bounded_repair).TOPIC_CALL_BUDGET == 3
     monkeypatch.delenv('KB_NEWS_PATH', raising=False)
     assert importlib.reload(bounded_repair).TOPIC_CALL_BUDGET == 3
+
+
+def test_the_writer_checks_the_emotion_key_as_a_closed_set_and_never_maps_one():
+    """Run 49811623039 died at M02 with line 5 emotion 'concerned' after the one emotion-key ask had already run.
+
+    The fix makes an invented key a writer-side shape error, so the writer repairs it while it still has calls.
+    pk's rule stands: an unknown key is never silently replaced, so this also pins that no synonym map exists.
+    """
+    source = (ROOT / 'scripts' / 'brain.py').read_text()
+    assert '_EMO_KEYS = sorted(k for k in STYLES' in source
+    assert "_bad_emo=[l for l in value['lines'] if str(l.get('emotion') or '').strip() not in _EMO_KEYS]" in source
+    assert '_EMO_SHAPE' in source
+    for mapping in ("'concerned': 'worried'", '"concerned": "worried"', "concerned' -> 'worried'"):
+        assert mapping not in source, 'pk 2026-12-10: no silent remap of an emotion key'

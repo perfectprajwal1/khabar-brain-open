@@ -287,6 +287,8 @@ Shape, checked by code and asked for again if broken:
 - The whole script must come to %d to %d spoken words; the check accepts %d to %d. Count the words before you
   answer: a script outside that window is sent back, and a rewrite sent back twice is dropped.
   Short sentences, not a shorter reel.
+- The input is %d spoken words. Do not lose words: your rewrite must stay at or above the input count and
+  inside the window above. Never shorten the script to make it tighter; the input count is the floor.
 - At least one line of %d words or fewer, somewhere in the script (somewhere, not on every card).
 - At most one number per sentence.
 - Repeat the key term rather than cycling synonyms. No triad lists. No slogan or recap after the close.
@@ -315,8 +317,9 @@ def _talk_subset(lines, run, log_path=None, max_repairs=2, keep_digits=False):
     """
     from bounded_repair import generate, StageRejected
     orig = json.loads(json.dumps(lines))
+    _in_words = sum(len(words(l['text'])) for l in orig)
     prompt = PROMPT % (MAX_WORDS, TOTAL_WORDS[0], TOTAL_WORDS[1], TOTAL_WORDS[0] - 2, TOTAL_WORDS[1] + 3,
-                       SHORT_LINE, len(orig),
+                       _in_words, SHORT_LINE, len(orig),
                        json.dumps([{'n': l['n'], 'text': l['text']} for l in orig], ensure_ascii=False))
     if keep_digits:
         # main 2026-12-11: the new-story path requires digit identity (nepali_pass enforces it), so the

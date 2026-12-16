@@ -57,6 +57,13 @@ STYLES = json.loads((HERE / 'assets/voice/styles.json').read_text())
 STYLES.pop('_note', None)
 from emotion_rules import key_rule_text as _key_rule_text  # noqa: E402
 _key_rule = _key_rule_text(STYLES)
+# 2026-12-16 (pk via main, 'make it run'): the writer is handed the allowed keys and still invents one
+# ('concerned', run 49811623039 line 5, even after the one emotion-key ask). The key list is a closed set, so an
+# invented key is now a WRITER shape error that the writer's own repair loop fixes while it still has calls,
+# instead of a hard stop at M02 after the humanizer has already run. No mapping and no remap: pk 2026-12-10
+# stands, an unknown key is still never silently replaced.
+_EMO_KEYS = sorted(k for k in STYLES if not k.startswith('_'))
+_EMO_SHAPE = ('{"lines":[{"n":1,"text":"","claims":[],"emotion":"<%s>","role":""}],"pronunciations":{}}' % '|'.join(_EMO_KEYS))
 PRON = json.loads((HERE / 'assets/voice/pronunciations.json').read_text())
 PRON.pop('_note', None)
 ICONS = json.loads((HERE / 'assets/icons.json').read_text())
@@ -577,6 +584,10 @@ else:
             # words are repaired here, while the topic still has call budget, instead of killing
             # the story at the humanizer fallback (run 47374278688 M01: 'only','first','about','Earth').
             errs=check(value['lines'],long_form=True)+_wiki_markup_errors(value['lines'])+_readability_errors(value['lines'])+unsupported_guarantees(value['lines'],research['claims'])+digit_drift(value['lines'],research['claims'])+_drift_errs(value['lines'],research['claims'])+quote_support_errors(value['lines'],research['claims'],paraphrase=_PARA)+_viral_writer_errors(value['lines'])+_fixed_lines_errors(value['lines'])
+            _bad_emo=[l for l in value['lines'] if str(l.get('emotion') or '').strip() not in _EMO_KEYS]
+            if _bad_emo:
+                errs+=['line %s: emotion %r is not one of the allowed keys; use exactly one of: %s'
+                       % (l.get('n'), l.get('emotion'), ', '.join(_EMO_KEYS)) for l in _bad_emo]
             if _single_mode:
                 errs+=['single-claim: '+e for e in single_claim_mode.filter_errors(value['lines'],_single_quotes)]
             if force_hook and chosen_hook and value['lines'] and value['lines'][0].get('text','').strip()!=chosen_hook['text']:
@@ -621,7 +632,7 @@ else:
             import length_reask as _lr
             if _lr.needed(script.get('lines') or [], LANG) and topic_calls() < TOPIC_CALL_BUDGET:
                 try:
-                    _s2, _m2 = llm.run('script', _lr.ask_text(p, script['lines'], LANG), shape='{"lines":[{"n":1,"text":"","claims":[],"emotion":"","role":""}],"pronunciations":{}}')
+                    _s2, _m2 = llm.run('script', _lr.ask_text(p, script['lines'], LANG), shape=_EMO_SHAPE)
                     _s2 = normalize_script({'lines': _lr.lines_from(_s2)}) if _lr.lines_from(_s2) else None
                     if _s2:
                         summary('## LENGTH RE-ASK: first draft %d words, outside the band; asked once more.'
@@ -639,7 +650,7 @@ else:
             script,m=fact_composer.compose(research),{'provider':'composer','model':'none','role':'script','note':'writer-failure fallback: deterministic from ledger quotes, no model request (pk 2026-12-05): '+str(_werr)[:160]}
             COMPOSED=True
     else:
-        script, m = llm.run('script', p, shape='{"lines":[{"n":1,"text":"","claims":[],"emotion":"","role":""}],"pronunciations":{}}')
+        script, m = llm.run('script', p, shape=_EMO_SHAPE)
 from strict_evidence import normalize_script
 script=normalize_script(script)
 # pk 2026-12-11 via main: a directed hook is PLACED here, not merely asked for. The model was told to use it
