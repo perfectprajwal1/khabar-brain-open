@@ -58,7 +58,14 @@ jobs:
           echo "attempts in the last 24 h: $ATTEMPTS_24H" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Retry with a fresh automatic pick (same gates, no loosening)
         if: steps.retry.outputs.decision == 'retry'
-        run: gh workflow run khabar-brain-new-story-top.yml --repo ${{ github.repository }} --ref main
+        run: |
+          # 2026-12-16 (pk via main, 'go'): pass the mined news pack so the build runs the news path
+          # instead of falling back to the evergreen reserve.
+          if [ -f assets/facts/news_pack.json ]; then
+            gh workflow run khabar-brain-new-story-top.yml --repo ${{ github.repository }} --ref main -f news_pack=assets/facts/news_pack.json
+          else
+            gh workflow run khabar-brain-new-story-top.yml --repo ${{ github.repository }} --ref main
+          fi
       - name: Stop and say why
         if: steps.retry.outputs.decision != '' && steps.retry.outputs.decision != 'retry'
         run: |

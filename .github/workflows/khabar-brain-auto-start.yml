@@ -67,5 +67,13 @@ jobs:
           att=$(gh run list --repo "$REPO" --workflow khabar-brain-new-story-top.yml --branch main --limit 30 --json createdAt,conclusion -q "[.[] | select(.conclusion != \"cancelled\" and (.createdAt | fromdateiso8601) > $since)] | length")
           acap=$(python3 -c "import json;print(json.load(open('assets/auto_post.json')).get('max_story_attempts_per_day',4))")
           [ "$att" -lt "$acap" ] || { echo "retry cap reached ($att top runs since the last post, cap $acap), not starting" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
-          gh workflow run khabar-brain-new-story-top.yml --repo "$REPO" --ref main
-          echo "Started a new automatic reel (posts in 24 h: $posts of $cap, top runs since the last post: $att)." | tee -a "$GITHUB_STEP_SUMMARY"
+          # 2026-12-16 (pk via main, 'go'): this dispatch used to start the build with no news_pack, so
+          # KB_NEWS_PATH fell back to 'reserve' and every run tried evergreen facts that cannot clear the
+          # evidence gate. Point the dispatch at the mined news pack whenever one is in the tree.
+          if [ -f assets/facts/news_pack.json ]; then
+            gh workflow run khabar-brain-new-story-top.yml --repo "$REPO" --ref main -f news_pack=assets/facts/news_pack.json
+            echo "Started a news reel from assets/facts/news_pack.json (posts in 24 h: $posts of $cap, top runs since the last post: $att)." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            gh workflow run khabar-brain-new-story-top.yml --repo "$REPO" --ref main
+            echo "Started a new automatic reel (posts in 24 h: $posts of $cap, top runs since the last post: $att)." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
