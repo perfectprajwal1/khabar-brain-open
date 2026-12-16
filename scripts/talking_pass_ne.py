@@ -247,6 +247,25 @@ def digit_drift(value, orig):
     return out
 
 
+def length_floor(value, orig):
+    """Hard guard: a rewrite may not lose words. Run before the band check, like the digit guard.
+
+    2026-12-16 (pk via main, 'make the length rule deterministic'): the pass kept shrinking the script - 69 words in,
+    62 then 67 then 56 out - and every shrink was rejected only by the band, which the model then missed again. The
+    input count is the floor, so a rewrite below it is refused on that alone and the repair is told the number it has
+    to beat. A rewrite may still be refused for the band; this only stops it from getting shorter.
+    """
+    lines = value.get('lines') if isinstance(value, dict) else None
+    if not isinstance(lines, list) or len(lines) != len(orig):
+        return []
+    have = sum(len(words((n or {}).get('text', ''))) for n in lines if isinstance(n, dict))
+    need = sum(len(words(o['text'])) for o in orig)
+    if have < need:
+        return ['the rewrite is %d spoken words and the input is %d; a rewrite may not lose words, keep at least %d'
+                % (have, need, need)]
+    return []
+
+
 def errors(value, orig, keep_digits=False):
     lines = value.get('lines')
     if not isinstance(lines, list) or len(lines) != len(orig):
@@ -327,7 +346,8 @@ def _talk_subset(lines, run, log_path=None, max_repairs=2, keep_digits=False):
         prompt = prompt.replace('- No digits in the spoken text: write the number the way it is said.\n', '')
     try:
         out, meta = generate('humanizer', prompt, lambda p: run('humanizer', p, temperature=0.5),
-                             lambda v: digit_drift(v, orig) + errors(v, orig, keep_digits), max_repairs=max_repairs, log_path=log_path)
+                             lambda v: digit_drift(v, orig) + length_floor(v, orig) + errors(v, orig, keep_digits),
+                             max_repairs=max_repairs, log_path=log_path)
     except StageRejected as exc:
         print('ne talking pass: model could not meet the checks (%s); every line stays as written' % repr(exc)[:200], flush=True)
         return orig, [{'n': o['n'], 'kept': 'original', 'reason': 'rejected after repairs', 'text': o['text']} for o in orig]
