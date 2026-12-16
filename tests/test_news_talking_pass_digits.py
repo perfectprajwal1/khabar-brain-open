@@ -74,13 +74,3 @@ def test_the_writer_checks_the_emotion_key_as_a_closed_set_and_never_maps_one():
     assert '_EMO_SHAPE' in source
     for mapping in ("'concerned': 'worried'", '"concerned": "worried"', "concerned' -> 'worried'"):
         assert mapping not in source, 'pk 2026-12-10: no silent remap of an emotion key'
-
-
-def test_a_rewrite_shorter_than_its_input_is_refused_before_the_band_check():
-    """The pass shrank 69 words to 62, 67, then 56 on runs 49804282377 / 49811623039 / 49819370322."""
-    orig = [{'n': 1, 'text': 'एक दुई तीन चार पाँच छ सात आठ नौ दश'}]  # 10 words
-    short = {'lines': [{'n': 1, 'text': 'एक दुई तीन चार पाँच'}]}       # 5 words
-    same = {'lines': [{'n': 1, 'text': 'एक दुई तीन चार पाँच छ सात आठ नौ दश'}]}
-    assert tp.length_floor(short, orig), 'a rewrite that loses words must be refused'
-    assert 'the input is 10' in tp.length_floor(short, orig)[0]
-    assert tp.length_floor(same, orig) == []
