@@ -1,27 +1,27 @@
 {
-  "at": "2026-12-17T05:41:06+00:00",
+  "at": "2026-12-17T12:52:08+00:00",
   "pending_top": null,
   "pending_top_polls": 0,
   "reserve_depth": 30,
-  "pending_facts": 32,
+  "pending_facts": 35,
   "posted_count": 19,
   "latest_research_funnel": {
     "staged": 4,
-    "topics": 22,
-    "sentences": 29,
-    "scored_7plus": 1,
+    "topics": 23,
+    "sentences": 27,
+    "scored_7plus": 7,
     "two_source_pairs": 0,
     "pending_twinhunted": 1,
     "pending_promoted": 1,
-    "pending_added": 0,
+    "pending_added": 3,
     "pending_expired": 0,
-    "pending_total": 32,
+    "pending_total": 35,
     "pending_requeued": 1
   },
   "workflows": {
     "khabar-brain-researcher-live.yml": {
       "last_completed": "success",
-      "last_success_at": "2026-12-16T13:53:28Z"
+      "last_success_at": "2026-12-17T09:01:03Z"
     }
   },
   "alerts": [
