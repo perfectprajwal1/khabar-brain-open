@@ -39,6 +39,8 @@ def gql(key, query, variables=None):
 
 
 SERVICES = ('tiktok', 'youtube', 'facebook')
+# Buffer refuses a YouTube post with no category, and its field is categoryId. 25 is News & Politics.
+YOUTUBE_CATEGORY_ID = '25'
 
 
 def wanted_channels(cfg):
@@ -112,13 +114,20 @@ def build_input(channel_id, caption, video_url, due_at=None, ai_label=None, serv
     on = label_is_on(ai_label)
     inp = {'text': caption, 'channelId': channel_id, 'schedulingType': 'automatic',
            'mode': 'customScheduled' if due_at else 'shareNow',
-           'aiAssisted': on, 'assets': [{'video': {'url': video_url}}],
-           'metadata': {'tiktok': {'isAiGenerated': on}}}
-    # YouTube takes a title as well as the description. Buffer's metadata shape for it is not something this repo has
-    # ever sent, so the post is attempted with it and retried without it if Buffer refuses the field; either way the
-    # outcome is reported rather than assumed.
-    if service == 'youtube' and title:
-        inp['metadata']['youtube'] = {'title': title}
+           'aiAssisted': on, 'assets': [{'video': {'url': video_url}}]}
+    # 2026-12-19: Buffer keys metadata by the channel's own service, allows one key per request, and refuses any
+    # other ("Metadata key "tiktok" does not match the channel service "youtube""). The payload used to carry
+    # the tiktok key for every channel, so YouTube and Facebook were refused and only TikTok posted. Built per
+    # service now: tiktok isAiGenerated, youtube title + categoryId + isAiGenerated, facebook type reel.
+    if service == 'tiktok':
+        inp['metadata'] = {'tiktok': {'isAiGenerated': on}}
+    elif service == 'youtube':
+        yt = {'categoryId': YOUTUBE_CATEGORY_ID, 'isAiGenerated': on}
+        if title:
+            yt['title'] = title
+        inp['metadata'] = {'youtube': yt}
+    elif service == 'facebook':
+        inp['metadata'] = {'facebook': {'type': 'reel'}}
     if due_at:
         inp['dueAt'] = post_slots.iso(due_at)
     return inp
