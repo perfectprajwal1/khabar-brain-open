@@ -25,10 +25,23 @@ import post_slots
 
 # Buffer's GraphQL surface has changed shape before, so the reader tries the widest query first and falls back to the
 # narrow one. Whichever answers is what gets used; a shape that errors is recorded, not silently skipped.
+# 2026-12-20 (main): the live surface takes the id as an input object, not as a bare argument.
+# Only the two old shapes were tried, so every read failed, every row stayed 'unconfirmed', and
+# the sweep re-read the same nine posts on every tick - 72 ticks a day against a 600-request
+# day, which is what spent the whole Buffer budget and 429'd both chains. The shape that answers
+# today goes first; the old ones stay as fallbacks.
 QUERY_SHAPES = (
-    'query { post(id: "%s") { id status sentAt externalLink } }',
-    'query { post(id: "%s") { id status } }',
+    ('variables',
+     'query ReadPost($id: PostId!) { post(input: {id: $id}) { id status sentAt externalLink } }'),
+    ('inline', 'query { post(id: "%s") { id status sentAt externalLink } }'),
+    ('inline', 'query { post(id: "%s") { id status } }'),
 )
+
+# The sweep is not a poll. Only rows from the last RECENT_HOURS are looked at at all, and a row
+# that answered nothing is not asked again for RECHECK_HOURS, so the ledger cannot turn the
+# reconcile into a loop that spends the account's request budget.
+RECENT_HOURS = 12
+RECHECK_HOURS = 6
 
 PUBLISHED = ('sent', 'published', 'posted', 'live')
 DEAD = ('error', 'failed', 'bounced', 'rejected')
@@ -42,9 +55,12 @@ GRACE_MINUTES = 45
 def read_post(key, post_id):
     """(fields, raw, shape) for one post. fields is None when no shape answered."""
     last = None
-    for shape in QUERY_SHAPES:
+    for kind, shape in QUERY_SHAPES:
         try:
-            res = buffer_post.gql(key, shape % post_id)
+            if kind == 'variables':
+                res = buffer_post.gql(key, shape, {'id': post_id})
+            else:
+                res = buffer_post.gql(key, shape % post_id)
         except Exception as exc:
             last = {'error': type(exc).__name__ + ': ' + str(exc)[:160]}
             continue
@@ -61,6 +77,41 @@ def _link(remote):
         if v:
             return str(v)
     return None
+
+
+def _when(value):
+    """A timestamp from the ledger, or None. The ledger writes ISO strings, some with +05:45."""
+    if not value:
+        return None
+    try:
+        at = datetime.datetime.fromisoformat(str(value).replace('Z', '+00:00'))
+    except ValueError:
+        return None
+    return at if at.tzinfo else at.replace(tzinfo=datetime.timezone.utc)
+
+
+def _row_time(entry):
+    for field in ('at', 'scheduled_for', 'due', 'posted_at'):
+        at = _when(entry.get(field))
+        if at:
+            return at
+    return None
+
+
+def _worth_reading(entry, now):
+    """Whether the sweep should spend a request on this row at all.
+
+    2026-12-20 (main): a row older than RECENT_HOURS is left alone - a TikTok link for a reel
+    from weeks ago is not worth a request - and a row that answered nothing is not asked again
+    for RECHECK_HOURS. That is what keeps 72 ticks a day from becoming 648 requests.
+    """
+    at = _row_time(entry)
+    if at is not None and now - at > datetime.timedelta(hours=RECENT_HOURS):
+        return False
+    checked = _when(entry.get('reconcile_checked_at'))
+    if checked is not None and now - checked < datetime.timedelta(hours=RECHECK_HOURS):
+        return False
+    return True
 
 
 def _at(entry):
@@ -133,6 +184,8 @@ def reconcile(ledger, now=None, read=read_post, key=None):
     out = {'checked': 0, 'posted': [], 'failed': [], 'missed': [], 'unconfirmed': [], 'still_scheduled': [],
            'unknown': [], 'linked': []}
     for entry in ledger.get('posts', []):
+        if not _worth_reading(entry, now):
+            continue
         # 2026-12-12 (audit): 'posted' rows are inspected too. Under immediate mode a post lands as 'posted' straight
         # away, and nothing ever looked at it again, so no tiktok_url was recorded for a single immediate post.
         if entry.get('status') == 'posted':
@@ -147,6 +200,8 @@ def reconcile(ledger, now=None, read=read_post, key=None):
             remote, raw, shape = read(key, pid)
             detail = link_only(entry, remote)
             if detail is None:
+                # a read that answered nothing is recorded, so the next tick does not ask again
+                entry['reconcile_checked_at'] = now.isoformat()
                 out['unconfirmed'].append({'source_run': entry.get('source_run'), 'post_id': pid, 'raw': raw})
                 continue
             entry.update({k: v for k, v in detail.items() if v})
@@ -174,6 +229,7 @@ def reconcile(ledger, now=None, read=read_post, key=None):
         out['checked'] += 1
         remote, raw, shape = read(key, pid)
         if remote is None:
+            entry['reconcile_checked_at'] = now.isoformat()
             out['unconfirmed'].append({'source_run': entry.get('source_run'), 'post_id': pid, 'raw': raw})
             continue
         status, detail = classify(entry, remote, now)

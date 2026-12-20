@@ -129,3 +129,62 @@ def test_mark_rebook_records_the_original_slot_and_reason():
     assert entry['rebook']['of_post_id'] == 'p1'
     assert entry['rebook']['original_slot'] == '2026-12-12T03:00:00.000Z'
     assert 'slot closed' in entry['rebook']['reason']
+
+
+# ---- 2026-12-20: the sweep is not a poll ------------------------------------
+
+def _counting_read(remote):
+    calls = []
+
+    def read(key, pid):
+        calls.append(pid)
+        return remote, {}, 'q'
+    return calls, read
+
+
+def test_a_row_older_than_the_window_is_never_read_again():
+    """Nine rows from weeks ago, none with a link, were read on all 72 ticks a day - 648 requests
+    against a 600-request day, which is what spent the Buffer budget and 429'd both chains."""
+    calls, read = _counting_read(None)
+    led = {'posts': [{'source_run': '1', 'status': 'posted', 'post_id': 'p1',
+                      'at': '2026-11-30T09:52:27+05:45'}]}
+    summary = pr.reconcile(led, now=NOW, key='k', read=read)
+    assert calls == [], 'a weeks-old row is not worth a request'
+    assert summary['checked'] == 0
+
+
+def test_a_row_that_answered_nothing_is_not_asked_again_for_six_hours():
+    calls, read = _counting_read(None)
+    led = _ledger(scheduled_for='2026-12-12T03:40:00.000Z')
+    pr.reconcile(led, now=NOW, key='k', read=read)
+    assert calls == ['p1'], 'the first sweep asks once'
+    pr.reconcile(led, now=NOW + datetime.timedelta(minutes=20), key='k', read=read)
+    assert calls == ['p1'], 'the next tick does not ask the same question again'
+    pr.reconcile(led, now=NOW + datetime.timedelta(hours=pr.RECHECK_HOURS + 1), key='k', read=read)
+    assert calls == ['p1', 'p1'], 'after the recheck window it is worth one more try'
+
+
+def test_a_row_that_just_posted_still_gets_its_link():
+    """The reconcile still does its job for a fresh post: the link is recorded when the platform
+    gives one."""
+    calls, read = _counting_read({'id': 'p1', 'status': 'sent',
+                                  'externalLink': 'https://tiktok.com/@x/video/9'})
+    led = _ledger(scheduled_for='2026-12-12T03:40:00.000Z')
+    pr.reconcile(led, now=NOW, key='k', read=read)
+    assert led['posts'][0]['tiktok_url'] == 'https://tiktok.com/@x/video/9'
+
+
+def test_the_live_query_shape_is_tried_first(monkeypatch):
+    """The old shapes took the id as a bare argument, which the live surface no longer answers,
+    so every read failed. The input-object shape goes first now."""
+    seen = []
+
+    def fake_gql(key, query, variables=None):
+        seen.append((query, variables))
+        return {'data': {'post': {'id': 'p1', 'status': 'sent'}}}
+
+    monkeypatch.setattr(pr.buffer_post, 'gql', fake_gql)
+    fields, _raw, _shape = pr.read_post('k', 'p1')
+    assert fields and fields['status'] == 'sent'
+    assert seen[0][1] == {'id': 'p1'}, 'the id is passed as a variable to the input-object shape'
+    assert 'post(input: {id: $id})' in seen[0][0]
