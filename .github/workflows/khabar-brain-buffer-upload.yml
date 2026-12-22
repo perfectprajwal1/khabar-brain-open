@@ -79,6 +79,7 @@ jobs:
           OPEN_DEPLOY_KEY: ${{ secrets.OPEN_DEPLOY_KEY }}
         run: bash scripts/host_reel.sh reel/draft_reel.mp4 "${{ inputs.source_run }}"
       - name: Post to Buffer (runs only when every gate condition holds and the reel is hosted)
+        id: buffer
         if: steps.gate.outputs.allowed == 'true' && steps.host.outputs.url != ''
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
@@ -103,4 +104,20 @@ jobs:
             git add assets/facts/used_history.json
             git commit -m 'Mark used fact after Buffer accepted the reel (auto)'
             git push || { git pull --rebase origin main && git push; } || echo 'used_history push failed, not blocking the post'
+
+      - name: Instagram, through the Meta app (last, and never blocks the post that went out)
+        # main 2026-12-22: pk wants every reel on Instagram as well. Same gates: this runs only
+        # when the gate allowed the reel and Buffer took it, so a reel that fails a check still
+        # goes nowhere. It is its own step with continue-on-error, so an Instagram failure can
+        # neither fail the run nor touch the posts that have already gone out. A receipt per run
+        # is what stops a second send; the Buffer ledger is untouched, because its rows are what
+        # the daily cap counts.
+        if: steps.gate.outputs.allowed == 'true' && steps.host.outputs.url != '' && steps.buffer.conclusion == 'success'
+        continue-on-error: true
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          VIDEO_URL: ${{ steps.host.outputs.url }}
+          SOURCE_RUN: ${{ inputs.source_run }}
+          CAPTION_FILE: reel/caption_post.txt
+        run: python scripts/meta_post.py
           fi
